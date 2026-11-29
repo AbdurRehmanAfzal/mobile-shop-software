@@ -55,7 +55,7 @@ export default function TrendCharts() {
             ...(data.show_cost ? [{ label: pick('ov.purchases'), color: 'rgb(var(--ink))', values: num('purchases'), dash: true }] : []),
           ]} />
         </div>
-        {data.show_cost ? (
+        {data.show_cost && data.totals.profit != null ? (
           <div className="card flex min-w-0 flex-col gap-2" data-testid="trend-profit">
             {head('trend.profit', 'trend.profit')}
             {fig('trend.profitSum', data.totals.profit, true)}

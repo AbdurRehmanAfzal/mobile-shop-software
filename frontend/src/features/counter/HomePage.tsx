@@ -11,7 +11,7 @@ import { BiLabel, useLang } from '@/components/Bilingual'
 import { ScanButton } from '@/components/ScanButton'
 import { BtnText } from '@/components/ui'
 import Help from '@/components/Help'
-import { useAuth } from '@/lib/auth'
+import { canDo, useAuth } from '@/lib/auth'
 import { useGet } from '@/lib/queries'
 import Bars from '@/components/charts/Bars'
 import Donut from '@/components/charts/Donut'
@@ -60,13 +60,17 @@ export default function HomePage() {
   const nav = useNavigate()
   const me = useAuth((s) => s.me)
   const manager = me?.user.role === 'owner' || me?.user.role === 'manager'
+  // ADR-146: the owner's switches for this login — the day's figures, profit, the audit
+  const canDay = canDo(me?.user, 'reports_all') || canDo(me?.user, 'reports_own')
+  const canProfit = canDo(me?.user, 'view_profit')
   const { data: ai } = useAiStatus()
   const [q, setQ] = useState('')
   const [period, setPeriod] = useState<Period>(periodOf('today'))
   const { data: dash } = useGet<Dash>(['dashboard'], '/api/v1/reports/dashboard')
-  const { data: rep } = useGet<DayReport>(['day', period.from, period.to], `/api/v1/reports/day?${periodQuery(period)}`)
+  const { data: rep } = useGet<DayReport>(['day', period.from, period.to], canDay ? `/api/v1/reports/day?${periodQuery(period)}` : null)
   const worth = dash ? dash.stock_value_cost ?? dash.stock_value_asking : null
   const has = useModules()
+  const audit = manager && canProfit && has('reports') // the Shop Audit is the profit pages
   const layout = useLayout()
   // ADR-109: a shop without phones or laptops (accessories only) searches and counts its items
   const trade = useTrade()
@@ -79,7 +83,7 @@ export default function HomePage() {
   // owner's user test 2026-10-31: the numbers people check every day, like the Shop Audit, on the first screen
   const preset = period.from === period.to && period.from === isoDay(0) ? 'today' : period.from === period.to && period.from === isoDay(-1) ? 'yesterday' : period.from === isoDay(-6) && period.to === isoDay(0) ? 'custom' : 'custom'
   const glanceQuery = preset === 'custom' ? `preset=custom&date_from=${period.from}&date_to=${period.to}` : `preset=${preset}`
-  const { data: glance } = useGet<Glance>(['home-glance', glanceQuery], manager && has('reports') ? `/api/v1/shop-audit/overview?${glanceQuery}` : null)
+  const { data: glance } = useGet<Glance>(['home-glance', glanceQuery], audit ? `/api/v1/shop-audit/overview?${glanceQuery}` : null)
   const { data: tallyAcc } = useGet<TallyAccess>(['tally-access'], me?.user.role === 'owner' ? '/api/v1/staff-access/stock_tally' : null)
   const tallyAsks = (tallyAcc?.requests ?? []).filter((r) => r.status === 'pending').length
   // owner 2026-11-15 (ADR-080): a staff member's new phone waits for the owner
@@ -148,13 +152,13 @@ export default function HomePage() {
       ) : null}
 
       {/* at a glance: the period's numbers and two charts (owner / manager) */}
-      <section className="flex flex-col gap-2.5">
-        <SectionTitle text="home.glance" help="counter.glanceAll" to={manager && has('reports') ? `/audit?${glanceQuery}` : hisaab} />
+      {canDay ? <section className="flex flex-col gap-2.5">
+        <SectionTitle text="home.glance" help="counter.glanceAll" to={audit ? `/audit?${glanceQuery}` : hisaab} />
         {/* owner 2026-11-13 (ADR-072): a salesman sees today only */}
         {manager ? <PeriodPicker value={period} onChange={setPeriod} size="sm" /> : null}
         <GlanceSet layout={layout} items={[
           { id: 'sales', to: hisaab, help: 'counter.glance.sales', icon: <Tag size={16} />, tone: 'bg-sell text-sell-fg', label: 'home.sales', value: rep?.sales_total, sub: trade.devices ? pick('home.phonesSold').replace('{{n}}', String(rep?.phones_sold ?? 0)) : undefined },
-          ...(manager ? [{ id: 'profit', to: `/audit/finance?${glanceQuery}`, help: 'counter.glance.profit', icon: Number(rep?.profit ?? 0) < 0 ? <TrendingDown size={16} /> : <TrendingUp size={16} />, tone: Number(rep?.profit ?? 0) < 0 ? 'bg-payable-tint text-payable' : 'bg-emerald-tint text-emerald-deep', label: 'home.profit', value: rep?.profit, neg: Number(rep?.profit ?? 0) < 0, sub: glance ? `${pick('audit.vsPrevious')} ${fmt(glance.previous.net_profit)}` : undefined }] : []),
+          ...(manager && canProfit ? [{ id: 'profit', to: `/audit/finance?${glanceQuery}`, help: 'counter.glance.profit', icon: Number(rep?.profit ?? 0) < 0 ? <TrendingDown size={16} /> : <TrendingUp size={16} />, tone: Number(rep?.profit ?? 0) < 0 ? 'bg-payable-tint text-payable' : 'bg-emerald-tint text-emerald-deep', label: 'home.profit', value: rep?.profit, neg: Number(rep?.profit ?? 0) < 0, sub: glance ? `${pick('audit.vsPrevious')} ${fmt(glance.previous.net_profit)}` : undefined }] : []),
           { id: 'inHand', to: hisaab, help: 'inHand', icon: <Wallet size={16} />, tone: 'bg-emerald-tint text-emerald-deep', label: 'counter.inHand', value: rep?.cash_net, neg: cashNeg, sub: glance ? `${pick('audit.moneyIn')} ${fmt(glance.money.inflows)} · ${pick('audit.moneyOut')} ${fmt(glance.money.outflows)}` : undefined },
           manager
             ? { id: 'cashBank', to: '/more/cash', help: 'counter.glance.cashBank', icon: <Landmark size={16} />, tone: 'bg-khata text-khata-fg', label: 'audit.cashBank', value: dash?.cash_in_hand ?? undefined, neg: Number(dash?.cash_in_hand ?? 0) < 0, sub: pick('audit.now') }
@@ -194,7 +198,7 @@ export default function HomePage() {
         ) : null}
         {/* owner 2026-11-17 (ADR-096): sales / purchases, profit / loss, to get / to give by day */}
         <TrendCharts />
-      </section>
+      </section> : null}
 
       <HazriCard />
       {ai?.configured ? (
@@ -208,7 +212,7 @@ export default function HomePage() {
         </Link>
       ) : null}
 
-      {manager && has('reports') ? (
+      {audit ? (
         // the "?" sits on the card's corner, outside the link: a tap on the card always opens reports
         <div className="relative">
           <Link to="/reports?tab=profit" className="tap relative isolate flex items-center gap-3 overflow-hidden rounded-3xl bg-sell p-4 pe-10 text-sell-fg">
@@ -231,8 +235,8 @@ export default function HomePage() {
           {dash.repairs_open > 0 && has('repairs') ? <Attention to="/repairs" help="counter.att.openRepairs" icon={<Wrench size={18} />} n={dash.repairs_open} text="counter.openRepairs" /> : null}
           {(dash.installments_overdue ?? 0) > 0 && has('installments') ? <Attention to="/installments?view=overdue" help="counter.att.instOverdue" icon={<HandCoins size={18} />} n={dash.installments_overdue!} text="counter.instOverdue" /> : null}
           {(dash.installments_due_today ?? 0) > 0 && has('installments') ? <Attention to="/installments?view=today" help="counter.att.instToday" icon={<HandCoins size={18} />} n={dash.installments_due_today!} text="counter.instToday" /> : null}
-          {(dash.lending_late ?? 0) > 0 ? <Attention to={manager && has('reports') ? '/audit/lending' : '/khata?f=get'} help="counter.att.lendLate" icon={<HandCoins size={18} />} n={dash.lending_late!} text="counter.lendLate" /> : null}
-          {(dash.lending_we_owe_due ?? 0) > 0 ? <Attention to={manager && has('reports') ? '/audit/lending' : '/khata?f=give'} help="counter.att.lendWeOwe" icon={<HandCoins size={18} />} n={dash.lending_we_owe_due!} text="counter.lendWeOwe" /> : null}
+          {(dash.lending_late ?? 0) > 0 ? <Attention to={audit ? '/audit/lending' : '/khata?f=get'} help="counter.att.lendLate" icon={<HandCoins size={18} />} n={dash.lending_late!} text="counter.lendLate" /> : null}
+          {(dash.lending_we_owe_due ?? 0) > 0 ? <Attention to={audit ? '/audit/lending' : '/khata?f=give'} help="counter.att.lendWeOwe" icon={<HandCoins size={18} />} n={dash.lending_we_owe_due!} text="counter.lendWeOwe" /> : null}
           {(dash.low_stock_items ?? 0) > 0 && has('accessories') ? <Attention to="/accessories?tab=low" help="counter.att.lowStock" icon={<Boxes size={18} />} n={dash.low_stock_items!} text="counter.lowStock" /> : null}
         </section>
       ) : null}

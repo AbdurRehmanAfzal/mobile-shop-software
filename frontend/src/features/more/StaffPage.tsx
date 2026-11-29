@@ -16,7 +16,7 @@ import { useModules } from '@/lib/modules'
 import { useDocMutation, useGet, useInvalidate } from '@/lib/queries'
 import { normalisePhone } from '@/lib/format'
 
-interface Staff { id: string; name: string; phone: string; role: 'owner' | 'manager' | 'salesman' | 'technician'; is_active: boolean; last_login_at: string | null }
+interface Staff { id: string; name: string; phone: string; role: 'owner' | 'manager' | 'salesman' | 'technician'; is_active: boolean; last_login_at: string | null; access?: Record<string, boolean> | null; flags?: string[] }
 type Role = 'manager' | 'salesman' | 'technician'
 type Tab = 'staff' | 'hazri' | 'activity'
 type St = 'present' | 'half' | 'leave' | 'absent'
@@ -92,6 +92,22 @@ function StaffList() {
               <div className="min-w-0 flex-1"><BiButton text={editing.is_active ? 'staff.disable' : 'staff.enable'} variant={editing.is_active ? 'danger' : 'primary'} full loading={update.isPending} onClick={async () => { const u = await update.mutateAsync({ id: editing.id, is_active: !editing.is_active }); setEditing(u) }} /></div>
               <Help term="staff.disable" size="sm" />
             </div>
+            {editing.flags?.length ? (
+              // owner 2026-11-27 (ADR-146): what this person may see — the server lists the switches of the role
+              <div className="card flex flex-col gap-2" data-testid="staff-access">
+                <span className="flex items-center gap-1"><BiLabel text="staff.access.title" size="md" bold /><Help term="staff.access" size="sm" /></span>
+                <BiLabel text="staff.access.hint" size="sm" tone="text-muted" />
+                {editing.flags.map((k) => {
+                  const on = editing.access?.[k] !== false
+                  return (
+                    <button key={k} type="button" role="switch" aria-checked={on} disabled={update.isPending} data-testid={`access-${k}`} onClick={async () => { const u = await update.mutateAsync({ id: editing.id, access: { ...(editing.access ?? {}), [k]: !on } }); setEditing(u) }} className="tap flex min-h-12 items-center gap-3 rounded-2xl border border-line bg-ground px-4 text-start">
+                      <span className="flex-1"><BiLabel text={`staff.access.${k}`} size="md" bold /></span>
+                      <span className={`flex h-7 w-12 shrink-0 items-center rounded-full p-1 ${on ? 'bg-emerald' : 'bg-line'}`}><span className={`h-5 w-5 rounded-full bg-white shadow transition-transform ${on ? 'translate-x-5 rtl:-translate-x-5' : ''}`} /></span>
+                    </button>
+                  )
+                })}
+              </div>
+            ) : null}
             <ErrorText error={update.error} />
           </div>
         ) : null}

@@ -19,7 +19,7 @@ import { BiLabel, useLang } from '@/components/Bilingual'
 import Help from '@/components/Help'
 import { BtnText, Empty, List, Loading, PageHeader, SearchBox } from '@/components/ui'
 import PeriodPicker, { periodOf, periodQuery, type Period } from '@/features/counter/PeriodPicker'
-import { useAuth } from '@/lib/auth'
+import { useAuth, useCan } from '@/lib/auth'
 import { formatMoney } from '@/lib/format'
 import { useModules } from '@/lib/modules'
 import { useGet } from '@/lib/queries'
@@ -34,6 +34,7 @@ export default function InvoicesPage() {
   const { pick, ur, cls } = useLang()
   const { t } = useTranslation()
   const canCost = useAuth((s) => s.me?.user.role === 'owner' || s.me?.user.role === 'manager')
+  const canExport = useCan('export') // ADR-146
   const has = useModules()
   const [sp] = useSearchParams()
   const [q, setQ] = useState('')
@@ -110,7 +111,7 @@ export default function InvoicesPage() {
         right={
           <div className="flex gap-2">
             {canCost ? <button type="button" aria-pressed={showCost} aria-label={pick(showCost ? 'ihub.profitVisible' : 'ihub.profitHidden')} onClick={() => setShowCost(!showCost)} className={head} data-testid="ihub-eye">{showCost ? <Eye size={18} /> : <EyeOff size={18} />}<BtnText k="ihub.profitShort" /></button> : null}
-            <button type="button" onClick={() => setReport(true)} className={head} data-testid="ihub-report"><BookOpen size={18} /><BtnText k="ihub.reportShort" /></button>
+            {canExport ? <button type="button" onClick={() => setReport(true)} className={head} data-testid="ihub-report"><BookOpen size={18} /><BtnText k="ihub.reportShort" /></button> : null}
             <button type="button" onClick={() => setCreating(true)} className="tap flex min-h-14 min-w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl bg-emerald px-1.5 py-1 text-white" data-testid="ihub-create"><Plus size={18} /><BtnText k="ihub.newShort" /></button>
           </div>
         }

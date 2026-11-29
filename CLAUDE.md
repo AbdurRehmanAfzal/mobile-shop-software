@@ -103,6 +103,10 @@ Owner / product decision-maker: **Abdur Rehman Afzal**.
 - Read ADR-139 before touching `features/trade/SalePurchasePage.tsx` or the `stp.*` texts.
 - Rules: every figure is the server's (`GET /bills-hub/sales`, `/bills-hub/purchases`) and a filter asks the server; the purchases side and every cost / profit figure only for owner / manager; settle / correct / delete / report are the invoices page's sheets (`InvoiceHub.tsx`) — never a second copy, never an edit in place.
 
+## Privacy & security: the owner's switches per staff member (owner 2026-11-27, ADR-146)
+- Read ADR-146 before touching `core/permissions.py` (`caps_of`, `FLAGS`), `core/access.py`, `users.access`, `useCan` / `canDo` in `lib/auth.ts` or the switches on `StaffPage.tsx`. Phases 2–4 (owner PIN, locked areas, Forgot PIN) are in `docs/06-PROGRESS.md` Phase 23.
+- Rules: a login without switches must run exactly as before (the gate returns at once; `users.access` NULL = the role); a switch only takes away and never gives a role more; the server decides — ask `ctx.can(Cap.X)` in a handler and `useCan('x')` in the app, never a role comparison for cost, profit, khata, reports or downloads; a new download / print address of a report goes into `access._RULES` (a customer's own slip does not); a new answer with a dealer's balance or a profit total uses `access.party_balance` / `access.no_profit`.
+
 ## Report pages: one look, the reader's choices, whole rows (shopkeepers 2026-11-26, ADR-144)
 - Read ADR-144 before touching `exports/frame.py`, `exports/options.py`, `exports.router._printable`, `exports/a4.py`, `DownloadButton.tsx` or `lib/share.printPagePdf`.
 - Totals and the clock (ADR-145): a report's totals are the server's sum of its own columns (`a4.totals`) on the printed page only — Excel / CSV stay plain data; never total a rate, an age or a running balance. The side panel's quick rows keep the owner's order (`FIRST` in `SidePanel.tsx`) and must fit 1280×720 in all four designs (`appearance.spec.ts`). `LiveClock` is the device's clock, never a bill's time.

@@ -10,7 +10,7 @@ import DocLangPicker from './DocLangPicker'
 import { DocStatus, useDocFile, type DocMode } from './DocShare'
 import { BtnText, Sheet } from './ui'
 import { BASE, authHeaders, downloadFile, openPrintable } from '@/lib/files'
-import { useAuth } from '@/lib/auth'
+import { useAuth, useCan } from '@/lib/auth'
 import { withDocLang } from '@/lib/docLang'
 import { fetchFile, printPagePdf } from '@/lib/share'
 import { useModule } from '@/lib/modules'
@@ -24,7 +24,8 @@ export default function DownloadButton({ path, name, formats = ['pdf', 'xlsx', '
   const [mode, setMode] = useState<DocMode | null>(null)
   const { pick, ur, cls } = useLang()
   const s = useDocFile(name)
-  const on = useModule('exports')
+  const allowed = useCan('export') // ADR-146: the owner can switch downloads off for a login
+  const on = useModule('exports') && allowed
   // ADR-144: what the reader leaves out of this report — columns, cost and profit. The server
   // does the leaving out (`rhide`, `rnocost`); the app only sends the choice.
   const role = useAuth((x) => x.me?.user.role)

@@ -4,6 +4,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
 
+from app.core import access
 from app.core.idempotency import IdemKey
 from app.core.idempotency import run as idempotent
 from app.core.permissions import Cap
@@ -74,10 +75,8 @@ def list_returns(
     party_id: uuid.UUID | None = None,
     limit: int = Query(default=100, le=500),
 ):
-    return [
-        service.to_out(db, r)
-        for r in service.list_returns(db, ctx.shop_id, kind=kind, party_id=party_id, limit=limit)
-    ]
+    rows = service.list_returns(db, ctx.shop_id, kind=kind, party_id=party_id, limit=limit)
+    return [service.to_out(db, r) for r in access.todays(ctx, rows)]  # ADR-146
 
 
 @router.get("/report")

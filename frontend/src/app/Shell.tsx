@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { noteRoute } from '@/lib/draft'
 import { useAuth, activeShop } from '@/lib/auth'
+import { useMeRefresh } from '@/lib/me'
 import { BiLabel, useLang, type BiText } from '@/components/Bilingual'
 import { LOCALES, setLocale, type Locale } from '@/i18n'
 import { useTheme } from '@/lib/theme'
@@ -116,6 +117,7 @@ export default function Shell() {
   const wide = pathname === '/' || WIDE.some((w) => pathname === w || pathname.startsWith(`${w}/`) || pathname.startsWith(`${w}?`))
   const shop = useAuth(activeShop)
   useCpidLabel(!!shop) // ADR-083: CP ID under the shop's own name
+  useMeRefresh() // ADR-146: the owner's switches reach this login without a new login
   const nav = useNavigate()
   const { ur, roman, pick, cls, dir } = useLang()
   const locale: Locale = ur ? 'ur' : roman ? 'roman' : 'en'

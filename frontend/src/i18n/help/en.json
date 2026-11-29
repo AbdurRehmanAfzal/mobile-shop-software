@@ -5938,6 +5938,11 @@
       "title": "Status for the day",
       "body": "Present, half day, leave (allowed off) or absent (did not come without leave).",
       "example": "Usman came at 3 pm → Half day."
+    },
+    "access": {
+      "title": "What this person may see",
+      "body": "Switches for this one staff member. Everything is on until you switch it off, so nothing changes by itself. A switch only hides: the person can still sell, buy and take money as their role allows. A customer's own slip (receipt, repair slip) can always be printed. Only the owner can change these. The cost and profit switches are shown for a manager only, because a salesman never sees cost.",
+      "example": "Switch off \"Download, print and share reports\" for Ali: he still sells and prints the customer's receipt, but cannot download the khata or the stock list."
     }
   },
   "notif": {

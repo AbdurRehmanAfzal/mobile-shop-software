@@ -1065,6 +1065,18 @@
       "manager": "Manager",
       "salesman": "Salesman",
       "technician": "Karigar"
+    },
+    "access": {
+      "title": "Yeh mulazim kya dekh sakta hai",
+      "hint": "Sab kuch pehle ki tarah khula hai. Jo is mulazim ko nahi dekhna chahiye woh band kar dein. Bechna aur raqam lena chalta rahega.",
+      "can_view_cost_price": "Khareed qeemat",
+      "can_view_profit": "Munafa",
+      "can_view_sale_price_history": "Pichle bill aur cheezein kitne mein bikin",
+      "can_view_dealer_totals": "Dealers ka baqaya aur kul raqam",
+      "can_view_ledger": "Khata aur statement",
+      "can_view_reports": "Reports",
+      "can_export_share": "Report download, print aur share",
+      "off": "Maalik ne aap ke login ke liye yeh band kar rakha hai."
     }
   },
   "cash": {

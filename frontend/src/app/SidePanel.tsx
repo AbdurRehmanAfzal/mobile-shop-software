@@ -6,7 +6,7 @@
 import { ArrowLeftRight, BarChart3, CalendarDays, ChevronLeft, ChevronRight, Home, Landmark, LayoutGrid, LineChart, Package, Settings, UserCog, Users, type LucideIcon } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { useLang } from '@/components/Bilingual'
-import { useAuth } from '@/lib/auth'
+import { useAuth, useCan } from '@/lib/auth'
 import { moduleFor, useModules, useTrade } from '@/lib/modules'
 import { useLayout } from '@/lib/theme'
 import { jobsFor } from '@/features/counter/jobs'
@@ -54,7 +54,8 @@ export default function SidePanel() {
   const trade = useTrade()
   const every: Quick[] = [...jobsFor(trade).filter((j) => !j.homeOnly && (!j.module || has(j.module))), ...PAGES.filter((p) => !moduleFor(p.to) || has(moduleFor(p.to)!))]
   const jobs = [...FIRST.flatMap((id) => every.filter((x) => x.id === id)), ...every.filter((x) => !FIRST.includes(x.id))]
-  const links = SHOP_LINKS.filter((l) => (!l.roles || (role && l.roles.includes(role))) && (!moduleFor(l.to) || has(moduleFor(l.to)!)))
+  const canAudit = useCan('view_profit') // ADR-146: the Shop Audit is the profit pages
+  const links = SHOP_LINKS.filter((l) => (l.to !== '/audit' || canAudit) && (!l.roles || (role && l.roles.includes(role))) && (!moduleFor(l.to) || has(moduleFor(l.to)!)))
   const Chevron = dir === 'rtl' ? ChevronLeft : ChevronRight
   // ADR-145: with ten quick rows everything is a little lower, so the panel still fits 1280×720
   const dense = jobs.length > 8 || links.length > 8

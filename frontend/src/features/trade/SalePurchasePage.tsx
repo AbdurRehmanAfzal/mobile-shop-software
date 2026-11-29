@@ -18,7 +18,7 @@ import { BtnText, Chip, Empty, Loading, PageHeader, SearchBox, Sheet, fmtDate } 
 import PeriodPicker, { periodOf, periodQuery, type Period } from '@/features/counter/PeriodPicker'
 import { DeleteSheet, FixSheet, ReportSheet, SettleSheet, kindKey, num, rs, signed, type BillRef } from '@/features/invoices/InvoiceHub'
 import { api, ApiError } from '@/lib/api'
-import { useAuth } from '@/lib/auth'
+import { useAuth, useCan } from '@/lib/auth'
 import { useModules } from '@/lib/modules'
 import { useGet, useInvalidate } from '@/lib/queries'
 
@@ -65,6 +65,7 @@ export default function SalePurchasePage() {
   const { t } = useTranslation()
   const nav = useNavigate()
   const canCost = useAuth((s) => s.me?.user.role === 'owner' || s.me?.user.role === 'manager')
+  const canExport = useCan('export') // ADR-146
   const has = useModules()
   const [sp, setSp] = useSearchParams()
   const side: Side = sp.get('side') === 'purchases' && canCost ? 'purchases' : 'sales'
@@ -125,7 +126,7 @@ export default function SalePurchasePage() {
         right={
           <div className="flex gap-2">
             {canCost ? <button type="button" aria-pressed={showCost} aria-label={pick(showCost ? 'stp.s.costVisible' : 'stp.s.costHidden')} onClick={() => setShowCost(!showCost)} className={head} data-testid="stp-eye">{showCost ? <Eye size={18} /> : <EyeOff size={18} />}<BtnText k="ihub.profitShort" /></button> : null}
-            <button type="button" onClick={() => setReport(true)} className={head} data-testid="stp-report"><BookOpen size={18} /><BtnText k="ihub.reportShort" /></button>
+            {canExport ? <button type="button" onClick={() => setReport(true)} className={head} data-testid="stp-report"><BookOpen size={18} /><BtnText k="ihub.reportShort" /></button> : null}
             <button type="button" onClick={() => nav(S ? '/sale/new' : '/purchase/new')} className="tap flex min-h-14 min-w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl bg-emerald px-1.5 py-1 text-white" data-testid="stp-new"><Plus size={18} /><BtnText k={S ? 'stp.newSale' : 'stp.newPurchase'} /></button>
           </div>
         }

@@ -4,6 +4,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
 
+from app.core import access
 from app.core.clock import today as shop_today
 from app.core.errors import ValidationFailed
 from app.core.permissions import Cap
@@ -77,7 +78,8 @@ def overview(
 
 @router.get("/dashboard")
 def dashboard(ctx: Ctx, db: DB):
-    return _money(service.dashboard(db, ctx.shop_id, ctx.can(Cap.VIEW_COST)))
+    out = service.dashboard(db, ctx.shop_id, ctx.can(Cap.VIEW_COST))
+    return _money(access.no_profit(ctx, out))  # ADR-146
 
 
 @router.get("/trends")
@@ -94,7 +96,7 @@ def trends(ctx: Ctx, db: DB, days: Annotated[int, Query()] = 7):
     for r in out["rows"]:
         r["date"] = r["date"].isoformat()
     out["date_from"], out["date_to"] = out["date_from"].isoformat(), out["date_to"].isoformat()
-    return _money(out)
+    return _money(access.no_profit(ctx, out))  # ADR-146
 
 
 @router.get("/price-changes")
@@ -210,9 +212,8 @@ def day(
         # owner 2026-11-13 (ADR-072): a salesman sees today's hisaab only
         d_from, date_to = shop_today(), None
     _check_range(d_from, date_to or d_from)
-    return _money(
-        service.day_report(db, ctx.shop_id, d_from, ctx.can(Cap.VIEW_COST), date_to or d_from)
-    )
+    out = service.day_report(db, ctx.shop_id, d_from, ctx.can(Cap.VIEW_COST), date_to or d_from)
+    return _money(access.no_profit(ctx, out))  # ADR-146
 
 
 @router.get("/top-sellers")

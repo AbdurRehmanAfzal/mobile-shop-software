@@ -132,6 +132,11 @@ class UserOut(BaseModel):
     last_login_at: datetime | None
     has_pin: bool = False
     is_superuser: bool = False
+    # ADR-146: the owner's switches for this user (only the ones that are off), and on `/me` what
+    # the login may do after them
+    access: dict[str, bool] | None = None
+    caps: list[str] = Field(default_factory=list)
+    flags: list[str] = Field(default_factory=list)
 
 
 class PlanOut(BaseModel):
@@ -167,6 +172,7 @@ class StaffCreate(BaseModel):
     role: Role
     shop_ids: list[uuid.UUID] = Field(default_factory=list)
     locale: str = Field(default="ur", pattern="^(en|ur)$")
+    access: dict[str, bool] | None = None  # ADR-146
 
     @field_validator("phone")
     @classmethod
@@ -189,6 +195,8 @@ class StaffUpdate(BaseModel):
     pin: str | None = Field(default=None, pattern=r"^\d{4,6}$")
     shop_ids: list[uuid.UUID] | None = None
     locale: str | None = Field(default=None, pattern="^(en|ur)$")
+    # ADR-146: {"can_export_share": false, …}; a switch sent as true is simply not stored
+    access: dict[str, bool] | None = None
 
 
 class ShopCreate(BaseModel):

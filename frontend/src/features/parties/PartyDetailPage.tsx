@@ -7,7 +7,7 @@ import Help from '@/components/Help'
 import RemoveSheet from '@/components/RemoveSheet'
 import { BtnText, Chip, Loading, PageHeader, Sheet } from '@/components/ui'
 import { api } from '@/lib/api'
-import { useAuth } from '@/lib/auth'
+import { useAuth, useCan } from '@/lib/auth'
 import { useInvalidate, useParty, useStatement } from '@/lib/queries'
 import PartyForm from './PartyForm'
 import PaymentForm from '@/features/payments/PaymentForm'
@@ -30,14 +30,19 @@ export default function PartyDetailPage() {
   const tab = (TABS.find((x) => x[0] === sp.get('tab'))?.[0] ?? 'summary') as Tab
   const setTab = (k: Tab) => { const n = new URLSearchParams(sp); if (k === 'summary') n.delete('tab'); else n.set('tab', k); n.delete('edit'); setSp(n, { replace: true }) }
   const { data: party, isLoading } = useParty(id)
-  const { data: st } = useStatement(id)
-  const { data: units } = usePartyUnits(id)
+  // owner 2026-11-27 (ADR-146): the khata is closed for this login when the owner switched the
+  // ledger off, or this is a dealer and the dealer switch is off (the server then sends no balance)
+  const canLedger = useCan('view_ledger')
+  const closed = !canLedger || party?.balance === null
+  const open = party && !closed ? id : undefined
+  const { data: st } = useStatement(open)
+  const { data: units } = usePartyUnits(open)
   // ADR-090: a row's Edit opens the form straight away (?edit=1)
   const [editing, setEditing] = useState(() => new URLSearchParams(window.location.search).get('edit') === '1')
   const [paying, setPaying] = useState<'in' | 'out' | null>(null)
   const [removing, setRemoving] = useState(false)
   // owner 2026-11-26 (ADR-136): the full khata — their phones, channels, profit, the book in tabs
-  const { data: kh } = usePartyKhata(id)
+  const { data: kh } = usePartyKhata(open)
   const [showProfit, setShowProfit] = useState(true)
   const nav = useNavigate()
   const inv = useInvalidate()
@@ -68,7 +73,7 @@ export default function PartyDetailPage() {
         }
       />
 
-      <section className={`flex flex-col gap-2 rounded-3xl p-5 ${bal > 0 ? 'bg-khata text-khata-fg' : bal < 0 ? 'bg-expense text-expense-fg' : 'border border-line bg-surface text-ink'}`}>
+      {party.balance === null ? null : <section className={`flex flex-col gap-2 rounded-3xl p-5 ${bal > 0 ? 'bg-khata text-khata-fg' : bal < 0 ? 'bg-expense text-expense-fg' : 'border border-line bg-surface text-ink'}`}>
         <span className="flex items-center gap-1 [&_button]:text-current"><BiLabel text={bal > 0 ? 'counter.toGet' : bal < 0 ? 'counter.toGive' : 'party.clear'} size="md" bold tone="text-current" /><Help term="party.balance" size="sm" /></span>
         <div className="num text-[34px] leading-none" dir="ltr">
           {bal === 0 ? '0' : `${withCur(Math.abs(bal).toLocaleString('en-US'))}`}
@@ -86,9 +91,16 @@ export default function PartyDetailPage() {
           ))}
           <span className="[&_button]:text-current"><Help term="party.kinds" size="sm" /></span>
         </div>
-      </section>
-      {/* shopkeepers 2026-11-26 (ADR-138): the person in one card — who they are and the account's dates */}
-      <PartyFacts party={party} rows={st?.rows ?? []} kh={kh} />
+      </section>}
+      {closed ? (
+        <div className="card flex flex-col gap-2" data-testid="party-closed">
+          {party.balance === null ? <div className="flex flex-wrap gap-1.5">{party.kinds.map((k) => <Chip key={k} text={`party.${k}`} tone="muted" />)}</div> : null}
+          <BiLabel text="staff.access.off" size="md" tone="text-muted" />
+        </div>
+      ) : (
+        // shopkeepers 2026-11-26 (ADR-138): the person in one card — who they are and the account's dates
+        <PartyFacts party={party} rows={st?.rows ?? []} kh={kh} />
+      )}
 
       {/* every action in one block: the two money buttons, then the rest */}
       <section className="flex flex-col gap-2" data-testid="party-actions">
@@ -99,7 +111,7 @@ export default function PartyDetailPage() {
           <ActionButton tone="get" icon={<ArrowDown size={24} strokeWidth={2.4} />} title="counter.gotMoney" say="say.got" onClick={() => setPaying('in')} testid="party-got" help={<Help term="party.gotMoney" size="sm" />} />
           <ActionButton tone="give" icon={<ArrowUp size={24} strokeWidth={2.4} />} title="counter.gaveMoney" say="say.gave" onClick={() => setPaying('out')} testid="party-gave" help={<Help term="party.gaveMoney" size="sm" />} />
         </div>
-        <KhataButtons party={party} kh={kh} canCost={canCost}>
+        {closed ? null : <KhataButtons party={party} kh={kh} canCost={canCost}>
           <button type="button" onClick={() => jump('lenden', 'party-lending')} className="tap flex min-h-16 items-center gap-2.5 rounded-2xl border border-line bg-surface px-3 text-start text-ink" data-testid="party-act-lenden">
             <span className="well h-10 w-10 shrink-0 rounded-xl bg-receivable-tint text-receivable"><HandCoins size={18} /></span>
             <span className={`min-w-0 font-extrabold ${ur ? cls('sm') : 'text-sm'}`}>{pick('pkh.t.actLenden')}</span>
@@ -108,10 +120,11 @@ export default function PartyDetailPage() {
             <span className="well h-10 w-10 shrink-0 rounded-xl bg-khata text-khata-fg"><History size={18} /></span>
             <span className={`min-w-0 font-extrabold ${ur ? cls('sm') : 'text-sm'}`}>{pick('pkh.t.actOld')}</span>
           </button>
-        </KhataButtons>
+        </KhataButtons>}
       </section>
 
       {/* the rest of the page, one section at a time */}
+      {closed ? null : <>
       <div className="sticky top-0 z-10 -mx-1 flex gap-1.5 overflow-x-auto bg-ground px-1 py-1.5" role="tablist" data-testid="party-tabs">
         {TABS.map(([k, label, Icon]) => {
           const count = k === 'ledger' ? st?.rows.length : k === 'phones' ? units?.rows.length : undefined
@@ -160,6 +173,7 @@ export default function PartyDetailPage() {
         <KhataBook only="methods" party={party} rows={st?.rows ?? []} kh={kh} canCost={canCost} showProfit={showProfit} />
       )}
       <OpenPeople current={party.id} />
+      </>}
       <Sheet open={editing} onClose={() => setEditing(false)} title="party.edit">
         <PartyForm party={party} onDone={() => setEditing(false)} />
       </Sheet>

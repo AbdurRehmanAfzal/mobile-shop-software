@@ -462,6 +462,14 @@ def device_history(device_id: uuid.UUID, ctx: Ctx, db: DB):
     rows = service.history(db, ctx.shop_id, device_id)
     if not ctx.can(Cap.VIEW_COST):
         rows = [{**r, "amount": None} if r["type"] == "purchased" else r for r in rows]
+    if not ctx.can(Cap.VIEW_SALE_HISTORY):  # ADR-146: what it went for on an earlier day
+        from app.core.clock import local_date
+        from app.core.clock import today as shop_today
+
+        t = shop_today()
+        rows = [
+            {**r, "amount": None} if r.get("at") and local_date(r["at"]) < t else r for r in rows
+        ]
     return rows
 
 

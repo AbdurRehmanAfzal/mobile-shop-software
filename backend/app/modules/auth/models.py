@@ -164,6 +164,9 @@ class User(UUIDPk, Timestamped, Base):
     locale: Mapped[str] = mapped_column(String(5), default="ur", nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # owner 2026-11-27 (ADR-146): what the owner switched off for this staff member, as
+    # {"can_export_share": false}; NULL = what the role allows (core/permissions.FLAGS)
+    access: Mapped[dict | None] = mapped_column(JSON)
 
     organisation: Mapped[Organisation] = relationship(back_populates="users")
     shop_links: Mapped[list["UserShop"]] = relationship(

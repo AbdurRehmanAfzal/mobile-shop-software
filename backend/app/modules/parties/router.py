@@ -4,6 +4,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel
 
+from app.core import access
 from app.core.errors import Forbidden, NotFound
 from app.core.permissions import Cap
 from app.core.pk import normalise_phone
@@ -24,6 +25,16 @@ def _can_write(ctx: Annotated[CurrentContext, Depends(get_current_context)]) -> 
 Writer = Annotated[CurrentContext, Depends(_can_write)]
 
 
+def _seen(ctx, party):
+    """ADR-146: a dealer's balance is left out for a login without the dealer capability; every
+    other login gets the row exactly as before"""
+    if not access.restricted(ctx) or ctx.can(Cap.VIEW_DEALER_TOTALS):
+        return party
+    out = PartyOut.model_validate(party)
+    out.balance = access.party_balance(ctx, out.kinds, out.balance)
+    return out
+
+
 @router.get("", response_model=list[PartyOut])
 def list_parties(
     ctx: Ctx,
@@ -34,7 +45,7 @@ def list_parties(
     include_inactive: bool = False,
     limit: int = Query(default=100, le=500),
 ):
-    return service.list_parties(
+    rows = service.list_parties(
         db,
         ctx.shop_id,
         kind=kind,
@@ -43,6 +54,7 @@ def list_parties(
         include_inactive=include_inactive,
         limit=limit,
     )
+    return [_seen(ctx, p) for p in rows]
 
 
 @router.post("", response_model=PartyOut, status_code=201)
@@ -61,12 +73,12 @@ def party_by_phone(phone: str, ctx: Ctx, db: DB):
         raise NotFound(
             code="party_not_found", message_en="Party not found", message_ur="کھاتہ نہیں ملا"
         )
-    return party
+    return _seen(ctx, party)
 
 
 @router.get("/{party_id}", response_model=PartyOut)
 def get_party(party_id: uuid.UUID, ctx: Ctx, db: DB):
-    return service.get_party(db, ctx.shop_id, party_id)
+    return _seen(ctx, service.get_party(db, ctx.shop_id, party_id))
 
 
 @router.patch("/{party_id}", response_model=PartyOut)

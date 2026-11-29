@@ -3,6 +3,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
 
+from app.core import access
 from app.core.idempotency import IdemKey
 from app.core.idempotency import run as idempotent
 from app.core.permissions import Cap
@@ -29,7 +30,8 @@ def create(data: ExchangeCreate, ctx: Transact, db: DB, idem: IdemKey = None):
 
 @router.get("", response_model=list[ExchangeOut])
 def list_exchanges(ctx: Transact, db: DB, limit: int = Query(default=100, le=500)):
-    return [service.to_out(db, e) for e in service.list_exchanges(db, ctx.shop_id, limit)]
+    rows = access.todays(ctx, service.list_exchanges(db, ctx.shop_id, limit))  # ADR-146
+    return [service.to_out(db, e) for e in rows]
 
 
 @router.get("/{exchange_id}", response_model=ExchangeOut)
