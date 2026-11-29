@@ -10,7 +10,8 @@ import DocLangPicker from './DocLangPicker'
 import { DocStatus, useDocFile, type DocMode } from './DocShare'
 import { BtnText, Sheet } from './ui'
 import { BASE, authHeaders, downloadFile, openPrintable } from '@/lib/files'
-import { useAuth, useCan } from '@/lib/auth'
+import { useAuth, useCan, useLocked } from '@/lib/auth'
+import { Masked } from './PrivacyLock'
 import { withDocLang } from '@/lib/docLang'
 import { fetchFile, printPagePdf } from '@/lib/share'
 import { useModule } from '@/lib/modules'
@@ -25,7 +26,9 @@ export default function DownloadButton({ path, name, formats = ['pdf', 'xlsx', '
   const { pick, ur, cls } = useLang()
   const s = useDocFile(name)
   const allowed = useCan('export') // ADR-146: the owner can switch downloads off for a login
-  const on = useModule('exports') && allowed
+  const mod = useModule('exports')
+  const on = mod && allowed
+  const lockedExport = useLocked('export') // ADR-147: behind the owner's PIN lock — the eye asks for it
   // ADR-144: what the reader leaves out of this report — columns, cost and profit. The server
   // does the leaving out (`rhide`, `rnocost`); the app only sends the choice.
   const role = useAuth((x) => x.me?.user.role)
@@ -60,7 +63,7 @@ export default function DownloadButton({ path, name, formats = ['pdf', 'xlsx', '
     setMode(m)
   }
 
-  if (!on) return null
+  if (!on) return mod && lockedExport ? <Masked testid="download-locked" /> : null
   const head = compact ? 'tap print:hidden flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-line bg-surface' : 'tap print:hidden flex min-h-14 min-w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl border border-line bg-surface px-1.5 py-1'
   return (
     <div className="flex shrink-0 gap-1.5">

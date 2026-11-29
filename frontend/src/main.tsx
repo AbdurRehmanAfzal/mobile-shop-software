@@ -8,6 +8,7 @@ import '@/i18n'
 import '@/index.css'
 import '@/lib/theme'
 import { router } from '@/app/router'
+import { isUnlocked } from '@/lib/privacy'
 
 // offline mode (owner 2026-10-29): what was loaded stays on the phone for a day, so stock, khata and
 // the sale screen open without the internet; documents made offline wait in lib/offline.ts.
@@ -24,7 +25,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <PersistQueryClientProvider
       client={queryClient}
-      persistOptions={{ persister, maxAge: DAY, buster: 'v1', dehydrateOptions: { shouldDehydrateQuery: (q) => q.state.status === 'success' } }}
+      persistOptions={{ persister, maxAge: DAY, buster: 'v1', dehydrateOptions: { shouldDehydrateQuery: (q) => q.state.status === 'success' && !isUnlocked() } }}
       // what came back from storage is shown at once but is old: refetch it when there is a connection
       onSuccess={() => { void queryClient.invalidateQueries() }}
     >

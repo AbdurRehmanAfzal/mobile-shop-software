@@ -35,7 +35,7 @@ from app.modules.fingerprint import service as fp
 router = APIRouter(prefix="/api/v1", tags=["auth"])
 
 
-def _me(db, user, x_shop_id: str | None) -> MeOut:
+def _me(db, user, x_shop_id: str | None, request: Request | None = None) -> MeOut:
     shops = service.shops_for_user(db, user.id)
     active = None
     if x_shop_id:
@@ -56,13 +56,17 @@ def _me(db, user, x_shop_id: str | None) -> MeOut:
     if active is None and len(shops) == 1:
         active = shops[0].id
     from app.modules.admin.plans import plan_info
+    from app.modules.privacy.service import locked_for
 
+    # ADR-147: what the owner's PIN lock holds back right now (a login answer is always locked)
+    locked = locked_for(db, user, active, request) if active else frozenset()
     return MeOut(
         user=UserOut.model_validate(user).model_copy(
             update={
                 "has_pin": bool(user.pin_hash),
                 "is_superuser": service.is_superuser(user),
-                "caps": sorted(caps_of(user.role, user.access)),
+                "caps": sorted(caps_of(user.role, user.access) - locked),
+                "locked": sorted(locked & caps_of(user.role, user.access)),
             }
         ),
         shops=[ShopOut.model_validate(s) for s in shops],
@@ -171,9 +175,10 @@ def refresh(data: RefreshRequest, db: DB):
 def me(
     current: Annotated[CurrentUser, Depends(get_current_user)],
     db: DB,
+    request: Request,
     x_shop_id: Annotated[str | None, Header(alias="X-Shop-Id")] = None,
 ):
-    return _me(db, current.user, x_shop_id)
+    return _me(db, current.user, x_shop_id, request)
 
 
 # ---- shops ----------------------------------------------------------------
@@ -303,13 +308,18 @@ class LinkOut(BaseModel):
 
 
 @router.post("/auth/link", response_model=LinkOut)
-def make_link(data: LinkIn, ctx: Ctx):
+def make_link(data: LinkIn, ctx: Ctx, db: DB, request: Request):
     """A 2-minute address for one print page or download, to open in Chrome (Android app)."""
     parts = urlsplit(data.path)
     if parts.scheme or parts.netloc or not parts.path.startswith(LINKABLE):
         raise ValidationFailed(code="link_not_allowed")
     target = link_target(parts.path, parse_qsl(parts.query, keep_blank_values=True))
-    token = create_link_token(ctx.id, ctx.shop_id, target)
+    from app.modules.privacy.service import unlock_version
+
+    # ADR-147: a link made while the PIN lock is open opens the page it is for
+    token = create_link_token(
+        ctx.id, ctx.shop_id, target, unlock_version(db, ctx.user, ctx.shop_id, request)
+    )
     sep = "&" if "?" in target else "?"
     return {"url": f"{target}{sep}dl={token}", "expires_in": LINK_SECONDS}
 

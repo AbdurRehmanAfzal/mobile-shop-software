@@ -3,6 +3,7 @@
 import { deviceKey } from './deviceKey'
 import { useAuth } from './auth'
 import { useOffline } from './offline'
+import { unlockToken, usePrivacy } from './privacy'
 
 const BASE = import.meta.env.VITE_API_URL?.replace(/\/$/, '') ?? ''
 
@@ -36,6 +37,8 @@ async function rawRequest<T>(method: Method, path: string, body?: unknown, auth 
   if (auth && shopId) headers['X-Shop-Id'] = shopId
   if (opts.idempotencyKey) headers['Idempotency-Key'] = opts.idempotencyKey
   headers['X-Device-Key'] = deviceKey() // login security (ADR-080)
+  const unlock = auth ? unlockToken() : null // the owner's PIN lock is open (ADR-147)
+  if (unlock) headers['X-Unlock'] = unlock
 
   let res: Response
   try {
@@ -99,6 +102,8 @@ export async function api<T>(method: Method, path: string, body?: unknown, opts:
     if (e instanceof ApiError && e.status === 401 && auth && e.code !== 'bad_credentials') {
       if (await tryRefresh()) return rawRequest<T>(method, path, body, auth, opts)
     }
+    // ADR-147: the owner's PIN lock is closed on this — ask for the PIN; what the screen holds stays
+    if (e instanceof ApiError && e.status === 403 && e.code === 'locked') usePrivacy.getState().setAsk(true)
     throw e
   }
 }

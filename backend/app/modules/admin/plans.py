@@ -22,7 +22,15 @@ WARN_DAYS = 7
 # owner addendum 3 (2026-10-31): grace defaults to 7 days, set in Super admin → Billing, per shop too
 GRACE_DAYS = 7
 # while soft-locked these still work: paying, uploading the proof, the reminder itself, logging in
-LOCKED_ALLOW = ("/api/v1/fees", "/api/v1/plan", "/api/v1/files", "/api/v1/auth", "/api/v1/me")
+# ADR-147: an expired plan may still read, so the owner must still be able to open the PIN lock
+LOCKED_ALLOW = (
+    "/api/v1/fees",
+    "/api/v1/plan",
+    "/api/v1/files",
+    "/api/v1/auth",
+    "/api/v1/me",
+    "/api/v1/privacy/unlock",
+)
 
 
 def grace_for(org: Organisation, sched: dict | None = None) -> int:

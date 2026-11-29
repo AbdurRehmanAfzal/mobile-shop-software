@@ -20,7 +20,8 @@ import { useNavigate } from 'react-router-dom'
 import { BiAlert, BiButton, BiInput, BiLabel, useLang } from '@/components/Bilingual'
 import { Chip, Empty, SearchBox, Sheet, fmtDate } from '@/components/ui'
 import { api, ApiError } from '@/lib/api'
-import { useAuth } from '@/lib/auth'
+import { useAuth, useCan, useLocked } from '@/lib/auth'
+import { usePrivacy } from '@/lib/privacy'
 import { withDocLang } from '@/lib/docLang'
 import { BASE, authHeaders, downloadFile, openPrintable } from '@/lib/files'
 import { printPagePdf, saveFile } from '@/lib/share'
@@ -634,16 +635,21 @@ export function KhataButtons({ party, kh, canCost, children }: { party: Party; k
   const [wa, setWa] = useState(false)
   const [report, setReport] = useState(false)
   const name = ur ? cls('sm') : 'text-sm'
+  // ADR-146 / ADR-147: the statement is a download — not offered when the owner switched downloads
+  // off for this login; behind the PIN lock it asks for the PIN
+  const canExport = useCan('export')
+  const lockedExport = useLocked('export')
+  const askPin = usePrivacy((x) => x.setAsk)
   return (
     <div className="grid grid-cols-2 gap-2 lg:grid-cols-4" data-testid="pkh-buttons">
       <button type="button" onClick={() => setWa(true)} className="tap flex min-h-16 items-center gap-2.5 rounded-2xl border border-line bg-surface px-3 text-start text-ink" data-testid="pkh-wa">
         <span className="well h-10 w-10 shrink-0 rounded-xl bg-emerald text-white"><MessageCircle size={18} /></span>
         <span className={`font-extrabold ${name}`}>{pick('pkh.waKhata')}</span>
       </button>
-      <button type="button" onClick={() => setReport(true)} className="tap flex min-h-16 items-center gap-2.5 rounded-2xl border border-line bg-surface px-3 text-start text-ink" data-testid="pkh-report-open">
+      {canExport || lockedExport ? <button type="button" onClick={() => (canExport ? setReport(true) : askPin(true))} className="tap flex min-h-16 items-center gap-2.5 rounded-2xl border border-line bg-surface px-3 text-start text-ink" data-testid="pkh-report-open">
         <span className="well h-10 w-10 shrink-0 rounded-xl bg-ink text-ground"><FileText size={18} /></span>
         <span className={`min-w-0 font-extrabold ${name}`}>{pick('pkh.e.report')}</span>
-      </button>
+      </button> : null}
       {children}
       <WaSheet open={wa} party={party} text={waText} onClose={() => setWa(false)} />
       {report ? <ReportWindow party={party} canCost={canCost} waText={waText} onClose={() => setReport(false)} /> : null}

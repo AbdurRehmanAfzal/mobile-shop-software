@@ -7045,5 +7045,52 @@
     "hideCost": "Lagat aur munafa chhupayen",
     "columns": "Columns chunein",
     "noColumns": "Is report ke columns tay hain."
+  },
+  "privacy": {
+    "title": "Privacy aur security",
+    "hint": "Security PIN: jo aap chunein woh PIN likhne tak chhupa rehta hai. Jab tak aap na banayen, band hai.",
+    "noPin": "Abhi koi PIN nahi. Kuch bhi band nahi. 4 se 8 hindson ka PIN banayen, phir chunein ke kya chhupana hai.",
+    "newPin": "Naya PIN (4-8 hindse)",
+    "newPinAgain": "Naya PIN dobara",
+    "noMatch": "Dono PIN ek jaise nahi.",
+    "setPin": "PIN banayen",
+    "tabAreas": "Kya band karna hai",
+    "tabChange": "PIN badlein",
+    "tabRemove": "PIN hatayen",
+    "areasHint": "Jo cheez aap ke login par PIN likhne tak chhupi rehni chahiye woh on karein. Bechna, khareedna aur raqam lena kabhi band nahi hota.",
+    "area": {
+      "profit": "Munafa",
+      "cost": "Khareed qeemat",
+      "sale_history": "Pichle bill aur cheezein kitne mein bikin",
+      "dealer_totals": "Dealers ka baqaya aur kul raqam",
+      "ledger": "Khata aur statement",
+      "reports": "Reports",
+      "export": "Report download, print aur share"
+    },
+    "areaHint": {
+      "profit": "Dashboard ka munafa, munafe ki reports aur Shop audit.",
+      "cost": "Har jagah khareed qeemat, aur us ke saath munafa.",
+      "sale_history": "Bills ki list mein sirf aaj ke bill.",
+      "dealer_totals": "Dealer ko kitna dena hai, aur dealer ka khata.",
+      "ledger": "Kisi ka khata, statement aur khate ki kitabein.",
+      "reports": "Reports aur din ke figures.",
+      "export": "Report ke download aur print. Gahak ki raseed phir bhi print hoti hai."
+    },
+    "timeout": "Kitni dair baad dobara band ho",
+    "pinToSave": "Yeh save karne ke liye apna PIN",
+    "saved": "Save ho gaya.",
+    "currentPin": "Maujooda PIN",
+    "changePin": "PIN badlein",
+    "removeHint": "PIN ke baghair kuch bhi band nahi rahega.",
+    "removePin": "PIN hatayen",
+    "enterPin": "Security PIN",
+    "enterPinHint": "Jo band hai use dekhne ke liye security PIN likhein.",
+    "pin": "PIN",
+    "open": "Kholein",
+    "forgot": "PIN bhool gaye? Software provider ko phone karein.",
+    "locked": "Band",
+    "lockNow": "Abhi band karein",
+    "show": "Dikhayen (PIN poochega)",
+    "lockedNote": "Yeh band hai. Dekhne ke liye security PIN likhein."
   }
 }

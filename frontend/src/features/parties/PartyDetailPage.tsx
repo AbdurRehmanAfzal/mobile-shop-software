@@ -7,7 +7,8 @@ import Help from '@/components/Help'
 import RemoveSheet from '@/components/RemoveSheet'
 import { BtnText, Chip, Loading, PageHeader, Sheet } from '@/components/ui'
 import { api } from '@/lib/api'
-import { useAuth, useCan } from '@/lib/auth'
+import { useAuth, useCan, useLocked } from '@/lib/auth'
+import { Masked } from '@/components/PrivacyLock'
 import { useInvalidate, useParty, useStatement } from '@/lib/queries'
 import PartyForm from './PartyForm'
 import PaymentForm from '@/features/payments/PaymentForm'
@@ -33,8 +34,11 @@ export default function PartyDetailPage() {
   // owner 2026-11-27 (ADR-146): the khata is closed for this login when the owner switched the
   // ledger off, or this is a dealer and the dealer switch is off (the server then sends no balance)
   const canLedger = useCan('view_ledger')
+  const lockedLedger = useLocked('view_ledger') // ADR-147: by the owner's PIN lock
+  const lockedDealer = useLocked('view_dealer_totals')
   const closed = !canLedger || party?.balance === null
   const open = party && !closed ? id : undefined
+  const lockedHere = lockedLedger || (lockedDealer && party?.balance === null)
   const { data: st } = useStatement(open)
   const { data: units } = usePartyUnits(open)
   // ADR-090: a row's Edit opens the form straight away (?edit=1)
@@ -95,7 +99,7 @@ export default function PartyDetailPage() {
       {closed ? (
         <div className="card flex flex-col gap-2" data-testid="party-closed">
           {party.balance === null ? <div className="flex flex-wrap gap-1.5">{party.kinds.map((k) => <Chip key={k} text={`party.${k}`} tone="muted" />)}</div> : null}
-          <BiLabel text="staff.access.off" size="md" tone="text-muted" />
+          {lockedHere ? <><BiLabel text="privacy.lockedNote" size="md" tone="text-muted" /><div><Masked label="party.balance" testid="party-locked" /></div></> : <BiLabel text="staff.access.off" size="md" tone="text-muted" />}
         </div>
       ) : (
         // shopkeepers 2026-11-26 (ADR-138): the person in one card — who they are and the account's dates

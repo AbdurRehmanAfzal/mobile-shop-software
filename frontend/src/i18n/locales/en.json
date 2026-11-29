@@ -7045,5 +7045,52 @@
     "hideCost": "Hide cost and profit",
     "columns": "Choose the columns",
     "noColumns": "This report has fixed columns."
+  },
+  "privacy": {
+    "title": "Privacy & security",
+    "hint": "A security PIN that hides what you choose until you type it. Off until you set it.",
+    "noPin": "No PIN yet. Nothing is locked. Set a PIN of 4 to 8 digits, then choose what it hides.",
+    "newPin": "New PIN (4-8 digits)",
+    "newPinAgain": "New PIN again",
+    "noMatch": "The two PINs are not the same.",
+    "setPin": "Set the PIN",
+    "tabAreas": "What to lock",
+    "tabChange": "Change PIN",
+    "tabRemove": "Remove PIN",
+    "areasHint": "Switch on what should stay hidden on your login until the PIN is typed. Selling, buying and taking money are never locked.",
+    "area": {
+      "profit": "Profit",
+      "cost": "Cost price",
+      "sale_history": "Earlier bills and what things sold for",
+      "dealer_totals": "Dealers' balances and totals",
+      "ledger": "Khata and statements",
+      "reports": "Reports",
+      "export": "Download, print and share reports"
+    },
+    "areaHint": {
+      "profit": "Profit on the dashboard, the profit reports and the Shop audit.",
+      "cost": "Cost price everywhere, and profit with it.",
+      "sale_history": "Bill lists show today's bills only.",
+      "dealer_totals": "What you owe a dealer, and a dealer's khata.",
+      "ledger": "A person's khata, statements and the books.",
+      "reports": "Reports and the day's figures.",
+      "export": "Report downloads and print pages. A customer's receipt still prints."
+    },
+    "timeout": "Lock again after",
+    "pinToSave": "Your PIN, to save these choices",
+    "saved": "Saved.",
+    "currentPin": "Current PIN",
+    "changePin": "Change the PIN",
+    "removeHint": "Without a PIN nothing is locked any more.",
+    "removePin": "Remove the PIN",
+    "enterPin": "Security PIN",
+    "enterPinHint": "Type the security PIN to see what is locked.",
+    "pin": "PIN",
+    "open": "Unlock",
+    "forgot": "Forgot the PIN? Call the software provider.",
+    "locked": "Locked",
+    "lockNow": "Lock now",
+    "show": "Show (asks for the PIN)",
+    "lockedNote": "Locked. Type the security PIN to see this."
   }
 }

@@ -1,6 +1,7 @@
 import { Capacitor } from '@capacitor/core'
 import { ApiError, post } from './api'
 import { useAuth } from './auth'
+import { unlockToken } from './privacy'
 import { withDocLang } from './docLang'
 
 export const BASE = import.meta.env.VITE_API_URL?.replace(/\/$/, '') ?? ''
@@ -22,6 +23,8 @@ export function authHeaders(): Record<string, string> {
   const headers: Record<string, string> = {}
   if (accessToken) headers.Authorization = `Bearer ${accessToken}`
   if (activeShopId) headers['X-Shop-Id'] = activeShopId
+  const unlock = unlockToken() // the owner's PIN lock is open (ADR-147)
+  if (unlock) headers['X-Unlock'] = unlock
   return headers
 }
 

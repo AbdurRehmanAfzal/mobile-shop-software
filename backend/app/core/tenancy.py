@@ -44,6 +44,9 @@ class CurrentUser:
 @dataclass(slots=True)
 class CurrentContext(CurrentUser):
     shop: Shop
+    # ADR-147: what the owner's PIN lock takes away from this one request (empty when nothing
+    # is locked, the lock is open, or the login is not an owner's)
+    locked: frozenset[Cap] = frozenset()
 
     @property
     def shop_id(self) -> uuid.UUID:
@@ -51,10 +54,14 @@ class CurrentContext(CurrentUser):
 
     def can(self, cap: Cap) -> bool:
         # ADR-146: the role's capabilities less what the owner switched off for this user
-        return cap in caps_of(self.role, self.user.access)
+        return cap not in self.locked and cap in caps_of(self.role, self.user.access)
 
     def require(self, cap: Cap) -> None:
         if not self.can(cap):
+            if cap in self.locked:
+                from app.core.access import pin_needed
+
+                raise pin_needed()
             raise Forbidden()
 
 
@@ -80,6 +87,7 @@ def get_current_user(
         ):
             raise Unauthorized(code="link_mismatch")
         request.state.link_shop = payload.get("shop")
+        request.state.link_unlock = payload.get("unl")  # ADR-147
     else:
         payload = decode_token(creds.credentials, "access")
     user = db.get(User, uuid.UUID(payload["sub"]))
@@ -187,7 +195,9 @@ def get_current_context(
 def _enter(ctx: CurrentContext, request: Request, db: Session) -> CurrentContext:
     """ADR-146: the owner's switches for this login (nothing happens when none is off)"""
     from app.core import access
+    from app.modules.privacy.service import locked_for
 
+    ctx.locked = locked_for(db, ctx.user, ctx.shop_id, request)  # ADR-147
     access.gate(ctx, request, db)
     return ctx
 

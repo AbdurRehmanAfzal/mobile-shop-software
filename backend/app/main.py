@@ -40,6 +40,7 @@ from app.modules.otp.router import router as otp_router
 from app.modules.parties.router import router as parties_router
 from app.modules.payments.router import router as payments_router
 from app.modules.plan.router import router as plan_router
+from app.modules.privacy.router import router as privacy_router
 from app.modules.public.router import router as public_router
 from app.modules.purchases.router import router as purchases_router
 from app.modules.repairs.router import router as repairs_router
@@ -224,6 +225,7 @@ def create_app() -> FastAPI:
     app.include_router(reserve_router)
     app.include_router(logins_router)
     app.include_router(staffaccess_router)
+    app.include_router(privacy_router)
     app.include_router(security_router)
     app.include_router(credentials_router)
     if settings.web_dir:
