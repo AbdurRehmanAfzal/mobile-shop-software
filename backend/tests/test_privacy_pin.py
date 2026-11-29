@@ -193,3 +193,147 @@ def test_a_link_made_while_unlocked_opens_its_page(owner, cat):
     h = _open(owner)
     opened = owner.post("/api/v1/auth/link", json={"path": path}, headers=h).json()["url"]
     assert owner.client.get(opened).status_code == 200
+
+
+# ---- phase 3: the Settings and Staff pages behind the PIN (ADR-148) ----------------------------
+
+
+def test_settings_area_locks_reading_and_changing(client, owner, cat):
+    made = owner.post(
+        "/api/v1/staff",
+        json={
+            "name": "Counter Boy",
+            "phone": "03451119902",
+            "password": "secret123",
+            "role": "salesman",
+        },
+    ).json()
+    _lock(owner, settings=True)
+    me = owner.get("/api/v1/me").json()["user"]
+    assert "manage_settings" in me["locked"] and "manage_staff" in me["locked"]
+
+    def locked(r):
+        return r.status_code == 403 and r.json()["error"]["code"] == "locked"
+
+    # the staff list, and changing a staff member (his switches, his password)
+    assert locked(owner.get("/api/v1/staff"))
+    assert locked(owner.patch(f"/api/v1/staff/{made['id']}", json={"access": {}}))
+    assert locked(
+        owner.post(
+            "/api/v1/staff",
+            json={
+                "name": "X Y",
+                "phone": "03451119903",
+                "password": "secret123",
+                "role": "salesman",
+            },
+        )
+    )
+    assert locked(owner.get("/api/v1/audit"))
+    # the counter is not the Settings page: selling, people, the dashboard go on
+    assert owner.get("/api/v1/reports/dashboard").status_code == 200
+    assert owner.get("/api/v1/parties").status_code == 200
+    # paying the software's fee is never behind the PIN
+    assert owner.get("/api/v1/fees").status_code == 200
+
+    h = _open(owner)
+    assert owner.get("/api/v1/staff", headers=h).status_code == 200
+    r = owner.patch(f"/api/v1/staff/{made['id']}", json={"name": "Counter Man"}, headers=h)
+    assert r.status_code == 200 and r.json()["name"] == "Counter Man"
+    # the protection itself cannot be switched off without the PIN, locked or not
+    assert owner.put(f"{P}/areas", json={"pin": "0000", "areas": {}}).status_code == 403
+    assert owner.get(P).json()["areas"]["settings"] is True
+
+
+# ---- phase 4: a forgotten PIN, reset through the provider (ADR-148) ----------------------------
+
+SUPER = "03009990001"
+
+
+def test_forgot_pin_through_the_provider(client, owner, cat, db, monkeypatch):
+    from tests.conftest import signup
+
+    monkeypatch.setattr("app.core.config.settings.superuser_phones", SUPER, raising=False)
+    admin = signup(client, phone=SUPER, shop_name="Provider")
+    A_ = "/api/v1/admin/pin-resets"
+
+    # nothing to reset without a PIN
+    assert owner.post(f"{P}/forgot").status_code == 422
+    _lock(owner, ledger=True)
+    old_hash = db.get(ShopPrivacy, uuid.UUID(owner.shop_id)).pin_hash
+
+    # the owner asks; asking twice is one request
+    assert owner.post(f"{P}/forgot").json() == {"reset": "pending"}
+    assert owner.post(f"{P}/forgot").json() == {"reset": "pending"}
+    assert owner.get(P).json()["reset"] == "pending"
+    # only the provider sees the requests: shop, owner, phone, time — nothing of the PIN
+    assert owner.get(A_).status_code == 403
+    rows = admin.get(A_).json()
+    assert len(rows) == 1 and rows[0]["shop_name"] == "Test Mobile" and rows[0]["phone"]
+    assert "pin" not in str(rows).lower() and old_hash not in str(rows)
+    rid = rows[0]["id"]
+
+    # no code yet
+    assert owner.post(f"{P}/reset", json={"code": "12345678", "pin": "7777"}).status_code == 422
+    # approved: a one-time code, shown once, kept as a hash
+    assert owner.post(f"{A_}/{rid}/approve").status_code == 403
+    done = admin.post(f"{A_}/{rid}/approve").json()
+    code = done["code"]
+    assert done["status"] == "approved" and len(code) == 8 and done["minutes"] == 30
+    assert admin.post(f"{A_}/{rid}/approve").status_code == 409
+    assert admin.get(A_).json() == []
+    db.expire_all()
+    from app.modules.privacy.models import PinReset
+
+    row = db.get(PinReset, uuid.UUID(rid))
+    assert row.code_hash.startswith("$2") and code not in row.code_hash
+    assert owner.get(P).json()["reset"] == "approved"
+
+    # a wrong code is refused and counted; the right one sets the new PIN at once
+    r = owner.post(f"{P}/reset", json={"code": "00000000", "pin": "7777"})
+    assert r.status_code == 403 and r.json()["error"]["code"] == "reset_code_wrong"
+    assert owner.post(f"{P}/reset", json={"code": code, "pin": "77"}).status_code == 422
+    st = owner.post(f"{P}/reset", json={"code": code, "pin": "7777"}).json()
+    assert st["has_pin"] and st["reset"] is None and st["areas"]["ledger"] is True
+    # the code works once
+    assert owner.post(f"{P}/reset", json={"code": code, "pin": "8888"}).status_code == 422
+    # the old PIN is gone, the new one opens
+    assert owner.post(f"{P}/unlock", json={"pin": "4821"}).status_code == 403
+    assert owner.post(f"{P}/unlock", json={"pin": "7777"}).status_code == 200
+
+    # who asked, who approved, the reset: in the shop's audit log, without PIN or code
+    h = _open(owner, "7777")
+    log = owner.get("/api/v1/audit?entity=privacy", headers=h).text
+    for a in ("reset_requested", "reset_approved", "reset_code_wrong", "reset_done"):
+        assert a in log, a
+    assert code not in log and "7777" not in log and "4821" not in log
+
+
+def test_reset_rejected_and_code_expiry(client, owner, cat, db, monkeypatch):
+    from app.modules.privacy.models import PinReset
+    from tests.conftest import signup
+
+    monkeypatch.setattr("app.core.config.settings.superuser_phones", SUPER, raising=False)
+    admin = signup(client, phone=SUPER, shop_name="Provider")
+    A_ = "/api/v1/admin/pin-resets"
+    _lock(owner, ledger=True)
+
+    owner.post(f"{P}/forgot")
+    rid = admin.get(A_).json()[0]["id"]
+    assert admin.post(f"{A_}/{rid}/reject").json()["code"] is None
+    assert owner.get(P).json()["reset"] == "rejected"
+    assert owner.post(f"{P}/reset", json={"code": "12345678", "pin": "7777"}).status_code == 422
+    # the PIN is as it was
+    assert owner.post(f"{P}/unlock", json={"pin": "4821"}).status_code == 200
+
+    # asked again and approved, but the code's time runs out
+    assert owner.post(f"{P}/forgot").json() == {"reset": "pending"}
+    rid = admin.get(A_).json()[0]["id"]
+    code = admin.post(f"{A_}/{rid}/approve").json()["code"]
+    db.expire_all()
+    row = db.get(PinReset, uuid.UUID(rid))
+    row.code_expires_at = service.utcnow() - dt.timedelta(seconds=1)
+    db.commit()
+    assert owner.post(f"{P}/reset", json={"code": code, "pin": "7777"}).status_code == 422
+    assert owner.get(P).json()["reset"] is None
+    assert owner.post(f"{P}/unlock", json={"pin": "4821"}).status_code == 200

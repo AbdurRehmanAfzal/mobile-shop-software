@@ -5,7 +5,7 @@
 
 import { expect, test } from '@playwright/test'
 
-test.setTimeout(240_000)
+test.setTimeout(420_000)
 
 function imei(base: string): string {
   const d = base.split('').map(Number)
@@ -14,7 +14,9 @@ function imei(base: string): string {
   return base + ((10 - (sum % 10)) % 10)
 }
 
-test('owner PIN: set, lock, masked values, unlock, lock now', async ({ page, request }) => {
+const SUPER = { phone: '03990000099', password: 'super-secret-1' } // in SUPERUSER_PHONES (backend/.env)
+
+test('owner PIN: set, lock, masked values, unlock, lock now, pages, forgot', async ({ page, request, browser }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.addInitScript(() => { if (!localStorage.getItem('locale')) localStorage.setItem('locale', 'en') })
   const ph = `039${Math.floor(10_000_000 + Math.random() * 89_999_999)}`
@@ -111,6 +113,76 @@ test('owner PIN: set, lock, masked values, unlock, lock now', async ({ page, req
   await page.reload()
   await expect(page.getByTestId('privacy-chip')).toHaveAttribute('data-state', 'locked', { timeout: 60_000 })
   await expect(page.getByTestId('home-profit-locked')).toBeVisible({ timeout: 30_000 })
+
+  // ---- phase 3 (ADR-148): the Settings and Staff pages behind the PIN ----
+  await chip.click()
+  await ask.getByTestId('privacy-pin').fill('4821')
+  await ask.getByRole('button', { name: /Unlock/ }).click()
+  await expect(chip).toHaveAttribute('data-state', 'open', { timeout: 30_000 })
+  await page.goto('/more/settings')
+  await expect(card).toBeVisible({ timeout: 30_000 })
+  await card.getByRole('switch', { name: /^Shop settings and Staff/ }).click()
+  await card.getByTestId('privacy-save-pin').fill('4821')
+  await card.getByRole('button', { name: 'Save' }).click()
+  // saving closes the unlock: the page itself is locked now, and so is Staff
+  await expect(page.getByTestId('page-locked')).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByTestId('privacy-card')).toHaveCount(0)
+  await page.goto('/more/staff')
+  await expect(page.getByTestId('page-locked')).toBeVisible({ timeout: 30_000 })
+  await page.screenshot({ path: 'test-results/privacy-page-locked.png' })
+
+  // ---- phase 4 (ADR-148): the PIN is forgotten — ask the provider ----
+  await page.getByTestId('page-locked').getByTestId('privacy-masked').click()
+  await ask.getByTestId('privacy-forgot-open').click()
+  const forgot = page.getByTestId('privacy-forgot')
+  await forgot.getByRole('button', { name: /Ask for a reset/ }).click()
+  await expect(forgot).toContainText('Your request is with the software provider', { timeout: 30_000 })
+  await page.screenshot({ path: 'test-results/privacy-forgot-pending.png' })
+
+  // the provider's control room: the request with the shop, the owner and the phone; approve gives a code once
+  await request.post('/api/v1/auth/signup', { data: { shop_name: 'OOP Admin', owner_name: 'Product Owner', phone: SUPER.phone, password: SUPER.password } })
+  const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 900 } })
+  const admin = await ctx2.newPage()
+  await admin.addInitScript(() => { if (!localStorage.getItem('locale')) localStorage.setItem('locale', 'en') })
+  await admin.goto('/login')
+  await admin.getByLabel('Mobile number').fill(SUPER.phone)
+  await admin.getByLabel('Password').fill(SUPER.password)
+  await admin.getByRole('button', { name: 'Login' }).click()
+  await expect(admin.getByPlaceholder("IMEI, phone or person's name")).toBeVisible({ timeout: 60_000 })
+  await admin.goto('/control')
+  const resets = admin.getByTestId('pin-resets')
+  await expect(resets).toBeVisible({ timeout: 60_000 })
+  const row = resets.locator('div.flex.flex-wrap', { hasText: ph })
+  await expect(row).toContainText('Pin Shop')
+  await row.getByTestId('pin-reset-approve').click()
+  const codeBox = admin.getByTestId('pin-reset-code')
+  await expect(codeBox).toBeVisible({ timeout: 30_000 })
+  const code = ((await codeBox.locator('.num').first().innerText()).match(/\d{8}/) ?? [''])[0]
+  expect(code).toHaveLength(8)
+  await admin.screenshot({ path: 'test-results/privacy-control-code.png' })
+  await expect(resets.locator('div.flex.flex-wrap', { hasText: ph })).toHaveCount(0)
+  await ctx2.close()
+
+  // the owner types the code and a new PIN; the old PIN is gone, the new one opens
+  await page.reload()
+  await page.getByTestId('page-locked').getByTestId('privacy-masked').click({ timeout: 60_000 })
+  await ask.getByTestId('privacy-forgot-open').click()
+  await forgot.getByTestId('privacy-reset-code').fill('00000000')
+  await forgot.getByTestId('privacy-reset-new').fill('7755')
+  await forgot.getByTestId('privacy-reset-again').fill('7755')
+  await forgot.getByRole('button', { name: /Set the PIN/ }).click()
+  await expect(forgot).toContainText('Wrong reset code')
+  await forgot.getByTestId('privacy-reset-code').fill(code)
+  await forgot.getByRole('button', { name: /Set the PIN/ }).click()
+  await expect(ask.getByTestId('privacy-pin')).toBeVisible({ timeout: 30_000 })
+  await ask.getByTestId('privacy-pin').fill('4821')
+  await ask.getByRole('button', { name: /Unlock/ }).click()
+  await expect(ask).toContainText('Wrong PIN')
+  await ask.getByTestId('privacy-pin').fill('7755')
+  await ask.getByRole('button', { name: /Unlock/ }).click()
+  await expect(page.getByTestId('privacy-chip')).toHaveAttribute('data-state', 'open', { timeout: 30_000 })
+  await expect(page.getByTestId('page-locked')).toHaveCount(0)
+  await page.getByTestId('privacy-chip').click() // lock again for the last check
 
   // Urdu: one language, the lock reads in Urdu
   await page.evaluate(() => localStorage.setItem('locale', 'ur'))

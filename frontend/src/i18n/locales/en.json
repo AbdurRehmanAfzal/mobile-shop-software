@@ -1587,7 +1587,13 @@
     "trade": {
       "title": "What does this shop trade?",
       "hint": "Tick what this shop buys and sells. What is not ticked is hidden in its app, with a note that it is not in its package. At least one stays ticked."
-    }
+    },
+    "pinResets": "Security PIN resets",
+    "pinResetApprove": "Approve",
+    "pinResetReject": "Reject",
+    "pinResetCode": "Call or WhatsApp the owner yourself and pass on this code. It is shown only now.",
+    "pinResetMinutes": "Works once, for {{n}} minutes.",
+    "pinResetPassed": "I have passed it on"
   },
   "field": {
     "badMobile": "Enter a 10-digit mobile number starting with 3, e.g. 300 1234567",
@@ -7065,7 +7071,8 @@
       "dealer_totals": "Dealers' balances and totals",
       "ledger": "Khata and statements",
       "reports": "Reports",
-      "export": "Download, print and share reports"
+      "export": "Download, print and share reports",
+      "settings": "Shop settings and Staff"
     },
     "areaHint": {
       "profit": "Profit on the dashboard, the profit reports and the Shop audit.",
@@ -7074,7 +7081,8 @@
       "dealer_totals": "What you owe a dealer, and a dealer's khata.",
       "ledger": "A person's khata, statements and the books.",
       "reports": "Reports and the day's figures.",
-      "export": "Report downloads and print pages. A customer's receipt still prints."
+      "export": "Report downloads and print pages. A customer's receipt still prints.",
+      "settings": "Opening and changing Shop settings and Staff. Paying the software fee is never locked."
     },
     "timeout": "Lock again after",
     "pinToSave": "Your PIN, to save these choices",
@@ -7087,10 +7095,17 @@
     "enterPinHint": "Type the security PIN to see what is locked.",
     "pin": "PIN",
     "open": "Unlock",
-    "forgot": "Forgot the PIN? Call the software provider.",
+    "forgot": "Forgot the PIN?",
     "locked": "Locked",
     "lockNow": "Lock now",
     "show": "Show (asks for the PIN)",
-    "lockedNote": "Locked. Type the security PIN to see this."
+    "lockedNote": "Locked. Type the security PIN to see this.",
+    "pageLocked": "This page is locked",
+    "resetHint": "Ask the software provider to reset the PIN. They will call you to check it is you, then give you a code.",
+    "resetAsk": "Ask for a reset",
+    "resetPending": "Your request is with the software provider. They will call you and give you a code.",
+    "resetRejected": "The request was not approved. Call the software provider, then ask again.",
+    "resetApproved": "Type the code the provider gave you, and a new PIN.",
+    "resetCode": "Reset code"
   }
 }

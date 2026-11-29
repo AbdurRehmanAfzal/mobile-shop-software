@@ -9,6 +9,7 @@ import { BiAlert, BiButton, BiInput, BiLabel, BiSegmented, useLang } from '@/com
 import Help from '@/components/Help'
 import { PhoneInput, isMobileOk } from '@/components/FieldInputs'
 import { BtnText, Empty, ErrorText, Loading, PageHeader, SearchBox, Sheet, fmtDate } from '@/components/ui'
+import PinResets from './PinResets'
 import { useAuth, type MeOut } from '@/lib/auth'
 import { api, get } from '@/lib/api'
 import { fileObjectUrl } from '@/lib/files'
@@ -327,6 +328,8 @@ export default function AdminPage() {
           </div>
         </section>
       ) : null}
+      {/* owner 2026-11-27 (ADR-148): shops that forgot their security PIN */}
+      <PinResets on={isSuper} />
       {reqs?.length ? (
         <section className="flex flex-col gap-2">
           <span className="flex items-center gap-1"><BiLabel text="admin.pwRequests" size="md" bold /><Help term="admin.pwRequests" size="sm" /></span>

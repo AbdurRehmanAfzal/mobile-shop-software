@@ -109,6 +109,7 @@ Owner / product decision-maker: **Abdur Rehman Afzal**.
 
 ## Privacy & security: the owner's security PIN (owner 2026-11-27, ADR-147)
 - Read ADR-147 before touching `backend/app/modules/privacy`, `CurrentContext.locked`, `lib/privacy.ts`, `PrivacyLock.tsx` or `PrivacyCard.tsx`.
+- Settings and Forgot PIN (ADR-148): the `settings` area (Settings + Staff) is the only one that locks changes too (`WRITE_LOCKED`); paying the fee and the plan are never behind the PIN (`ALWAYS_OPEN`); a forgotten PIN goes owner → `pin_resets` → the provider approves in the control room (`PinResets.tsx`) → a one-time code kept only as a hash → the owner sets a new PIN — the provider never sees or sets a PIN, and no external service is needed; the unlocked permission list lives in `usePrivacy.openCaps`, never in the stored login.
 - Rules: an area is a set of capabilities (`privacy.service.AREAS`) — the lock takes them away from an owner's GET and the ADR-146 rules do the hiding, never a second check; a shop without a PIN and an area runs as before; writes are never locked; the PIN exists only as its bcrypt hash and is never logged or returned; the unlock token stays in the app's memory (never `localStorage`) and nothing loaded while unlocked is kept on the phone; a place hidden by the lock asks with `useLocked` and shows `Masked`, a place hidden by a staff switch is just absent.
 
 ## Report pages: one look, the reader's choices, whole rows (shopkeepers 2026-11-26, ADR-144)

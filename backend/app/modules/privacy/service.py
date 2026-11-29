@@ -10,10 +10,12 @@ second set of rules: an area is a set of capabilities.
 """
 
 import datetime as dt
+import secrets
 import uuid
 
 import jwt
 from fastapi import Request
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -23,7 +25,7 @@ from app.core.ratelimit import TooManyAttempts
 from app.core.security import create_unlock_token, hash_pin, verify_password
 from app.db.base import utcnow
 from app.modules.audit.service import record_audit
-from app.modules.privacy.models import ShopPrivacy
+from app.modules.privacy.models import PinReset, ShopPrivacy
 
 # an area the owner can lock → the capabilities it takes away while locked
 AREAS: dict[str, frozenset[Cap]] = {
@@ -34,7 +36,15 @@ AREAS: dict[str, frozenset[Cap]] = {
     "ledger": frozenset({Cap.VIEW_LEDGER}),
     "reports": frozenset({Cap.REPORTS_ALL, Cap.REPORTS_OWN}),
     "export": frozenset({Cap.EXPORT}),
+    # ADR-148: the Settings and Staff pages — the one area whose changes are locked too, or a
+    # person at the open login could switch the protection (or his own staff switches) off
+    "settings": frozenset({Cap.MANAGE_SETTINGS, Cap.MANAGE_STAFF}),
 }
+# the areas that also lock writing, not only reading
+WRITE_LOCKED = ("settings",)
+# never behind the PIN: paying the software's fee and the plan (an expired shop must be able to pay)
+ALWAYS_OPEN = ("/api/v1/fees", "/api/v1/plan", "/api/v1/privacy")
+RESET_MINUTES = 30
 TIMEOUTS = (1, 2, 5, 10, 15, 30)
 MAX_FAILS = 5
 WAIT_MINUTES = 5
@@ -81,7 +91,10 @@ def _unlocked(row: ShopPrivacy, user_id: uuid.UUID, request: Request | None) -> 
 
 def locked_for(db: Session, user, shop_id: uuid.UUID, request: Request | None) -> frozenset[Cap]:
     """the capabilities this request must do without (see the module's text)"""
-    if Role(user.role) != Role.OWNER or (request is not None and request.method != "GET"):
+    if Role(user.role) != Role.OWNER:
+        return NONE
+    reading = request is None or request.method == "GET"
+    if request is not None and request.url.path.startswith(ALWAYS_OPEN):
         return NONE
     row = db.get(ShopPrivacy, shop_id)
     on = _on(row)
@@ -89,7 +102,8 @@ def locked_for(db: Session, user, shop_id: uuid.UUID, request: Request | None) -
         return NONE
     out: set[Cap] = set()
     for k in on:
-        out |= AREAS[k]
+        if reading or k in WRITE_LOCKED:
+            out |= AREAS[k]
     return frozenset(out)
 
 
@@ -119,6 +133,7 @@ def state(db: Session, ctx, request: Request) -> dict:
         "locked": bool(on) and until is None,
         "unlocked_until": until if on else None,
         "wait_seconds": max(0, left),
+        "reset": _reset_status(db, ctx.shop_id),
     }
 
 
@@ -241,3 +256,145 @@ def unlock(db: Session, ctx, pin: str) -> dict:
     db.commit()
     token, until = create_unlock_token(ctx.id, ctx.shop_id, row.pin_version, row.timeout_min)
     return {"token": token, "unlocked_until": until, "timeout_min": row.timeout_min}
+
+
+# ---- a forgotten PIN (ADR-148): the owner asks, the provider answers, a one-time code -----------
+
+
+def _latest_reset(db: Session, shop_id: uuid.UUID) -> PinReset | None:
+    return db.scalars(
+        select(PinReset)
+        .where(PinReset.shop_id == shop_id)
+        .order_by(PinReset.requested_at.desc())
+        .limit(1)
+    ).first()
+
+
+def _reset_status(db: Session, shop_id: uuid.UUID) -> str | None:
+    """pending | approved (a code is waiting to be typed) | rejected | None"""
+    r = _latest_reset(db, shop_id)
+    if r is None or r.status == "used":
+        return None
+    if r.status == "approved" and (_aware(r.code_expires_at) or utcnow()) <= utcnow():
+        return None  # the code's time is over: ask again
+    return r.status
+
+
+def forgot(db: Session, ctx) -> dict:
+    """the owner cannot remember the PIN: a request for the provider. One open request per shop."""
+    _owner(ctx)
+    row = db.get(ShopPrivacy, ctx.shop_id)
+    if row is None or not row.pin_hash:
+        raise ValidationFailed(code="pin_needed", message_en="No security PIN is set.")
+    if _reset_status(db, ctx.shop_id) not in ("pending", "approved"):
+        db.add(PinReset(shop_id=ctx.shop_id, user_id=ctx.id, status="pending"))
+        _audit(db, ctx, "reset_requested")
+        db.commit()
+    return {"reset": _reset_status(db, ctx.shop_id)}
+
+
+def reset_requests(db: Session, open_only: bool = True) -> list[dict]:
+    """for the provider: who is asking — never anything about the PIN itself"""
+    from app.modules.auth.models import Shop, User
+
+    stmt = select(PinReset).order_by(PinReset.requested_at.desc()).limit(200)
+    if open_only:
+        stmt = stmt.where(PinReset.status == "pending")
+    out = []
+    for r in db.scalars(stmt).all():
+        shop, user = db.get(Shop, r.shop_id), db.get(User, r.user_id)
+        out.append(
+            {
+                "id": r.id,
+                "shop_id": r.shop_id,
+                "shop_name": shop.name if shop else "",
+                "name": user.name if user else "",
+                "phone": user.phone if user else "",
+                "status": r.status,
+                "requested_at": _aware(r.requested_at),
+                "decided_at": _aware(r.decided_at),
+            }
+        )
+    return out
+
+
+def decide_reset(db: Session, admin, reset_id: uuid.UUID, approve: bool) -> dict:
+    """the provider's answer, after checking outside the app who is asking. Approving makes the
+    one-time code: shown to the provider once, kept only as a hash, good for RESET_MINUTES."""
+    from app.core.errors import Conflict, NotFound
+
+    r = db.get(PinReset, reset_id)
+    if r is None:
+        raise NotFound()
+    if r.status != "pending":
+        raise Conflict(
+            code="reset_answered",
+            message_en="This request has already been answered.",
+            message_ur="اس درخواست کا جواب پہلے ہی دیا جا چکا ہے۔",
+        )
+    code = None
+    r.decided_at, r.decided_by = utcnow(), admin.id
+    if approve:
+        code = f"{secrets.randbelow(10**8):08d}"
+        r.status, r.code_hash = "approved", hash_pin(code)
+        r.code_expires_at = utcnow() + dt.timedelta(minutes=RESET_MINUTES)
+    else:
+        r.status = "rejected"
+    record_audit(
+        db,
+        shop_id=r.shop_id,
+        user_id=admin.id,
+        entity="privacy",
+        entity_id=r.id,
+        action="reset_approved" if approve else "reset_rejected",
+    )
+    db.commit()
+    return {
+        "id": r.id,
+        "status": r.status,
+        "code": code,
+        "minutes": RESET_MINUTES if code else None,
+    }
+
+
+def reset_pin(db: Session, ctx, code: str, pin: str) -> None:
+    """the owner types the provider's code and a new PIN at once. The code works one time; wrong
+    codes are counted like wrong PINs. What the PIN locks stays as it was."""
+    _owner(ctx)
+    row = db.get(ShopPrivacy, ctx.shop_id)
+    r = _latest_reset(db, ctx.shop_id)
+    now = utcnow()
+    if (
+        row is None
+        or r is None
+        or r.status != "approved"
+        or (_aware(r.code_expires_at) or now) <= now
+    ):
+        raise ValidationFailed(
+            code="reset_not_ready",
+            message_en="There is no reset code to use. Ask for a reset again.",
+            message_ur="استعمال کے لیے کوئی ری سیٹ کوڈ نہیں۔ دوبارہ درخواست کریں۔",
+        )
+    wait = _aware(row.locked_until)
+    if wait and wait > now:
+        raise TooManyAttempts()
+    if not verify_password(code, r.code_hash):
+        row.fails = (row.fails or 0) + 1
+        closed = row.fails >= MAX_FAILS
+        if closed:
+            row.fails, row.locked_until = 0, now + dt.timedelta(minutes=WAIT_MINUTES)
+        _audit(db, ctx, "reset_code_wrong", closed=closed)
+        db.commit()
+        if closed:
+            raise TooManyAttempts()
+        raise Forbidden(
+            code="reset_code_wrong",
+            message_en="Wrong reset code.",
+            message_ur="ری سیٹ کوڈ غلط ہے۔",
+        )
+    row.pin_hash = hash_pin(pin)
+    row.pin_version = (row.pin_version or 0) + 1
+    row.fails, row.locked_until = 0, None
+    r.status, r.used_at, r.code_hash = "used", now, None
+    _audit(db, ctx, "reset_done")
+    db.commit()

@@ -1587,7 +1587,13 @@
     "trade": {
       "title": "Yeh dukaan kya bechti hai?",
       "hint": "Jo yeh dukaan khareedti aur bechti hai us par tick lagayein. Jis par tick nahi woh us ki app mein chhup jata hai, sath likha aata hai ke package mein shamil nahi. Kam az kam ek tick rehta hai."
-    }
+    },
+    "pinResets": "Security PIN reset",
+    "pinResetApprove": "Manzoor",
+    "pinResetReject": "Na-manzoor",
+    "pinResetCode": "Maalik ko khud phone ya WhatsApp kar ke yeh code batayen. Yeh sirf abhi dikhaya ja raha hai.",
+    "pinResetMinutes": "Ek baar, {{n}} minute tak kaam karta hai.",
+    "pinResetPassed": "Main ne bata diya"
   },
   "field": {
     "badMobile": "3 se shuru hone wala 10 hindson ka mobile number likhein, maslan 300 1234567",
@@ -7065,7 +7071,8 @@
       "dealer_totals": "Dealers ka baqaya aur kul raqam",
       "ledger": "Khata aur statement",
       "reports": "Reports",
-      "export": "Report download, print aur share"
+      "export": "Report download, print aur share",
+      "settings": "Shop settings aur Staff"
     },
     "areaHint": {
       "profit": "Dashboard ka munafa, munafe ki reports aur Shop audit.",
@@ -7074,7 +7081,8 @@
       "dealer_totals": "Dealer ko kitna dena hai, aur dealer ka khata.",
       "ledger": "Kisi ka khata, statement aur khate ki kitabein.",
       "reports": "Reports aur din ke figures.",
-      "export": "Report ke download aur print. Gahak ki raseed phir bhi print hoti hai."
+      "export": "Report ke download aur print. Gahak ki raseed phir bhi print hoti hai.",
+      "settings": "Shop settings aur Staff kholna aur badalna. Software ki fees dena kabhi band nahi hota."
     },
     "timeout": "Kitni dair baad dobara band ho",
     "pinToSave": "Yeh save karne ke liye apna PIN",
@@ -7087,10 +7095,17 @@
     "enterPinHint": "Jo band hai use dekhne ke liye security PIN likhein.",
     "pin": "PIN",
     "open": "Kholein",
-    "forgot": "PIN bhool gaye? Software provider ko phone karein.",
+    "forgot": "PIN bhool gaye?",
     "locked": "Band",
     "lockNow": "Abhi band karein",
     "show": "Dikhayen (PIN poochega)",
-    "lockedNote": "Yeh band hai. Dekhne ke liye security PIN likhein."
+    "lockedNote": "Yeh band hai. Dekhne ke liye security PIN likhein.",
+    "pageLocked": "Yeh page band hai",
+    "resetHint": "Software provider se PIN reset karne ko kahein. Woh phone kar ke tasdeeq karenge ke yeh aap hi hain, phir ek code denge.",
+    "resetAsk": "Reset ki request bhejein",
+    "resetPending": "Aap ki request software provider ke paas hai. Woh phone kar ke aap ko code denge.",
+    "resetRejected": "Request manzoor nahi hui. Software provider ko phone karein, phir dobara request bhejein.",
+    "resetApproved": "Provider ka diya hua code aur naya PIN likhein.",
+    "resetCode": "Reset code"
   }
 }

@@ -434,8 +434,8 @@ Plan, research, assumptions `docs/34-REPAIR-LABS-PLAN.md`, ADR-044.
 |---|---|---|
 | Phase 1: the owner's switches for one staff member (cost, profit, earlier bills, dealers' balances, khata, reports, download / share), enforced on the server in one gate | ✅ | `core/permissions.py` `caps_of`, `core/access.py`, `users.access`; `tests/test_user_access.py` |
 | Phase 2: owner PIN, unlock token, attempts stored in the DB, area toggles (profit, cost, earlier bills, dealers, khata, reports, downloads), masked values with the eye | ✅ | ADR-147; `modules/privacy`, `shop_privacy`, `PrivacyLock.tsx`, `PrivacyCard.tsx`; `tests/test_privacy_pin.py`, `e2e/privacy-pin.spec.ts` |
-| Phase 3: the Settings page behind the PIN (Ledger / Reports / downloads came with phase 2) | ⏳ | |
-| Phase 4: Forgot PIN through the provider (`/control`), audit trail | ⏳ | |
+| Phase 3: the Settings and Staff pages behind the PIN, changes included (Ledger / Reports / downloads came with phase 2) | ✅ | ADR-148; area `settings`, `PinGate` |
+| Phase 4: Forgot PIN through the provider (`/control`): request, approve / reject, one-time code, audit trail | ✅ | ADR-148; `pin_resets`, `PinResets.tsx` |
 
 ## Owner side (open)
 Server env variables, server commands, manual testing and decisions: `docs/29-OWNER-PENDING.md` — none done yet (2026-11-01).
