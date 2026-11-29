@@ -4,6 +4,7 @@
  *  backdated entry, a payment deleted with a reason, the promised date changed, Urdu. Every figure is
  *  the server's (`/parties/{id}/khata`). */
 
+import { copyFileSync, mkdirSync, readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 
 test.setTimeout(240_000)
@@ -149,6 +150,14 @@ test('person page: the full khata of a dealer', async ({ page, request }) => {
   await page.getByTestId('pkh-rep-sec-models').uncheck()
   await expect(page.getByTestId('pkh-rep-frame')).toBeVisible()
   await page.screenshot({ path: 'test-results/party-khata-report.png' })
+  // shopkeepers 2026-11-29: the PDF button gives a real PDF of the statement shown (it used to save the
+  // print page under a .pdf name: "Failed to load PDF document")
+  const [pdf] = await Promise.all([page.waitForEvent('download', { timeout: 120_000 }), page.getByTestId('pkh-rep-pdf').click()])
+  expect(pdf.suggestedFilename()).toMatch(/\.pdf$/)
+  const bytes = readFileSync(await pdf.path())
+  expect(bytes.subarray(0, 5).toString()).toBe('%PDF-')
+  mkdirSync('test-results', { recursive: true })
+  copyFileSync(await pdf.path(), 'test-results/party-khata.pdf')
   await page.getByTestId('pkh-rep-close').click()
 
   // a sold-to customer's page shows the phone sold to them

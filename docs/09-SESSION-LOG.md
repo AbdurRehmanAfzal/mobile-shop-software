@@ -2623,3 +2623,19 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 **Next**: the owner's review of phase 1, then phase 2 (owner PIN: `shop_privacy` table, `POST /privacy/unlock`, the unlock token in memory, DB-stored attempts, masked values with the eye button).
 
 **Open questions**: none blocking. For phase 2 the lock applies to owner logins only (brief); say if managers' logins should lock too.
+
+## 2026-11-29 — A person's khata statement: the PDF button gave a file no reader opens
+
+**Before it**: #166 (ADR-146, staff switches) merged by the owner.
+
+**Reported (a shopkeeper, live)**: on a person's page → the full ledger → PDF: "Error. Failed to load PDF document."
+
+**Cause**: the button saved the server's print page (HTML, `exports/parties/{id}/statement?format=pdf`) under a `.pdf` name. Every other report makes its PDF on the device (`lib/share.printPagePdf`); this one button did not.
+
+**Done** (branch `develop`): the button makes a real PDF of the statement shown in the sheet — the same dates and sections (`PartyKhataFull.tsx`, `printPagePdf` + `saveFile`). No server change.
+
+**Verified**: Playwright `party-khata-full` passes with a new check (the download is named `.pdf` and starts with `%PDF-`); the PDF's page was looked at (header, period, the chosen sections); tsc.
+
+**Next**: the owner's review of privacy phase 1, then phase 2.
+
+**Open questions**: the sheet's own print page (`/parties/{id}/khata-report`) is not on the list of downloads the "Download, print and share" switch refuses (ADR-146) — a login with that switch off can still print the statement from this sheet. Add it in phase 3, or now?
