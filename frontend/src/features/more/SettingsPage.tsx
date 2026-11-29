@@ -15,10 +15,11 @@ import PriceCodeCard, { type PriceCode } from './PriceCodeCard'
 import PrintersCard from './PrintersCard'
 import FbrCard from './FbrCard'
 import PrivacyCard from './PrivacyCard'
+import BillDesignCard from './BillDesignCard'
 import BusinessProfileCards from './BusinessProfile'
 import { useAuth } from '@/lib/auth'
 
-interface ShopFull {
+interface ShopFull { print_prefs?: Record<string, unknown> | null;
   id: string
   name: string
   name_ur: string | null
@@ -176,6 +177,8 @@ export default function SettingsPage() {
 
       {/* docs/30: logo, business, owner, tax registration, currency, printed bill */}
       <BusinessProfileCards Card={Card} Toggle={Toggle} />
+      {/* shopkeepers 2026-11-29 (ADR-150): the look of the sale bill, per paper */}
+      <BillDesignCard Card={Card} current={data?.print_prefs ?? null} />
       {/* docs/36 §4: FBR Digital Invoicing */}
       {/* owner 2026-11-27 (ADR-147): the security PIN and what it locks */}
       <PrivacyCard Card={Card} Toggle={Toggle} />

@@ -7006,5 +7006,12 @@
       "body": "Ek baar kholne par kitni dair khula rahe. Masroof counter par kam waqt zyada mehfooz hai; desk par reports dekhte waqt zyada waqt behtar hai.",
       "example": "5 minute: PIN likhne ke paanch minute baad sab kuch dobara band."
     }
+  },
+  "bdesign": {
+    "card": {
+      "title": "Bill ka design",
+      "body": "Aap ka sale bill kaisa dikhe. A4 page ke liye ek aur 80 mm parchi ke liye ek design chunein; is ke baad har bill jo aap chhapein ya bhejein isi mein hoga, aur aap kabhi bhi wapas badal sakte hain. \"Classic\" wohi bill hai jo hamesha tha. Sirf shakal badalti hai: cheezein, IMEI, kul raqam, tax, aap ki sharait aur QR har design mein ek jaise hain. \"Dekhein\" aap ka apna aakhri bill us design mein dikhata hai. Hawalgi ki sheet par check ki khali list chhapti hai jis par aap qalam se nishan lagate hain. English + Urdu wale design ek hi bill par dono zabanein chhapte hain.",
+      "example": "A4 ke liye \"Navy corporate\" aur parchi ke liye \"Barcode ke saath\" chunein: agli sale ke A4 bill par gehri patti hogi aur parchi par bill number barcode mein."
+    }
   }
 }

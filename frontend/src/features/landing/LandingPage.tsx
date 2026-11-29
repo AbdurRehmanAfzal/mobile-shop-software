@@ -30,6 +30,8 @@ const OPTIONAL_SHOT: Record<string, string> = { accessories: 'items', repairs: '
 const OPTIONAL: Record<string, LucideIcon> = { accessories: Headphones, repairs: Wrench, expenses: Wallet, held_sales: PauseCircle, tax: Receipt, exchange: ArrowLeftRight, reports: BarChart3, exports: Download, notifications: BellRing, loans: RotateCcw, installments: HandCoins, attendance: CalendarCheck, ai: Bot }
 /** what came in the last round (owner 2026-10-31): shown first, with its own screenshots */
 const NEW: { key: string; Icon: LucideIcon; shot?: string }[] = [
+  // shopkeepers 2026-11-29 (ADR-150): the sale bill in several designs
+  { key: 'billdesigns', Icon: FileText },
   // owner 2026-11-21: the built-in accessories list and variants, the short purchase, every kind of
   // stock in sight, the shop's own price code, printers and their guide, the FBR guide, packages by line
   { key: 'acclist', Icon: Boxes, shot: 'items' }, { key: 'variants', Icon: Palette }, { key: 'easybuy', Icon: PackagePlus, shot: 'purchases' },

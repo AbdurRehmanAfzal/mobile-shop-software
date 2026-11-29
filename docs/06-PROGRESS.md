@@ -438,6 +438,12 @@ Plan, research, assumptions `docs/34-REPAIR-LABS-PLAN.md`, ADR-044.
 | Phase 4: Forgot PIN through the provider (`/control`): request, approve / reject, one-time code, audit trail | ✅ | ADR-148; `pin_resets`, `PinResets.tsx` |
 | Managers' logins under the PIN too — a switch, off by default | ✅ | ADR-149 |
 
+## Phase 24 — Bill designs (shopkeepers 2026-11-29, ADR-150)
+| Item | Status | Notes |
+|---|---|---|
+| The sale bill in six A4 designs and six 80 mm designs, chosen in Settings with a preview | ✅ | `sales/designs.py`, `BillDesignCard.tsx`; `tests/test_bill_designs.py`, `e2e/bill-designs.spec.ts` |
+| The mock-up's five barcode sticker designs | ⏳ | not started; waits for the owner |
+
 ## Owner side (open)
 Server env variables, server commands, manual testing and decisions: `docs/29-OWNER-PENDING.md` — none done yet (2026-11-01).
 

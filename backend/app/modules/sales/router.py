@@ -114,8 +114,10 @@ def receipt(
     db: DB,
     format: str = Query(default="thermal", pattern="^(thermal|a4)$"),
     lang: str | None = Query(default=None, pattern="^(en|ur)$"),
+    # ADR-150: a look to preview; without it the bill prints in the design the shop chose
+    design: str | None = Query(default=None, pattern="^[a-z0-9]{1,20}$"),
 ):
-    return service.receipt_html(db, ctx.shop_id, invoice_id, format, lang)
+    return service.receipt_html(db, ctx.shop_id, invoice_id, format, lang, design)
 
 
 class SaleReplaceIn(SaleCreate):

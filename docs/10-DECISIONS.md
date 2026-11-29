@@ -362,6 +362,20 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-150 · 2026-11-29 · Accepted · The sale bill in several designs
+
+- **Context:** shopkeepers asked for a choice of invoice designs. The owner sent a mock-up ("15-design print & barcode studio": five A4 invoices, five 80 mm receipts, five barcode stickers) and asked for it to be built. The mock-up is not committed (it carries a shop's name and people).
+- **Decision:**
+  - **A design is only a look.** `sales.service.receipt_html` still works out everything a bill says — lines, tax by rate, an exchange's trade-in, installments, change, the FBR number, the bill's QR — and hands those pieces to `sales/designs.py`, which lays them out. No figure is computed twice and no design has its own totals; the rows under the items are the classic bill's own rows.
+  - **"Classic" is the bill as it always was** and stays the default for every shop; its output is unchanged (the old receipt tests pass untouched, and `?design=classic` equals no parameter byte for byte).
+  - **Six looks per paper**, chosen apart: A4 — classic, navy, minimal, tax (commercial), bilingual, inspection (hand-over sheet); 80 mm — classic, sharp, barcode, compact, bilingual, warranty (QR and shop's copy). Stored in `shops.print_prefs` as `design_a4` / `design_80` (no migration); `?design=` on the receipt route previews one. A save of the print ticks from a screen that does not know the designs keeps them (`profile.keep_designs`).
+  - **Nothing is printed that the bill does not know.** The mock-up's made-up parts are not built: its QR was a pattern, not a QR (ours is `barcodes.codes.svg`, as are the bars of the barcode slip); its "FBR POS integrated", FBR reference, HS code column and "sales tax paid at import" lines are left out — the FBR block prints only for a bill that has an FBR number (ADR-050), tax numbers only from the shop's profile; its "14 / 14 PASS" inspection is an empty list of checks to tick by hand, because the software records no such check.
+  - **80 mm designs are all black** (ADR-135): they end their style with `THERMAL_INK`, so the mock-up's inverted black strips became boxes and rules.
+  - **Two languages on one bill** (the two "English + Urdu" designs) is an exception to the one-language rule, by the owner's own request for this feature: labels read "Total / کل رقم", both shop names and both sets of terms print. Every other design follows the shop's language as before.
+  - **App:** Settings → "Bill design" (`BillDesignCard.tsx`): the designs per paper, "See" shows the server's own page of the shop's last bill in that design, a tap chooses. Nothing else in the app changed — every print and share of a sale bill asks the same address and gets the chosen look.
+- **Not done:** the five barcode sticker designs of the mock-up (stickers stay the ADR-024 / ADR-106 page; say if they are wanted next). Other documents — payment receipt, repair slip, purchase, return, a phone's printed details — keep their look. A shop with no sale yet sees no preview. The designs were looked at as pictures on screen (one phone on the bill, English, and the two-language A4); they were not printed on paper, and long bills (many lines, tax by rate, an exchange, installments) were not looked at in each design, though they use the same rows.
+- **Consequences:** `tests/test_bill_designs.py` (13 tests), `e2e/bill-designs.spec.ts` (a picture of every design in `test-results/bill-*.png`, none wider than its paper).
+
 ## ADR-149 · 2026-11-29 · Accepted · The security PIN can lock managers' logins too
 
 - **Context:** the PIN (ADR-147) locked the owner's login only. The owner asked for the manager's login to be locked as well: a manager's login left open shows cost, profit, the khata and reports just like the owner's.

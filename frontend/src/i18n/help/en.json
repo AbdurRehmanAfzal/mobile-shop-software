@@ -7006,5 +7006,12 @@
       "body": "How long one unlock lasts. A shorter time is safer at a busy counter; a longer one suits working on reports at the desk.",
       "example": "5 min: five minutes after you type the PIN everything locks again."
     }
+  },
+  "bdesign": {
+    "card": {
+      "title": "Bill design",
+      "body": "How your sale bill looks. Choose one design for the A4 page and one for the 80 mm slip; every bill you print or share after that uses it, and you can change back any time. \"Classic\" is the bill as it always was. Only the look changes: the items, IMEI, totals, tax, your terms and the QR are the same in every design. \"See\" shows your own last bill in that design. The hand-over sheet prints an empty list of checks for you to tick with a pen. The English + Urdu designs print both languages on one bill.",
+      "example": "Choose \"Navy corporate\" for A4 and \"With barcodes\" for the slip: the next sale's A4 bill has the dark band, and its slip has the bill number as a barcode."
+    }
   }
 }

@@ -2681,3 +2681,17 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 **Next**: the owner's next request.
 
 **Open questions**: should the switch be on by default? Send the reset code by WhatsApp instead of by hand?
+
+## 2026-11-29 — The sale bill in several designs (ADR-150)
+
+**Before it**: #170 (ADR-149, managers under the PIN) open; the owner has not said it is merged.
+
+**Asked (owner)**: shopkeepers want several invoice designs; a mock-up file with 15 designs (5 A4, 5 thermal, 5 stickers) to build.
+
+**Done** (branch `develop`): `sales/designs.py` (5 A4 + 5 80 mm designs beside the classic bill), `profile.header_parts / footer_parts / DESIGNS / keep_designs`, `?design=` on the receipt route, `print_prefs.design_a4 / design_80`; app: `BillDesignCard.tsx` in Settings with the preview; landing page entry, `index.html` feature list, `llms.txt`.
+
+**Verified**: see the session's last message.
+
+**Next**: the owner's review; the sticker designs if wanted.
+
+**Open questions**: build the five sticker designs too? Should any other document (payment receipt, repair slip) get designs?
