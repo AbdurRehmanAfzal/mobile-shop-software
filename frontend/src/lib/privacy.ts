@@ -9,6 +9,10 @@ interface PrivacyState {
   token: string | null
   /** when the unlock ends (ms) */
   until: number
+  /** what the login may do while this unlock is held (the server's list). Kept here, in memory,
+   *  and never in the stored login — a reload must come back locked. */
+  openCaps: string[] | null
+  setOpenCaps: (caps: string[] | null) => void
   /** the PIN box is asked for (a tap on a masked value, a lock chip, or a refused request) */
   ask: boolean
   setAsk: (v: boolean) => void
@@ -22,6 +26,8 @@ export const usePrivacy = create<PrivacyState>()((set, get) => ({
   token: null,
   until: 0,
   ask: false,
+  openCaps: null,
+  setOpenCaps: (openCaps) => set({ openCaps }),
   setAsk: (ask) => set({ ask }),
   open: (token, untilIso) => {
     const until = new Date(untilIso).getTime()
@@ -31,7 +37,7 @@ export const usePrivacy = create<PrivacyState>()((set, get) => ({
   },
   close: () => {
     clearTimeout(timer)
-    if (get().token) set({ token: null, until: 0 })
+    if (get().token || get().openCaps) set({ token: null, until: 0, openCaps: null })
   },
 }))
 

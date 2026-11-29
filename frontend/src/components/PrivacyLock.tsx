@@ -6,16 +6,17 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { Eye, Lock, LockOpen } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
 import { BiButton, BiInput, BiLabel, useLang } from './Bilingual'
 import Help from './Help'
 import { ErrorText, Sheet } from './ui'
-import { post } from '@/lib/api'
-import { useAuth } from '@/lib/auth'
+import { api, post } from '@/lib/api'
+import { useAuth, useLocked, type Cap } from '@/lib/auth'
 import { refreshMe } from '@/lib/me'
 import { usePrivacy } from '@/lib/privacy'
 import { useGet } from '@/lib/queries'
 
-export interface PrivacyState { applies: boolean; has_pin?: boolean; areas?: Record<string, boolean>; timeout_min?: number; timeouts?: number[]; locked?: boolean; unlocked_until?: string | null; wait_seconds?: number }
+export interface PrivacyState { applies: boolean; reset?: 'pending' | 'approved' | 'rejected' | null; has_pin?: boolean; areas?: Record<string, boolean>; timeout_min?: number; timeouts?: number[]; locked?: boolean; unlocked_until?: string | null; wait_seconds?: number }
 
 /** the shop's lock as the server sees it; asked only for an owner's login */
 export function usePrivacyState() {
@@ -36,10 +37,16 @@ export default function PrivacyLock() {
   const open = usePrivacy((s) => s.open)
   const close = usePrivacy((s) => s.close)
   const logged = useAuth((s) => !!s.accessToken)
+  const shopKey = useAuth((s) => s.activeShopId)
   const [pin, setPin] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<unknown>(null)
   const [, tick] = useState(0)
+  // ADR-148: a forgotten PIN — ask the provider, then type the code and a new PIN
+  const [forgot, setForgot] = useState(false)
+  const [code, setCode] = useState('')
+  const [next, setNext] = useState('')
+  const [again, setAgain] = useState('')
 
   // the lock opened or closed: the login's list and what the screens show follow it. What was
   // loaded while it was open is dropped when it closes, also from the phone's kept copy.
@@ -62,7 +69,7 @@ export default function PrivacyLock() {
     const t = setInterval(() => tick((x) => x + 1), 1000)
     return () => clearInterval(t)
   }, [token])
-  useEffect(() => { if (ask) { setPin(''); setError(null) } }, [ask])
+  useEffect(() => { if (ask) { setPin(''); setError(null); setForgot(false); setCode(''); setNext(''); setAgain(''); void qc.invalidateQueries({ queryKey: [shopKey, 'privacy'] }) } }, [ask]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const on = !!data?.applies && !!data.has_pin && Object.values(data.areas ?? {}).some(Boolean)
   const submit = async () => {
@@ -79,6 +86,20 @@ export default function PrivacyLock() {
       setBusy(false)
     }
   }
+  const act = async (fn: () => Promise<unknown>) => {
+    setBusy(true)
+    setError(null)
+    try { await fn() } catch (e) { setError(e) } finally { setBusy(false) }
+  }
+  const askReset = () => act(async () => {
+    const r = await post<{ reset: PrivacyState['reset'] }>('/api/v1/privacy/forgot')
+    qc.setQueryData([shopKey, 'privacy'], (old: PrivacyState | undefined) => (old ? { ...old, reset: r.reset } : old))
+  })
+  const doReset = () => act(async () => {
+    const st = await api<PrivacyState>('POST', '/api/v1/privacy/reset', { code, pin: next })
+    qc.setQueryData([shopKey, 'privacy'], st)
+    setForgot(false); setCode(''); setNext(''); setAgain('')
+  })
   const small = ur ? cls('sm') : 'text-[11px] font-bold lg:text-xs'
   return (
     <>
@@ -94,13 +115,36 @@ export default function PrivacyLock() {
         )
       ) : null}
       <Sheet open={ask} onClose={() => setAsk(false)} title="privacy.enterPin">
+        {forgot ? (
+          <div className="flex flex-col gap-3" data-testid="privacy-forgot">
+            {data?.reset === 'approved' ? (
+              <>
+                <BiLabel text="privacy.resetApproved" size="sm" tone="text-muted" />
+                <BiInput label="privacy.resetCode" inputMode="numeric" autoComplete="off" maxLength={12} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} dir="ltr" data-testid="privacy-reset-code" />
+                <BiInput label="privacy.newPin" type="password" inputMode="numeric" autoComplete="off" maxLength={8} value={next} onChange={(e) => setNext(e.target.value.replace(/\D/g, ''))} dir="ltr" data-testid="privacy-reset-new" />
+                <BiInput label="privacy.newPinAgain" type="password" inputMode="numeric" autoComplete="off" maxLength={8} value={again} onChange={(e) => setAgain(e.target.value.replace(/\D/g, ''))} dir="ltr" data-testid="privacy-reset-again" />
+                {next && again && next !== again ? <BiLabel text="privacy.noMatch" size="sm" tone="text-payable" /> : null}
+                <ErrorText error={error} />
+                <BiButton text="privacy.setPin" full loading={busy} disabled={code.length < 4 || next.length < 4 || next !== again} onClick={() => void doReset()} />
+              </>
+            ) : (
+              <>
+                <BiLabel text={data?.reset === 'pending' ? 'privacy.resetPending' : data?.reset === 'rejected' ? 'privacy.resetRejected' : 'privacy.resetHint'} size="md" tone="text-muted" />
+                <ErrorText error={error} />
+                {data?.reset === 'pending' ? null : <BiButton text="privacy.resetAsk" full loading={busy} onClick={() => void askReset()} />}
+              </>
+            )}
+            <BiButton text="common.back" variant="ghost" full onClick={() => { setForgot(false); setError(null) }} />
+          </div>
+        ) : (
         <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); if (pin.length >= 4 && !busy) void submit() }} data-testid="privacy-ask">
           <span className="flex items-center gap-1"><BiLabel text="privacy.enterPinHint" size="sm" tone="text-muted" /><Help term="privacy.unlock" size="sm" /></span>
           <BiInput label="privacy.pin" type="password" inputMode="numeric" autoComplete="off" autoFocus maxLength={8} value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} dir="ltr" data-testid="privacy-pin" />
           <ErrorText error={error} />
           <BiButton text="privacy.open" icon={<LockOpen size={20} />} full loading={busy} disabled={pin.length < 4} onClick={() => void submit()} />
-          <BiLabel text="privacy.forgot" size="sm" tone="text-muted" />
+          <button type="button" onClick={() => { setForgot(true); setError(null) }} className={`tap self-center underline ${ur ? cls('sm') : 'text-sm font-semibold'} text-muted`} data-testid="privacy-forgot-open">{pick('privacy.forgot')}</button>
         </form>
+        )}
       </Sheet>
     </>
   )
@@ -116,5 +160,19 @@ export function Masked({ label, testid }: { label?: string; testid?: string }) {
       <span className="num tracking-widest" dir="ltr">••••</span>
       <Eye size={16} className="shrink-0" />
     </button>
+  )
+}
+
+/** a whole page behind the PIN lock (ADR-148: Settings, Staff): the page when it is open, a note
+ *  with the eye while it is locked */
+export function PinGate({ cap, children }: { cap: Cap; children: ReactNode }) {
+  const locked = useLocked(cap)
+  if (!locked) return <>{children}</>
+  return (
+    <div className="card flex flex-col items-start gap-3" data-testid="page-locked">
+      <span className="flex items-center gap-2"><Lock size={20} /><BiLabel text="privacy.pageLocked" size="md" bold /></span>
+      <BiLabel text="privacy.lockedNote" size="sm" tone="text-muted" />
+      <Masked />
+    </div>
   )
 }

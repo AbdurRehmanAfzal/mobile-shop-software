@@ -29,3 +29,29 @@ class ShopPrivacy(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False
     )
+
+
+class PinReset(Base):
+    """A forgotten PIN (ADR-148): the owner asks, the provider checks who is asking outside the
+    app and approves or rejects; an approval makes a one-time code that the provider passes on.
+    Only the code's hash is kept, it works once and for a short time. Nothing is deleted."""
+
+    __tablename__ = "pin_resets"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    shop_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("shops.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    # pending | approved | rejected | used
+    status: Mapped[str] = mapped_column(String(10), nullable=False, default="pending")
+    requested_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, nullable=False
+    )
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    decided_by: Mapped[uuid.UUID | None] = mapped_column(Uuid)
+    code_hash: Mapped[str | None] = mapped_column(String(100))
+    code_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

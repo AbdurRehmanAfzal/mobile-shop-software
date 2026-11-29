@@ -2058,6 +2058,11 @@
       "title": "Dukaan kya bechti hai",
       "body": "Teen tick tay karte hain dukaan kya dekhti hai: Mobile (phone, tablet, smart watch), Laptop aur Accessories. Koi bhi milaap ho sakta hai — sirf mobile, sirf accessories, laptop aur accessories, ya teeno. Jis par tick nahi woh us dukaan ke stock mein nahi daala ja sakta aur us ki app mein chhup jata hai; dukaan ko \"Aap ke package mein shamil nahi\" nazar aata hai, sath WhatsApp ka button ke aap se maang sake. Tick hatane se dukaan ke paas pehle se maujood kuch bhi delete nahi hota: woh use rakhti aur bech sakti hai. Fees ke page se khareeda gaya package yeh tick kabhi nahi badalta.",
       "example": "Accessories ki dukaan: sirf Accessories par tick. Mobile ki dukaan jo laptop bhi bechti hai: Mobile aur Laptop par tick."
+    },
+    "pinResets": {
+      "title": "Security PIN reset",
+      "body": "Kisi dukaan ka maalik security PIN bhool gaya aur reset manga hai. Sirf screen dekh kar manzoor na karein: maalik ko us number par phone ya WhatsApp karein jo aap jante hain aur tasdeeq karein ke waqai wohi hain. Manzoor karne par ek baar ka code milta hai — khud batayen; yeh ek baar, 30 minute tak chalta hai aur maalik is se naya PIN banata hai. Agar tasdeeq na ho sake to na-manzoor karein. Aap ko kabhi kisi ka PIN nazar nahi aata. Har request, manzoori aur na-manzoori us dukaan ke audit log mein hai.",
+      "example": "Phonecity ke maalik ne request bheji. Aap us ke apne number par phone karte hain, woh tasdeeq karta hai, aap Manzoor daba kar use code 48210377 batate hain."
     }
   },
   "provider": {

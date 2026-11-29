@@ -51,3 +51,23 @@ def set_areas(data: AreasIn, ctx: Ctx, db: DB, request: Request):
 @router.post("/unlock")
 def unlock(data: CurrentIn, ctx: Ctx, db: DB):
     return service.unlock(db, ctx, data.pin)
+
+
+# ---- a forgotten PIN (ADR-148) ------------------------------------------------------------------
+
+
+class ResetIn(BaseModel):
+    code: str = Field(min_length=4, max_length=12)
+    pin: str = Field(pattern=PIN)
+
+
+@router.post("/forgot")
+def forgot(ctx: Ctx, db: DB):
+    """asks the provider for a reset; the provider checks who is asking outside the app"""
+    return service.forgot(db, ctx)
+
+
+@router.post("/reset")
+def reset(data: ResetIn, ctx: Ctx, db: DB, request: Request):
+    service.reset_pin(db, ctx, data.code, data.pin)
+    return service.state(db, ctx, request)

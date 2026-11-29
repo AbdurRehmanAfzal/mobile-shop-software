@@ -362,6 +362,23 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-148 · 2026-11-29 · Accepted · Privacy & security, phases 3 and 4: the Settings pages behind the PIN, and a forgotten PIN
+
+- **Context:** the last two phases of the owner's "Privacy & Security" brief. Ledger, Reports and downloads behind the PIN came with ADR-147 (an area is a set of capabilities); what was left: protecting the Settings page itself, and a way back in when the owner forgets the PIN, without SMS or e-mail.
+- **Decision — the Settings area (phase 3):**
+  - A new area `settings` = `MANAGE_SETTINGS` + `MANAGE_STAFF`. It is the one area that locks **changes as well as reading** (`privacy.service.WRITE_LOCKED`): otherwise a person at the owner's open login could switch the protection, or a staff member's switches (ADR-146), off. Staff is included for that reason.
+  - Never behind the PIN (`ALWAYS_OPEN`): paying the software's fee and the plan (`/fees`, `/plan`) and the privacy routes themselves (they ask for the PIN in the body where it matters).
+  - App: `/more/settings` and `/more/staff` are wrapped in `PinGate`, which shows a locked note with the eye until the PIN is typed.
+- **Decision — a forgotten PIN (phase 4):**
+  - Table `pin_resets` (`3a6c8e0b2d4f`). The owner taps "Forgot the PIN?" in the PIN box → `POST /privacy/forgot` makes one open request per shop.
+  - The provider's control room lists the open requests (shop, owner, phone, time — nothing of the PIN) at `GET /admin/pin-resets`. The provider checks who is asking outside the app (a call, WhatsApp) and approves or rejects (`POST /admin/pin-resets/{id}/approve|reject`).
+  - Approving makes a one-time 8-digit code, shown to the provider once and kept only as a bcrypt hash, good for 30 minutes. The owner types the code and a new PIN together (`POST /privacy/reset`); the code works once. Wrong codes are counted with the wrong PINs (five → 5 minutes' wait). What the PIN locks stays as it was; older unlocks end (`pin_version`).
+  - No external service is used. The provider cannot see or set a PIN — only allow the owner to set a new one.
+  - Audit (`audit_log`, entity `privacy`, on the shop): `reset_requested` (the owner), `reset_approved` / `reset_rejected` (the provider's user id), `reset_code_wrong`, `reset_done`; with ADR-147's `pin_set`, `pin_changed`, `pin_removed`, `areas`, `unlock`, `pin_wrong`. Staff permission changes are the `user` / `update` rows of ADR-146.
+- **Also fixed here:** the unlocked list of what the login may do is kept in memory only (`usePrivacy.openCaps`), never in the stored login — before this, a page reload while unlocked came back with the old list, asked the server for a locked page and opened the PIN box by itself.
+- **Not done:** e-mail or WhatsApp delivery of the code (the brief's optional part) — the provider passes it on by hand. The request shows the phone of the login that asked, which the provider should compare with the number on record. A manager's login is still not locked (the owner has not asked for it). The reading of the shop's settings that every screen needs (`GET /shops/current`) is not locked — only the Settings and Staff pages and their changes.
+- **Consequences:** `tests/test_privacy_pin.py` (the settings area, the whole reset, rejection, an expired code); `e2e/privacy-pin.spec.ts` (page lock, forgot → the control room approves → code → new PIN).
+
 ## ADR-147 · 2026-11-29 · Accepted · Privacy & security, phase 2: the owner's security PIN
 
 - **Context:** the owner's login is sometimes left open at the counter and a salesman uses it. Phase 2 of the "Privacy & Security" brief: an optional PIN that hides chosen areas on the owner's login until it is typed.

@@ -437,6 +437,27 @@ def create_shop(data: AdminShopCreate, current: Super, db: DB):
     return _rows(db, [shop])[0]
 
 
+# ---- a shop's forgotten security PIN (ADR-148) -----------------------------------------------
+
+
+@router.get("/pin-resets")
+def pin_resets(_: Super, db: DB, open_only: bool = True):
+    """who asked for a PIN reset: shop, owner, phone, time — never anything about the PIN"""
+    from app.modules.privacy import service as privacy
+
+    return privacy.reset_requests(db, open_only)
+
+
+@router.post("/pin-resets/{reset_id}/{action}")
+def pin_reset_decide(
+    reset_id: uuid.UUID, action: Literal["approve", "reject"], admin: Super, db: DB
+):
+    """after checking the owner outside the app: approve (a one-time code to pass on) or reject"""
+    from app.modules.privacy import service as privacy
+
+    return privacy.decide_reset(db, admin.user, reset_id, action == "approve")
+
+
 @router.get("/shop-requests", response_model=list[ShopRequestOut])
 def shop_requests(_: Super, db: DB, open_only: bool = True):
     from app.modules.public.router import ShopRequest

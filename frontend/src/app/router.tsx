@@ -7,6 +7,7 @@ import { useAuth } from '@/lib/auth'
 import LoginPage from '@/features/auth/LoginPage'
 import SignupPage from '@/features/auth/SignupPage'
 import ModuleGate from '@/components/ModuleGate'
+import { PinGate } from '@/components/PrivacyLock'
 
 // ADR-092: the app behind the login is one chunk, fetched when it is first needed (and kept by
 // the service worker, so it also opens offline)
@@ -222,7 +223,7 @@ export const router = createBrowserRouter([
           { path: '/audit/repairs', element: <ModuleGate module="reports"><AuditRepairsPage /></ModuleGate> },
           { path: '/audit/security', element: <ModuleGate module="reports"><AuditSecurityPage /></ModuleGate> },
           { path: '/audit/reports', element: <ModuleGate module="reports"><AuditReportCenterPage /></ModuleGate> },
-          { path: '/more/staff', element: <StaffPage /> },
+          { path: '/more/staff', element: <PinGate cap="manage_staff"><StaffPage /></PinGate> },
           { path: '/more/logins', element: <LoginActivityPage /> },
           { path: '/more/credentials', element: <CredentialHistoryPage /> },
           { path: '/more/security', element: <LoginSecurityPage /> },
@@ -231,7 +232,7 @@ export const router = createBrowserRouter([
           { path: '/more/bulk', element: <BulkPage /> },
           { path: '/more/catalogue', element: <CataloguePage /> },
           { path: '/more', element: <MorePage /> },
-          { path: '/more/settings', element: <SettingsPage /> },
+          { path: '/more/settings', element: <PinGate cap="manage_settings"><SettingsPage /></PinGate> },
           { path: '/more/fees', element: <FeesPage /> },
           { path: '/more/notifications', element: <ModuleGate module="notifications"><NotificationsPage /></ModuleGate> },
         ],

@@ -30,6 +30,8 @@ LOCKED_ALLOW = (
     "/api/v1/auth",
     "/api/v1/me",
     "/api/v1/privacy/unlock",
+    "/api/v1/privacy/forgot",
+    "/api/v1/privacy/reset",
 )
 
 

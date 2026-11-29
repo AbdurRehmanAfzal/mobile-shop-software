@@ -11,7 +11,7 @@ import { BiLabel, useLang } from '@/components/Bilingual'
 import { ScanButton } from '@/components/ScanButton'
 import { BtnText } from '@/components/ui'
 import Help from '@/components/Help'
-import { canDo, useAuth } from '@/lib/auth'
+import { canDo, isLocked, useAuth } from '@/lib/auth'
 import { Masked } from '@/components/PrivacyLock'
 import { useGet } from '@/lib/queries'
 import Bars from '@/components/charts/Bars'
@@ -65,8 +65,8 @@ export default function HomePage() {
   const canDay = canDo(me?.user, 'reports_all') || canDo(me?.user, 'reports_own')
   const canProfit = canDo(me?.user, 'view_profit')
   // ADR-147: hidden by the owner's PIN lock — shown masked, with the eye
-  const lockedProfit = !!me?.user.locked?.includes('view_profit')
-  const lockedDay = !!me?.user.locked?.includes('reports_all')
+  const lockedProfit = isLocked(me?.user, 'view_profit')
+  const lockedDay = isLocked(me?.user, 'reports_all')
   const { data: ai } = useAiStatus()
   const [q, setQ] = useState('')
   const [period, setPeriod] = useState<Period>(periodOf('today'))

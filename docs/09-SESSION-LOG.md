@@ -2653,3 +2653,17 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 **Next**: the owner's review; phase 3 (protect the Settings page), phase 4 (Forgot PIN through the provider, `/control`).
 
 **Open questions**: should a manager's login lock too (now: owner's logins only)? Until phase 4 a forgotten PIN can only be cleared by the provider on the database.
+
+## 2026-11-29 — Privacy & security, phases 3 and 4: Settings behind the PIN, Forgot PIN (ADR-148)
+
+**Before it**: #168 (ADR-147, the security PIN) merged by the owner.
+
+**Asked (owner)**: phases 3 and 4.
+
+**Done** (branch `develop`): area `settings` (Settings + Staff, changes locked too; fees and plan never); `PinGate` on the two pages; table `pin_resets` (migration `3a6c8e0b2d4f`); `POST /privacy/forgot`, `POST /privacy/reset`, `GET /admin/pin-resets`, approve / reject; "Forgot the PIN?" in the PIN box; `PinResets.tsx` in the control room; the unlocked list kept in memory only (a reload while unlocked no longer opens the PIN box by itself).
+
+**Verified**: see the session's last message for the exact results. `e2e/admin.spec.ts` "super admin opens a shop" timed out on its full-page screenshot after all its checks passed — the local test database holds 3,945 shops; not looked into further.
+
+**Next**: the owner's review and release. The whole brief (phases 1–4) is then delivered.
+
+**Open questions**: lock a manager's login too? Send the reset code by WhatsApp instead of by hand?

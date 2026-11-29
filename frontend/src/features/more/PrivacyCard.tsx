@@ -16,7 +16,7 @@ import { usePrivacy } from '@/lib/privacy'
 
 type CardT = (p: { icon: ReactNode; tone: string; title: string; hint?: string; help?: string; children: ReactNode }) => JSX.Element
 type ToggleT = (p: { on: boolean; onChange: (v: boolean) => void; text: string; hint?: string; help?: string }) => JSX.Element
-const AREAS = ['profit', 'cost', 'sale_history', 'dealer_totals', 'ledger', 'reports', 'export']
+const AREAS = ['profit', 'cost', 'sale_history', 'dealer_totals', 'ledger', 'reports', 'export', 'settings']
 const digits = (v: string) => v.replace(/\D/g, '').slice(0, 8)
 
 export default function PrivacyCard({ Card, Toggle }: { Card: CardT; Toggle: ToggleT }) {
