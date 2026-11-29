@@ -23,6 +23,7 @@ import { api, ApiError } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
 import { withDocLang } from '@/lib/docLang'
 import { BASE, authHeaders, downloadFile, openPrintable } from '@/lib/files'
+import { printPagePdf, saveFile } from '@/lib/share'
 import { isoDay, withCur } from '@/lib/format'
 import { waNumber } from '@/lib/phone'
 import { useGet, useInvalidate, useParties } from '@/lib/queries'
@@ -553,6 +554,10 @@ export function ReportWindow({ party, canCost, waText, onClose }: { party: Party
   const small = ur ? cls('sm') : 'text-xs font-bold'
   const btn = 'tap inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-line bg-surface px-3 font-bold text-ink'
   const run = (p: Promise<unknown>) => { setErr(''); p.catch((e) => setErr(errText(e, ur))) }
+  // shopkeepers 2026-11-29: the PDF button saved the server's print page under a .pdf name, which no
+  // reader opens ("Failed to load PDF document"). It now makes a real PDF of the statement shown
+  // here — the same dates and sections — the way every other report's PDF is made.
+  const [pdfBusy, setPdfBusy] = useState(false)
   return createPortal(
     <div className="fixed inset-0 z-30 flex items-start justify-center overflow-y-auto bg-ink/60 p-2 backdrop-blur-sm sm:p-5" data-testid="pkh-report">
       <div className="w-full max-w-5xl overflow-hidden rounded-3xl bg-ground shadow-hero">
@@ -561,7 +566,7 @@ export function ReportWindow({ party, canCost, waText, onClose }: { party: Party
           <div className="flex flex-wrap items-center gap-1.5">
             <button type="button" onClick={() => setWa(true)} className="tap inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-emerald px-3 font-bold text-white" data-testid="pkh-rep-wa"><MessageCircle size={15} /><span className={small}>{pick('pkh.shareWa')}</span></button>
             <button type="button" onClick={() => { void navigator.clipboard?.writeText(waText).catch(() => undefined); setNote(pick('pkh.copied')) }} className={btn} data-testid="pkh-rep-copy"><Copy size={15} /><span className={small}>{note || pick('pkh.copyText')}</span></button>
-            <button type="button" onClick={() => run(downloadFile(withDocLang(`/api/v1/exports/parties/${party.id}/statement?format=pdf${range}`), `khata-${party.name}.pdf`))} className={btn} data-testid="pkh-rep-pdf"><Download size={15} /><span className={small}>PDF</span></button>
+            <button type="button" disabled={pdfBusy} onClick={() => { setPdfBusy(true); run(printPagePdf(path, `khata-${party.name}`).then(saveFile).finally(() => setPdfBusy(false))) }} className={`${btn} disabled:opacity-60`} data-testid="pkh-rep-pdf"><Download size={15} /><span className={small}>PDF</span></button>
             <button type="button" onClick={() => run(downloadFile(withDocLang(`/api/v1/exports/parties/${party.id}/statement?format=csv${range}`), `khata-${party.name}.csv`))} className={btn} data-testid="pkh-rep-csv"><FileSpreadsheet size={15} /><span className={small}>{pick('pkh.excel')}</span></button>
             <button type="button" onClick={() => run(openPrintable(path))} className="tap inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-ink px-3 font-bold text-ground" data-testid="pkh-rep-print"><Printer size={15} /><span className={small}>{pick('pkh.printA4')}</span></button>
             <button type="button" onClick={onClose} aria-label={pick('common.close')} className={btn} data-testid="pkh-rep-close"><X size={16} /></button>
