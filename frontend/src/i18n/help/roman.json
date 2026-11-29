@@ -6984,5 +6984,22 @@
       "body": "Stock ka har wo phone jis ke bechne wale ka shanakhti card check mukammal nahi. Check karne ke liye Shanakhti card check dabayein, ya bande ko jaante hain to Chhorein. \"Sab chhorein\" list ke sab phone ek sath chhor deta hai. Chhorna phone ki history mein aap ke naam ke sath likha jata hai; ye mukammal check nahi gina jata.",
       "example": "28 phone jaanne wale dealers se khareede → Sab 28 chhorein → ab beche ja sakte hain."
     }
+  },
+  "privacy": {
+    "card": {
+      "title": "Privacy aur security",
+      "body": "Us waqt ke liye jab aap ka apna login counter par khula reh jaye. Security PIN banayen aur chunein ke woh kya chhupaye: munafa, khareed qeemat, pichle bill, dealers ka baqaya, khata, reports, download. Yeh cheezein maalik ke login par PIN likhne tak chhupi rehti hain; ek PIN sab ko utne minute ke liye khol deta hai jitne aap chunein, phir dobara band. Bechne, khareedne aur raqam lene par PIN nahi poocha jata. Staff ke login par PIN ka asar nahi — staff kya dekhe yeh Staff ke page par tay hota hai. Jab tak aap PIN na banayen aur kuch on na karein, kuch band nahi.",
+      "example": "Munafa aur Khata on karein. Aap ke khule login par baitha salesman munafe aur khate ki jagah \"Band\" dekhta hai; aap taale par tap kar ke PIN likhte hain aur 5 minute ke liye dekh lete hain."
+    },
+    "unlock": {
+      "title": "Security PIN",
+      "body": "Band hisson ke liye maalik ka PIN. Ek durust PIN chand minute ke liye har band cheez khol deta hai; us ke baad, ya \"Abhi band karein\" dabane, logout ya page dobara kholne par phir band. Paanch ghalat koshishon par chand minute ke liye ruk jata hai.",
+      "example": "4821 likh kar Kholein dabayen: munafa, khata aur download khul jate hain; dukaan ke naam ke neeche chhota timer chalta hai."
+    },
+    "timeout": {
+      "title": "Kitni dair baad dobara band ho",
+      "body": "Ek baar kholne par kitni dair khula rahe. Masroof counter par kam waqt zyada mehfooz hai; desk par reports dekhte waqt zyada waqt behtar hai.",
+      "example": "5 minute: PIN likhne ke paanch minute baad sab kuch dobara band."
+    }
   }
 }

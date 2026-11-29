@@ -6984,5 +6984,22 @@
       "body": "Every phone in stock whose seller's ID card check is not finished. Tap ID card check to do it, or Skip if you know the person. \"Skip all\" skips every one in the list at once. A skip is written in the phone's history with your name; it is not counted as a check done.",
       "example": "28 phones bought from dealers you know → Skip all 28 → they can be sold."
     }
+  },
+  "privacy": {
+    "card": {
+      "title": "Privacy & security",
+      "body": "For when your own login is left open at the counter. Set a security PIN and choose what it hides: profit, cost, earlier bills, dealers' balances, the khata, reports, downloads. Those stay hidden on the owner's login until the PIN is typed; one PIN opens all of them for the minutes you choose, then they lock again. Selling, buying and taking money never ask for it. Staff logins are not touched by the PIN — what a staff member sees is set on the Staff page. Nothing is locked until you set a PIN and switch something on.",
+      "example": "Switch on Profit and Khata. A salesman sitting at your open login sees \"Locked\" instead of the profit and the khata; you tap the lock, type the PIN, and see them for 5 minutes."
+    },
+    "unlock": {
+      "title": "Security PIN",
+      "body": "The owner's PIN for the locked parts. One right PIN opens everything that is locked for a few minutes; after that, or when you press \"Lock now\", log out or reload the page, it locks again. Five wrong tries close it for a few minutes.",
+      "example": "Type 4821 and press Unlock: profit, khata and downloads open; the small timer under the shop's name counts down."
+    },
+    "timeout": {
+      "title": "Lock again after",
+      "body": "How long one unlock lasts. A shorter time is safer at a busy counter; a longer one suits working on reports at the desk.",
+      "example": "5 min: five minutes after you type the PIN everything locks again."
+    }
   }
 }

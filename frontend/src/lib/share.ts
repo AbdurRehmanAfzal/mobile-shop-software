@@ -6,7 +6,9 @@
 
 import { Capacitor } from '@capacitor/core'
 import { withDocLang } from './docLang'
+import { ApiError } from './api'
 import { BASE, authHeaders } from './files'
+import { usePrivacy } from './privacy'
 
 export interface DocFile {
   blob: Blob
@@ -15,6 +17,12 @@ export interface DocFile {
 
 async function fetchOk(path: string): Promise<Response> {
   const res = await fetch(`${BASE}${path}`, { headers: authHeaders() })
+  if (res.status === 403) {
+    // ADR-146 / ADR-147: the server's own words (switched off for this login, or the PIN lock)
+    const err = (await res.json().catch(() => null))?.error
+    if (err?.code === 'locked') usePrivacy.getState().setAsk(true)
+    if (err) throw new ApiError(403, err)
+  }
   if (!res.ok) throw new Error(`Download failed (${res.status})`)
   return res
 }

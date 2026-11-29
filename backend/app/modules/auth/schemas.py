@@ -136,6 +136,8 @@ class UserOut(BaseModel):
     # the login may do after them
     access: dict[str, bool] | None = None
     caps: list[str] = Field(default_factory=list)
+    # ADR-147: of those the role has, what the owner's PIN lock holds back until it is opened
+    locked: list[str] = Field(default_factory=list)
     flags: list[str] = Field(default_factory=list)
 
 

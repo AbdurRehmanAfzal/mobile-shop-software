@@ -18,6 +18,8 @@ export interface UserOut {
   is_superuser?: boolean
   /** ADR-146: what this login may do — the role less what the owner switched off for it */
   caps?: Cap[]
+  /** ADR-147: of those the role has, what the owner's PIN lock holds back until it is opened */
+  locked?: Cap[]
 }
 
 /** the server's capabilities a screen asks about (core/permissions.py) */
@@ -108,6 +110,9 @@ export const useAuth = create<AuthState>()(
 
 /** ADR-146: one hook for "may this login see / do it" — never a role comparison for these */
 export const useCan = (cap: Cap): boolean => useAuth((s) => canDo(s.me?.user, cap))
+
+/** ADR-147: hidden by the owner's PIN lock (not by a switch): show it masked, with the eye */
+export const useLocked = (cap: Cap): boolean => useAuth((s) => !!s.me?.user.locked?.includes(cap))
 
 export const activeShop = (s: AuthState): ShopOut | undefined =>
   s.me?.shops.find((x) => x.id === s.activeShopId)

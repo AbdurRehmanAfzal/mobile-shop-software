@@ -11,9 +11,10 @@ import { useAuth, type MeOut } from './auth'
 const EVERY = 60_000
 let last = 0
 
-async function refresh(qc: QueryClient) {
+/** `force`: right now, whatever the last time (the PIN lock was opened or closed) */
+export async function refreshMe(qc: QueryClient, force = false) {
   const st = useAuth.getState()
-  if (!st.accessToken || !navigator.onLine || Date.now() - last < EVERY) return
+  if (!st.accessToken || !navigator.onLine || (!force && Date.now() - last < EVERY)) return
   last = Date.now()
   try {
     const me = await get<MeOut>('/api/v1/me')
@@ -24,7 +25,7 @@ async function refresh(qc: QueryClient) {
     // what this login may see changed: what the phone kept from before (also for offline use) was
     // loaded under the old rule, so it is dropped and the open screen asks the server again
     const was = old.user.caps
-    if (was && [...was].sort().join() !== [...(me.user.caps ?? [])].sort().join()) {
+    if (!force && was && [...was].sort().join() !== [...(me.user.caps ?? [])].sort().join()) {
       try { localStorage.removeItem('mobileshop.cache') } catch { /* private mode */ }
       void qc.resetQueries()
     }
@@ -34,8 +35,8 @@ async function refresh(qc: QueryClient) {
 export function useMeRefresh() {
   const qc = useQueryClient()
   useEffect(() => {
-    void refresh(qc)
-    const seen = () => { if (document.visibilityState === 'visible') void refresh(qc) }
+    void refreshMe(qc)
+    const seen = () => { if (document.visibilityState === 'visible') void refreshMe(qc) }
     document.addEventListener('visibilitychange', seen)
     return () => document.removeEventListener('visibilitychange', seen)
   }, [qc])

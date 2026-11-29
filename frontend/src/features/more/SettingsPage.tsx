@@ -14,6 +14,7 @@ import BarcodeCard from './BarcodeCard'
 import PriceCodeCard, { type PriceCode } from './PriceCodeCard'
 import PrintersCard from './PrintersCard'
 import FbrCard from './FbrCard'
+import PrivacyCard from './PrivacyCard'
 import BusinessProfileCards from './BusinessProfile'
 import { useAuth } from '@/lib/auth'
 
@@ -176,6 +177,8 @@ export default function SettingsPage() {
       {/* docs/30: logo, business, owner, tax registration, currency, printed bill */}
       <BusinessProfileCards Card={Card} Toggle={Toggle} />
       {/* docs/36 §4: FBR Digital Invoicing */}
+      {/* owner 2026-11-27 (ADR-147): the security PIN and what it locks */}
+      <PrivacyCard Card={Card} Toggle={Toggle} />
       <FbrCard Card={Card} Toggle={Toggle} />
       <PrintersCard Card={Card} />
       <BarcodeCard Card={Card} />

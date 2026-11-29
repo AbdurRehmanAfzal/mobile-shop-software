@@ -12,6 +12,7 @@ import { ScanButton } from '@/components/ScanButton'
 import { BtnText } from '@/components/ui'
 import Help from '@/components/Help'
 import { canDo, useAuth } from '@/lib/auth'
+import { Masked } from '@/components/PrivacyLock'
 import { useGet } from '@/lib/queries'
 import Bars from '@/components/charts/Bars'
 import Donut from '@/components/charts/Donut'
@@ -63,6 +64,9 @@ export default function HomePage() {
   // ADR-146: the owner's switches for this login — the day's figures, profit, the audit
   const canDay = canDo(me?.user, 'reports_all') || canDo(me?.user, 'reports_own')
   const canProfit = canDo(me?.user, 'view_profit')
+  // ADR-147: hidden by the owner's PIN lock — shown masked, with the eye
+  const lockedProfit = !!me?.user.locked?.includes('view_profit')
+  const lockedDay = !!me?.user.locked?.includes('reports_all')
   const { data: ai } = useAiStatus()
   const [q, setQ] = useState('')
   const [period, setPeriod] = useState<Period>(periodOf('today'))
@@ -136,7 +140,7 @@ export default function HomePage() {
       <OtherJobs jobs={small} layout={layout} />
 
       {/* owner 2026-11-15: Business overview (ADR-076) and Shop audit, two big tiles side by side */}
-      {manager ? (
+      {manager && canProfit ? (
         <div className="grid grid-cols-2 gap-2.5" data-testid="home-big-reports">
           <Link to="/overview" data-testid="home-overview" className={`tap flex min-h-[124px] flex-col justify-between gap-2 rounded-3xl bg-hero p-4 text-hero-text shadow-hero ${has('reports') ? '' : 'col-span-2'}`}>
             <span className="flex items-center justify-between"><span className="well h-12 w-12 bg-surface text-emerald"><LayoutDashboard size={24} strokeWidth={2} /></span><ChevronRight size={20} className="opacity-80 rtl:rotate-180" /></span>
@@ -156,6 +160,7 @@ export default function HomePage() {
         <SectionTitle text="home.glance" help="counter.glanceAll" to={audit ? `/audit?${glanceQuery}` : hisaab} />
         {/* owner 2026-11-13 (ADR-072): a salesman sees today only */}
         {manager ? <PeriodPicker value={period} onChange={setPeriod} size="sm" /> : null}
+        {manager && !canProfit && lockedProfit ? <div><Masked label="home.profit" testid="home-profit-locked" /></div> : null}
         <GlanceSet layout={layout} items={[
           { id: 'sales', to: hisaab, help: 'counter.glance.sales', icon: <Tag size={16} />, tone: 'bg-sell text-sell-fg', label: 'home.sales', value: rep?.sales_total, sub: trade.devices ? pick('home.phonesSold').replace('{{n}}', String(rep?.phones_sold ?? 0)) : undefined },
           ...(manager && canProfit ? [{ id: 'profit', to: `/audit/finance?${glanceQuery}`, help: 'counter.glance.profit', icon: Number(rep?.profit ?? 0) < 0 ? <TrendingDown size={16} /> : <TrendingUp size={16} />, tone: Number(rep?.profit ?? 0) < 0 ? 'bg-payable-tint text-payable' : 'bg-emerald-tint text-emerald-deep', label: 'home.profit', value: rep?.profit, neg: Number(rep?.profit ?? 0) < 0, sub: glance ? `${pick('audit.vsPrevious')} ${fmt(glance.previous.net_profit)}` : undefined }] : []),
@@ -198,7 +203,7 @@ export default function HomePage() {
         ) : null}
         {/* owner 2026-11-17 (ADR-096): sales / purchases, profit / loss, to get / to give by day */}
         <TrendCharts />
-      </section> : null}
+      </section> : lockedDay ? <div><Masked label="home.glance" testid="home-glance-locked" /></div> : null}
 
       <HazriCard />
       {ai?.configured ? (

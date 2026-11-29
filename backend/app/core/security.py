@@ -8,7 +8,7 @@ import jwt
 from app.core.config import settings
 from app.core.errors import Unauthorized
 
-TokenType = Literal["access", "refresh", "link", "challenge"]
+TokenType = Literal["access", "refresh", "link", "challenge", "unlock"]
 
 
 def hash_password(raw: str) -> str:
@@ -56,7 +56,9 @@ def create_token(
 LINK_SECONDS = 120
 
 
-def create_link_token(user_id: uuid.UUID, shop_id: uuid.UUID, target: str) -> str:
+def create_link_token(
+    user_id: uuid.UUID, shop_id: uuid.UUID, target: str, unlock: int | None = None
+) -> str:
     """A 2-minute token that opens exactly one GET address (path + query) as this user, in this
     shop. The Android app uses it to show a print page or a download in Chrome, which cannot send
     the app's Authorization header (owner, 2026-10-28)."""
@@ -69,7 +71,27 @@ def create_link_token(user_id: uuid.UUID, shop_id: uuid.UUID, target: str) -> st
         "iat": int(now.timestamp()),
         "exp": int((now + timedelta(seconds=LINK_SECONDS)).timestamp()),
     }
+    if unlock is not None:  # ADR-147: made while the owner's PIN lock was open
+        payload["unl"] = unlock
     return jwt.encode(payload, settings.secret_key, algorithm="HS256")
+
+
+def create_unlock_token(
+    user_id: uuid.UUID, shop_id: uuid.UUID, pin_version: int, minutes: int
+) -> tuple[str, datetime]:
+    """ADR-147: the owner's PIN was right — a short unlock for this user in this shop, tied to the
+    PIN it was made with (a changed or removed PIN ends it). Sent back as the X-Unlock header."""
+    now = datetime.now(UTC)
+    until = now + timedelta(minutes=minutes)
+    payload = {
+        "sub": str(user_id),
+        "shop": str(shop_id),
+        "typ": "unlock",
+        "pv": pin_version,
+        "iat": int(now.timestamp()),
+        "exp": int(until.timestamp()),
+    }
+    return jwt.encode(payload, settings.secret_key, algorithm="HS256"), until
 
 
 def create_challenge_token(challenge: str, user_id: uuid.UUID | None = None) -> str:

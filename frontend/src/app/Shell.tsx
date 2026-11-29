@@ -14,6 +14,7 @@ import { LOCALES, setLocale, type Locale } from '@/i18n'
 import { useTheme } from '@/lib/theme'
 import { jobsFor } from '@/features/counter/jobs'
 import LiveClock from '@/components/LiveClock'
+import PrivacyLock from '@/components/PrivacyLock'
 import SidePanel from './SidePanel'
 
 /** screens that use the whole laptop width (lists, overviews, the side-by-side sale); forms stay at 3xl */
@@ -154,7 +155,7 @@ export default function Shell() {
           <NavLink to="/" className={`min-w-0 line-clamp-2 ${ur ? 'ur text-lg font-bold leading-snug' : 'text-lg font-extrabold leading-tight tracking-[-0.01em]'}`} dir={dir}>
             {shopName}
           </NavLink>
-          <LiveClock />
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1"><LiveClock /><PrivacyLock /></div>
         </div>
         <div className="flex shrink-0 gap-1.5 max-[379px]:grid max-[379px]:w-full max-[379px]:grid-cols-4">
           <button type="button" aria-label={pick('more.language')} onClick={() => setLangOpen(true)} className="tap flex min-h-14 min-w-[52px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl border border-line bg-surface px-1.5 py-1 text-ink">

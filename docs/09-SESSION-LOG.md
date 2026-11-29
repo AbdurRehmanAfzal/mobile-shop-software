@@ -2639,3 +2639,17 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 **Next**: the owner's review of privacy phase 1, then phase 2.
 
 **Open questions**: the sheet's own print page (`/parties/{id}/khata-report`) is not on the list of downloads the "Download, print and share" switch refuses (ADR-146) — a login with that switch off can still print the statement from this sheet. Add it in phase 3, or now?
+
+## 2026-11-29 — Privacy & security, phase 2: the owner's security PIN (ADR-147)
+
+**Before it**: #167 (khata statement PDF) merged by the owner.
+
+**Asked (owner)**: put the statement sheet's print page under the "Download, print and share" switch now; do phase 2 (the PIN).
+
+**Done** (branch `develop`): `/parties/{id}/khata-report` in the gate's download rule, its button hidden / asking for the PIN; table `shop_privacy` (migration `2f5b7d9e1a3c`); module `privacy` (PIN set / change / remove, areas, unlock, wrong tries in the DB, audit); `CurrentContext.locked`; `/me` with `locked`; unlock carried by Android links; app: `lib/privacy.ts`, `PrivacyLock.tsx` (chip, PIN box, masked value), `PrivacyCard.tsx` in Settings, no phone copy while unlocked.
+
+**Verified**: see the session's last message for the exact results.
+
+**Next**: the owner's review; phase 3 (protect the Settings page), phase 4 (Forgot PIN through the provider, `/control`).
+
+**Open questions**: should a manager's login lock too (now: owner's logins only)? Until phase 4 a forgotten PIN can only be cleared by the provider on the database.
