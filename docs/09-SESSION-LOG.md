@@ -2667,3 +2667,17 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 **Next**: the owner's review and release. The whole brief (phases 1–4) is then delivered.
 
 **Open questions**: lock a manager's login too? Send the reset code by WhatsApp instead of by hand?
+
+## 2026-11-29 — The PIN can lock managers' logins too (ADR-149)
+
+**Before it**: #169 (ADR-148) merged by the owner; CI green on the pull request (the whole backend suite in one run), Deploy green, the live bundle has the page lock and "Forgot the PIN?".
+
+**Asked (owner)**: lock the manager's login too.
+
+**Done** (branch `develop`): the switch "Also lock managers' logins" (off by default) in Privacy & security; `_governed` in `privacy/service.py`; a manager can unlock on his own login, manages nothing; the lock chip and PIN box for a manager, without "Forgot the PIN?".
+
+**Verified**: see the session's last message.
+
+**Next**: the owner's next request.
+
+**Open questions**: should the switch be on by default? Send the reset code by WhatsApp instead of by hand?

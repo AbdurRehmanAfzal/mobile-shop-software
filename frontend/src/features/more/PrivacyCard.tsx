@@ -26,6 +26,7 @@ export default function PrivacyCard({ Card, Toggle }: { Card: CardT; Toggle: Tog
   const { data } = usePrivacyState()
   const [areas, setAreas] = useState<Record<string, boolean>>({})
   const [timeout, setTimeoutMin] = useState(5)
+  const [managers, setManagers] = useState(false) // owner 2026-11-29: managers' logins too
   const [pin, setPin] = useState('')
   const [next, setNext] = useState('')
   const [again, setAgain] = useState('')
@@ -33,7 +34,7 @@ export default function PrivacyCard({ Card, Toggle }: { Card: CardT; Toggle: Tog
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<unknown>(null)
   const [saved, setSaved] = useState(false)
-  useEffect(() => { if (data?.applies) { setAreas(data.areas ?? {}); setTimeoutMin(data.timeout_min ?? 5) } }, [data])
+  useEffect(() => { if (data?.applies) { setAreas(data.areas ?? {}); setTimeoutMin(data.timeout_min ?? 5); setManagers(!!data.managers) } }, [data])
   if (!owner || !data?.applies) return null
 
   const send = async (method: 'PUT' | 'POST', path: string, body: unknown) => {
@@ -79,12 +80,13 @@ export default function PrivacyCard({ Card, Toggle }: { Card: CardT; Toggle: Tog
               <>
                 <BiLabel text="privacy.areasHint" size="sm" tone="text-muted" />
                 {AREAS.map((k) => <Toggle key={k} on={!!areas[k]} onChange={(v) => { setAreas({ ...areas, [k]: v }); setSaved(false) }} text={`privacy.area.${k}`} hint={`privacy.areaHint.${k}`} />)}
+                <Toggle on={managers} onChange={(v) => { setManagers(v); setSaved(false) }} text="privacy.managers" hint="privacy.managersHint" />
                 <span className="flex items-center gap-1"><BiLabel text="privacy.timeout" size="md" bold /><Help term="privacy.timeout" size="sm" /></span>
                 <BiSegmented<string> value={String(timeout)} onChange={(v) => { setTimeoutMin(Number(v)); setSaved(false) }} options={(data.timeouts ?? [1, 2, 5, 10, 15, 30]).map((m) => ({ value: String(m), text: { en: `${m} min`, ur: `${m} منٹ`, roman: `${m} minute` } }))} />
                 {pinBox('privacy.pinToSave', pin, setPin, 'privacy-save-pin')}
                 <ErrorText error={error} />
                 {saved ? <BiLabel text="privacy.saved" size="sm" tone="text-emerald-deep" /> : null}
-                <BiButton text="common.save" icon={<Check size={20} />} full loading={busy} disabled={pin.length < 4} onClick={() => void send('PUT', '/api/v1/privacy/areas', { pin, areas, timeout_min: timeout })} />
+                <BiButton text="common.save" icon={<Check size={20} />} full loading={busy} disabled={pin.length < 4} onClick={() => void send('PUT', '/api/v1/privacy/areas', { pin, areas, timeout_min: timeout, managers })} />
               </>
             ) : mode === 'change' ? (
               <>

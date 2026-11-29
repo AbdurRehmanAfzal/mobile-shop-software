@@ -16,11 +16,12 @@ import { refreshMe } from '@/lib/me'
 import { usePrivacy } from '@/lib/privacy'
 import { useGet } from '@/lib/queries'
 
-export interface PrivacyState { applies: boolean; reset?: 'pending' | 'approved' | 'rejected' | null; has_pin?: boolean; areas?: Record<string, boolean>; timeout_min?: number; timeouts?: number[]; locked?: boolean; unlocked_until?: string | null; wait_seconds?: number }
+export interface PrivacyState { applies: boolean; manage?: boolean; managers?: boolean; reset?: 'pending' | 'approved' | 'rejected' | null; has_pin?: boolean; areas?: Record<string, boolean>; timeout_min?: number; timeouts?: number[]; locked?: boolean; unlocked_until?: string | null; wait_seconds?: number }
 
-/** the shop's lock as the server sees it; asked only for an owner's login */
+/** the shop's lock as the server sees it; asked for an owner's login and a manager's (the owner
+ *  may lock managers too — the server says whether it applies) */
 export function usePrivacyState() {
-  const owner = useAuth((s) => s.me?.user.role === 'owner')
+  const owner = useAuth((s) => s.me?.user.role === 'owner' || s.me?.user.role === 'manager')
   return useGet<PrivacyState>(['privacy'], owner ? '/api/v1/privacy' : null)
 }
 
@@ -142,7 +143,7 @@ export default function PrivacyLock() {
           <BiInput label="privacy.pin" type="password" inputMode="numeric" autoComplete="off" autoFocus maxLength={8} value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} dir="ltr" data-testid="privacy-pin" />
           <ErrorText error={error} />
           <BiButton text="privacy.open" icon={<LockOpen size={20} />} full loading={busy} disabled={pin.length < 4} onClick={() => void submit()} />
-          <button type="button" onClick={() => { setForgot(true); setError(null) }} className={`tap self-center underline ${ur ? cls('sm') : 'text-sm font-semibold'} text-muted`} data-testid="privacy-forgot-open">{pick('privacy.forgot')}</button>
+          {data?.manage === false ? null : <button type="button" onClick={() => { setForgot(true); setError(null) }} className={`tap self-center underline ${ur ? cls('sm') : 'text-sm font-semibold'} text-muted`} data-testid="privacy-forgot-open">{pick('privacy.forgot')}</button>}
         </form>
         )}
       </Sheet>

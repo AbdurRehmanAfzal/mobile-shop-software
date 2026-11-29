@@ -362,6 +362,14 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-149 · 2026-11-29 · Accepted · The security PIN can lock managers' logins too
+
+- **Context:** the PIN (ADR-147) locked the owner's login only. The owner asked for the manager's login to be locked as well: a manager's login left open shows cost, profit, the khata and reports just like the owner's.
+- **Decision:** a switch in Privacy & security, "Also lock managers' logins", off by default (stored beside the areas as `managers`). Off: as before, only the owner's login. On: a manager's login in that shop loses the same locked areas until the PIN is typed on that login (`privacy.service._governed`); the unlock is that user's own. A manager can type the PIN but manages nothing: no PIN change, no areas, no "Forgot the PIN?" — those stay the owner's. A salesman or technician is never under the PIN (ADR-146 is theirs).
+- **Why a switch and not always:** shops already use the PIN; locking their managers by an update would hide things nobody chose to hide (the programme's rule: nothing changes until the owner turns it on). The owner asked for the lock, not for the default; say if it should be on for everyone.
+- **Not done:** a separate PIN for managers — there is one PIN per shop, so a manager who is told it can also open the owner's login.
+- **Consequences:** `tests/test_privacy_pin.py::test_managers_are_locked_only_when_the_owner_switches_it_on`; `e2e/privacy-pin.spec.ts` (second test).
+
 ## ADR-148 · 2026-11-29 · Accepted · Privacy & security, phases 3 and 4: the Settings pages behind the PIN, and a forgotten PIN
 
 - **Context:** the last two phases of the owner's "Privacy & Security" brief. Ledger, Reports and downloads behind the PIN came with ADR-147 (an area is a set of capabilities); what was left: protecting the Settings page itself, and a way back in when the owner forgets the PIN, without SMS or e-mail.

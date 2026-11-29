@@ -89,16 +89,28 @@ def _unlocked(row: ShopPrivacy, user_id: uuid.UUID, request: Request | None) -> 
     return dt.datetime.fromtimestamp(p["exp"], dt.UTC)
 
 
+MANAGERS = "managers"  # kept beside the areas: the owner's choice to lock managers' logins too
+
+
+def _governed(row: ShopPrivacy | None, role) -> bool:
+    """is a login of this role under the PIN lock? The owner's always; a manager's when the owner
+    switched that on (owner 2026-11-29); a salesman's or technician's never (ADR-146 is theirs)."""
+    role = Role(role)
+    if role == Role.OWNER:
+        return True
+    return role == Role.MANAGER and row is not None and (row.areas or {}).get(MANAGERS) is True
+
+
 def locked_for(db: Session, user, shop_id: uuid.UUID, request: Request | None) -> frozenset[Cap]:
     """the capabilities this request must do without (see the module's text)"""
-    if Role(user.role) != Role.OWNER:
+    if Role(user.role) not in (Role.OWNER, Role.MANAGER):
         return NONE
     reading = request is None or request.method == "GET"
     if request is not None and request.url.path.startswith(ALWAYS_OPEN):
         return NONE
     row = db.get(ShopPrivacy, shop_id)
     on = _on(row)
-    if not on or _unlocked(row, user.id, request):
+    if not on or not _governed(row, user.role) or _unlocked(row, user.id, request):
         return NONE
     out: set[Cap] = set()
     for k in on:
@@ -110,22 +122,35 @@ def locked_for(db: Session, user, shop_id: uuid.UUID, request: Request | None) -
 def unlock_version(db: Session, user, shop_id: uuid.UUID, request: Request) -> int | None:
     """the PIN version of this request's valid unlock, for a link made while unlocked"""
     row = db.get(ShopPrivacy, shop_id)
-    if row is None or Role(user.role) != Role.OWNER or not _unlocked(row, user.id, request):
+    if row is None or not _governed(row, user.role) or not _unlocked(row, user.id, request):
         return None
     return row.pin_version
 
 
 def state(db: Session, ctx, request: Request) -> dict:
     """what the app needs to draw the lock; nothing about the PIN itself"""
-    if ctx.role != Role.OWNER:
-        return {"applies": False}
     row = db.get(ShopPrivacy, ctx.shop_id)
+    if ctx.role != Role.OWNER and not (_governed(row, ctx.role) and _on(row)):
+        return {"applies": False}
     on = _on(row)
     until = _unlocked(row, ctx.id, request) if row is not None and on else None
     wait = _aware(row.locked_until) if row else None
     left = int((wait - utcnow()).total_seconds()) if wait else 0
+    if ctx.role != Role.OWNER:
+        # a manager under the lock: enough to draw it and type the PIN, nothing to manage
+        return {
+            "applies": True,
+            "manage": False,
+            "has_pin": True,
+            "areas": {k: k in on for k in AREAS},
+            "locked": until is None,
+            "unlocked_until": until,
+            "wait_seconds": max(0, left),
+        }
     return {
         "applies": True,
+        "manage": True,
+        "managers": bool(row and row.pin_hash and (row.areas or {}).get(MANAGERS) is True),
         "has_pin": bool(row and row.pin_hash),
         "areas": {k: k in on for k in AREAS},
         "timeout_min": row.timeout_min if row else 5,
@@ -214,7 +239,14 @@ def remove_pin(db: Session, ctx, current: str) -> None:
     db.commit()
 
 
-def set_areas(db: Session, ctx, pin: str, areas: dict | None, timeout_min: int | None) -> None:
+def set_areas(
+    db: Session,
+    ctx,
+    pin: str,
+    areas: dict | None,
+    timeout_min: int | None,
+    managers: bool | None = None,
+) -> None:
     _owner(ctx)
     row = db.get(ShopPrivacy, ctx.shop_id)
     if row is None or not row.pin_hash:
@@ -224,9 +256,14 @@ def set_areas(db: Session, ctx, pin: str, areas: dict | None, timeout_min: int |
             message_ur="پہلے سیکیورٹی پن بنائیں۔",
         )
     _check(db, ctx, row, pin)
-    before = {"areas": _on(row), "timeout_min": row.timeout_min}
+    was = (row.areas or {}).get(MANAGERS) is True
+    before = {"areas": _on(row), "timeout_min": row.timeout_min, "managers": was}
     if areas is not None:
         row.areas = {k: True for k in AREAS if areas.get(k) is True}
+    if managers if managers is not None else was:
+        row.areas = {**(row.areas or {}), MANAGERS: True}
+    else:
+        row.areas = {k: v for k, v in (row.areas or {}).items() if k != MANAGERS}
     if timeout_min is not None:
         if timeout_min not in TIMEOUTS:
             raise ValidationFailed(code="bad_timeout")
@@ -239,16 +276,22 @@ def set_areas(db: Session, ctx, pin: str, areas: dict | None, timeout_min: int |
         entity_id=None,
         action="areas",
         before=before,
-        after={"areas": _on(row), "timeout_min": row.timeout_min},
+        after={
+            "areas": _on(row),
+            "timeout_min": row.timeout_min,
+            "managers": (row.areas or {}).get(MANAGERS) is True,
+        },
     )
     db.commit()
 
 
 def unlock(db: Session, ctx, pin: str) -> dict:
     """the right PIN gives a short unlock for this user in this shop; one unlock opens every
-    locked area. Only an owner can unlock — a staff member's own switches are not the PIN's."""
-    _owner(ctx)
+    locked area. It is typed on a login the lock applies to: the owner's, or a manager's when the
+    owner locked managers too — never a salesman's (his own switches are not the PIN's)."""
     row = db.get(ShopPrivacy, ctx.shop_id)
+    if not _governed(row, ctx.role):
+        raise Forbidden()
     if row is None or not row.pin_hash:
         raise ValidationFailed(code="pin_needed", message_en="No security PIN is set.")
     _check(db, ctx, row, pin)

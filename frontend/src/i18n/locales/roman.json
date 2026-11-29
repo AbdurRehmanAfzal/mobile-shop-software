@@ -7106,6 +7106,8 @@
     "resetPending": "Aap ki request software provider ke paas hai. Woh phone kar ke aap ko code denge.",
     "resetRejected": "Request manzoor nahi hui. Software provider ko phone karein, phir dobara request bhejein.",
     "resetApproved": "Provider ka diya hua code aur naya PIN likhein.",
-    "resetCode": "Reset code"
+    "resetCode": "Reset code",
+    "managers": "Manager ke login bhi band hon",
+    "managersHint": "Off: sirf aap ka apna login band hota hai. On: manager ke login par bhi yahi cheezein PIN likhne tak chhupi rehti hain. Salesman ki setting Staff ke page par hai."
   }
 }

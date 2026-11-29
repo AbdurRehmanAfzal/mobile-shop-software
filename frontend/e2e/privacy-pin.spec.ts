@@ -189,3 +189,45 @@ test('owner PIN: set, lock, masked values, unlock, lock now, pages, forgot', asy
   await page.reload()
   await expect(page.getByTestId('privacy-chip')).toContainText('بند', { timeout: 60_000 })
 })
+
+test('a manager under the lock, when the owner switches it on', async ({ page, request }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.addInitScript(() => { if (!localStorage.getItem('locale')) localStorage.setItem('locale', 'en') })
+  const ph = `039${Math.floor(10_000_000 + Math.random() * 89_999_999)}`
+  const mph = `039${Math.floor(10_000_000 + Math.random() * 89_999_999)}`
+  const s = await request.post('/api/v1/auth/signup', { data: { shop_name: 'Pin Shop Two', owner_name: 'Owner', phone: ph, password: 'e2e-secret-1' } })
+  const h = { Authorization: `Bearer ${(await s.json()).tokens.access_token}` }
+  const send = async (method: 'post' | 'put', p: string, data: unknown) => { const r = await request[method](`/api/v1${p}`, { headers: h, data }); expect(r.ok(), await r.text()).toBeTruthy(); return r.json() }
+  await send('post', '/staff', { name: 'Shop Manager', phone: mph, password: 'e2e-secret-1', role: 'manager' })
+  await send('put', '/privacy/pin', { pin: '4821' })
+  await send('put', '/privacy/areas', { pin: '4821', areas: { profit: true, ledger: true } })
+  const login = async () => {
+    await page.goto('/login')
+    await page.getByLabel('Mobile number').fill(mph.slice(1))
+    await page.getByLabel('Password').fill('e2e-secret-1')
+    await page.getByRole('button', { name: 'Login' }).click()
+    await expect(page.getByPlaceholder("IMEI, phone or person's name")).toBeVisible({ timeout: 60_000 })
+  }
+
+  // the owner's PIN alone does not touch a manager
+  await login()
+  await expect(page.getByTestId('privacy-chip')).toHaveCount(0)
+  await expect(page.getByTestId('home-profit-locked')).toHaveCount(0)
+
+  // the owner switches "Also lock managers' logins" on
+  expect((await send('put', '/privacy/areas', { pin: '4821', managers: true })).managers).toBe(true)
+  await page.evaluate(() => localStorage.clear())
+  await login()
+  const chip = page.getByTestId('privacy-chip')
+  await expect(chip).toHaveAttribute('data-state', 'locked', { timeout: 30_000 })
+  await expect(page.getByTestId('home-profit-locked')).toBeVisible({ timeout: 30_000 })
+  // the PIN typed here opens it; a manager is not offered "Forgot the PIN?"
+  await page.getByTestId('home-profit-locked').click()
+  const ask = page.getByTestId('privacy-ask')
+  await expect(ask.getByTestId('privacy-pin')).toBeVisible()
+  await expect(page.getByTestId('privacy-forgot-open')).toHaveCount(0)
+  await ask.getByTestId('privacy-pin').fill('4821')
+  await ask.getByRole('button', { name: /Unlock/ }).click()
+  await expect(chip).toHaveAttribute('data-state', 'open', { timeout: 30_000 })
+  await expect(page.getByTestId('home-profit-locked')).toHaveCount(0)
+})

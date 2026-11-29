@@ -7106,6 +7106,8 @@
     "resetPending": "Your request is with the software provider. They will call you and give you a code.",
     "resetRejected": "The request was not approved. Call the software provider, then ask again.",
     "resetApproved": "Type the code the provider gave you, and a new PIN.",
-    "resetCode": "Reset code"
+    "resetCode": "Reset code",
+    "managers": "Also lock managers' logins",
+    "managersHint": "Off: only your own login is locked. On: a manager's login hides the same things until the PIN is typed there. Salesmen are set on the Staff page."
   }
 }
