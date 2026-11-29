@@ -337,3 +337,71 @@ def test_reset_rejected_and_code_expiry(client, owner, cat, db, monkeypatch):
     assert owner.post(f"{P}/reset", json={"code": code, "pin": "7777"}).status_code == 422
     assert owner.get(P).json()["reset"] is None
     assert owner.post(f"{P}/unlock", json={"pin": "4821"}).status_code == 200
+
+
+# ---- managers' logins under the lock too, when the owner says so (owner 2026-11-29) -----------
+
+
+def test_managers_are_locked_only_when_the_owner_switches_it_on(client, owner, cat):
+    cust, _dealer, _inv = _world(owner, cat)
+    owner.post(
+        "/api/v1/staff",
+        json={
+            "name": "Shop Manager",
+            "phone": "03451119904",
+            "password": "secret123",
+            "role": "manager",
+        },
+    )
+    owner.post(
+        "/api/v1/staff",
+        json={
+            "name": "Counter Boy",
+            "phone": "03451119905",
+            "password": "secret123",
+            "role": "salesman",
+        },
+    )
+    man, sm = login(client, "03451119904"), login(client, "03451119905")
+    khata = f"/api/v1/parties/{cust['id']}/khata"
+
+    # the PIN as it was: the owner's login only
+    _lock(owner, ledger=True, profit=True)
+    assert owner.get(P).json()["managers"] is False
+    assert man.get(P).json() == {"applies": False}
+    assert man.get(khata).status_code == 200
+    assert man.get("/api/v1/reports/dashboard").json()["profit_today"] is not None
+    assert man.post(f"{P}/unlock", json={"pin": "4821"}).status_code == 403
+
+    # switched on: the manager's login is locked like the owner's
+    r = owner.put(f"{P}/areas", json={"pin": "4821", "managers": True})
+    assert r.status_code == 200 and r.json()["managers"] is True
+    assert r.json()["areas"]["ledger"] is True  # the areas are kept
+    st = man.get(P).json()
+    assert st["applies"] and st["locked"] and st["manage"] is False and "timeouts" not in st
+    r = man.get(khata)
+    assert r.status_code == 403 and r.json()["error"]["code"] == "locked"
+    assert man.get("/api/v1/reports/dashboard").json()["profit_today"] is None
+    me = man.get("/api/v1/me").json()["user"]
+    assert "view_ledger" in me["locked"] and "view_cost" in me["caps"]
+    # the PIN typed on the manager's login opens it, for that login
+    assert man.post(f"{P}/unlock", json={"pin": "0000"}).status_code == 403
+    h = {"X-Unlock": man.post(f"{P}/unlock", json={"pin": "4821"}).json()["token"]}
+    assert man.get(khata, headers=h).status_code == 200
+    assert owner.get(khata, headers=h).status_code == 403  # another user's unlock is not mine
+    # a manager manages nothing of it
+    assert man.put(f"{P}/areas", json={"pin": "4821", "managers": False}).status_code == 403
+    assert man.put(f"{P}/pin", json={"pin": "1111", "current_pin": "4821"}).status_code == 403
+    assert man.post(f"{P}/forgot").status_code == 403
+    # a salesman is never the PIN's business
+    assert sm.get(P).json() == {"applies": False}
+    assert sm.get(khata).status_code == 200
+    assert sm.post(f"{P}/unlock", json={"pin": "4821"}).status_code == 403
+
+    # switched off again: the manager is as before; saving the areas alone keeps the choice
+    owner.put(f"{P}/areas", json={"pin": "4821", "managers": True, "areas": {"ledger": True}})
+    assert owner.put(f"{P}/areas", json={"pin": "4821", "timeout_min": 10}).json()["managers"]
+    assert (
+        owner.put(f"{P}/areas", json={"pin": "4821", "managers": False}).json()["managers"] is False
+    )
+    assert man.get(khata).status_code == 200

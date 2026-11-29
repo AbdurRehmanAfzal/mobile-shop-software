@@ -221,6 +221,11 @@ def create_shop(db: Session, owner: User, data: ShopCreate) -> Shop:
 def update_shop(db: Session, actor: User, shop: Shop, data: ShopUpdate) -> Shop:
     changes = data.model_dump(exclude_unset=True)
     before = {k: _plain(getattr(shop, k)) for k in changes}
+    if changes.get("print_prefs") is not None:
+        # ADR-150: a save of the print ticks from a screen that does not know the bill designs
+        from app.modules.auth.profile import keep_designs
+
+        changes["print_prefs"] = keep_designs(shop.print_prefs, changes["print_prefs"])
     for key, value in changes.items():
         if key == "tax_rate" and value is not None:
             value = Decimal(str(value)).quantize(Decimal("0.01"))

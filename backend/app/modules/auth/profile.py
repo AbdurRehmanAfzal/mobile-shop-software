@@ -26,6 +26,12 @@ DEFAULT_PRINT = {
     "qr": True,
 }
 LOGO_MAX = 600 * 1024
+# shopkeepers 2026-11-29 (ADR-150): the look of the sale bill, chosen per paper. "classic" is the
+# bill as it always was and stays the default; the others are sales/designs.py.
+DESIGNS = {
+    "design_a4": ("classic", "navy", "minimal", "tax", "bilingual", "inspection"),
+    "design_80": ("classic", "sharp", "barcode", "compact", "bilingual", "warranty"),
+}
 
 
 def currency(shop: Shop | None) -> dict:
@@ -75,6 +81,8 @@ def print_prefs(shop: Shop | None) -> dict:
     for k in DEFAULT_PRINT:
         if k in raw:
             p[k] = bool(raw[k])
+    for k, allowed in DESIGNS.items():
+        p[k] = raw.get(k) if raw.get(k) in allowed else "classic"
     return p
 
 
@@ -83,7 +91,21 @@ def clean_print_prefs(raw: dict | None) -> dict | None:
         return None
     if not isinstance(raw, dict):
         raise TypeError("print_prefs must be an object")
-    return {k: bool(raw[k]) for k in DEFAULT_PRINT if k in raw}
+    out: dict = {k: bool(raw[k]) for k in DEFAULT_PRINT if k in raw}
+    for k, allowed in DESIGNS.items():
+        if k in raw:
+            if raw[k] not in allowed:
+                raise ValueError(f"{k} must be one of {', '.join(allowed)}")
+            out[k] = raw[k]
+    return out
+
+
+def keep_designs(old: dict | None, new: dict | None) -> dict | None:
+    """a save of the print ticks from a screen that does not know the bill designs keeps them"""
+    if new is None:
+        return None
+    kept = {k: v for k, v in (old or {}).items() if k in DESIGNS and k not in new}
+    return {**kept, **new}
 
 
 def clean_ntn(v: str | None) -> str | None:
@@ -258,3 +280,66 @@ def footer_html(shop: Shop, ur: bool) -> str:
             f'<div style="margin-top:2px;font-size:10px"><small>{e(shop.opening_hours)}</small></div>'
         )
     return "".join(out)
+
+
+def header_parts(shop: Shop, ur: bool) -> dict:
+    """the same facts `header_html` prints, apart, for a bill design that lays them out its own way
+    (ADR-150). The shop's print ticks decide here too."""
+    pp = print_prefs(shop)
+    phones = [x for x in (shop.phone,) if x]
+    if shop.whatsapp and shop.whatsapp != shop.phone:
+        phones.append(f"WhatsApp {shop.whatsapp}")
+    tax = []
+    if pp["ntn"]:
+        tax = [
+            (k, v)
+            for k, v in (("NTN", shop.ntn), ("STRN", shop.strn), ("FBR POS", shop.fbr_pos_id))
+            if v
+        ]
+    legal = (shop.legal_name or "").strip()
+    return {
+        "name": shop.name_ur if ur and shop.name_ur else shop.name,
+        "name_en": shop.name,
+        "name_ur": shop.name_ur,
+        "legal": legal if legal and legal != shop.name else None,
+        "tagline": (shop.tagline_ur if ur and shop.tagline_ur else shop.tagline)
+        if pp["tagline"]
+        else None,
+        "address": " ".join(x for x in (shop.address, shop.city) if x) or None,
+        "city": shop.city,
+        "phones": phones,
+        "contact": [x for x in (shop.email, shop.website) if x],
+        "owner": shop.owner_name if pp["owner"] and shop.owner_name else None,
+        "tax": tax,
+        "social": [f"{k}: {v}" for k, v in (shop.social or {}).items()] if pp["social"] else [],
+        "logo": logo_data_uri(shop) if pp["logo"] else None,
+    }
+
+
+def footer_parts(shop: Shop, ur: bool) -> dict:
+    """the same facts `footer_html` prints, apart (ADR-150)"""
+    pp = print_prefs(shop)
+    b = shop.bank_details or {}
+    bank = (
+        " · ".join(
+            x
+            for x in (
+                b.get("bank"),
+                b.get("title"),
+                b.get("account"),
+                b.get("iban"),
+                b.get("wallet"),
+            )
+            if x
+        )
+        if pp["bank"] and b
+        else None
+    )
+    return {
+        "terms": ((shop.terms_ur if ur and shop.terms_ur else shop.terms) if pp["terms"] else None)
+        or None,
+        "terms_en": shop.terms if pp["terms"] else None,
+        "terms_ur": shop.terms_ur if pp["terms"] else None,
+        "bank": bank or None,
+        "hours": shop.opening_hours or None,
+    }

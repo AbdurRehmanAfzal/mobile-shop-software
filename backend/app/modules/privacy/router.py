@@ -23,6 +23,7 @@ class AreasIn(BaseModel):
     pin: str = Field(min_length=1, max_length=8)
     areas: dict[str, bool] | None = None
     timeout_min: int | None = None
+    managers: bool | None = None  # lock managers' logins too
 
 
 @router.get("")
@@ -44,7 +45,7 @@ def remove_pin(data: CurrentIn, ctx: Ctx, db: DB, request: Request):
 
 @router.put("/areas")
 def set_areas(data: AreasIn, ctx: Ctx, db: DB, request: Request):
-    service.set_areas(db, ctx, data.pin, data.areas, data.timeout_min)
+    service.set_areas(db, ctx, data.pin, data.areas, data.timeout_min, data.managers)
     return service.state(db, ctx, request)
 
 

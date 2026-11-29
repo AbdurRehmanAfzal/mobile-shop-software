@@ -2753,6 +2753,10 @@
       "oldsteps": {
         "t": "Old dealings, one question at a time",
         "d": "Who owes whom, goods or only an amount, what went — picked like a purchase — and what was already paid. Four short questions, no long form."
+      },
+      "billdesigns": {
+        "t": "Bill designs",
+        "d": "Six looks for the A4 bill and six for the 80 mm slip — navy, minimal, commercial, English + Urdu, with barcodes. Choose once in Settings; the bill's contents stay the same."
       }
     },
     "float": {
@@ -7106,6 +7110,69 @@
     "resetPending": "Your request is with the software provider. They will call you and give you a code.",
     "resetRejected": "The request was not approved. Call the software provider, then ask again.",
     "resetApproved": "Type the code the provider gave you, and a new PIN.",
-    "resetCode": "Reset code"
+    "resetCode": "Reset code",
+    "managers": "Also lock managers' logins",
+    "managersHint": "Off: only your own login is locked. On: a manager's login hides the same things until the PIN is typed there. Salesmen are set on the Staff page."
+  },
+  "bdesign": {
+    "title": "Bill design",
+    "hint": "Choose how the sale bill looks, for the A4 page and for the 80 mm slip",
+    "slip": "80 mm slip",
+    "preview": "See",
+    "noBill": "Make a sale first: the preview shows your own last bill in each design.",
+    "note": "Only the look changes. Every design prints the same bill: items, IMEI, totals, tax, your terms and the QR you switched on.",
+    "a4": {
+      "classic": {
+        "t": "Classic",
+        "d": "The bill as it always was"
+      },
+      "navy": {
+        "t": "Navy corporate",
+        "d": "Dark band on top, cards, totals in a dark box, signatures"
+      },
+      "minimal": {
+        "t": "Minimal",
+        "d": "Much white, thin lines, the total set apart"
+      },
+      "tax": {
+        "t": "Commercial / tax",
+        "d": "Ruled boxes, tax numbers in a grid, numbered items, stamp and signature"
+      },
+      "bilingual": {
+        "t": "English + Urdu",
+        "d": "Both languages side by side: names, headings, terms"
+      },
+      "inspection": {
+        "t": "Hand-over sheet",
+        "d": "A list of checks to tick at the counter, the buyer's thumb and signature"
+      }
+    },
+    "80": {
+      "classic": {
+        "t": "Classic",
+        "d": "The slip as it always was"
+      },
+      "sharp": {
+        "t": "Sharp boxed",
+        "d": "Boxes and heavy rules, the total in a strong box"
+      },
+      "barcode": {
+        "t": "With barcodes",
+        "d": "Bill number and IMEI as bars a scanner reads; total, paid, due in three boxes"
+      },
+      "compact": {
+        "t": "Compact",
+        "d": "Saves paper: small type, few lines"
+      },
+      "bilingual": {
+        "t": "English + Urdu",
+        "d": "Both languages together on the slip"
+      },
+      "warranty": {
+        "t": "QR and shop's copy",
+        "d": "The bill's QR first, terms in a box, a strip to cut off for the shop"
+      }
+    },
+    "a4Tab": "A4 page"
   }
 }

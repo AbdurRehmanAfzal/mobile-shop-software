@@ -246,7 +246,7 @@ function PrintCard({ Card, Toggle, p }: { Card: CardT; Toggle: ToggleT; p: Profi
       </div>
       <BiInput label="biz.wallet" value={t.wallet} onChange={set('wallet')} dir="ltr" placeholder="Easypaisa 0300 1234567" help={<Help term="biz.wallet" size="sm" />} />
       <ErrorText error={m.error} />
-      <BiButton text={ok ? 'settings.saved' : 'common.save'} icon={<Check size={20} />} variant="secondary" full loading={m.isPending} data-testid="save-print" onClick={() => m.mutate({ print_prefs: pp, terms: nz(t.terms), terms_ur: nz(t.terms_ur), bank_details: { bank: t.bank, title: t.title, account: t.account, iban: t.iban, wallet: t.wallet } })} />
+      <BiButton text={ok ? 'settings.saved' : 'common.save'} icon={<Check size={20} />} variant="secondary" full loading={m.isPending} data-testid="save-print" onClick={() => m.mutate({ print_prefs: Object.fromEntries(Object.entries(pp).filter(([k]) => !k.startsWith('design_'))) /* ADR-150: the bill designs are saved by their own card */, terms: nz(t.terms), terms_ur: nz(t.terms_ur), bank_details: { bank: t.bank, title: t.title, account: t.account, iban: t.iban, wallet: t.wallet } })} />
     </Card>
   )
 }

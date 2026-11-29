@@ -27,7 +27,7 @@
 - Three languages: Urdu (Nastaliq, right to left), Roman Urdu and English, with a "?" and a shop example on every field.
 
 ## Modules
-- Sale: cash, online, cheque, from abroad, udhaar or installments; WhatsApp or printed bill.
+- Sale: cash, online, cheque, from abroad, udhaar or installments; WhatsApp or printed bill, in six A4 designs and six 80 mm receipt designs (including English + Urdu and barcode slips).
 - Add stock: from a dealer, or a used phone from a customer; barcode on every unit.
 - Stock and IMEI: each phone's full history from purchase to sale.
 - Udhaar khata: one page per person, ageing, WhatsApp reminders.

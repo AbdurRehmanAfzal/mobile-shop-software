@@ -2753,6 +2753,10 @@
       "oldsteps": {
         "t": "Purana len-den, ek waqt mein ek sawal",
         "d": "Kis ne kis ko dena hai, maal ya sirf raqam, kya gaya tha — khareedari ki tarah chun kar — aur pehle kitna mil chuka. Chaar chhote sawal, lamba form nahi."
+      },
+      "billdesigns": {
+        "t": "Bill ke design",
+        "d": "A4 bill ke liye chhe aur 80 mm parchi ke liye chhe shaklein — navy, saada, commercial, English + Urdu, barcode ke saath. Settings mein ek baar chunein; bill ka mawad wohi rehta hai."
       }
     },
     "float": {
@@ -7106,6 +7110,69 @@
     "resetPending": "Aap ki request software provider ke paas hai. Woh phone kar ke aap ko code denge.",
     "resetRejected": "Request manzoor nahi hui. Software provider ko phone karein, phir dobara request bhejein.",
     "resetApproved": "Provider ka diya hua code aur naya PIN likhein.",
-    "resetCode": "Reset code"
+    "resetCode": "Reset code",
+    "managers": "Manager ke login bhi band hon",
+    "managersHint": "Off: sirf aap ka apna login band hota hai. On: manager ke login par bhi yahi cheezein PIN likhne tak chhupi rehti hain. Salesman ki setting Staff ke page par hai."
+  },
+  "bdesign": {
+    "title": "Bill ka design",
+    "hint": "Sale bill kaisa dikhe: A4 page aur 80 mm parchi ke liye alag alag chunein",
+    "slip": "80 mm parchi",
+    "preview": "Dekhein",
+    "noBill": "Pehle ek sale karein: preview mein aap ka apna aakhri bill har design mein dikhta hai.",
+    "note": "Sirf shakal badalti hai. Har design wohi bill chhapta hai: cheezein, IMEI, kul raqam, tax, aap ki sharait aur jo QR aap ne on kiya hai.",
+    "a4": {
+      "classic": {
+        "t": "Classic",
+        "d": "Bill jaisa hamesha tha"
+      },
+      "navy": {
+        "t": "Navy corporate",
+        "d": "Upar gehri patti, cards, kul raqam gehre khane mein, dastakhat"
+      },
+      "minimal": {
+        "t": "Saada",
+        "d": "Zyada safed jagah, bareek lakeerein, kul raqam alag"
+      },
+      "tax": {
+        "t": "Commercial / tax",
+        "d": "Khane-daar, tax number jadwal mein, number-waar cheezein, mohar aur dastakhat"
+      },
+      "bilingual": {
+        "t": "English + Urdu",
+        "d": "Dono zabanein saath saath: naam, unwan, sharait"
+      },
+      "inspection": {
+        "t": "Hawalgi ki sheet",
+        "d": "Counter par nishan lagane ki list, khareedar ka angootha aur dastakhat"
+      }
+    },
+    "80": {
+      "classic": {
+        "t": "Classic",
+        "d": "Parchi jaisi hamesha thi"
+      },
+      "sharp": {
+        "t": "Khane-daar",
+        "d": "Khane aur moti lakeerein, kul raqam mazboot khane mein"
+      },
+      "barcode": {
+        "t": "Barcode ke saath",
+        "d": "Bill number aur IMEI barcode mein; kul, wasool, baqaya teen khanon mein"
+      },
+      "compact": {
+        "t": "Mukhtasar",
+        "d": "Kaghaz ki bachat: chhota khat, kam satrein"
+      },
+      "bilingual": {
+        "t": "English + Urdu",
+        "d": "Parchi par dono zabanein saath"
+      },
+      "warranty": {
+        "t": "QR aur dukaan ki copy",
+        "d": "Pehle bill ka QR, sharait khane mein, dukaan ke liye kaatne ki patti"
+      }
+    },
+    "a4Tab": "A4 page"
   }
 }

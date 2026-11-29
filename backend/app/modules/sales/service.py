@@ -930,56 +930,78 @@ def change_customer(
 
 
 def receipt_html(
-    db: Session, shop_id: uuid.UUID, invoice_id: uuid.UUID, fmt: str, lang: str | None = None
+    db: Session,
+    shop_id: uuid.UUID,
+    invoice_id: uuid.UUID,
+    fmt: str,
+    lang: str | None = None,
+    design: str | None = None,
 ) -> str:
     inv = get_invoice(db, shop_id, invoice_id)
     shop = db.get(Shop, shop_id)
     lang = lang if lang in ("en", "ur") else (shop.default_locale or "ur")
     ur = lang == "ur"
-    T = {
-        "item": "چیز" if ur else "Item",
-        "qty": "تعداد" if ur else "Qty",
-        "price": "قیمت" if ur else "Price",
-        "total": "کل" if ur else "Total",
-        "subtotal": "میزان" if ur else "Subtotal",
-        "discount": "رعایت" if ur else "Discount",
-        "tax": "ٹیکس" if ur else "Tax",
-        "incl": "(شامل)" if ur else "(incl.)",
-        "grand": "کل رقم" if ur else "Total",
-        "paid": "وصول" if ur else "Paid",
-        "due": "اس بل کا بقایا" if ur else "Due on this bill",
-        "balance": "کھاتے کا بقایا" if ur else "Account balance",
-        # owner 2026-11-10 (ADR-057): who owes whom, in words, and an exchange's trade-in
-        "toGet": "گاہک سے لینا" if ur else "To get from customer",
-        "toGive": "گاہک کو دینا" if ur else "To give to customer",
-        "tradeIn": "پرانا فون واپس لیا" if ur else "Old phone taken back",
-        "paidNow": "ابھی وصول" if ur else "Paid now",
-        "refunded": "گاہک کو دیے" if ur else "Paid to customer",
-        "pending": "باقی اشیاء" if ur else "Pending items",
-        "cash": "واک اِن گاہک" if ur else "Walk-in customer",
-        "thanks": shop.receipt_footer_ur or "خریداری کا شکریہ"
-        if ur
-        else shop.receipt_footer or "Thank you for your business",
-        "warranty": "وارنٹی" if ur else "Warranty",
-        "days": "دن" if ur else "days",
-        "tbd": "تاریخ بعد میں" if ur else "date TBD",
-        "inst": "قسطیں" if ur else "Installments",
-        "advance": "ایڈوانس" if ur else "Advance",
-        "monthly": "ماہانہ" if ur else "monthly",
-        "firstDue": "پہلی قسط" if ur else "First installment",
-        "guarantor": "ضامن" if ur else "Guarantor",
-        "cashier": "کیشیئر" if ur else "Cashier",
-        "excl": "کل (ٹیکس کے بغیر)" if ur else "Total excl. tax",
-        "taxTotal": "کل ٹیکس" if ur else "Total tax",
-        "onAmount": "پر" if ur else "on",
-        "phones": "موبائل فون — سیلز ٹیکس درآمد پر ادا (نواں شیڈول)"
-        if ur
-        else "Mobile phones — sales tax paid at import (Ninth Schedule)",
-        "noTax": "بغیر ٹیکس" if ur else "No tax",
-        "given": "گاہک نے دیے" if ur else "Cash given",
-        "change": "واپس" if ur else "Change",
-        "toKhata": "پرانے ادھار میں جمع" if ur else "Taken against old udhaar",
-    }
+    # shopkeepers 2026-11-29 (ADR-150): the look of the bill — the shop's choice per paper, or the
+    # one asked for in a preview. "classic" is everything below, unchanged; any other design gets
+    # the same pieces to lay out (sales/designs.py). The two-language design prints English with
+    # the Urdu word beside each label.
+    from app.modules.sales import designs
+
+    design = designs.pick(shop, fmt, design)
+    bi = design == "bilingual"
+    if bi:
+        lang, ur = "en", False
+
+    def _words(ur: bool) -> dict:
+        return {
+            "item": "چیز" if ur else "Item",
+            "qty": "تعداد" if ur else "Qty",
+            "price": "قیمت" if ur else "Price",
+            "total": "کل" if ur else "Total",
+            "subtotal": "میزان" if ur else "Subtotal",
+            "discount": "رعایت" if ur else "Discount",
+            "tax": "ٹیکس" if ur else "Tax",
+            "incl": "(شامل)" if ur else "(incl.)",
+            "grand": "کل رقم" if ur else "Total",
+            "paid": "وصول" if ur else "Paid",
+            "due": "اس بل کا بقایا" if ur else "Due on this bill",
+            "balance": "کھاتے کا بقایا" if ur else "Account balance",
+            # owner 2026-11-10 (ADR-057): who owes whom, in words, and an exchange's trade-in
+            "toGet": "گاہک سے لینا" if ur else "To get from customer",
+            "toGive": "گاہک کو دینا" if ur else "To give to customer",
+            "tradeIn": "پرانا فون واپس لیا" if ur else "Old phone taken back",
+            "paidNow": "ابھی وصول" if ur else "Paid now",
+            "refunded": "گاہک کو دیے" if ur else "Paid to customer",
+            "pending": "باقی اشیاء" if ur else "Pending items",
+            "cash": "واک اِن گاہک" if ur else "Walk-in customer",
+            "thanks": shop.receipt_footer_ur or "خریداری کا شکریہ"
+            if ur
+            else shop.receipt_footer or "Thank you for your business",
+            "warranty": "وارنٹی" if ur else "Warranty",
+            "days": "دن" if ur else "days",
+            "tbd": "تاریخ بعد میں" if ur else "date TBD",
+            "inst": "قسطیں" if ur else "Installments",
+            "advance": "ایڈوانس" if ur else "Advance",
+            "monthly": "ماہانہ" if ur else "monthly",
+            "firstDue": "پہلی قسط" if ur else "First installment",
+            "guarantor": "ضامن" if ur else "Guarantor",
+            "cashier": "کیشیئر" if ur else "Cashier",
+            "excl": "کل (ٹیکس کے بغیر)" if ur else "Total excl. tax",
+            "taxTotal": "کل ٹیکس" if ur else "Total tax",
+            "onAmount": "پر" if ur else "on",
+            "phones": "موبائل فون — سیلز ٹیکس درآمد پر ادا (نواں شیڈول)"
+            if ur
+            else "Mobile phones — sales tax paid at import (Ninth Schedule)",
+            "noTax": "بغیر ٹیکس" if ur else "No tax",
+            "given": "گاہک نے دیے" if ur else "Cash given",
+            "change": "واپس" if ur else "Change",
+            "toKhata": "پرانے ادھار میں جمع" if ur else "Taken against old udhaar",
+        }
+
+    T = _words(ur)
+    if bi:  # both languages on every label: "Total / کل"
+        other = _words(True)
+        T = {k: v if v == other[k] else f"{v} / {other[k]}" for k, v in T.items()}
     out = to_out(db, inv, show_cost=False)
     e = html.escape
     thermal = fmt == "thermal"
@@ -1149,7 +1171,7 @@ def receipt_html(
         fbr_html = f"<div class='c'><small>{'ایف بی آر: بھیجنا باقی ہے' if ur else 'FBR: waiting to be sent'}</small></div>"
     # owner 2026-11-07: the bill's own QR — scanned, it opens the bill online (bill_link.py); an
     # install without a public address prints the bill number, which the shop's scanner finds
-    bill_qr_html = ""
+    bill_qr_html = bill_qr_svg = bill_qr_hint = ""
     if profile.print_prefs(shop)["qr"]:
         from app.modules.sales import bill_link
 
@@ -1159,9 +1181,9 @@ def receipt_html(
             if link
             else ("بل نمبر" if ur else "Bill no.")
         )
+        bill_qr_svg, bill_qr_hint = code_svg("qr", link or inv.no), hint
         bill_qr_html = (
-            f"<div class='c bq'><div class='qr'>{code_svg('qr', link or inv.no)}</div>"
-            f"<small>{hint}</small></div>"
+            f"<div class='c bq'><div class='qr'>{bill_qr_svg}</div><small>{hint}</small></div>"
         )
     font_link = (
         '<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">'
@@ -1169,6 +1191,72 @@ def receipt_html(
         else ""
     )
     body_font = "'Noto Nastaliq Urdu', serif" if ur else "Arial, sans-serif"
+    if design != "classic":
+        from app.modules.parties.models import Party
+
+        party = db.get(Party, inv.party_id) if inv.party_id else None
+        return designs.render(
+            design,
+            {
+                "lang": lang,
+                "dir": "rtl" if ur else "ltr",
+                "ur": ur,
+                "bi": bi,
+                "thermal": thermal,
+                "num": "left" if ur else "right",
+                "T": T,
+                "H": profile.header_parts(shop, ur),
+                "F": profile.footer_parts(shop, ur),
+                "no": e(inv.no),
+                "no_raw": inv.no,
+                "when": when,
+                "party": e(out["party_name"]) if out["party_name"] else T["cash"],
+                "party_phone": e(party.phone) if party is not None and party.phone else "",
+                "party_cnic": e(party.cnic) if party is not None and party.cnic else "",
+                "cashier": e(cashier.name) if cashier else "",
+                "lines": [
+                    {
+                        "title": e(ln["device_label"] or ln["description"] or ""),
+                        "bits_html": _unit_bits(ln, ur, cpid_label(shop)),
+                        "imei": e(ln["imei1"] or ""),
+                        "imei_raw": ln["imei1"] or "",
+                        "extra": " · ".join(
+                            x
+                            for x in (
+                                e(", ".join(ln["accessories_given"]))
+                                if ln["accessories_given"]
+                                else "",
+                                f"{T['warranty']} {ln['warranty_days']} {T['days']}"
+                                if ln["warranty_days"]
+                                else "",
+                            )
+                            if x
+                        ),
+                        "qty": ln["qty"],
+                        "price": f"{ln['unit_price']:,.0f}",
+                        "total": f"{ln['line_total']:,.0f}",
+                    }
+                    for ln in out["lines"]
+                ],
+                # the same rows the classic bill prints under its items, in the same order
+                "tot_rows": (
+                    f'<tr><td colspan="3">{T["subtotal"]}</td><td class="n">{inv.subtotal:,.0f}</td></tr>{disc_html}{tax_html}'
+                    f'<tr class="tot"><td colspan="3">{T["grand"]}</td><td class="n">{e(profile.money(shop, inv.total))}</td></tr>'
+                    f"{paid_rows}{paid_by_html}{change_html}"
+                    f'<tr><td colspan="3">{T["due"]}</td><td class="n">{out["balance_due"]:,.0f}</td></tr>{plan_html}{balance_html}'
+                ),
+                "grand": e(profile.money(shop, inv.total)),
+                "paid": f"{inv.paid:,.0f}",
+                "due": f"{out['balance_due']:,.0f}",
+                "clear": not out["balance_due"],
+                "words": e(amount_in_words(inv.total, "ur" if ur else "en")),
+                "fbr_html": fbr_html,
+                "pending_html": pending_html,
+                "qr_svg": bill_qr_svg,
+                "qr_hint": bill_qr_hint,
+                "thanks": e(T["thanks"]),
+            },
+        )
     return f"""<!doctype html><html lang="{lang}" dir="{"rtl" if ur else "ltr"}"><head><meta charset="utf-8"><title>{e(inv.no)}</title>
 {font_link}
 <style>
