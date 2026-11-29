@@ -16,7 +16,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.errors import Forbidden, Unauthorized
-from app.core.permissions import Cap, Role, role_has
+from app.core.permissions import Cap, Role, caps_of
 from app.core.security import decode_token
 from app.db.session import get_db
 from app.modules.auth.models import Organisation, Shop, User, UserShop
@@ -50,7 +50,8 @@ class CurrentContext(CurrentUser):
         return self.shop.id
 
     def can(self, cap: Cap) -> bool:
-        return role_has(self.role, cap)
+        # ADR-146: the role's capabilities less what the owner switched off for this user
+        return cap in caps_of(self.role, self.user.access)
 
     def require(self, cap: Cap) -> None:
         if not self.can(cap):
@@ -154,7 +155,7 @@ def get_current_context(
     if x_shop_id is None:
         if len(assigned) == 1:
             _plan_gate(current, assigned[0], request, db)
-            return CurrentContext(user=current.user, shop=assigned[0])
+            return _enter(CurrentContext(user=current.user, shop=assigned[0]), request, db)
         raise Forbidden(
             code="shop_required",
             message_en="Select a shop (X-Shop-Id header)",
@@ -167,20 +168,28 @@ def get_current_context(
     for shop in assigned:
         if shop.id == wanted:
             _plan_gate(current, shop, request, db)
-            return CurrentContext(user=current.user, shop=shop)
+            return _enter(CurrentContext(user=current.user, shop=shop), request, db)
     # the product owner may open any customer shop (owner 2026-10-29); never gated by a plan
     from app.modules.auth.service import is_superuser
 
     if is_superuser(current.user):
         shop = db.get(Shop, wanted)
         if shop is not None and shop.is_active and shop.organisation.is_active:
-            return CurrentContext(user=current.user, shop=shop)
+            return _enter(CurrentContext(user=current.user, shop=shop), request, db)
     # Deliberately the same error whether the shop exists or not: no enumeration.
     raise Forbidden(
         code="shop_forbidden",
         message_en="Shop not accessible",
         message_ur="یہ دکان قابلِ رسائی نہیں",
     )
+
+
+def _enter(ctx: CurrentContext, request: Request, db: Session) -> CurrentContext:
+    """ADR-146: the owner's switches for this login (nothing happens when none is off)"""
+    from app.core import access
+
+    access.gate(ctx, request, db)
+    return ctx
 
 
 def _plan_gate(

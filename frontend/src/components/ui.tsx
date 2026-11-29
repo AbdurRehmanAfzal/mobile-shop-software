@@ -118,6 +118,8 @@ export function MoneyText({ value, tone, size = 'md', signed }: { value: string 
 export function BalanceLabel({ value }: { value: string | number | null | undefined }) {
   const n = Number(value ?? 0)
   const { pick } = useLang()
+  // ADR-146: no balance was sent (a dealer's, for a login the owner closed it for): show nothing
+  if (value === null) return null
   const key = n > 0 ? 'party.receivable' : n < 0 ? 'party.payable' : 'party.clear'
   return (
     <div className="flex flex-col items-end">

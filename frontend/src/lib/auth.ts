@@ -16,6 +16,21 @@ export interface UserOut {
   has_pin?: boolean
   /** the product owner: may open shops (super admin) */
   is_superuser?: boolean
+  /** ADR-146: what this login may do — the role less what the owner switched off for it */
+  caps?: Cap[]
+}
+
+/** the server's capabilities a screen asks about (core/permissions.py) */
+export type Cap = 'view_cost' | 'view_profit' | 'view_sale_history' | 'view_dealer_totals' | 'view_ledger' | 'reports_all' | 'reports_own' | 'export'
+
+/** ADR-146: may this login do it? The server's own list decides; a login stored before the list
+ *  existed answers by its role, exactly as the screens did until now. */
+export function canDo(user: UserOut | null | undefined, cap: Cap): boolean {
+  if (!user) return false
+  if (user.caps) return user.caps.includes(cap)
+  const boss = user.role === 'owner' || user.role === 'manager'
+  if (cap === 'view_cost' || cap === 'view_profit' || cap === 'reports_all') return boss
+  return true
 }
 
 export interface ShopOut {
@@ -90,6 +105,9 @@ export const useAuth = create<AuthState>()(
     { name: 'mobileshop.auth' },
   ),
 )
+
+/** ADR-146: one hook for "may this login see / do it" — never a role comparison for these */
+export const useCan = (cap: Cap): boolean => useAuth((s) => canDo(s.me?.user, cap))
 
 export const activeShop = (s: AuthState): ShopOut | undefined =>
   s.me?.shops.find((x) => x.id === s.activeShopId)

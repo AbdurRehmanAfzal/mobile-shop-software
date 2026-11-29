@@ -5938,6 +5938,11 @@
       "title": "Din ki haalat",
       "body": "Present, aadha din, chhutti (ijazat se) ya absent (baghair ijazat nahi aaya).",
       "example": "Usman 3 baje aaya → aadha din."
+    },
+    "access": {
+      "title": "Yeh mulazim kya dekh sakta hai",
+      "body": "Yeh button sirf isi ek mulazim ke liye hain. Jab tak aap band na karein sab kuch khula rehta hai, is liye khud se kuch nahi badalta. Button sirf chhupata hai: mulazim apne ohde ke mutabiq bech, khareed aur raqam le sakta hai. Gahak ki apni raseed hamesha print ho sakti hai. Yeh sirf maalik badal sakta hai. Khareed qeemat aur munafe ke button sirf manager ke liye aate hain, kyun ke salesman ko khareed qeemat kabhi nahi dikhti.",
+      "example": "Ali ke liye \"Report download, print aur share\" band karein: woh bechta aur gahak ki raseed print karta rahega, magar khata ya stock ki list download nahi kar sakega."
     }
   },
   "notif": {

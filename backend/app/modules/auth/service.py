@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.errors import Conflict, Forbidden, NotFound, Unauthorized, ValidationFailed
-from app.core.permissions import Role
+from app.core.permissions import Role, clean_access
 from app.core.ratelimit import login_limiter
 from app.core.security import create_token, decode_token, hash_password, hash_pin, verify_password
 from app.db.base import utcnow
@@ -273,6 +273,7 @@ def create_staff(db: Session, owner: User, active_shop_id: uuid.UUID, data: Staf
         pin_hash=hash_pin(data.pin) if data.pin else None,
         role=data.role,
         locale=data.locale,
+        access=clean_access(data.role, data.access),
     )
     db.add(user)
     db.flush()
@@ -284,7 +285,7 @@ def create_staff(db: Session, owner: User, active_shop_id: uuid.UUID, data: Staf
         entity="user",
         entity_id=user.id,
         action="create",
-        after={"name": user.name, "phone": user.phone, "role": user.role},
+        after={"name": user.name, "phone": user.phone, "role": user.role, "access": user.access},
     )
     db.commit()
     return user
@@ -320,10 +321,18 @@ def update_staff(
             if not wanted.issubset(allowed):
                 raise ValidationFailed(code="shop_not_in_org")
             user.shop_links = [UserShop(user_id=user.id, shop_id=sid) for sid in wanted]
+        elif key == "access":
+            continue  # after the role, below
         else:
             before[key] = _plain(getattr(user, key))
             setattr(user, key, value)
             after[key] = _plain(value)
+    # ADR-146: the switches are kept only where they mean something for the (new) role
+    wanted = clean_access(user.role, changes.get("access", user.access))
+    if wanted != user.access:
+        before["access"] = user.access
+        user.access = wanted
+        after["access"] = wanted
     record_audit(
         db,
         shop_id=active_shop_id,

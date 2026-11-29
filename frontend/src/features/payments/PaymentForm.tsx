@@ -106,7 +106,7 @@ export default function PaymentForm({ party, direction, onDone, allocation, allo
             {party.phone}
           </div>
         </div>
-        <span className="flex items-center gap-1"><MoneyText value={party.balance} /><Help term="payment.balance" size="sm" /></span>
+        {party.balance === null ? null : <span className="flex items-center gap-1"><MoneyText value={party.balance} /><Help term="payment.balance" size="sm" /></span>}
       </div>
       {allocation ? (
         <div className="flex items-center justify-between rounded-2xl bg-khata px-4 py-3 text-khata-fg">

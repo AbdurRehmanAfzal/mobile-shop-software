@@ -6,6 +6,7 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Query
 
+from app.core import access
 from app.core.errors import ValidationFailed
 from app.core.permissions import Cap
 from app.core.tenancy import DB, Ctx, require_cap
@@ -57,7 +58,7 @@ def bills(
         db,
         ctx.shop_id,
         ctx,
-        date_from=date_from,
+        date_from=access.since(ctx, date_from),  # ADR-146
         date_to=date_to,
         q=q,
         type_=type,
@@ -90,14 +91,14 @@ def sales(
             db,
             ctx.shop_id,
             ctx,
-            date_from=date_from,
+            date_from=access.since(ctx, date_from),  # ADR-146
             date_to=date_to,
             q=q,
             kind=kind,
             brand=brand,
             mode=mode,
             deal=deal,
-        )
+        ),
     )
 
 
@@ -121,14 +122,14 @@ def purchases(
             db,
             ctx.shop_id,
             ctx,
-            date_from=date_from,
+            date_from=access.since(ctx, date_from),  # ADR-146
             date_to=date_to,
             q=q,
             kind=kind,
             brand=brand,
             mode=mode,
             deal=deal,
-        )
+        ),
     )
 
 
@@ -192,7 +193,7 @@ def bills_sheet(
         db,
         ctx.shop_id,
         ctx,
-        date_from=date_from,
+        date_from=access.since(ctx, date_from),  # ADR-146
         date_to=date_to,
         q=q,
         type_=type,
@@ -254,7 +255,7 @@ def sales_sheet(
         db,
         ctx.shop_id,
         ctx,
-        date_from=date_from,
+        date_from=access.since(ctx, date_from),  # ADR-146
         date_to=date_to,
         q=q,
         kind=kind,
@@ -315,7 +316,7 @@ def purchases_sheet(
         db,
         ctx.shop_id,
         ctx,
-        date_from=date_from,
+        date_from=access.since(ctx, date_from),  # ADR-146
         date_to=date_to,
         q=q,
         kind=kind,

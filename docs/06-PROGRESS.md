@@ -429,6 +429,14 @@ Plan, research, assumptions `docs/34-REPAIR-LABS-PLAN.md`, ADR-044.
 | Landing page: a screen beside every text (owner 2026-11-08: "log text kam parhte hain") — each new feature, module card, module guide row and "why it is different" card carries a small app screen; a tap opens it big (Esc / tap closes); FBR band shows the printed bill + the bill opened from its QR; galleries gain bill, bill page, verify, repair link, balance sheet, Appearance, Bold design | ✅ | `LandingPage.tsx` `Thumb` / `Zoom`; `scripts/landing-assets.mjs` adds 12 phone + 3 laptop screens, opening cash so the demo never shows minus, `LANDING_ONLY` / `LANDING_LANG` to retake a few |
 | Header "Messages": opens the messages (Owner also gets a Settings tab); staff no longer see an endless loader | ✅ | `NotificationsPage.tsx` tabs, More tile → `?tab=settings` |
 
+## Phase 23 — Privacy & security (owner 2026-11-27, ADR-146)
+| Item | Status | Notes |
+|---|---|---|
+| Phase 1: the owner's switches for one staff member (cost, profit, earlier bills, dealers' balances, khata, reports, download / share), enforced on the server in one gate | ✅ (not pushed) | `core/permissions.py` `caps_of`, `core/access.py`, `users.access`; `tests/test_user_access.py` |
+| Phase 2: owner PIN, unlock token, attempts stored in the DB, area toggles, masked values with the eye button | ⏳ | waits for the owner's review of phase 1 |
+| Phase 3: Ledger / Reports / Settings and every download behind the PIN | ⏳ | |
+| Phase 4: Forgot PIN through the provider (`/control`), audit trail | ⏳ | |
+
 ## Owner side (open)
 Server env variables, server commands, manual testing and decisions: `docs/29-OWNER-PENDING.md` — none done yet (2026-11-01).
 

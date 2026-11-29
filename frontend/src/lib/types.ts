@@ -17,7 +17,8 @@ export interface Party {
   photo_path: string | null
   kinds: PartyKind[]
   notes: string | null
-  balance: Money
+  /** null: a dealer, for a login the owner closed dealers' balances for (ADR-146) */
+  balance: Money | null
   is_active: boolean
   /** owner addendum 5: a dealer gets the wholesale price of items */
   wholesale?: boolean

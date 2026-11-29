@@ -8,7 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.core.config import settings
 from app.core.errors import AppError, ValidationFailed
-from app.core.permissions import Cap
+from app.core.permissions import Cap, caps_of, flags_for
 from app.core.security import LINK_SECONDS, create_link_token
 from app.core.tenancy import DB, Ctx, CurrentUser, get_current_user, link_target, require_cap
 from app.modules.auth import service
@@ -59,7 +59,11 @@ def _me(db, user, x_shop_id: str | None) -> MeOut:
 
     return MeOut(
         user=UserOut.model_validate(user).model_copy(
-            update={"has_pin": bool(user.pin_hash), "is_superuser": service.is_superuser(user)}
+            update={
+                "has_pin": bool(user.pin_hash),
+                "is_superuser": service.is_superuser(user),
+                "caps": sorted(caps_of(user.role, user.access)),
+            }
         ),
         shops=[ShopOut.model_validate(s) for s in shops],
         active_shop_id=active,
@@ -257,16 +261,21 @@ def remove_logo(ctx: Annotated[Ctx, Depends(require_cap(Cap.MANAGE_SETTINGS))], 
 staff = APIRouter(prefix="/api/v1/staff", tags=["staff"])
 
 
+def _staff_out(user) -> UserOut:
+    """with the switches the owner can set for this role (ADR-146)"""
+    return UserOut.model_validate(user).model_copy(update={"flags": flags_for(user.role)})
+
+
 @staff.get("", response_model=list[UserOut])
 def list_staff(ctx: Annotated[Ctx, Depends(require_cap(Cap.MANAGE_STAFF))], db: DB):
-    return service.list_staff(db, ctx.organisation_id)
+    return [_staff_out(u) for u in service.list_staff(db, ctx.organisation_id)]
 
 
 @staff.post("", response_model=UserOut, status_code=201)
 def create_staff(
     data: StaffCreate, ctx: Annotated[Ctx, Depends(require_cap(Cap.MANAGE_STAFF))], db: DB
 ):
-    return service.create_staff(db, ctx.user, ctx.shop_id, data)
+    return _staff_out(service.create_staff(db, ctx.user, ctx.shop_id, data))
 
 
 @staff.patch("/{staff_id}", response_model=UserOut)
@@ -276,7 +285,7 @@ def update_staff(
     ctx: Annotated[Ctx, Depends(require_cap(Cap.MANAGE_STAFF))],
     db: DB,
 ):
-    return service.update_staff(db, ctx.user, ctx.shop_id, staff_id, data)
+    return _staff_out(service.update_staff(db, ctx.user, ctx.shop_id, staff_id, data))
 
 
 # ---- links for the Android app's print pages and downloads -------------------------------------

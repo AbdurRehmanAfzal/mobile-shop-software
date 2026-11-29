@@ -88,10 +88,15 @@ export const REPORTS: Report[] = [
   { id: 'logins', group: 'staff', to: at('/more/logins'), module: 'login_activity', ownerOnly: true },
 ]
 
-export interface Viewer { role?: string; has: (m: ModuleKey) => boolean; shops: number; devices: boolean }
+export interface Viewer { role?: string; has: (m: ModuleKey) => boolean; shops: number; devices: boolean; can?: (cap: 'view_profit') => boolean }
+
+/** ADR-146: the pages that are about what the shop earned (with every /audit screen) */
+const PROFIT_IDS = ['profit', 'top', 'overview']
 
 /** the reports this person may open in this shop */
 export function reportsFor(v: Viewer): Report[] {
   const manager = v.role === 'owner' || v.role === 'manager'
-  return REPORTS.filter((r) => (!r.module || v.has(r.module)) && (!r.managers || manager) && (!r.ownerOnly || v.role === 'owner') && (!r.branches || v.shops > 1) && (!r.units || v.devices) && (r.module !== 'repairs' || v.has('reports')))
+  // ADR-146: what the owner switched off for this login — the audit screens are the profit pages
+  const audits = v.can ? v.can('view_profit') : true
+  return REPORTS.filter((r) => (audits || !(PROFIT_IDS.includes(r.id) || r.to({ from: '', to: '' }).startsWith('/audit'))) && (!r.module || v.has(r.module)) && (!r.managers || manager) && (!r.ownerOnly || v.role === 'owner') && (!r.branches || v.shops > 1) && (!r.units || v.devices) && (r.module !== 'repairs' || v.has('reports')))
 }

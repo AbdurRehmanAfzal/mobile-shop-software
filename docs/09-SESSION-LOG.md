@@ -2609,3 +2609,17 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 **Next**: the owner's next request. Candidates: item-wise (line by line) sales and purchase reports and a tax-wise report for the CA.
 
 **Open questions**: which extra columns or reports the accountant / CA actually asks for.
+
+## 2026-11-29 — Privacy & security, phase 1: the owner's switches per staff member (ADR-146)
+
+**Before it**: #165 (ADR-145) merged by the owner; Deploy green; the live bundle has the clock.
+
+**Asked (owner)**: the "Privacy & Security" brief in four phases, stopping after each: (1) per-staff permissions with central server masking, (2) owner PIN and unlock, (3) Ledger / Reports / Settings / export protection, (4) Forgot PIN through the provider. The owner accepted the plan and the four recommendations: staff stay as today until a switch is turned off; cost off takes line profit with it and the profit switch hides the profit pages and totals; a customer's slip is never a "download"; the PIN (phase 2) is per shop.
+
+**Done** (branch `develop`, not pushed): `users.access` (migration `1e4a6c8f0b2d`); `caps_of` / `FLAGS` in `core/permissions.py`; `ctx.can()` follows them; the gate `core/access.py`; bill lists limited to today without sale history; dealer balances left out; profit pages and profit columns for a manager without profit; `/me` carries `caps`; staff API takes `access`; app: `useCan`, `lib/me.ts`, the switches on the staff sheet, the home screen, the person's page, menus, reports list, download button.
+
+**Verified**: see the session's last message for the exact results.
+
+**Next**: the owner's review of phase 1, then phase 2 (owner PIN: `shop_privacy` table, `POST /privacy/unlock`, the unlock token in memory, DB-stored attempts, masked values with the eye button).
+
+**Open questions**: none blocking. For phase 2 the lock applies to owner logins only (brief); say if managers' logins should lock too.

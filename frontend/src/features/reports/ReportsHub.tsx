@@ -15,7 +15,7 @@ import DownloadButton from '@/components/DownloadButton'
 import Help from '@/components/Help'
 import { PageHeader } from '@/components/ui'
 import PeriodPicker, { periodOf, type Period } from '@/features/counter/PeriodPicker'
-import { useAuth } from '@/lib/auth'
+import { canDo, useAuth } from '@/lib/auth'
 import { useModules, useTrade } from '@/lib/modules'
 import { GROUPS, reportsFor, type Group, type Report } from './catalog'
 
@@ -42,7 +42,7 @@ export default function ReportsHub() {
   const [period, setPeriod] = useState<Period>(() => periodOf('today'))
   const [q, setQ] = useState('')
   const Chevron = dir === 'rtl' ? ChevronLeft : ChevronRight
-  const mine = useMemo(() => reportsFor({ role: me?.user.role, has, shops: me?.shops.length ?? 1, devices: trade.devices }), [me, has, trade.devices])
+  const mine = useMemo(() => reportsFor({ role: me?.user.role, has, shops: me?.shops.length ?? 1, devices: trade.devices, can: (c) => canDo(me?.user, c) }), [me, has, trade.devices])
   const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean)
   const name = (r: Report) => pick(`hub.r.${r.id}.t`)
   const line = (r: Report) => pick(`hub.r.${r.id}.d`)

@@ -2,6 +2,7 @@ import datetime as dt
 
 from fastapi import APIRouter, Query
 
+from app.core import access
 from app.core.errors import ValidationFailed
 from app.core.tenancy import DB, Ctx
 from app.modules.invoices import service
@@ -34,7 +35,7 @@ def list_documents(
         ctx,
         kind=kind,
         q=q,
-        date_from=date_from,
+        date_from=access.since(ctx, date_from),  # ADR-146
         date_to=date_to,
         state=state,
         limit=limit,

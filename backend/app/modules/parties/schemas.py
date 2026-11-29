@@ -81,7 +81,7 @@ class PartyOut(BaseModel):
     photo_path: str | None
     kinds: list[PartyKind]
     notes: str | None
-    balance: Decimal
+    balance: Decimal | None  # None: a dealer's, for a login without that permission (ADR-146)
     is_active: bool
     wholesale: bool = False
     created_at: datetime

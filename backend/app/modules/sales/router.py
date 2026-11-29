@@ -6,6 +6,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, Query
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
+from app.core import access
 from app.core.idempotency import IdemKey
 from app.core.idempotency import run as idempotent
 from app.core.permissions import Cap
@@ -65,7 +66,7 @@ def list_sales(
         db,
         ctx.shop_id,
         party_id=party_id,
-        date_from=date_from,
+        date_from=access.since(ctx, date_from),  # ADR-146
         date_to=date_to,
         status=status,
         limit=limit,

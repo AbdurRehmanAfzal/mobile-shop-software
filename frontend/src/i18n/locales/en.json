@@ -1065,6 +1065,18 @@
       "manager": "Manager",
       "salesman": "Salesman",
       "technician": "Technician"
+    },
+    "access": {
+      "title": "What this person may see",
+      "hint": "Everything is on, as before. Switch off what this person should not see. Selling and taking money go on.",
+      "can_view_cost_price": "Cost price",
+      "can_view_profit": "Profit",
+      "can_view_sale_price_history": "Earlier bills and what things sold for",
+      "can_view_dealer_totals": "Dealers' balances and totals",
+      "can_view_ledger": "Khata and statements",
+      "can_view_reports": "Reports",
+      "can_export_share": "Download, print and share reports",
+      "off": "The owner has switched this off for your login."
     }
   },
   "cash": {
