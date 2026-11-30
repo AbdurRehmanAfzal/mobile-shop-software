@@ -29,6 +29,7 @@ import { isoDay, withCur } from '@/lib/format'
 import { waNumber } from '@/lib/phone'
 import { useGet, useInvalidate, useParties } from '@/lib/queries'
 import type { Party, StatementRow } from '@/lib/types'
+import { openExternal } from '@/lib/open'
 
 type M = string
 export interface KhataUnit { role: 'bought_from' | 'sold_to'; state: 'in_shop' | 'sold' | 'returned' | 'other' | 'sold_to'; device_id: string; label: string; brand_name: string | null; model_name: string | null; storage_name: string | null; imei1: string | null; doc_id: string; no: string; date: string; days_in_shop: number | null; cost: M | null; sold_for: M | null; sold_no: string | null; profit: M | null; remaining?: M }
@@ -511,7 +512,7 @@ export function WaSheet({ open, party, text, onClose }: { open: boolean; party: 
       <div className="flex flex-col gap-3" data-testid="pkh-wa-sheet">
         <BiLabel text={num ? 'pkh.x.waReady' : 'pkh.x.waNoNumber'} size="sm" tone="text-muted" />
         <textarea value={msg} onChange={(e) => setMsg(e.target.value)} rows={7} dir="auto" aria-label={pick('pkh.x.waTitle')} className={`w-full rounded-2xl border border-line bg-surface p-3 text-ink ${ur ? 'ur' : 'text-sm'}`} data-testid="pkh-wa-text" />
-        <BiButton text="pkh.x.waSend" full icon={<MessageCircle size={18} />} onClick={() => { void navigator.clipboard?.writeText(msg).catch(() => undefined); window.open(`https://wa.me/${num}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener'); onClose() }} data-testid="pkh-wa-send" />
+        <BiButton text="pkh.x.waSend" full icon={<MessageCircle size={18} />} onClick={() => { void navigator.clipboard?.writeText(msg).catch(() => undefined); openExternal(`https://wa.me/${num}?text=${encodeURIComponent(msg)}`); onClose() }} data-testid="pkh-wa-send" />
       </div>
     </Sheet>
   )

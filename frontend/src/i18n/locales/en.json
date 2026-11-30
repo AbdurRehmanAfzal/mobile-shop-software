@@ -7217,5 +7217,12 @@
     "staff": "Staff added",
     "settings": "Settings saved",
     "queued": "Saved on this phone. It will be sent when the internet is back."
+  },
+  "appUpdate": {
+    "title": "A new version of the app is ready",
+    "hint": "Install it to get the latest features. Your login and data stay.",
+    "now": "Update",
+    "later": "Later",
+    "version": "Version"
   }
 }

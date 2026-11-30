@@ -28,6 +28,7 @@ import { StyleSwitch, loadStyle, saveStyle, type Act, type DeviceStyle } from '.
 import DeviceSheetPreview from './DeviceSheetPreview'
 import { isApple } from '@/features/purchase/AppleVariant'
 import { FaultSheet } from './Faults'
+import { openExternal } from '@/lib/open'
 
 
 function toDraft(d: DeviceDetail): DeviceLineDraft {
@@ -148,7 +149,7 @@ export default function DeviceDetailPage() {
   const pitch = () => {
     const text = [`*${shopName}*`, `*${d.brand_name} ${d.model_name}*`, specLine(d, pick), d.warranty_months ? `${pick('stock.warranty')}: ${d.warranty_months} ${pick('stock.months')}` : '', d.asking_price ? `*${pick('stock.asking')}: ${withCur(Number(d.asking_price).toLocaleString('en-US'))}*` : ''].filter(Boolean).join('\n')
     void navigator.clipboard?.writeText(text).catch(() => undefined)
-    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener')
+    openExternal(`https://wa.me/?text=${encodeURIComponent(text)}`)
   }
   const acts = ([
     (inStock || d.status === 'faulty') && d.verification_status !== 'flagged' ? { key: 'sell', label: 'stock.sell', run: () => nav(`/sale/new?device=${d.id}`), tone: 'primary' } : null,

@@ -71,8 +71,11 @@ test('cash & bank: figures, accounts, the book, money out, opening filled', asyn
   expect(Number((await get('/ledger/accounts')).find((a: { id: string }) => a.id === hbl.id).balance)).toBe(51000)
 
   // the book as a file
-  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByTestId('cashx-csv').click()])
-  expect(dl.suggestedFilename()).toBe('cash-book-HBL.csv')
+  // 2026-11-30 (ADR-153): the server's report through the shared Download sheet (it also works in the Android app)
+  await page.getByTestId('cashx-csv').getByRole('button').first().click()
+  const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 60_000 }), page.getByRole('button', { name: /CSV/ }).click()])
+  expect(dl.suggestedFilename()).toMatch(/^cash-book.*\.csv$/)
+  await page.getByRole('button', { name: 'Close' }).click()
 
   // a wallet that went below zero: the hint, and the opening that brings it to zero
   const jc = await post('/ledger/accounts', { kind: 'jazzcash', name: 'Shop JazzCash' })

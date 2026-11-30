@@ -18,6 +18,7 @@ import { withCur } from '@/lib/format'
 import { useGet, useInvalidate } from '@/lib/queries'
 import PaymentEditSheet, { type EditablePayment } from '@/features/more/PaymentEditSheet'
 import type { Message, Party } from '@/lib/types'
+import { openExternal } from '@/lib/open'
 
 type M = string
 interface Side { amount: M; open_bills: M; free: M }
@@ -56,7 +57,7 @@ export default function PartyLending({ party }: { party: Party }) {
     try {
       const m = await post<Message>(`/api/v1/payments/lending/${party.id}/remind`, {})
       if (m.status !== 'sent' && m.link) {
-        window.open(m.link, '_blank', 'noopener')
+        openExternal(m.link)
         await api('POST', `/api/v1/notifications/${m.id}/mark-sent`).catch(() => undefined)
         setDone(pick('lending.reminderOpened'))
       } else setDone(pick('lending.reminderSent'))

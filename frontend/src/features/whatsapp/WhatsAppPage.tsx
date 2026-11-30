@@ -26,6 +26,7 @@ import { KINDS, buildMessage, isImei, parseMessage, type WaFields, type WaKind, 
 import { emptyDraft } from '@/features/purchase/DeviceLineSheet'
 import { newLine } from '@/features/sale/SaleWizard'
 import PaymentForm from '@/features/payments/PaymentForm'
+import { openExternal } from '@/lib/open'
 
 const money = (n: number | undefined) => (n == null ? '' : withCur(Math.round(n).toLocaleString('en-US')))
 const num = (s: string) => (s.trim() === '' ? undefined : Number(s.replace(/,/g, '')))
@@ -37,7 +38,7 @@ interface Form { mobile: string; imei: string; person: string; phone: string; pr
 const EMPTY: Form = { mobile: '', imei: '', person: '', phone: '', price: '', paid: '', method: 'cash', cost: '', asking: '', condition: '', pta: '', battery: '', amount: '', lendDir: 'out', due: '', note: '' }
 
 function share(text: string) {
-  window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank')
+  openExternal(`https://wa.me/?text=${encodeURIComponent(text)}`)
 }
 
 function Write() {

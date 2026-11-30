@@ -18,6 +18,7 @@ import { withCur } from '@/lib/format'
 import { useModules } from '@/lib/modules'
 import { waNumber } from '@/lib/phone'
 import { useInvalidate, useParty } from '@/lib/queries'
+import { openExternal } from '@/lib/open'
 
 type M = string
 export type Kind = 'sale' | 'purchase' | 'sale_return' | 'purchase_return' | 'repair'
@@ -60,7 +61,7 @@ export function useShare() {
   const shop = useAuth(activeShop)
   return (r: BillRow) => {
     const msg = [`*${shop?.name ?? ''}*`, `${pick(KIND[r.kind].label)}: ${r.no}`, `${pick('ihub.dateL')}: ${fmtDate(r.date)}`, r.party_name ? `${pick('ihub.partyL')}: ${r.party_name}` : '', ...r.lines.map((l) => `${l.label ?? ''}${l.code ? ` (${l.code})` : ''}`), `${pick('ihub.total')}: ${rs(r.total)}`, `${pick('ihub.paid')}: ${rs(r.paid)}`, `${pick('ihub.remaining')}: ${rs(r.due)}`].filter(Boolean).join('\n')
-    window.open(`https://wa.me/${waNumber(r.party_phone)}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener')
+    openExternal(`https://wa.me/${waNumber(r.party_phone)}?text=${encodeURIComponent(msg)}`)
   }
 }
 

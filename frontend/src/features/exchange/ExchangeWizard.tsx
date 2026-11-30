@@ -22,27 +22,44 @@ import DeviceLineSheet, { draftToApi, emptyDraft, type DeviceLineDraft } from '@
 import {withCur } from '@/lib/format'
 import PayPicker, { newPay, payInfo, payReady, type PayState } from '@/components/PayPicker'
 import { uid } from '@/lib/id'
+import { Capacitor } from '@capacitor/core'
 
 interface ExchangeOut { no: string; invoice_id: string; invoice_no: string | null; previous_balance: string; trade_in_value: string; new_total: string; new_balance: string; original_invoice_id?: string | null; original_invoice_no?: string | null; refund?: string }
 const n = (v: number | string) => Number(v).toLocaleString('en-US', { maximumFractionDigits: 0 })
 const STEPS = ['sale.steps.customer', 'exchange.oldDevice', 'exchange.newDevice', 'exchange.settle']
 
+/** 2026-11-30 (ADR-153): "Check now" opens the phone's check in another window, so the exchange
+ *  being filled stays. The Android app has one window: there the exchange is put aside for a
+ *  moment (this tab's storage, 30 minutes) and is back when the user returns from the check. */
+const HOLD = 'mobileshop.exchangeHold'
+interface Held { at: number; step: number; party: Party | null; old: DeviceLineDraft | null; newDev: Device | null; price: string; paid: string; giveBack: string | null; skipOld: boolean }
+function takeHold(): Held | null {
+  try {
+    const raw = sessionStorage.getItem(HOLD)
+    if (!raw) return null
+    sessionStorage.removeItem(HOLD)
+    const h = JSON.parse(raw) as Held
+    return Date.now() - h.at < 30 * 60_000 ? h : null
+  } catch { return null }
+}
+
 export default function ExchangeWizard() {
   const nav = useNavigate()
   const inv = useInvalidate()
   const { pick, ur, cls } = useLang()
-  const [step, setStepRaw] = useState(0)
+  const [held] = useState(takeHold)
+  const [step, setStepRaw] = useState(held?.step ?? 0)
   const { go: setStep, back } = useStepUrl(step, setStepRaw, 4)
-  const [party, setParty] = useState<Party | null>(null)
-  const [old, setOld] = useState<DeviceLineDraft | null>(null)
+  const [party, setParty] = useState<Party | null>(held?.party ?? null)
+  const [old, setOld] = useState<DeviceLineDraft | null>(held?.old ?? null)
   const [editingOld, setEditingOld] = useState(false)
-  const [newDev, setNewDev] = useState<Device | null>(null)
-  const [price, setPrice] = useState('')
+  const [newDev, setNewDev] = useState<Device | null>(held?.newDev ?? null)
+  const [price, setPrice] = useState(held?.price ?? '')
   const [picking, setPicking] = useState(false)
   const [q, setQ] = useState('')
-  const [paid, setPaid] = useState('')
+  const [paid, setPaid] = useState(held?.paid ?? '')
   // owner 2026-11-10 (ADR-057): the shop may pay back all, part or none of what it owes now
-  const [giveBack, setGiveBack] = useState<string | null>(null)
+  const [giveBack, setGiveBack] = useState<string | null>(held?.giveBack ?? null)
   const [pay, setPay] = useState<PayState>(() => newPay())
   const [idem, setIdem] = useState(uid)
   const [result, setResult] = useState<ExchangeOut | null>(null)
@@ -57,7 +74,13 @@ export default function ExchangeWizard() {
   const check = (live ?? newDev)?.verification_status
   const [skipNew, setSkipNew] = useState(false)
   const [why, setWhy] = useState('')
-  const [skipOld, setSkipOld] = useState(false)
+  const [skipOld, setSkipOld] = useState(held?.skipOld ?? false)
+  const checkNow = () => {
+    const to = `/stock/${newDev!.id}/verify`
+    if (!Capacitor.isNativePlatform()) { window.open(to, '_blank'); return }
+    try { sessionStorage.setItem(HOLD, JSON.stringify({ at: Date.now(), step, party, old, newDev, price, paid, giveBack, skipOld } satisfies Held)) } catch { /* the check still opens */ }
+    nav(to)
+  }
   const checkOk = check === 'flagged' ? isOwner && why.trim().length >= 5 : check !== 'pending' || skipNew
   const chip = (on: boolean) => `tap flex min-h-[68px] flex-col items-center justify-center gap-1 rounded-2xl border-2 px-2 text-center font-bold ${on ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'} ${ur ? cls('md') : 'text-[15px]'}`
 
@@ -168,7 +191,7 @@ export default function ExchangeWizard() {
               <div className="flex items-center gap-2"><ShieldAlert size={22} /><BiLabel text="exchange.pendingNew" size="md" bold tone="text-current" /><span className="[&_button]:text-current"><Help term="sale.pendingCheck" size="sm" /></span></div>
               <div className="grid grid-cols-2 gap-2">
                 {/* in another window: the exchange being filled stays as it is, and the phone's state is read again on return */}
-                <button type="button" onClick={() => window.open(`/stock/${newDev!.id}/verify`, '_blank')} className={chip(false)}><ShieldCheck size={22} />{pick('counter.checkNow')}</button>
+                <button type="button" onClick={checkNow} className={chip(false)} data-testid="exchange-check-now"><ShieldCheck size={22} />{pick('counter.checkNow')}</button>
                 <button type="button" aria-pressed={skipNew} onClick={() => setSkipNew(!skipNew)} className={chip(skipNew)} data-testid="exchange-skip"><UserCheck size={22} />{pick('exchange.skipAndGive')}</button>
               </div>
             </div>

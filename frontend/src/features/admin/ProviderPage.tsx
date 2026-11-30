@@ -16,6 +16,7 @@ import { useGet, useInvalidate } from '@/lib/queries'
 import { SITE } from './AppLinkCard'
 import {withCur } from '@/lib/format'
 import { waNumber } from '@/lib/phone'
+import { openExternal } from '@/lib/open'
 
 type Tab = 'overview' | 'shops' | 'payments' | 'keys'
 interface Overview {
@@ -402,7 +403,7 @@ function KeyCard({ k: initial }: { k: KeyRow }) {
       const r = await api<SendOut>('POST', `/api/v1/admin/keys/${k.id}/send`, { via, site: SITE })
       setK(r.key)
       setLink(r.link)
-      if (via === 'whatsapp') window.open(r.whatsapp, '_blank', 'noopener')
+      if (via === 'whatsapp') openExternal(r.whatsapp)
       else if (via === 'sms') window.location.href = r.sms
       else if (via === 'copy') await copy(r.text, 'key')
       else if (r.link) await copy(r.link, 'link')

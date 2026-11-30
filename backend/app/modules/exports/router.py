@@ -737,6 +737,51 @@ def purchases(
     )
 
 
+@router.get("/cash-book")
+def cash_book(
+    ctx: Ctx,
+    db: DB,
+    account_id: uuid.UUID,
+    format: Fmt = "csv",
+    lang: Lang = None,
+    date_from: dt.date | None = None,
+    date_to: dt.date | None = None,
+):
+    """the chosen account's book as a report page (2026-11-30, ADR-153): the Cash & bank screen made
+    its own CSV and printed the screen itself, which the Android app can do neither of. The rows
+    are the same ones the screen shows (`ledger.service.cash_book`); owner / manager only, as the
+    book is (ADR-142)."""
+    from app.core.clock import local_date
+    from app.modules.ledger import service as ledger
+    from app.modules.ledger.models import CashAccount
+
+    ctx.require(Cap.VIEW_COST)
+    book = ledger.cash_book(db, ctx.shop_id, account_id, date_from, date_to)
+    account = db.get(CashAccount, account_id)
+    rows = [["", "Opening balance", "", "", "", book["opening_balance"]]]
+    rows += [
+        [
+            local_date(x["at"]),
+            x["memo"] or "",
+            (x["document_type"] or "").replace("_", " ").replace(":", ": ").capitalize(),
+            x["in_"] or "",
+            x["out"] or "",
+            x["balance"],
+        ]
+        for x in book["rows"]
+    ]
+    return _file(
+        format,
+        ctx,
+        db,
+        lang,
+        "cash-book",
+        ["Date", "Details", "Type", "Debit (in)", "Credit (out)", "Balance"],
+        rows,
+        title=f"Cash book — {account.name}",
+    )
+
+
 @router.get("/expenses.csv")
 @router.get("/expenses")
 def expenses(

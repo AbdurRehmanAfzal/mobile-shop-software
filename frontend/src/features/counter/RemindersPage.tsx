@@ -10,6 +10,7 @@ import { Empty, ErrorText, Loading, PageHeader, fmtDate } from '@/components/ui'
 import { api } from '@/lib/api'
 import { useGet, useInvalidate } from '@/lib/queries'
 import type { Message } from '@/lib/types'
+import { openExternal } from '@/lib/open'
 
 interface Row { party_id: string; name: string; phone: string | null; balance: string; days_since: number | null; last_reminded_at: string | null; body: string }
 const DAYS = [0, 7, 15, 30] as const
@@ -32,7 +33,7 @@ export default function RemindersPage() {
     try {
       const msgs = await api<Message[]>('POST', '/api/v1/notifications/reminders', { party_ids: ids, min_days: minDays })
       if (!auto && msgs.length === 1 && msgs[0].link) {
-        window.open(msgs[0].link, '_blank', 'noopener')
+        openExternal(msgs[0].link)
         await api('POST', `/api/v1/notifications/${msgs[0].id}/mark-sent`).catch(() => undefined)
       }
       setDone({ sent: msgs.filter((m) => m.status === 'sent').length, links: auto ? [] : msgs.filter((m) => m.status !== 'sent' && m.link) })

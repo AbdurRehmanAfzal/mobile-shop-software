@@ -9,6 +9,7 @@ import { useDocMutation, useGet, useMessages, useNotificationSettings } from '@/
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '@/lib/auth'
 import type { Message, NotificationSettings } from '@/lib/types'
+import { openExternal } from '@/lib/open'
 
 const EMPTY: NotificationSettings = {
   owner_whatsapp: null, owner_email: null, owner_on_sale_whatsapp: false, owner_on_sale_email: false, owner_on_purchase_whatsapp: false,
@@ -139,7 +140,7 @@ export default function NotificationsPage() {
           </label>
         </div>
         <div className="flex items-center gap-1">
-          <button type="button" disabled={sendReport.isPending || (!s.owner_whatsapp && !(s.owner_email && s.owner_daily_report_email))} onClick={async () => { const m = await sendReport.mutateAsync({}); setReportSent(m.status === 'sent' ? 'notif.reportSent' : 'notif.reportQueued'); if (m.status !== 'sent' && m.link) window.open(m.link, '_blank', 'noopener') }} className={`tap flex min-h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl border border-emerald font-bold text-emerald-deep disabled:opacity-50 ${ur ? cls('md') : ''}`}>
+          <button type="button" disabled={sendReport.isPending || (!s.owner_whatsapp && !(s.owner_email && s.owner_daily_report_email))} onClick={async () => { const m = await sendReport.mutateAsync({}); setReportSent(m.status === 'sent' ? 'notif.reportSent' : 'notif.reportQueued'); if (m.status !== 'sent' && m.link) openExternal(m.link) }} className={`tap flex min-h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl border border-emerald font-bold text-emerald-deep disabled:opacity-50 ${ur ? cls('md') : ''}`}>
             <Send size={18} /> {pick('notif.sendReportNow')}
           </button>
           <Help term="notif.sendNow" size="sm" />

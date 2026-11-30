@@ -451,6 +451,13 @@ Plan, research, assumptions `docs/34-REPAIR-LABS-PLAN.md`, ADR-044.
 | A wait screen with the running step while a PDF / file / print page is made | ✅ | `lib/busy.ts`, `BusyOverlay.tsx` |
 | A short message when a write is done ("Stock added", "Payment saved", "Deleted" …) | ✅ | `lib/toast.ts`, `Toasts.tsx`, `announce` in `lib/api.ts` |
 
+## Phase 26 — The Android app keeps up (owner 2026-11-30, ADR-153)
+| Item | Status | Notes |
+|---|---|---|
+| A build mark, `/version.json` and an update notice in the app; the version on More | ✅ | `vite.config.ts`, `UpdateNotice.tsx`, `lib/appVersion.ts` |
+| Cash book as a server report; outside links and the exchange's check working in the app | ✅ | `GET /exports/cash-book`, `lib/open.ts`, `ExchangeWizard.tsx` |
+| The test on a real phone | ⏳ owner | `docs/44-ANDROID-APP-TEST.md` |
+
 ## Owner side (open)
 Server env variables, server commands, manual testing and decisions: `docs/29-OWNER-PENDING.md` — none done yet (2026-11-01).
 
