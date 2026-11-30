@@ -2486,6 +2486,18 @@
       "priceCode": {
         "q": "Kya sticker par laagat apne code mein chhaap sakta hoon?",
         "a": "Ji haan. Dukaan ki settings mein aap har hindse, lakh, hazaar aur sau ke liye ek harf ya nishaan chunte hain, aur aage peeche jo chahein. Rs. 285,000 ##BHEL@@ chhap sakta hai. Pattern sirf malik aur manager dekhte hain."
+      },
+      "hide": {
+        "q": "Kya main staff se munafa aur khareed qeemat chhupa sakta hun, ya apna login band kar sakta hun?",
+        "a": "Ji haan, dono. Salesman ko khareed qeemat ya munafa kabhi nahi dikhta. Har mulazim ke liye aap pichle bill, dealers ka baqaya, khata, reports aur download bhi band kar sakte hain. Apne login ke liye security PIN bana sakte hain jo aap ki chuni hui cheezein PIN likhne tak chhupaye rakhta hai; bhoola hua PIN software provider tasdeeq ke baad reset karta hai."
+      },
+      "designs": {
+        "q": "Kya main apne bill aur qeemat ke sticker ka design chun sakta hun?",
+        "a": "Ji haan. Sale bill A4 page ke liye chhe aur 80 mm parchi ke liye chhe designs mein aata hai, jin mein English + Urdu saath saath aur barcode wali parchi shamil hain; qeemat ka sticker chhe designs mein. Ek baar chunein, har print isi mein hoga. Sirf shakal badalti hai — cheezein, IMEI, kul raqam aur tax wohi rehte hain."
+      },
+      "appUpdate": {
+        "q": "Android app mein nayi sahooliyat kaise aati hain?",
+        "a": "Naya version aane par app ek card dikhati hai; ek tap se download hota hai aur aap use purani app ke upar install kar lete hain. Aap ka login aur data mehfooz rehta hai. Website hamesha khud taza tareen version kholti hai."
       }
     },
     "footer": "Pakistan mein, Pakistani mobile shops ke liye banaya gaya.",
@@ -2757,6 +2769,62 @@
       "billdesigns": {
         "t": "Bill ke design",
         "d": "A4 bill ke liye chhe aur 80 mm parchi ke liye chhe shaklein — navy, saada, commercial, English + Urdu, barcode ke saath. Settings mein ek baar chunein; bill ka mawad wohi rehta hai."
+      },
+      "stickerdesigns": {
+        "t": "Sticker ke design",
+        "d": "Qeemat ke sticker ki chhe shaklein — standard, tafseel ka jadwal, chhota tag, QR + barcode, showcase card. Kya chhapega yeh wohi nishan tay karte hain."
+      },
+      "pin": {
+        "t": "Apne login ke liye security PIN",
+        "d": "Counter par login khula reh gaya? PIN likhne tak munafa, khareed qeemat, khata, reports ya download chhupe rehte hain. Bechna chalta rehta hai."
+      },
+      "staffsee": {
+        "t": "Har mulazim kya dekhe, aap chunein",
+        "d": "Har mulazim ke liye alag: pichle bill, dealers ka baqaya, khata, reports ya download band karein. Manager ke liye khareed qeemat aur munafa bhi."
+      },
+      "reportchoice": {
+        "t": "Report apni marzi ki",
+        "d": "Har report par: column chunein, khareed qeemat aur munafa chhupayen, phir PDF, Excel, CSV, print ya share. PDF ka page kisi satar ko beech se nahi kaatta."
+      },
+      "appupdate": {
+        "t": "Android app khud batati hai ke update karein",
+        "d": "Naya version aane par app ek card dikhati hai: ek tap se download. Aap ka login aur data mehfooz rehta hai."
+      },
+      "fullkhata": {
+        "t": "Har shakhs ka poora khata ek page par",
+        "d": "Baqaya, taaruf, har kaam, phir tab: khulasa, khata, un ke phone, len-den aur adaigiyan — print ya WhatsApp ke liye statement ke saath."
+      },
+      "billscentre": {
+        "t": "Saare bill ek jagah",
+        "d": "Sale, khareedari, wapsi aur repair ek list mein; tareekh, qisam aur ada / baqaya ke filter; wahin se adaigi, durusti ya delete."
+      },
+      "salepurchase": {
+        "t": "Sale aur khareedari brand aur model ke hisaab se",
+        "d": "Kisi muddat ki sale aur khareedari qisam, brand, model aur shakhs ke hisaab se; nuqsan wale saude alag nazar aate hain."
+      },
+      "cashbank": {
+        "t": "Cash aur bank ki kitabein",
+        "d": "Har account ek card aur us ki kitab isi page par: raqam aayi, gayi aur muntaqili; PDF, Excel aur print ke saath."
+      },
+      "stockhub": {
+        "t": "Dealer ke hisaab se stock aur stock ka khata",
+        "d": "Har stock screen par tab: dukaan mein kis ka maal hai, us ka kitna dena baqi hai, aur har aamad-o-raft."
+      },
+      "unitledger": {
+        "t": "Ek phone aap ko asal mein kitne ka para",
+        "d": "Phone par jo kharch kiya — glass, repair, PTA — darj karein aur us ka apna khata dekhein: khareeda, kharch kiya, becha, kamaya."
+      },
+      "auditmodels": {
+        "t": "Kaun sa model kamata hai, kaun sa nuqsan deta hai",
+        "d": "Shop audit: sale aur khareedari brand aur model ke hisaab se, har phone ka dealer se gahak tak ka safar."
+      },
+      "reporttotals": {
+        "t": "Accountant ke liye tayyar reports",
+        "d": "Chhapi hui report par dukaan ka header, tareekhein, kul raqam cards mein aur aakhri satar mein, aur page number."
+      },
+      "donemsg": {
+        "t": "Aap ko hamesha pata chalta hai ke kaam ho gaya",
+        "d": "PDF bante waqt pages ki ginti ke saath intezar ki screen, aur save hone par mukhtasar paigham: \"Stock mein aa gaya\", \"Raqam darj ho gayi\"."
       }
     },
     "float": {

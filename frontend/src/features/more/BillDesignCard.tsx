@@ -94,8 +94,9 @@ export default function BillDesignCard({ Card, current }: { Card: CardT; current
         <ErrorText error={error} />
       </div>
       <Sheet open={seeing !== null} onClose={() => setSeeing(null)} title={seeing ? `bdesign.${paper}.${seeing}.t` : ''}>
+        {/* dir=ltr below: the scaled page is placed from the left; in Urdu it slid out of its box and the preview was empty (found 2026-11-30) */}
         {html === null ? <Loading /> : (
-          <div className="flex justify-center overflow-auto rounded-2xl bg-line/40 p-2" data-testid="bdesign-preview">
+          <div className="flex justify-center overflow-auto rounded-2xl bg-line/40 p-2" dir="ltr" data-testid="bdesign-preview">
             {paper === 'a4' ? (
               <div className="h-[470px] w-[336px] overflow-hidden">
                 <iframe title={pick('bdesign.preview')} srcDoc={html} sandbox="" className="h-[1123px] w-[800px] origin-top-left scale-[0.42] border-0 bg-white" data-testid="bdesign-frame" />

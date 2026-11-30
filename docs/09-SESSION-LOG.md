@@ -2751,3 +2751,19 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 **Next**: the owner runs `docs/44` on one phone and sends back what failed.
 
 **Open questions**: in-app printing (needs native Android code and a phone to try it on) — wanted, or is Chrome's print enough?
+
+## 2026-11-30 — The landing page brought up to date
+
+**Before it**: #174 (ADR-153) merged by the owner; Deploy green; the live `/version.json` and the APK carry the same build mark.
+
+**Asked (owner)**: update the landing page — many new things were added.
+
+**Done** (branch `develop`): 14 new cards in "New" (sticker designs, the security PIN, staff switches, report choices, the app's update notice, the full khata, the bills centre, sale & purchase, cash & bank, stock by dealer, a phone's own ledger, the audit by model, reports for the accountant, the wait screen and messages) beside the bill designs, in three languages; nine of them with a screen of their own (`public/landing/*-en|ur.webp`, taken by `scripts/landing-assets.mjs` on the demo shop); three questions in the FAQ (hiding from staff / locking the login, choosing designs, how the app updates); the same in `index.html` (`featureList`, `FAQPage`) and `llms.txt`. The landing's printed-bill picture was retaken (its QR is whole now).
+
+**Found on the way and fixed**: in Urdu the bill design preview in Settings was empty — the scaled page is placed from the left and slid out of its box in a right-to-left page (`BillDesignCard.tsx`, live since ADR-150).
+
+**Verified**: see the session's last message.
+
+**Next**: the owner's review; the phone test (`docs/44`).
+
+**Open questions**: none.

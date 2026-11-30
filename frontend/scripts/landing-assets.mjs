@@ -183,6 +183,51 @@ async function shots(browser, locale) {
   if (seeded.verifyId) await take('verify', `/stock/${seeded.verifyId}/verify`)
   if (seeded.statusToken) await take('repairlink', `/r/${seeded.statusToken}`)
   if (seeded.billToken) await take('billcheck', `/b/${seeded.billToken}`)
+  // owner 2026-11-30: the screens added from 26 to 30 November (bill and sticker designs, staff
+  // switches, report choices, the full khata, cash & bank, sale & purchase, stock by dealer, the PIN)
+  const api = (method, p, body) => fetch(`${API}${p}`, { method, headers: seeded.headers, body: body ? JSON.stringify(body) : undefined })
+  await take('billdesign', '/more/settings', async () => {
+    await page.getByTestId('bill-designs').scrollIntoViewIfNeeded()
+    await page.getByTestId('bdesign-see-a4-navy').click()
+    // the preview is the server's page inside a frame: wait for the bill itself, not only the frame
+    await page.frameLocator('[data-testid="bdesign-frame"]').locator('.band h1').waitFor({ timeout: 20000 })
+    await page.waitForTimeout(1200)
+  })
+  await take('stickerdesign', `/stock/${seeded.deviceId}`, async () => {
+    await page.getByTestId('sticker-more').click()
+    await page.getByTestId('label-design-showcase').click()
+    await page.getByTestId('label-designs').scrollIntoViewIfNeeded()
+    await page.mouse.wheel(0, -60)
+  })
+  await take('staffsee', '/more/staff', async () => {
+    await api('POST', '/staff', { name: 'Kashif Ali', phone: `038${Math.floor(10_000_000 + Math.random() * 89_999_999)}`, password: 'demo-secret-1', role: 'salesman' })
+    await page.reload()
+    await page.waitForLoadState('networkidle')
+    await page.getByText('Kashif Ali').first().click()
+    await page.getByTestId('staff-access').scrollIntoViewIfNeeded()
+    await page.getByTestId('access-can_export_share').click().catch(() => undefined)
+  })
+  await take('reportchoice', '/sales', async () => {
+    await page.locator('button:has(svg.lucide-download)').first().click()
+    await page.getByTestId('rep-nocost').check().catch(() => undefined)
+    await page.getByTestId('rep-cols').click()
+    await page.getByTestId('rep-cols-list').waitFor({ timeout: 15000 }).catch(() => undefined)
+  })
+  await take('fullkhata', `/parties/${seeded.lendId}`)
+  await take('cashbank', '/more/cash')
+  await take('salepurchase', '/sale-purchase')
+  await take('stockhub', '/stock/people')
+  // the PIN last: it locks profit and the khata for the pictures above, so it is removed again
+  await take('pin', '/', async () => {
+    await api('PUT', '/privacy/pin', { pin: '4821' })
+    await api('PUT', '/privacy/areas', { pin: '4821', areas: { profit: true, ledger: true } })
+    await page.reload()
+    await page.waitForLoadState('networkidle')
+    await page.getByTestId('home-profit-locked').waitFor({ timeout: 15000 }).catch(() => undefined)
+    await page.getByTestId('home-profit-locked').scrollIntoViewIfNeeded().catch(() => undefined)
+    await page.mouse.wheel(0, -260)
+  })
+  if (!ONLY || ONLY.includes('pin')) await api('POST', '/privacy/pin/remove', { pin: '4821' })
   // the printed sale bill with its QR, shown at a readable size
   if (seeded.saleId && (!ONLY || ONLY.includes('bill'))) {
     const html = await (await fetch(`${API}/sales/${seeded.saleId}/receipt?lang=${locale}`, { headers: seeded.headers })).text()
