@@ -118,7 +118,14 @@ def svg(kind: str, value: str, *, module_width: float = 0.25, height_mm: float =
         )
         out = buf.getvalue().decode("utf-8")
         out = out[out.index("<svg") :]
-        out = re.sub(r'width="[\d.]+"', 'width="100%"', out, count=1)
+        # 2026-11-30: the picture is drawn at a fixed size (25–37 modules × 4) and had no viewBox,
+        # so in a smaller box — the bill's 0.9 in square, a sticker — its right and lower parts
+        # were cut off and a longer code (the bill's online link) could not be scanned. With the
+        # viewBox it scales to whatever box it is given, whole.
+        side_w, side_h = q.symbol_size(scale=4, border=2)
+        out = re.sub(
+            r'width="[\d.]+"', f'width="100%" viewBox="0 0 {side_w} {side_h}"', out, count=1
+        )
         out = re.sub(r'height="[\d.]+"', 'height="100%"', out, count=1)
         return out
     import barcode

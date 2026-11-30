@@ -3777,7 +3777,16 @@
     "bar": "Barcode made from",
     "barImei": "IMEI",
     "barCode": "Shop's own code",
-    "codeOwn": "Printed in your own price code (Settings → Your own price code)."
+    "codeOwn": "Printed in your own price code (Settings → Your own price code).",
+    "design": "Design",
+    "d": {
+      "classic": "Classic",
+      "standard": "Standard",
+      "grid": "Details grid",
+      "tag": "Small tag",
+      "qr": "QR + barcode",
+      "showcase": "Showcase card"
+    }
   },
   "otp": {
     "hint": "Write your mobile number. A code comes on WhatsApp; with it you set a new password yourself.",

@@ -10,9 +10,13 @@ from app.core.errors import ValidationFailed
 from app.core.permissions import Cap
 from app.core.tenancy import DB, Ctx, require_cap
 from app.modules.labels import service
+from app.modules.labels.designs import DESIGNS
 from app.modules.labels.service import DEFAULT_FIELDS, FIELDS, SIZES
 
 router = APIRouter(prefix="/api/v1/labels", tags=["labels"])
+
+
+DESIGN = "^(" + "|".join(DESIGNS) + ")$"
 
 
 def _ids(ids: str) -> list[uuid.UUID]:
@@ -33,6 +37,7 @@ def options():
         "sizes": list(SIZES),
         "fields": list(FIELDS),
         "default_fields": list(DEFAULT_FIELDS),
+        "designs": list(DESIGNS),  # ADR-151
         # repair stickers (docs/34): the shop picks the fields before printing
         "repair_fields": list(REPAIR_FIELDS),
         "repair_default_fields": list(REPAIR_DEFAULT),
@@ -124,6 +129,8 @@ def device_labels(
     # bars carry — the IMEI (when the phone has one) or the shop's own code
     fv: int = Query(default=1, ge=1, le=2),
     bar: str | None = Query(default=None, pattern="^(imei|code)$"),
+    # ADR-151: the sticker's look; without it the sticker as it always was
+    design: str = Query(default="classic", pattern=DESIGN),
 ):
     page = service.devices_html(
         db,
@@ -136,6 +143,7 @@ def device_labels(
         copies=copies,
         lang=lang,
         can_cost=ctx.can(Cap.VIEW_COST),
+        design=design,
         fv=fv,
         bar=bar,
     )
@@ -167,6 +175,7 @@ def item_labels(
     fields: str | None = None,
     copies: int = Query(default=1, ge=1, le=100),
     lang: str | None = Query(default=None, pattern="^(en|ur)$"),
+    design: str = Query(default="classic", pattern=DESIGN),  # ADR-151
 ):
     page = service.items_html(
         db,
@@ -179,6 +188,7 @@ def item_labels(
         copies=copies,
         lang=lang,
         can_cost=ctx.can(Cap.VIEW_COST),
+        design=design,
     )
     from app.modules.barcodes.service import log_print
 
