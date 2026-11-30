@@ -30,8 +30,24 @@ const OPTIONAL_SHOT: Record<string, string> = { accessories: 'items', repairs: '
 const OPTIONAL: Record<string, LucideIcon> = { accessories: Headphones, repairs: Wrench, expenses: Wallet, held_sales: PauseCircle, tax: Receipt, exchange: ArrowLeftRight, reports: BarChart3, exports: Download, notifications: BellRing, loans: RotateCcw, installments: HandCoins, attendance: CalendarCheck, ai: Bot }
 /** what came in the last round (owner 2026-10-31): shown first, with its own screenshots */
 const NEW: { key: string; Icon: LucideIcon; shot?: string }[] = [
-  // shopkeepers 2026-11-29 (ADR-150): the sale bill in several designs
-  { key: 'billdesigns', Icon: FileText },
+  // owner 2026-11-30: what was added from 26 to 30 November — bill and sticker designs, the security
+  // PIN and staff switches, report choices, the app's update notice, the khata page, the bills centre,
+  // sale & purchase, cash & bank, stock by dealer, a phone's own ledger, the audit by model
+  { key: 'billdesigns', Icon: FileText, shot: 'billdesign' },
+  { key: 'stickerdesigns', Icon: Tag, shot: 'stickerdesign' },
+  { key: 'pin', Icon: Lock, shot: 'pin' },
+  { key: 'staffsee', Icon: UserCog, shot: 'staffsee' },
+  { key: 'reportchoice', Icon: FileSpreadsheet, shot: 'reportchoice' },
+  { key: 'appupdate', Icon: Download },
+  { key: 'fullkhata', Icon: BookOpen, shot: 'fullkhata' },
+  { key: 'billscentre', Icon: FileText },
+  { key: 'salepurchase', Icon: ArrowLeftRight, shot: 'salepurchase' },
+  { key: 'cashbank', Icon: Banknote, shot: 'cashbank' },
+  { key: 'stockhub', Icon: Boxes, shot: 'stockhub' },
+  { key: 'unitledger', Icon: History },
+  { key: 'auditmodels', Icon: LineChart },
+  { key: 'reporttotals', Icon: Calculator },
+  { key: 'donemsg', Icon: Check },
   // owner 2026-11-21: the built-in accessories list and variants, the short purchase, every kind of
   // stock in sight, the shop's own price code, printers and their guide, the FBR guide, packages by line
   { key: 'acclist', Icon: Boxes, shot: 'items' }, { key: 'variants', Icon: Palette }, { key: 'easybuy', Icon: PackagePlus, shot: 'purchases' },
@@ -69,7 +85,7 @@ const NEW: { key: string; Icon: LucideIcon; shot?: string }[] = [
 const LATEST = 12
 /** who it is for; a kind of shop with its own page (topics.ts) links to it */
 const FOR: { key: string; topic?: Topic }[] = [{ key: 'used', topic: 'used' }, { key: 'new' }, { key: 'repair' }, { key: 'accessories', topic: 'accessories' }, { key: 'laptops', topic: 'laptops' }, { key: 'dealers' }]
-const FAQ = ['android', 'offline', 'verify', 'consent', 'accessoriesOnly', 'variants', 'laptops', 'reports', 'oldBalance', 'many', 'foreign', 'printers', 'priceCode', 'yearly', 'data', 'phone', 'scanner', 'staff', 'fbr', 'branches', 'cancel'] as const
+const FAQ = ['android', 'appUpdate', 'offline', 'verify', 'consent', 'hide', 'designs', 'accessoriesOnly', 'variants', 'laptops', 'reports', 'oldBalance', 'many', 'foreign', 'printers', 'priceCode', 'yearly', 'data', 'phone', 'scanner', 'staff', 'fbr', 'branches', 'cancel'] as const
 /** in every plan, no extra charge (owner 2026-11-16) */
 const INCLUDED = ['app', 'users', 'langs', 'offline', 'whatsapp', 'backup', 'updates', 'support', 'contract'] as const
 const EXTRAS: { key: string; Icon: LucideIcon }[] = [{ key: 'offline', Icon: CloudOff }, { key: 'fingerprint', Icon: Fingerprint }, { key: 'cnic', Icon: ShieldCheck }, { key: 'whatsapp', Icon: MessageCircle }]

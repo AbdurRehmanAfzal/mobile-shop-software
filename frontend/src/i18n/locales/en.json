@@ -2486,6 +2486,18 @@
       "priceCode": {
         "q": "Can I print my cost on the sticker in my own code?",
         "a": "Yes. In Shop settings you choose a letter or sign for every digit, for lakh, thousand and hundred, and something before and after. Rs. 285,000 can print as ##BHEL@@. Only the owner and manager see the pattern."
+      },
+      "hide": {
+        "q": "Can I hide profit and cost from my staff, or lock my own login?",
+        "a": "Yes, both. A salesman never sees cost or profit. For each staff member you can also switch off earlier bills, dealers' balances, the khata, reports and downloads. For your own login you can set a security PIN that hides what you choose until you type it; a forgotten PIN is reset through the software provider after they confirm it is you."
+      },
+      "designs": {
+        "q": "Can I choose how my bill and price sticker look?",
+        "a": "Yes. The sale bill comes in six designs for the A4 page and six for the 80 mm slip, including English + Urdu together and a slip with barcodes; the price sticker comes in six designs. You choose once and every print uses it. Only the look changes — the items, IMEI, totals and tax are the same."
+      },
+      "appUpdate": {
+        "q": "How does the Android app get new features?",
+        "a": "The app shows a card when a new version is out; one tap downloads it and you install it over the old one. Your login and data stay. The website always opens the latest version by itself."
       }
     },
     "footer": "Made in Pakistan for Pakistani mobile shops.",
@@ -2757,6 +2769,62 @@
       "billdesigns": {
         "t": "Bill designs",
         "d": "Six looks for the A4 bill and six for the 80 mm slip — navy, minimal, commercial, English + Urdu, with barcodes. Choose once in Settings; the bill's contents stay the same."
+      },
+      "stickerdesigns": {
+        "t": "Sticker designs",
+        "d": "Six looks for the price sticker — standard, details grid, small tag, QR + barcode, showcase card. The same ticks decide what is printed."
+      },
+      "pin": {
+        "t": "Security PIN for your own login",
+        "d": "Left your login open at the counter? A PIN hides profit, cost, khata, reports or downloads until you type it. Selling goes on."
+      },
+      "staffsee": {
+        "t": "Choose what each staff member sees",
+        "d": "Per person: switch off earlier bills, dealers' balances, khata, reports or downloads. For a manager also cost and profit."
+      },
+      "reportchoice": {
+        "t": "Reports your way",
+        "d": "On every report: choose the columns, hide cost and profit, then PDF, Excel, CSV, print or share. A PDF page never cuts a row in half."
+      },
+      "appupdate": {
+        "t": "The Android app tells you to update",
+        "d": "When a new version is out, the app shows a card: one tap downloads it. Your login and data stay."
+      },
+      "fullkhata": {
+        "t": "A person's full khata on one page",
+        "d": "Balance, profile, every action, then tabs: summary, ledger, their phones, len-den and payments — with a statement to print or send on WhatsApp."
+      },
+      "billscentre": {
+        "t": "All bills in one place",
+        "d": "Sales, purchases, returns and repairs in one list with filters by date, type and paid / due; settle, correct or delete from there."
+      },
+      "salepurchase": {
+        "t": "Sale & purchase by brand and model",
+        "d": "A period's sales and purchases by kind, brand, model and person, with the loss deals picked out."
+      },
+      "cashbank": {
+        "t": "Cash & bank books",
+        "d": "Every account as a card and its book on the page: money in, out and transfers, with PDF, Excel and print."
+      },
+      "stockhub": {
+        "t": "Stock by dealer and a stock ledger",
+        "d": "Tabs on every stock screen: whose stock is in the shop, what is still to pay for it, and every movement in and out."
+      },
+      "unitledger": {
+        "t": "What a phone really cost you",
+        "d": "Add what you spent on a phone — glass, repair, PTA — and see its own ledger: bought, spent, sold, earned."
+      },
+      "auditmodels": {
+        "t": "Which model earns, which loses",
+        "d": "Shop audit: sales and purchases by brand and model, with every phone's trail from the dealer to the customer."
+      },
+      "reporttotals": {
+        "t": "Reports ready for the accountant",
+        "d": "Printed reports carry the shop's header, the dates, totals as cards and as the last row, and page numbers."
+      },
+      "donemsg": {
+        "t": "You always know it worked",
+        "d": "A wait screen with the page count while a PDF is made, and a short message when something is saved: \"Stock added\", \"Payment saved\"."
       }
     },
     "float": {

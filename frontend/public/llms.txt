@@ -21,7 +21,10 @@
 - Repair counters: job sheets, own technician or outside lab, repair sticker, status link for the customer.
 
 ## What makes it different
-- Android app, online on any device, and offline. An offline sale is sent once the internet is back; a one-PC Windows install runs without internet.
+- Android app, online on any device, and offline. An offline sale is sent once the internet is back; a one-PC Windows install runs without internet. The Android app shows a card when a new version is ready.
+- Privacy: a salesman never sees cost or profit; per staff member the owner can also switch off earlier bills, dealers' balances, the khata, reports and downloads; a security PIN hides chosen areas on the owner's own login (and, if chosen, managers' logins) until it is typed. A forgotten PIN is reset through the provider.
+- Looks: the sale bill in six A4 designs and six 80 mm designs, the price sticker in six designs; only the look changes, never the bill's contents.
+- Reports: on every report the reader chooses the columns and may hide cost and profit; PDF, Excel, CSV, print and share; printed pages carry the shop's header, the dates, totals and page numbers.
 - Used-phone verification: the seller's CNIC (camera scan), PTA status, IMEI, and the iCloud / Google lock on tablets and watches. A phone with a pending check cannot be sold.
 - Seller's consent: the seller signs the purchase declaration on the screen. The signature is saved with the CNIC and IMEI and printed on the declaration.
 - Three languages: Urdu (Nastaliq, right to left), Roman Urdu and English, with a "?" and a shop example on every field.
