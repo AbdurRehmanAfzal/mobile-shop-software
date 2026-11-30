@@ -1,6 +1,7 @@
 # The one-PC Windows program (owner 2026-10-30): MobileShop-Setup-<version>.exe as a build artifact.
-# Runs by hand (Actions → Windows → Run workflow) or on a release when local/, backend/ or
-# frontend/ changed. Download the artifact zip from the run page; inside is the Setup .exe.
+# Built by every release (deploy.yml calls this workflow; the installer is then served by the site
+# at /MobileShop-Setup.exe, owner 2026-11-30) or by hand (Actions → Windows → Run workflow).
+# The installer is also kept as a build artifact of the run.
 name: Windows
 
 on:
@@ -9,9 +10,7 @@ on:
       version:
         description: "Version shown in the installer (e.g. 2.1.0)"
         default: "2.0.0"
-  push:
-    branches: [main]
-    paths: ["local/**", "backend/**", "frontend/**", ".github/workflows/windows.yml"]
+  workflow_call:
 
 jobs:
   build:
@@ -70,7 +69,8 @@ jobs:
         shell: pwsh
         run: |
           choco install innosetup --no-progress -y
-          $v = "${{ github.event.inputs.version }}"; if (-not $v) { $v = "2.0.0" }
+          # a release has no typed version: the date of the build
+          $v = "${{ github.event.inputs.version }}"; if (-not $v) { $v = (Get-Date).ToUniversalTime().ToString("yyyy.M.d") }
           & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "/DAppVersion=$v" local\installer.iss
           Move-Item dist\MobileShop-Setup-*.exe . -ErrorAction SilentlyContinue
       - uses: actions/upload-artifact@v4

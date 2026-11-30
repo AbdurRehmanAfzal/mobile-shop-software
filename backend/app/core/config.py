@@ -53,8 +53,11 @@ class Settings(BaseSettings):
     ai_daily_limit: int = 200
     # one-PC install (owner 2026-10-30): the backend also serves the built web app from this folder
     web_dir: str = ""
-    # the one-PC install: the shop made here is `chain` with no expiry (no server to pay for)
+    # the one-PC install: the shop made here is `chain` (every module)
     local_mode: bool = False
+    # owner 2026-11-30 (ADR-155): a shop made on a one-PC install runs this many days, then only
+    # reads until a license key is typed in. 0 = no expiry (how it was before).
+    local_trial_days: int = 7
     # offline renewal codes (docs/19 §E): the private key lives only on the SaaS server; every
     # install carries the public key. `python -m app.modules.plan.renewal keygen` makes a pair.
     renewal_private_key: str = ""

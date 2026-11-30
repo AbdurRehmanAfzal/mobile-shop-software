@@ -76,7 +76,7 @@ export default defineConfig(({ mode }) => ({
         globIgnores: ['landing/**'],
         navigateFallback: '/index.html',
         // the files for search / answer engines and the Android app are real files, never the app
-        navigateFallbackDenylist: [/^\/api\//, /^\/health/, /^\/(robots\.txt|sitemap\.xml|llms\.txt|app\.apk)$/],
+        navigateFallbackDenylist: [/^\/api\//, /^\/health/, /^\/(robots\.txt|sitemap\.xml|llms\.txt|app\.apk|MobileShop-Setup\.exe)$/],
         runtimeCaching: [
           {
             urlPattern: ({ url }) => url.origin === 'https://fonts.googleapis.com' || url.origin === 'https://fonts.gstatic.com',

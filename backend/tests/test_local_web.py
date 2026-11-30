@@ -33,7 +33,9 @@ def test_backend_serves_the_web_app(tmp_path, client):
 
 
 def test_local_mode_signup_is_chain_without_expiry(client, monkeypatch):
+    """the trial switched off (LOCAL_TRIAL_DAYS=0): as it was before ADR-155"""
     monkeypatch.setattr(settings, "local_mode", True)
+    monkeypatch.setattr(settings, "local_trial_days", 0)
     r = client.post(
         "/api/v1/auth/signup",
         json={

@@ -1711,9 +1711,9 @@
       "example": "3 dukaanein Rs. 2,000 mahana deti hain → yahan MRR Rs. 6,000 dikhegi."
     },
     "appLink": {
-      "title": "Android app ka link",
-      "body": "Android phone ke liye dukaan wali app ka download link. Ye hamesha naya version deta hai, is liye yehi link har dukaan ko bhejein.",
-      "example": "Nayi dukaan app maangti hai: WhatsApp dabayein, maalik chunein; woh apne Infinix Hot 40 par link khol kar app install kar leta hai."
+      "title": "Bhejne ke link",
+      "body": "Dukaan software teen tarah chala sakti hai: web address, Android app, aur ek Windows computer ka program jo internet ke baghair chalta hai. Android aur Windows ke link hamesha naya version dete hain, is liye yehi link har dukaan ko bhejein.",
+      "example": "Hall Road ki nayi dukaan poochhti hai kaise shuru karein: “Teeno WhatsApp par” dabayein, maalik chunein; woh apne Infinix Hot 40 par app aur counter ke computer par program install kar leta hai."
     },
     "fees": {
       "title": "Software fees",

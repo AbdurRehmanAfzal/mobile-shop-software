@@ -27,9 +27,10 @@ no monthly server; one shop per install (FR-PLT-04). Cloud sync (FR-PLT-05) is n
   static files, every other non-API path → `index.html`). The bundle sets it to its own `web\`.
 - `local/mobileshop.spec` (PyInstaller, one folder), `local/installer.iss` (Inno Setup 6),
   `local/build.ps1` (frontend build with `VITE_API_URL=""` → PyInstaller → ISCC).
-- `.github/workflows/windows.yml` builds it on a Windows runner (by hand with a version, or on a
-  release when local/backend/frontend changed), smoke-tests the exe (`/health`, the app shell) and
-  uploads `MobileShop-Setup-<version>.exe` as the run's artifact.
+- `.github/workflows/windows.yml` builds it on a Windows runner (by hand with a version, or called
+  by every release), smoke-tests the exe (`/health`, the app shell) and uploads
+  `MobileShop-Setup-<version>.exe` as the run's artifact. A release also serves it from the site at
+  `/MobileShop-Setup.exe` — the link the provider sends from the control room (ADR-154).
 - Python extra `backend[local]` = pyinstaller, pystray, pillow.
 
 ## Build on a PC
@@ -45,3 +46,8 @@ Setup you still get `dist\MobileShop\` to zip.
   screens are not needed locally.
 - No automatic cloud backup: the Desktop copy is the shop's responsibility (or a USB stick).
 - Printing uses the PC's browser print dialog, as on the website.
+
+## Trial and keys (ADR-155, 2026-11-30)
+A shop made on the program runs `LOCAL_TRIAL_DAYS` (7) days. After that it can read, export and back
+up but not save anything new, until a license key from the provider (Business → Keys) is typed in
+More → Software fees. Each key adds its months. `LOCAL_TRIAL_DAYS=0` in `settings.env` = no expiry.

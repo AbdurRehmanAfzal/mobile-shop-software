@@ -44,6 +44,46 @@ class AiLimit(AppError):
     message_ur = "آج کے لیے اس دکان کی اسسٹنٹ حد ختم ہو گئی"
 
 
+class AiKeyBad(AppError):
+    status_code = 503
+    code = "ai_key_invalid"
+    message_en = "The assistant cannot work: its key is not accepted. Tell the software provider."
+    message_ur = (
+        "اسسٹنٹ کام نہیں کر سکتا: اس کی کی قبول نہیں ہو رہی۔ سافٹ ویئر فراہم کنندہ کو بتائیں۔"
+    )
+
+
+class AiBusy(AppError):
+    status_code = 503
+    code = "ai_busy"
+    message_en = "The assistant is busy or cannot be reached. Try again in a minute."
+    message_ur = "اسسٹنٹ مصروف ہے یا اس تک رسائی نہیں ہو رہی۔ ایک منٹ بعد دوبارہ کوشش کریں۔"
+
+
+class _Guard:
+    """2026-11-30: a failing call to Claude (a wrong or cancelled key, no credit, a busy service,
+    no internet on a one-PC install) came back as a bare server error. It is now a plain message
+    the screen can show; the cause is in the server's log, never in the answer."""
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, kind, err, tb):
+        if err is None or isinstance(err, AppError):
+            return False
+        import logging
+
+        import anthropic
+
+        if isinstance(err, anthropic.AuthenticationError | anthropic.PermissionDeniedError):
+            logging.getLogger("mobileshop.ai").error("assistant key refused: %s", err)
+            raise AiKeyBad() from err
+        if isinstance(err, anthropic.APIError):
+            logging.getLogger("mobileshop.ai").warning("assistant call failed: %s", err)
+            raise AiBusy() from err
+        return False
+
+
 def configured() -> bool:
     return bool(settings.anthropic_api_key)
 
@@ -137,7 +177,13 @@ def read_photo(db: Session, shop_id: uuid.UUID, kind: str, data: bytes, media_ty
         raise AppError(code="bad_kind", message_en="Unknown photo kind", message_ur="غلط قسم")
     row = _check(db, shop_id)
     schema = CnicRead if kind == "cnic" else ImeiRead
-    resp = _client().messages.parse(
+    with _Guard():
+        resp = _call_parse(kind, schema, data, media_type)
+    return _photo_out(db, row, resp, kind)
+
+
+def _call_parse(kind: str, schema, data: bytes, media_type: str):
+    return _client().messages.parse(
         model=settings.ai_vision_model,
         max_tokens=1024,
         output_config={"effort": "low"},
@@ -159,6 +205,9 @@ def read_photo(db: Session, shop_id: uuid.UUID, kind: str, data: bytes, media_ty
         ],
         output_format=schema,
     )
+
+
+def _photo_out(db: Session, row, resp, kind: str) -> dict:
     _record(db, row, resp.usage)
     out = resp.parsed_output.model_dump() if resp.parsed_output else {}
     if kind == "cnic" and out.get("cnic"):
@@ -345,23 +394,24 @@ def chat(
     tools = build_tools(db, shop.id, can_cost)
     messages = [{"role": m["role"], "content": m["content"]} for m in history if m.get("content")]
     messages.append({"role": "user", "content": question})
-    runner = _client().beta.messages.tool_runner(
-        model=settings.ai_model,
-        max_tokens=4000,
-        system=_system(shop, lang),
-        tools=tools,
-        messages=messages,
-        output_config={"effort": "low"},
-        max_iterations=6,
-    )
     used: list[str] = []
     final = None
     in_tok = out_tok = 0
-    for message in runner:
-        final = message
-        in_tok += int(getattr(message.usage, "input_tokens", 0) or 0)
-        out_tok += int(getattr(message.usage, "output_tokens", 0) or 0)
-        used += [b.name for b in message.content if getattr(b, "type", "") == "tool_use"]
+    with _Guard():
+        runner = _client().beta.messages.tool_runner(
+            model=settings.ai_model,
+            max_tokens=4000,
+            system=_system(shop, lang),
+            tools=tools,
+            messages=messages,
+            output_config={"effort": "low"},
+            max_iterations=6,
+        )
+        for message in runner:
+            final = message
+            in_tok += int(getattr(message.usage, "input_tokens", 0) or 0)
+            out_tok += int(getattr(message.usage, "output_tokens", 0) or 0)
+            used += [b.name for b in message.content if getattr(b, "type", "") == "tool_use"]
     text = "".join(
         b.text for b in (final.content if final else []) if getattr(b, "type", "") == "text"
     ).strip()

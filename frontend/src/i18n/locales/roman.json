@@ -1769,12 +1769,36 @@
     "expiredShort": "khatam"
   },
   "appLink": {
-    "title": "Android app",
-    "hint": "Yeh link hamesha taza tareen app deta hai. Kisi dukaan ko bhejein ya yahin download karein.",
+    "title": "Dukaan ko bhejne ke link",
+    "hint": "Software chalane ke teen tareeqe. Ek bhejein, ya teeno ek hi message mein.",
+    "web": {
+      "t": "Web",
+      "d": "Computer ya phone ke kisi bhi browser mein khulta hai. Internet chahiye."
+    },
+    "android": {
+      "t": "Android app",
+      "d": "Android phone par install hoti hai. Internet chahiye. Hamesha taza tareen app."
+    },
+    "pc": {
+      "t": "Windows computer, internet ke baghair",
+      "d": "Ek Windows computer par install hota hai aur data usi computer mein rehta hai. Muddat renewal key se barhti hai."
+    },
     "download": "Download",
+    "open": "Kholein",
+    "copy": "Copy",
     "share": "Share",
     "copied": "Link copy ho gaya",
-    "message": "Mobile Shop ki Android app. Phone par yeh link khol kar install karein:"
+    "allWa": "Teeno WhatsApp par",
+    "allShare": "Teeno share karein",
+    "missing": "Pichhli release mein yeh file nahi bani. Agli release ke baad link chalega.",
+    "keyNote": "Windows program wali dukaan fees de, phir aap Business → Keys mein us ki key bana kar bhejein. Dukaan use More → Software fees mein likhti hai.",
+    "message": "Mobile Shop ki Android app. Phone par yeh link khol kar install karein:",
+    "msg": {
+      "all": "Mobile Shop software. Jo tareeqa aap ko theek lage woh istemal karein:",
+      "web": "Browser mein (computer ya phone). Kholein aur login karein:",
+      "android": "Android app. Phone par yeh link khol kar install karein:",
+      "pc": "Windows computer, internet ke baghair chalta hai. Computer par download kar ke install karein:"
+    }
   },
   "saleTax": {
     "add": "Is bill par tax lagayein",

@@ -29,6 +29,15 @@
 		file_server
 	}
 
+	# the one-PC Windows installer, built by each release (owner 2026-11-30); 404 when a release had none
+	handle /MobileShop-Setup.exe {
+		root * /srv
+		header Content-Type application/octet-stream
+		header Content-Disposition "attachment; filename=\"MobileShop-Setup.exe\""
+		header Cache-Control "no-cache"
+		file_server
+	}
+
 	# Everything else is the single-page app
 	handle {
 		root * /srv

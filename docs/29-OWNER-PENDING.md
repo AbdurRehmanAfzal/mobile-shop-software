@@ -32,7 +32,7 @@ IMAGE_TAG=$(cat .current-tag) docker compose --env-file .env up -d backend
 | [ ] | `RENEWAL_PUBLIC_KEY` | checks keys (cloud and every one-PC install) | same keygen output |
 | [ ] | `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID`, `WHATSAPP_TEMPLATES` | automatic WhatsApp (reminders, night report, OTP) | from Meta Business (docs/12); empty = messages are sent by hand |
 | [ ] | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | emails | Gmail: `smtp.gmail.com`, `587`, an app password |
-| [ ] | `ANTHROPIC_API_KEY` | the assistant and photo reading (CNIC / box label) | your Claude API key; empty = "not switched on" |
+| [ ] | `ANTHROPIC_API_KEY` | the assistant and photo reading (CNIC / box label) | your Claude API key from console.anthropic.com → API keys (it starts `sk-ant-api03-`); empty = "not switched on" |
 | [ ] | `AI_DAILY_LIMIT` | calls per shop per day | `200` (default) |
 | [x] | `RCLONE_REMOTE` | off-server copy of the nightly backup | set to `gdrive-safe:` (2026-11-17) |
 | [ ] | `SIGNUP_OTP` / `OTP_DEV_ECHO` | phone code at signup / test echo | `false` / **always `false` on production** |
@@ -364,6 +364,17 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 **Wait screen and "done" messages (2026-11-30, ADR-152)** — after the release. No server change. Open Sales → Download → PDF for a month: a "Please wait" card with the step and "page 2 of 5" shows until the file is saved. Add a phone to stock: "Stock added" appears at the bottom for a few seconds. Take a payment, delete a wrong entry, save a setting: each says so. Tap a button under a message while it shows: the tap works. Switch to Urdu: the messages are in Urdu.
 **The Android app on a real phone (2026-11-30, ADR-153)** — after the release. Install the new APK once by hand on every phone that has the app (`/app.apk`): older installs have no update notice. Then run `docs/44-ANDROID-APP-TEST.md` (22 steps, about 20 minutes) on one phone and send back the steps that failed.
 **Landing page (2026-11-30)** — after the release. Open `/welcome`: under "New" the first cards are Bill designs, Sticker designs, Security PIN, Choose what each staff member sees, Reports your way; tap a small screen to see it bigger; the FAQ has the three new questions. Check it in Urdu too. In the app, Urdu: Shop settings → Bill design → "See" now shows the bill (it was empty in Urdu).
+
+### Launch readiness (ADR-154, 2026-11-30)
+| | Step | Expected |
+|---|---|---|
+| [ ] | After the release: Actions → Deploy → the "windows" job | green; if red the site still deploys and the Windows link says the file is not there |
+| [ ] | Control room → "Links to send to a shop" | three rows (Web, Android app, Windows computer), no red note on any |
+| [ ] | Tap Download on the Windows row, install on a PC | the program starts, a shop can be created |
+| [ ] | "All three on WhatsApp" | one message with the three links |
+| [ ] | Server: put a valid Claude key in `ANTHROPIC_API_KEY`, restart, ask the assistant "aaj kitna becha?" | an answer; with a wrong key: "its key is not accepted", never an error page |
+| [ ] | Install the Windows program on a PC, create a shop, open More → Software fees | "7 days left"; after the 7 days nothing new can be saved, everything can still be read (ADR-155) |
+| [ ] | Business → Keys: make a key for an offline shop, type it in that PC's More → Software fees | the paid-until date moves; the key shows "Used" once the PC is online |
 
 ## E. Decisions waiting for you
 

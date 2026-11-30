@@ -139,3 +139,40 @@ def test_local_install_binds_the_first_key(client, owner, other_owner, db, monke
     # a key for yet another customer is refused now
     third = admin.post(f"/api/v1/admin/shops/{admin.shop_id}/renewal-code", json={"months": 1}).json()["code"]
     assert owner.post("/api/v1/plan/redeem", json={"code": third}).json()["error"]["code"] == "renewal_code_other_shop"
+
+
+def test_a_new_one_pc_install_runs_its_trial_then_waits_for_a_key(client, other_owner, db, monkeypatch):
+    """ADR-155: 7 days, then reads only (no grace) until the provider's key is typed in; the key
+    opens it for its months and gives the usual grace back. A shop of the website is untouched."""
+    import datetime as dt
+
+    from tests.conftest import signup
+
+    clockguard.reset_for_tests()
+    _keys(monkeypatch)
+    admin = _admin(client, monkeypatch)
+    code = admin.post(f"/api/v1/admin/shops/{other_owner.shop_id}/renewal-code", json={"months": 2}).json()["code"]
+    assert _org(db, other_owner).plan_expires_at is None  # a website shop: no trial of this kind
+
+    monkeypatch.setattr("app.core.config.settings.local_mode", True, raising=False)
+    pc = signup(client, phone="03127650011", shop_name="PC Shop")
+    plan = pc.get("/api/v1/me").json()["plan"]
+    assert plan["plan"] == "chain" and plan["days_left"] == 7 and plan["status"] == "due_soon"
+    party = {"name": "Ahmed", "phone": "03001234567", "kinds": ["customer"]}
+    assert pc.post("/api/v1/parties", json=party).status_code == 201
+
+    org = _org(db, pc)
+    org.plan_expires_at = dt.datetime.now(dt.UTC) - dt.timedelta(days=1)
+    db.commit()
+    assert pc.get("/api/v1/me").json()["plan"]["status"] == "locked"
+    r = pc.post("/api/v1/parties", json={**party, "name": "Bilal", "phone": "03001234568"})
+    assert r.status_code == 403 and r.json()["error"]["code"] == "plan_expired"
+    assert len(pc.get("/api/v1/parties").json()) == 1  # what was entered can still be read
+
+    assert pc.post("/api/v1/plan/redeem", json={"code": code}).status_code == 200
+    db.expire_all()
+    org = _org(db, pc)
+    assert org.grace_days is None
+    plan = pc.get("/api/v1/me").json()["plan"]
+    assert plan["status"] == "ok" and 55 <= plan["days_left"] <= 63
+    assert pc.post("/api/v1/parties", json={**party, "name": "Bilal", "phone": "03001234568"}).status_code == 201
