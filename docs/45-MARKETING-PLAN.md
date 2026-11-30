@@ -162,11 +162,12 @@ Write captions in **Roman Urdu** (it is how shopkeepers type), with an Urdu line
 - AI image tools spell Urdu wrongly. Generate the picture **without text**, then add the Urdu / Roman line in Canva (font: Noto Nastaliq Urdu for Urdu, Inter for English).
 - No real person's face, CNIC or phone number in any picture. No Apple / Samsung logos.
 - One look everywhere — **brand style line** to end every prompt with:
-  `clean modern flat style, deep navy (#0B2540) and indigo-violet (#6157F5) with off-white background (#F4F6FA), soft shadows, generous empty space at the top for a headline, no text, no logos, no watermark`
+  `clean modern flat style, deep emerald green (#1E6B45) and charcoal (#1B1F24) on a warm off-white background (#F6F4EF) with a small gold accent (#C8A14F), soft shadows, generous empty space at the top for a headline, no text, no logos, no watermark`
+  (these are the app's own default colours, so a post and a screenshot sit together)
 
 **Prompts** (add the brand style line to each; sizes: 1080×1350 feed, 1080×1920 reel cover / status, 1200×630 link)
 
-1. *Hero* — `A Pakistani mobile phone shop counter seen from the customer's side, glass display with rows of smartphones, a shopkeeper in shalwar kameez holding a phone that shows a simple dashboard with green and violet cards, warm evening light, realistic photo style, shallow depth of field`
+1. *Hero* — `A Pakistani mobile phone shop counter seen from the customer's side, glass display with rows of smartphones, a shopkeeper in shalwar kameez holding a phone that shows a simple dashboard with green cards, warm evening light, realistic photo style, shallow depth of field`
 2. *Chori ka phone* — `Close-up of two hands exchanging a used smartphone over a shop counter, a second phone on the counter showing a large green check mark, a national ID card shape lying beside it with all details blurred, tense but hopeful mood, realistic photo`
 3. *Register vs app* — `Split image: left side a worn paper ledger register with messy handwriting and a calculator, dim light; right side a clean smartphone on a tidy desk showing a simple list of names with amounts as blurred bars, bright light`
 4. *Udhaar* — `Flat illustration of a shopkeeper looking at a phone, floating cards around him showing a person icon with an up arrow and a person icon with a down arrow, calm confident mood`
@@ -332,4 +333,4 @@ Not built; each is a separate job when you order it:
 4. **New landing addresses:** repair shop, wholesale / dealer, khata, download (the three links), price.
 5. **Guides:** PTA / IMEI check, avoiding a stolen phone, keeping a shop's accounts.
 6. **A referral code** on a new shop, so the free month is tracked.
-7. **A share picture** (Open Graph image) per landing address, so a pasted link shows a proper card.
+7. **A share picture of its own** for each kind-of-shop address — the home page has one (`og-home.jpg`); whether the others carry their own was not checked.
