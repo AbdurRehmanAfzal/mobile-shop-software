@@ -103,3 +103,22 @@ def test_a_qr_picture_scales_whole_into_any_box():
         head = pic[: pic.index(">")]
         assert f'viewBox="0 0 {side} {side}"' in head, head
         assert 'width="100%"' in head and 'height="100%"' in head
+
+
+def test_a_crowded_classic_sticker_tightens_and_a_plain_one_is_as_before(owner, cat):
+    """2026-11-30: with every tick on, the classic sticker printed its price over the details and
+    lost the second code off its edge"""
+    a = _phone(owner, cat)
+    base = f"/api/v1/labels/devices?ids={a['id']}&size=60x40&lang=en&fv=2&preview=true"
+    # few lines: the sticker as it always was, no marker
+    plain = owner.get(f"{base}&fields=name,price,barcode").text.split("</style>")[1]
+    assert 'class="label">' in plain and "data-tight" not in plain and 'class="cc"' not in plain
+    # every line: the sticker is marked to tighten (one line for the name; smaller text when even
+    # that is not enough, which needs a phone with RAM and battery lines — the browser test's)
+    full = owner.get(f"{base}&fields={ALL},last4").text.split("</style>")[1]
+    assert 'class="label" data-tight="' in full
+    # the price with both codes: the codes stand one above the other, both whole
+    assert 'class="cc"><div class="code">KHBBB</div><div class="code">KBBBB</div></div>' in full
+    # one code beside the price stays on the price's line
+    one = owner.get(f"{base}&fields=name,price,code,barcode").text.split("</style>")[1]
+    assert 'class="cc"' not in one and '<div class="code">KBBBB</div>' in one
