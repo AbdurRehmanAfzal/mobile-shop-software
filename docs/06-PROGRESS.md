@@ -467,6 +467,13 @@ Plan, research, assumptions `docs/34-REPAIR-LABS-PLAN.md`, ADR-044.
 | The assistant checked against the real Claude API | ⏳ owner | needs a valid `ANTHROPIC_API_KEY` |
 | A new one-PC install: 7-day trial, then read-only until a key | ✅ | ADR-155, `LOCAL_TRIAL_DAYS` |
 
+## Phase 28 — Marketing (owner 2026-11-30, docs/45, ADR-156)
+| Item | Status | Notes |
+|---|---|---|
+| The marketing plan | ✅ | `docs/45-MARKETING-PLAN.md` |
+| Visits to the public pages by source; the source on a shop request | ✅ | `public/visits.py`, `lib/visit.ts`, Business → Visitors |
+| Reviews section, new landing addresses, guides, referral code | ⬜ not ordered | docs/45 §15 |
+
 ## Owner side (open)
 Server env variables, server commands, manual testing and decisions: `docs/29-OWNER-PENDING.md` — none done yet (2026-11-01).
 

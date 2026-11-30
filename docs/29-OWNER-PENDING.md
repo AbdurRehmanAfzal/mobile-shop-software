@@ -377,6 +377,14 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 | [ ] | On that PC after the 7 days: open the program | a full-screen notice "The plan has ended" with "Enter the key"; the button opens Software fees on the key's box |
 | [ ] | Business → Keys: make a key for an offline shop, type it in that PC's More → Software fees | the paid-until date moves; the key shows "Used" once the PC is online |
 
+### Marketing: which channel works (ADR-156, 2026-11-30)
+| | Step | Expected |
+|---|---|---|
+| [ ] | Open `https://mobileshop.oopsolutions.com/welcome?utm_source=test1` in a private window (not logged in) | the page opens as usual |
+| [ ] | Control room → Business → "Visitors to the public pages" | a row `test1` with 1 visit |
+| [ ] | In that private window send the request form | the request in the control room says "Came from: test1"; the card shows 1 request for `test1` |
+| [ ] | Every link you post ends with `?utm_source=facebook` / `tiktok` / `youtube` / `whatsapp` / `instagram` / `google_ad` | each channel gets its own row |
+
 ## E. Decisions waiting for you
 
 | Done | Question | Now |

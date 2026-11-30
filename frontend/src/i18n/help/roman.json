@@ -2066,6 +2066,11 @@
     }
   },
   "provider": {
+    "visits": {
+      "title": "Zariye ke hisaab se aane wale",
+      "body": "Public pages (landing page, dukaan ki qisam wale pages aur dono guides) kitni baar khule, aane wala kahan se aaya, aur har zariye se dukaan ki kitni requests aayin. Is se pata chalta hai ke kis channel par waqt aur paisa lagana theek hai.",
+      "example": "30 din mein: facebook se 420 visits aur 9 requests, tiktok se 900 visits aur 2 requests — Facebook kam log lata hai magar zyada dukaanen."
+    },
     "page": {
       "title": "Karobar",
       "body": "Software ke maalik ke taur par aap ka karobar: aamdani, zariya waar adaigiyan, aane wali aur tareekh guzri fees, har dukaan ka package aur baqi waqt, kaun online aur kaun offline chalata hai, aur license keys.",

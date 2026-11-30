@@ -6,7 +6,7 @@ import datetime as dt
 import uuid
 from decimal import Decimal
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Request, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import DateTime, ForeignKey, String, Text, Uuid, select
 from sqlalchemy.orm import Mapped, mapped_column
@@ -22,6 +22,7 @@ from app.modules.auth.models import User
 from app.modules.notifications import jobs, provider
 from app.modules.notifications.models import Channel
 from app.modules.notifications.service import queue
+from app.modules.public import visits as _visits
 
 router = APIRouter(prefix="/api/v1/public", tags=["public"])
 
@@ -37,6 +38,9 @@ class ShopRequest(UUIDPk, Base):
     phone: Mapped[str] = mapped_column(String(20), nullable=False)
     plan: Mapped[str] = mapped_column(String(20), nullable=False)
     note: Mapped[str | None] = mapped_column(Text)
+    # ADR-156: the channel the visitor came from and the public page the form was on
+    source: Mapped[str | None] = mapped_column(String(40))
+    landing: Mapped[str | None] = mapped_column(String(80))
     created_at: Mapped[dt.datetime] = mapped_column(
         DateTime(timezone=True), default=utcnow, nullable=False
     )
@@ -53,6 +57,22 @@ class RequestIn(BaseModel):
     phone: str
     plan: str = Field(default="trial", pattern="^(trial|basic|pro|chain)$")
     note: str | None = Field(default=None, max_length=500)
+    source: str | None = Field(default=None, max_length=80)
+    landing: str | None = Field(default=None, max_length=120)
+
+
+class VisitIn(BaseModel):
+    path: str = Field(default="", max_length=120)
+    source: str | None = Field(default=None, max_length=80)
+
+
+@router.post("/visit", status_code=204)
+def visit(data: VisitIn, request: Request, db: DB):
+    """ADR-156: one more visit to a public page from a source. Nothing about the visitor is kept;
+    a crawler and a one-PC install are not counted."""
+    if not settings.local_mode and not _visits.is_bot(request.headers.get("user-agent")):
+        _visits.record(db, data.path, data.source, utcnow().date())
+    return Response(status_code=204)
 
 
 @router.get("/info")
@@ -105,6 +125,8 @@ def request_shop(data: RequestIn, db: DB):
         phone=phone,
         plan=data.plan,
         note=(data.note or "").strip() or None,
+        source=_visits.clean_source(data.source) if data.source else None,
+        landing=_visits.clean_path(data.landing) if data.landing else None,
     )
     db.add(req)
     db.flush()

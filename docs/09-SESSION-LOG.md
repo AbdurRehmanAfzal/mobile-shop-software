@@ -2809,3 +2809,17 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 **Verified**: `test_provider_console` (the reminder carries `offline`), tsc clean, vitest 73 passed; in `e2e/plan-reminders.spec.ts` the new lines pass and the two screens were looked at. That spec then fails locally at a later, older step (the control room's "Record a payment" receipt does not appear within 5 s on this PC's large database). **Not verified**: on a really installed PC.
 
 **Next**: the release.
+
+## 2026-11-30 — The marketing plan (docs/45); which channel brings visitors (ADR-156)
+
+**Asked (owner)**: a complete marketing plan (image prompts, hashtags, SEO, answer engines); then "start these two" — the demo form and the visit counts.
+
+**Done** (branch `develop`): `docs/45-MARKETING-PLAN.md`. A count per public page and source with no visitor data, the source and page on a shop request, the provider's card under Business and the source on each open request.
+
+**A correction**: the plan said the landing page had no demo form. It has one (the shop request, 2026-10-29); what it lacked was the source. The plan is corrected.
+
+**Verified**: `tests/test_site_visits.py`, `test_provider_console`; `ruff check app tests`; tsc clean; vitest 76 passed (3 new); Playwright `visits` (new), `landing`, `control-landing`, `printer-guide`, `fbr-guide`; the card was looked at. The migration ran on the local database. **Not verified**: the whole backend suite locally (CI runs it); real traffic.
+
+**Next**: the release (it has a migration); the owner posts links ending `?utm_source=<channel>`.
+
+**Open questions**: the plan's blanks — price shown in posts, ad budget, the referral reward.
