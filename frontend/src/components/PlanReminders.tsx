@@ -77,7 +77,7 @@ export function PlanBar() {
     : staff
       ? data.stage === 'locked' ? pick('plan.bar.staffLocked') : data.stage === 'grace' ? pick('plan.bar.staffGrace') : pick('plan.bar.staff').replace('{{n}}', String(n))
       : data.stage === 'locked'
-        ? pick('plan.bar.locked')
+        ? pick(data.offline ? 'plan.bar.lockedKey' : 'plan.bar.locked')
         : data.stage === 'grace'
           ? pick('plan.bar.grace').replace('{{n}}', String(graceLeft))
           : data.stage === 'urgent'
@@ -106,7 +106,7 @@ export function PlanBar() {
       </span>
       {!staff ? (
         <span className="flex shrink-0 items-center gap-1.5">
-          {!data.pending_payment ? <button type="button" onClick={() => nav('/more/fees')} className={`tap h-8 rounded-full bg-ink px-3 text-xs font-bold text-ground ${ur ? 'ur' : ''}`}>{pick('plan.bar.payNow')}</button> : null}
+          {!data.pending_payment ? <button type="button" onClick={() => nav(data.offline ? '/more/fees?key=1' : '/more/fees')} className={`tap h-8 rounded-full bg-ink px-3 text-xs font-bold text-ground ${ur ? 'ur' : ''}`}>{pick(data.offline ? 'plan.lock.key' : 'plan.bar.payNow')}</button> : null}
           <button type="button" onClick={openPopup} className={`tap h-8 rounded-full border border-current px-3 text-xs font-bold ${ur ? 'ur' : ''}`}>{pick('plan.bar.details')}</button>
           <button type="button" onClick={collapse} aria-label={pick('plan.bar.collapse')} className="tap flex h-8 w-8 items-center justify-center rounded-full"><ChevronDown size={16} /></button>
         </span>
@@ -239,8 +239,8 @@ function PlanPopup() {
           ) : null}
 
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <button type="button" onClick={() => { usePlanReminder.setState({ popupOpen: false }); nav('/more/fees') }} className="tap flex min-h-16 items-center justify-center rounded-2xl bg-ink px-4 text-ground" data-testid="plan-pay">
-              <Tri k="plan.pop.payNow" bold size="sm" tone="text-ground" />
+            <button type="button" onClick={() => { usePlanReminder.setState({ popupOpen: false }); nav(data.offline ? '/more/fees?key=1' : '/more/fees') }} className="tap flex min-h-16 items-center justify-center rounded-2xl bg-ink px-4 text-ground" data-testid="plan-pay">
+              <Tri k={data.offline ? 'plan.lock.key' : 'plan.pop.payNow'} bold size="sm" tone="text-ground" />
             </button>
             {data.snooze_options.length && data.stage !== 'locked' ? (
               <button type="button" onClick={() => setLater((v) => !v)} className="tap flex min-h-16 items-center justify-center rounded-2xl border border-line bg-surface px-4" data-testid="plan-later">
@@ -278,10 +278,10 @@ function LockScreen({ d }: { d: Reminder }) {
     <div className="fixed inset-0 z-30 flex items-center justify-center bg-ink/70 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" data-testid="plan-lock">
       <div className="flex w-full max-w-lg flex-col gap-4 rounded-3xl bg-ground p-5 shadow-hero">
         <div className="flex items-center gap-3 text-payable"><span className="well h-12 w-12 bg-payable-tint text-payable"><Lock size={24} /></span><Tri k="plan.lock.title" size="lg" tone="text-payable" /></div>
-        <Tri k={staff ? 'plan.lock.staff' : 'plan.lock.body'} size="sm" />
+        <Tri k={staff ? (d.offline ? 'plan.lock.staffKey' : 'plan.lock.staff') : d.offline ? 'plan.lock.bodyKey' : 'plan.lock.body'} size="sm" />
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <button type="button" onClick={() => setHidden(true)} className="tap flex min-h-14 items-center justify-center rounded-2xl border border-line bg-surface px-4" data-testid="plan-lock-view"><Tri k="plan.lock.view" bold size="sm" /></button>
-          {!staff ? <button type="button" onClick={() => nav('/more/fees')} className="tap flex min-h-14 items-center justify-center rounded-2xl bg-ink px-4 text-ground" data-testid="plan-lock-pay"><Tri k="plan.lock.pay" bold size="sm" tone="text-ground" /></button> : null}
+          {!staff ? <button type="button" onClick={() => nav(d.offline ? '/more/fees?key=1' : '/more/fees')} className="tap flex min-h-14 items-center justify-center rounded-2xl bg-ink px-4 text-ground" data-testid="plan-lock-pay"><Tri k={d.offline ? 'plan.lock.key' : 'plan.lock.pay'} bold size="sm" tone="text-ground" /></button> : null}
         </div>
         {!staff ? (
           <button type="button" disabled={busy} onClick={async () => { setBusy(true); try { await backupNow() } finally { setBusy(false) } }} className="tap flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-line bg-surface px-4 text-sm font-bold disabled:opacity-50">

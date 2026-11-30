@@ -2046,6 +2046,7 @@
       "tomorrow": "kal",
       "grace": "Aap ka plan khatam ho gaya hai. {{n}} riayati din baqi hain, phir app save karna band kar degi.",
       "locked": "Aap ka plan khatam ho gaya hai. Fee ada hone tak app sirf data dikhati hai.",
+      "lockedKey": "Is program ki muddat khatam ho gayi hai. Jab tak software provider ki key nahi likhi jati, yeh sirf aap ka data dikhayega.",
       "pending": "Payment mil gayi, tasdeeq baqi hai.",
       "staff": "Dukaan ka plan {{n}} din mein khatam ho raha hai — malik ko batayein.",
       "staffGrace": "Dukaan ka plan khatam ho gaya hai — aaj hi malik ko batayein.",
@@ -2092,6 +2093,9 @@
     },
     "lock": {
       "title": "Plan khatam ho gaya hai",
+      "key": "Key likhein",
+      "bodyKey": "Is program ki muddat khatam ho gayi hai. Aap ka data mehfooz hai aur kuch bhi delete nahi hua: aap sab kuch dekh, download aur backup kar sakte hain. Fees dein, software provider se apni key lein aur yahan likh dein — nayi sale aur khareedari foran khul jayegi.",
+      "staffKey": "Meharbani kar ke maalik se kahein ke software provider se key le. Tab tak app sirf data dikhayegi.",
       "body": "Aap ka data mehfooz hai aur kuch bhi delete nahi hua. Aap sab kuch dekh sakte hain, download aur backup kar sakte hain. Fee ada hote hi nayi bikri aur khareedari dobara khul jati hai.",
       "view": "Mera data dekhein",
       "pay": "Fee ada karein",

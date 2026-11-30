@@ -374,6 +374,7 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 | [ ] | "All three on WhatsApp" | one message with the three links |
 | [ ] | Server: put a valid Claude key in `ANTHROPIC_API_KEY`, restart, ask the assistant "aaj kitna becha?" | an answer; with a wrong key: "its key is not accepted", never an error page |
 | [ ] | Install the Windows program on a PC, create a shop, open More → Software fees | "7 days left"; after the 7 days nothing new can be saved, everything can still be read (ADR-155) |
+| [ ] | On that PC after the 7 days: open the program | a full-screen notice "The plan has ended" with "Enter the key"; the button opens Software fees on the key's box |
 | [ ] | Business → Keys: make a key for an offline shop, type it in that PC's More → Software fees | the paid-until date moves; the key shows "Used" once the PC is online |
 
 ## E. Decisions waiting for you

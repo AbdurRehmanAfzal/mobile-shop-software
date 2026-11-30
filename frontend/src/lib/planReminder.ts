@@ -38,6 +38,8 @@ export interface Reminder {
   renewed: { payment_id: string; until: string | null; receipt_no: string | null; amount: string } | null
   clock_rolled_back: boolean
   shop_name: string
+  /** a one-PC install: renewed with the provider's key (ADR-155) */
+  offline?: boolean
 }
 
 /** pages where a popup would interrupt work: never there (docs/19 §C.6) */
@@ -131,6 +133,7 @@ export const usePlanReminder = create<State>()((set, get) => ({
 /** the Roman line the bar always carries (docs/19 §D) */
 export function romanBarLine(d: Reminder): string {
   if (d.pending_payment) return 'Payment mil gayi, tasdeeq baqi hai.'
+  if (d.stage === 'locked' && d.offline) return 'Muddat khatam ho gayi. Software sirf dikha raha hai; provider se key le kar likhein to sab chal parega.'
   if (d.stage === 'locked') return 'Plan khatam ho gaya. Software sirf dikha raha hai; fee ada karein to sab chal parega.'
   if (d.stage === 'grace') return `Plan khatam ho chuka hai; ${Math.max(0, d.grace_days + (d.days_left ?? 0))} din baqi hain. Software band ho sakta hai aur data lost hone ka khatra hai.`
   const n = d.days_left ?? 0

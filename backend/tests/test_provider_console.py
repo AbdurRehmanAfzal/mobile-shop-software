@@ -165,6 +165,8 @@ def test_a_new_one_pc_install_runs_its_trial_then_waits_for_a_key(client, other_
     org.plan_expires_at = dt.datetime.now(dt.UTC) - dt.timedelta(days=1)
     db.commit()
     assert pc.get("/api/v1/me").json()["plan"]["status"] == "locked"
+    rem = pc.get("/api/v1/plan/reminder?event=login").json()
+    assert rem["stage"] == "locked" and rem["offline"] is True and rem["show_popup"] is True
     r = pc.post("/api/v1/parties", json={**party, "name": "Bilal", "phone": "03001234568"})
     assert r.status_code == 403 and r.json()["error"]["code"] == "plan_expired"
     assert len(pc.get("/api/v1/parties").json()) == 1  # what was entered can still be read

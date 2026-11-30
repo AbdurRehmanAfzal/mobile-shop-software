@@ -8,6 +8,7 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.core.errors import ValidationFailed
 from app.core.permissions import Cap
 from app.modules.admin import plans
@@ -253,6 +254,8 @@ def status(db: Session, ctx, *, event: str = "open") -> dict:
         "renewed": renewed,
         "clock_rolled_back": clockguard.rolled_back(),
         "shop_name": shop.name,
+        # ADR-155: a one-PC install is renewed with a key, not a payment — the app words it so
+        "offline": settings.local_mode,
     }
 
 
