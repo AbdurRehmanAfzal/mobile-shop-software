@@ -13,7 +13,7 @@ def test_defaults_then_the_provider_sets_them(client, owner, other_owner, monkey
         7500,
     )
     assert plans["pro"]["yearly_price"] == 50000 and plans["pro"]["setup_fee"] == 8000
-    assert info["trial_days"] == 14 and len(info["addons"]) == 4
+    assert info["trial_days"] == 7 and len(info["addons"]) == 4
 
     body = {
         "prices": {"basic": 2000, "pro": 3500, "chain": 6000},

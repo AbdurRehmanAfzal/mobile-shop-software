@@ -362,6 +362,18 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-157 · 2026-11-30 · Accepted · A shopkeeper opens his own shop with a free trial
+
+- **Context:** the owner: could a shopkeeper make his own shop and use it free for a week? Until now only the provider opened shops (owner 2026-10-26); a visitor sent a request and waited. The sign-up page and route existed, closed by `PUBLIC_SIGNUP` (on only in dev / tests), and a shop made there had no expiry at all.
+- **Decision:**
+  - **A switch of its own, `SELF_SIGNUP`** (off by default). `PUBLIC_SIGNUP` stays what it was — throwaway shops without a trial for dev and tests — so no test and no existing shop changes.
+  - **The trial** (`auth/selfsignup.py`): plan `trial`, ending after the provider's trial days (control room → Pricing; the default is now 7), with no days of grace. After it the ordinary soft-lock and fee screens apply; the first approved fee gives the usual grace back. The shop keeps `organisations.signup_source` — the channel its owner came from (ADR-156), which also marks it as self-opened.
+  - **Against abuse:** a mobile number has one shop ever (so one trial); with `SIGNUP_OTP` the number is proved by a code first (the existing flow); one address opens at most `SELF_SIGNUP_PER_IP` (3) shops a day and everyone together `SELF_SIGNUP_DAILY` (50) — past that the page says "message us on WhatsApp"; the provider gets a message for every shop (`trial_signup_admin`) and sees "Opened by its owner · <source>" on it.
+  - **On the site, only when the switch is on** (`public/info.self_signup`): the landing page's first button and a card above the request form go to `/signup`, the login page offers it, the sign-up page says "N days free, nothing to pay now". The request form stays for those who want it opened for them. Inside a trial shop the bar says "Free trial: N days left".
+  - **The provider's numbers:** the Visitors card gains "Shops" per source.
+- **Limits, said plainly:** without `SIGNUP_OTP` a number is not proved, so a person with several SIMs — or anyone typing numbers that are not theirs — can take several trials; the address limit is kept in memory (it resets when the server restarts) and reads the address the proxy reports. WhatsApp codes need Meta's Cloud API set up on the server and Meta charges for each code message. A one-PC install never uses this (it has ADR-155).
+- **Consequences:** migration `5c8e0a2d4f6b` (one nullable column); `tests/test_self_signup.py`; `e2e/self-signup.spec.ts` (skips itself on a server without the switch); compose passes the three new keys.
+
 ## ADR-156 · 2026-11-30 · Accepted · Which channel brings visitors: a count per public page and source, and the source on a shop request
 
 - **Context:** marketing starts (docs/45). Nothing said which channel a visitor or a shop request came from, so a post or an ad could not be judged. The landing page already has the request form (`shop_requests`, 2026-10-29) — it only lacked the source.

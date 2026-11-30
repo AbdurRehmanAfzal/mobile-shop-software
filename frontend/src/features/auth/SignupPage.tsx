@@ -1,7 +1,10 @@
+import i18next from 'i18next'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { ApiError, post } from '@/lib/api'
 import { useAuth, type MeOut } from '@/lib/auth'
+import { useGet } from '@/lib/queries'
+import { visitSource } from '@/lib/visit'
 import { isValidMobile, normalisePhone } from '@/lib/format'
 import { BiAlert, BiButton, BiInput, BiLabel } from '@/components/Bilingual'
 import { PhoneInput } from '@/components/FieldInputs'
@@ -20,6 +23,8 @@ export default function SignupPage() {
   const [busy, setBusy] = useState(false)
   const [otp, setOtp] = useState<{ code: string; token: string; devCode: string | null; sent: boolean } | null>(null)
   const [otpBusy, setOtpBusy] = useState(false)
+  // ADR-157: the free trial's days are the provider's
+  const { data: info } = useGet<{ self_signup?: boolean; trial_days: number }>(['public-info'], '/api/v1/public/info')
 
   const set = (k: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value })
 
@@ -46,6 +51,7 @@ export default function SignupPage() {
           password: form.password,
           locale: document.documentElement.lang === 'en' ? 'en' : 'ur',
           otp_token: otp?.token || undefined,
+          source: visitSource(),
         },
         { auth: false },
       )
@@ -71,6 +77,7 @@ export default function SignupPage() {
   return (
     <AuthLayout title="auth.signup">
       <form onSubmit={submit} className="flex flex-col gap-4">
+        {info?.self_signup ? <BiAlert text={{ en: i18next.t('auth.trialNote', { lng: 'en' }).replace('{{n}}', String(info.trial_days)), ur: i18next.t('auth.trialNote', { lng: 'ur' }).replace('{{n}}', String(info.trial_days)), roman: i18next.t('auth.trialNote', { lng: 'roman' }).replace('{{n}}', String(info.trial_days)) }} kind="info" /> : null}
         <BiInput label="auth.shopName" value={form.shop_name} onChange={set('shop_name')} required minLength={2} />
         <BiInput label="auth.ownerName" value={form.owner_name} onChange={set('owner_name')} required minLength={2} />
         <BiInput label="auth.city" value={form.city} onChange={set('city')} />

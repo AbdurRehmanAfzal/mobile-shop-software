@@ -356,6 +356,8 @@ def approve(
     p.receipt_no = p.receipt_no or next_receipt_no(db)
     if org.plan_started_at is None:
         org.plan_started_at = utcnow()
+        if org.signup_source is not None and org.grace_days == 0:
+            org.grace_days = None  # ADR-157: the free trial had no grace; a paid plan has the usual
     from app.modules.plan.reminders import clear_for_org
 
     clear_for_org(db, org.id)

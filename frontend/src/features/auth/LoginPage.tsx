@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { ApiError, post } from '@/lib/api'
 import { useAuth, type MeOut } from '@/lib/auth'
+import { useGet } from '@/lib/queries'
 import { isValidMobile, normalisePhone, toLatinDigits } from '@/lib/format'
 import { BiAlert, BiButton, BiInput, BiLabel, BiSegmented, type BiText } from '@/components/Bilingual'
 import { PhoneInput } from '@/components/FieldInputs'
@@ -38,6 +39,8 @@ export default function LoginPage() {
   const [error, setError] = useState<BiText | null>(null)
   const [busy, setBusy] = useState(false)
   const [forgotOpen, setForgotOpen] = useState(false)
+  // ADR-157: "open your own shop" only where the provider switched it on
+  const selfSignup = !!useGet<{ self_signup?: boolean }>(['public-info'], '/api/v1/public/info').data?.self_signup
 
   async function go(path: string, body: unknown) {
     setError(null)
@@ -164,6 +167,11 @@ export default function LoginPage() {
         <BiInput label="auth.password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
         {error ? <BiAlert text={error} /> : null}
         <BiButton type="submit" text="auth.login" full loading={busy} />
+        {selfSignup ? (
+          <Link to="/signup" className="tap block rounded-xl border border-emerald py-2.5 text-center" data-testid="login-signup">
+            <BiLabel text="auth.openOwn" size="sm" tone="text-emerald" align="center" bold />
+          </Link>
+        ) : null}
         <Link to="/welcome" className="tap block py-1 text-center">
           <BiLabel text="landing.about" size="sm" tone="text-muted" align="center" />
         </Link>

@@ -26,7 +26,7 @@ DEFAULTS: dict = {
     "prices": {"basic": 2000, "pro": 5000, "chain": 7500},  # PKR per month
     "setup_fee": {"basic": 5000, "pro": 8000, "chain": 15000},  # PKR, one time
     "yearly_paid_months": 10,  # a year paid at once = this many months
-    "trial_days": 14,
+    "trial_days": 7,
     # a module added on top of a package, PKR per month (ADR-095). Together they cost more than
     # the next package, so the package stays the better buy. 0 = switched on by the provider only.
     "module_prices": {

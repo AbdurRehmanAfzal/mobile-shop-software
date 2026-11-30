@@ -64,6 +64,7 @@ class AdminShopOut(BaseModel):
     fee_deal: dict | None = None  # this shop's special price (ADR-098)
     deleted_at: datetime | None = None  # in the bin (ADR-054)
     deleted_reason: str | None = None
+    signup_source: str | None = None  # ADR-157: opened by its owner, from this channel
 
 
 class DeleteIn(BaseModel):
@@ -300,6 +301,7 @@ def _rows(db, shops: list[Shop]) -> list[AdminShopOut]:
                 branches=branches.get(s.organisation_id, 0) or 0,
                 created_at=s.created_at,
                 plan=org.plan,
+                signup_source=org.signup_source,
                 plan_expires_at=org.plan_expires_at,
                 days_left=info["days_left"],
                 monthly_fee=org.monthly_fee,

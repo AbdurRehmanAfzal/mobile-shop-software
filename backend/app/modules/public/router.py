@@ -101,6 +101,8 @@ def info(db: DB):
         "whatsapp": settings.admin_whatsapp
         or (min(settings.superusers) if settings.superusers else None),
         "signup_otp": settings.signup_otp,
+        # ADR-157: the site offers "open your own shop" only when this is true
+        "self_signup": settings.self_signup and not settings.local_mode,
         "otp_available": settings.otp_dev_echo or provider.configured(),
     }
 
