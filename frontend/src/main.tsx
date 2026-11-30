@@ -9,6 +9,8 @@ import '@/index.css'
 import '@/lib/theme'
 import { router } from '@/app/router'
 import { isUnlocked } from '@/lib/privacy'
+import BusyOverlay from '@/components/BusyOverlay'
+import Toasts from '@/components/Toasts'
 
 // offline mode (owner 2026-10-29): what was loaded stays on the phone for a day, so stock, khata and
 // the sale screen open without the internet; documents made offline wait in lib/offline.ts.
@@ -30,6 +32,9 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
       onSuccess={() => { void queryClient.invalidateQueries() }}
     >
       <RouterProvider router={router} />
+      {/* ADR-152: "please wait" while a file is made, and the short "done" messages — on every screen */}
+      <BusyOverlay />
+      <Toasts />
     </PersistQueryClientProvider>
   </React.StrictMode>,
 )

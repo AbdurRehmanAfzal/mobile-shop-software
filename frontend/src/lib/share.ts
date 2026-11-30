@@ -9,6 +9,7 @@ import { withDocLang } from './docLang'
 import { ApiError } from './api'
 import { BASE, authHeaders } from './files'
 import { usePrivacy } from './privacy'
+import { busy, busyStep } from './busy'
 
 export interface DocFile {
   blob: Blob
@@ -29,6 +30,10 @@ async function fetchOk(path: string): Promise<Response> {
 
 /** an Excel / CSV export with the server's file name */
 export async function fetchFile(path: string, fallbackName: string): Promise<DocFile> {
+  return busy('file', () => fetchFileNow(path, fallbackName)) // ADR-152
+}
+
+async function fetchFileNow(path: string, fallbackName: string): Promise<DocFile> {
   const res = await fetchOk(path)
   const name = /filename="([^"]+)"/.exec(res.headers.get('content-disposition') ?? '')?.[1] ?? fallbackName
   return { blob: await res.blob(), name }
@@ -71,8 +76,13 @@ async function inlineFonts(doc: Document): Promise<void> {
  *  itself so Urdu reads exactly as on screen. Thermal receipts become one long 80 mm page;
  *  everything else A4 pages, cut between lines of text. */
 export async function printPagePdf(path: string, name: string): Promise<DocFile> {
+  return busy('fetch', () => printPagePdfNow(path, name)) // ADR-152: the screen says it is working
+}
+
+async function printPagePdfNow(path: string, name: string): Promise<DocFile> {
   path = withDocLang(path)
   const html = await (await fetchOk(path)).text()
+  await busyStep('draw')
   const thermal = /format=thermal/.test(path)
   // owner 2026-11-15: an A4 page keeps 10 mm white on the left and right, so the text is laid out
   // 190 mm wide and placed between those margins (nothing is shrunk)
@@ -152,7 +162,9 @@ export async function printPagePdf(path: string, name: string): Promise<DocFile>
     }
     const S = 2
     let first = true
+    let pageNo = 0
     for (const [t, b] of cuts) {
+      await busyStep('pages', ++pageNo, cuts.length) // "Page 2 of 5", and a breath for the screen
       let data: string
       let hMm: number
       try {

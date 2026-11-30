@@ -7183,5 +7183,39 @@
       }
     },
     "a4Tab": "A4 page"
+  },
+  "busy": {
+    "title": "Baraye meharbani intezar karein",
+    "file": "File lai ja rahi hai…",
+    "fetch": "Page laya ja raha hai…",
+    "draw": "Page banaya ja raha hai…",
+    "pages": "PDF ban rahi hai: page {{i}} / {{n}}",
+    "open": "Print ka page khul raha hai…",
+    "hint": "Lambi report mein chand second lagte hain. App band na karein."
+  },
+  "toast": {
+    "saved": "Save ho gaya",
+    "deleted": "Delete ho gaya",
+    "undone": "Delete ho gaya. Record mein deleted ke taur par rahega.",
+    "corrected": "Durust kar diya gaya",
+    "sale": "Sale save ho gayi",
+    "purchase": "Purchase save ho gayi. Stock mein aa gaya.",
+    "stock": "Stock mein aa gaya",
+    "item": "Item shamil ho gaya",
+    "stockChanged": "Stock badal diya gaya",
+    "imported": "Import mukammal",
+    "payment": "Raqam darj ho gayi",
+    "expense": "Kharcha darj ho gaya",
+    "return": "Wapsi darj ho gayi",
+    "exchange": "Exchange darj ho gaya",
+    "repair": "Repair ka kaam darj ho gaya",
+    "delivered": "Hawale kar diya gaya",
+    "person": "Naam shamil ho gaya",
+    "amanat": "Amanat darj ho gayi",
+    "transfer": "Branch ko bhej diya gaya",
+    "moneyMoved": "Raqam muntaqil ho gayi",
+    "staff": "Mulazim shamil ho gaya",
+    "settings": "Settings save ho gayin",
+    "queued": "Is phone par save ho gaya. Internet aane par bhej diya jayega."
   }
 }

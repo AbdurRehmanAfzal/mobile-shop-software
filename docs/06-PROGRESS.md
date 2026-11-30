@@ -445,6 +445,12 @@ Plan, research, assumptions `docs/34-REPAIR-LABS-PLAN.md`, ADR-044.
 | The price sticker in five more designs, chosen on the sticker sheet | ✅ | ADR-151; `labels/designs.py`, `LabelSheet.tsx`; `tests/test_label_designs.py`, `e2e/label-designs.spec.ts` |
 | The QR picture scales whole into its box (the bill's QR was cut off) | ✅ | ADR-151; `barcodes/codes.py` |
 
+## Phase 25 — Feedback on the screen (shopkeepers 2026-11-30, ADR-152)
+| Item | Status | Notes |
+|---|---|---|
+| A wait screen with the running step while a PDF / file / print page is made | ✅ | `lib/busy.ts`, `BusyOverlay.tsx` |
+| A short message when a write is done ("Stock added", "Payment saved", "Deleted" …) | ✅ | `lib/toast.ts`, `Toasts.tsx`, `announce` in `lib/api.ts` |
+
 ## Owner side (open)
 Server env variables, server commands, manual testing and decisions: `docs/29-OWNER-PENDING.md` — none done yet (2026-11-01).
 

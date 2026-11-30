@@ -2723,3 +2723,17 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 **Next**: the owner's review; a print on a real sticker printer.
 
 **Open questions**: none.
+
+## 2026-11-30 — A wait screen for files, a message when something is done (ADR-152)
+
+**Before it**: #172 (the classic sticker fix) open; the owner has not said it is merged.
+
+**Asked (owner, from shopkeepers)**: a loading screen while a PDF is made; a pop-up message when an action completes (stock added and so on).
+
+**Done** (branch `develop`): `lib/busy.ts`, `BusyOverlay.tsx`, the four file makers wrapped; `lib/toast.ts`, `Toasts.tsx`, `announce` in the API client, the offline message in `useDocMutation`; texts in three languages.
+
+**Verified**: see the session's last message.
+
+**Next**: the owner's review.
+
+**Open questions**: did "stock ata hona" mean stock coming in (built) or an alert when stock runs out (not built)?

@@ -1045,3 +1045,8 @@ select option:checked {
   background-color: rgb(var(--ink));
   color: rgb(var(--ground));
 }
+
+/* ADR-152: a "done" message rises into place */
+@keyframes toast-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.toast-in { animation: toast-in 0.18s ease-out; }
+@media (prefers-reduced-motion: reduce) { .toast-in { animation: none; } }
