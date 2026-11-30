@@ -163,7 +163,15 @@ def _money(v) -> str:
     return f"Rs. {Decimal(v):,.0f}" if v is not None else ""
 
 
-def _page(labels: list[str], w: float, h: float, sheet: bool, ur: bool, title: str) -> str:
+def _page(
+    labels: list[str],
+    w: float,
+    h: float,
+    sheet: bool,
+    ur: bool,
+    title: str,
+    design: str = "classic",
+) -> str:
     gap = 2
     if sheet:
         page = f"@page{{size:A4;margin:8mm}} .grid{{display:flex;flex-wrap:wrap;gap:{gap}mm}} .label{{page-break-inside:avoid}}"
@@ -205,6 +213,10 @@ def _page(labels: list[str], w: float, h: float, sheet: bool, ur: bool, title: s
     .compact .bar.qr{{height:auto}}
     .compact .imei{{font-size:2mm;font-weight:700;letter-spacing:.04em}}
     """
+    if design != "classic":  # ADR-151: the classic page stays exactly as it was
+        from app.modules.labels import designs
+
+        css += designs.css(s)
     body = "".join(labels)
     inner = f'<div class="grid">{body}</div>' if sheet else body
     return (
@@ -287,6 +299,16 @@ def _label(parts: dict, want: set[str], ur: bool, compact: bool = False) -> str:
     return f'<div class="label"><div class="lt">{"".join(top)}</div><div class="lm">{"".join(mid)}</div>{bottom}</div>'
 
 
+def _one(design: str, parts: dict, want: set[str], ur: bool, compact: bool) -> str:
+    """one sticker in the design asked for (ADR-151). "classic" is the sticker as it always was;
+    a short roll keeps its compact sticker in every design — nothing else fits it."""
+    from app.modules.labels import designs
+
+    if compact or design == "classic" or design not in designs.DESIGNS:
+        return _label(parts, want, ur, compact)
+    return designs.label(design, parts, want)
+
+
 def is_imei(v: str | None) -> bool:
     """A real IMEI (15 digits) — `imei1` also holds a serial or a made-up code for a unit without one."""
     return bool(v) and len(v) == 15 and v.isdigit()
@@ -367,6 +389,7 @@ def devices_html(
     can_cost: bool = False,
     fv: int = 1,
     bar: str | None = None,
+    design: str = "classic",
 ) -> str:
     shop = db.get(Shop, shop_id)
     ur = (lang or shop.default_locale) == "ur"
@@ -382,16 +405,11 @@ def devices_html(
         d = by_id.get(did)
         if d is None:
             continue
-        lab = _label(
-            _device_parts(d, shop, ur, bar),
-            want,
-            ur,
-            not sheet and lh < COMPACT_H,
-        )
+        lab = _one(design, _device_parts(d, shop, ur, bar), want, ur, not sheet and lh < COMPACT_H)
         labels.extend([lab] * max(1, min(copies, 50)))
     if not labels:
         raise ValidationFailed(code="no_labels")
-    return _page(labels, lw, lh, sheet, ur, f"labels-{shop_today().isoformat()}")
+    return _page(labels, lw, lh, sheet, ur, f"labels-{shop_today().isoformat()}", design)
 
 
 def items_html(
@@ -406,6 +424,7 @@ def items_html(
     copies: int = 1,
     lang: str | None = None,
     can_cost: bool = False,
+    design: str = "classic",
 ) -> str:
     shop = db.get(Shop, shop_id)
     ur = (lang or shop.default_locale) == "ur"
@@ -435,8 +454,8 @@ def items_html(
             "pta": "",
             "date": shop_today().strftime("%d-%m-%y"),
         }
-        lab = _label(parts, want, ur, not sheet and lh < COMPACT_H)
+        lab = _one(design, parts, want, ur, not sheet and lh < COMPACT_H)
         labels.extend([lab] * max(1, min(copies, 100)))
     if not labels:
         raise ValidationFailed(code="no_labels")
-    return _page(labels, lw, lh, sheet, ur, f"labels-{shop_today().isoformat()}")
+    return _page(labels, lw, lh, sheet, ur, f"labels-{shop_today().isoformat()}", design)

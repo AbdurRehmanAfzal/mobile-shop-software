@@ -3777,7 +3777,16 @@
     "bar": "Barcode kis se bane",
     "barImei": "IMEI",
     "barCode": "Dukaan ka apna code",
-    "codeOwn": "Aap ke apne price code mein chhapega (Settings → Aap ka apna price code)."
+    "codeOwn": "Aap ke apne price code mein chhapega (Settings → Aap ka apna price code).",
+    "design": "Design",
+    "d": {
+      "classic": "Classic",
+      "standard": "Standard",
+      "grid": "Tafseel ka jadwal",
+      "tag": "Chhota tag",
+      "qr": "QR + barcode",
+      "showcase": "Showcase card"
+    }
   },
   "otp": {
     "hint": "Apna mobile number likhein. WhatsApp par code aaye ga; us se aap khud naya password rakh sakein ge.",

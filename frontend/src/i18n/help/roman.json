@@ -3756,6 +3756,11 @@
       "title": "Barcode kis se bane",
       "body": "IMEI: barcode phone ke IMEI ka hota hai, is liye sticker wahan bhi scan ho jata hai jahan IMEI manga jaye — phone wapas khareedte waqt, ya kisi doosri dukaan ke software mein. Dukaan ka apna code: barcode us code ka jo app ne phone ko diya. Jis phone ka IMEI nahi usay hamesha dukaan ka code milta hai. Dono ko scan karne se app mein phone mil jata hai.",
       "example": "IMEI chuna → customer phone wapas laya → purchase ke form mein us ka sticker scan karen, IMEI khud bhar jata hai."
+    },
+    "design": {
+      "title": "Sticker ka design",
+      "body": "Sticker ki tarteeb kaisi ho. \"Classic\" wohi sticker hai jo hamesha tha. Standard: upar dukaan aur tareekh, barcode, neeche IMEI aur qeemat. Tafseel ka jadwal: storage, PTA, haalat aur code ek jadwal mein. Chhota tag: darmiyan mein, chhote roll ke liye. QR + barcode: barcode ke saath QR — scan karne par dono phone dhoondh lete hain. Showcase card: upar gehri patti aur badi qeemat. Neeche ke nishan har design mein tay karte hain ke kya chhape. Bohat chhote roll (22 mm se kam oonche) par hamesha mukhtasar sticker chhapta hai.",
+      "example": "Showcase ke phones ke liye 60 × 40 mm roll par \"Showcase card\" chunein; dabbon ke liye 38 × 25 par \"Chhota tag\" rakhein."
     }
   },
   "price": {

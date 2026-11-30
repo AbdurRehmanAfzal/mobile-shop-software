@@ -362,6 +362,18 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-151 · 2026-11-30 · Accepted · The price sticker in several designs; a QR picture that was cut off
+
+- **Context:** the second half of the mock-up of ADR-150: five barcode sticker designs. The owner asked for them after the bill designs.
+- **Decision:**
+  - **Five designs beside the sticker as it always was** (`labels/designs.py`): standard (shop and date on top, the bars, the price below), grid (storage, PTA, condition and the code in a table), tag (centred, for small rolls), qr (a QR beside the bars — both carry the same code and find the phone), showcase (a dark top bar and a large price). "Classic" stays the default and its page is unchanged, byte for byte.
+  - **A design only lays the sticker's parts out.** The same ticks decide what is printed (`want`), the bars are the same real code (the IMEI or the shop's own, ADR-106), and a price in code is the shop's own and only for a login that may see cost (ADR-117). A roll under 22 mm high keeps the compact sticker in every design. Phones and items both.
+  - **Chosen where the sticker is printed** (`LabelSheet.tsx`, with the size and the ticks) and remembered with them — on the shop for the owner, on the device for everyone (ADR-119). `design=` on `/labels/devices` and `/labels/items`; an app that does not send it prints what it always printed.
+  - **Different from the mock-up:** its QR was a pattern, not a QR, and its barcode a hand-made table — ours are `barcodes.codes.svg`. Its cost cipher (XABCDEFGHI) is not built in: the code is the shop's own word or pattern, as before.
+- **Bug found and fixed on the way (live since ADR-052):** `barcodes.codes.svg("qr", …)` drew the QR at a fixed size (100–148 px) with no `viewBox`. In a smaller box its right and lower parts were cut off: the sale bill's QR sits in a 0.9 in (86 px) square, so a bill-number QR lost its edge and a QR of the bill's online link lost about a third and could not be scanned. It now carries its `viewBox` and scales whole into any box (the bill, the FBR QR, QR stickers).
+- **Not done:** nothing was printed on a sticker printer — the designs were checked as pictures at 60 × 40, 50 × 30 and 38 × 25 mm with every tick on (a test fails when a line or the bars fall outside the sticker), and no scanner was pointed at them. A long model name is shortened with "…" on the grid and qr designs. The classic sticker with every tick on at once overlaps its price and second detail line at these sizes — that is how it was before and is not changed here.
+- **Consequences:** `tests/test_label_designs.py` (9 tests, the QR's viewBox among them), `e2e/label-designs.spec.ts` (a picture of every design and size in `test-results/sticker-*.png`).
+
 ## ADR-150 · 2026-11-29 · Accepted · The sale bill in several designs
 
 - **Context:** shopkeepers asked for a choice of invoice designs. The owner sent a mock-up ("15-design print & barcode studio": five A4 invoices, five 80 mm receipts, five barcode stickers) and asked for it to be built. The mock-up is not committed (it carries a shop's name and people).

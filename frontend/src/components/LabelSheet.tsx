@@ -27,7 +27,10 @@ export type LabelField = (typeof LABEL_FIELDS)[number]
 type Field = LabelField
 const DEFAULT: Prefs = { size: '50x30', w: '40', h: '20', fields: ['shop', 'name', 'specs', 'ram', 'battery', 'cycles', 'price', 'barcode', 'imei', 'condition'], copies: 1, bar: 'imei', v: 2 }
 /** `bar`: what the bars carry — the IMEI (when the phone has one) or the shop's own code. `v`: 2 = saved by an app that knows the RAM / battery / cycles / serial ticks */
-export interface Prefs { size: Size; w: string; h: string; fields: Field[]; copies: number; bar: LabelBar; v?: number }
+export interface Prefs { size: Size; w: string; h: string; fields: Field[]; copies: number; bar: LabelBar; v?: number; design?: LabelDesign }
+/** shopkeepers 2026-11-29 (ADR-151): the sticker's look; "classic" is the sticker as it always was */
+export const LABEL_DESIGNS = ['classic', 'standard', 'grid', 'tag', 'qr', 'showcase'] as const
+export type LabelDesign = (typeof LABEL_DESIGNS)[number]
 export const LABEL_LS = 'mobileshop.labelPrefs'
 const LS = LABEL_LS
 
@@ -35,7 +38,7 @@ export function loadLabelPrefs(shopPrefs: Partial<Prefs> | null | undefined): Pr
   let local: Partial<Prefs> | null = null
   try { local = JSON.parse(localStorage.getItem(LS) ?? 'null') } catch { local = null }
   const p = { ...DEFAULT, ...upgrade(shopPrefs), ...upgrade(local) }
-  return { ...p, bar: p.bar === 'code' ? 'code' : 'imei', fields: (p.fields ?? DEFAULT.fields).filter((f): f is Field => (FIELDS as readonly string[]).includes(f)) }
+  return { ...p, design: (LABEL_DESIGNS as readonly string[]).includes(p.design ?? '') ? p.design : 'classic', bar: p.bar === 'code' ? 'code' : 'imei', fields: (p.fields ?? DEFAULT.fields).filter((f): f is Field => (FIELDS as readonly string[]).includes(f)) }
 }
 
 /** A choice saved before ADR-106 printed RAM, battery health and cycles with "Storage · colour": it keeps them. */
@@ -49,6 +52,7 @@ export function labelPath(kind: LabelKind, ids: string[], p: Prefs): string {
   const q = new URLSearchParams({ ids: ids.join(','), copies: String(p.copies), fields: p.fields.join(',') })
   if (p.size === 'custom') { q.set('w', p.w); q.set('h', p.h) } else q.set('size', p.size)
   if (kind === 'devices') { q.set('fv', '2'); q.set('bar', p.bar) }
+  if (p.design && p.design !== 'classic') q.set('design', p.design) // ADR-151
   return `/api/v1/labels/${kind}?${q}`
 }
 
@@ -107,6 +111,14 @@ export default function LabelSheet({ kind, ids, open, onClose }: { kind: LabelKi
             </div>
           ) : null}
           {p.size === 'custom' && Number(p.h) > 0 && Number(p.h) < 22 ? <p className="mt-2 rounded-2xl bg-gold-tint px-3 py-2 text-sm font-semibold text-ink" data-testid="label-short-note">{pick('label.shortNote')}</p> : null}
+        </div>
+        <div data-testid="label-designs">
+          <span className="mb-1.5 flex items-center gap-1"><BiLabel text="label.design" size="md" bold /><Help term="label.design" size="sm" /></span>
+          <div className="flex flex-wrap gap-1.5">
+            {LABEL_DESIGNS.map((d) => (
+              <button key={d} type="button" role="radio" aria-checked={(p.design ?? 'classic') === d} onClick={() => { setP({ ...p, design: d }); setSaved(false) }} className={chip((p.design ?? 'classic') === d)} data-testid={`label-design-${d}`}>{pick(`label.d.${d}`)}</button>
+            ))}
+          </div>
         </div>
         <div>
           <span className="mb-1.5 flex items-center gap-1"><BiLabel text="label.fields" size="md" bold /><Help term="label.fields" size="sm" /></span>

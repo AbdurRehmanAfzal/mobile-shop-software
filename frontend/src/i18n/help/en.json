@@ -3756,6 +3756,11 @@
       "title": "Barcode made from",
       "body": "IMEI: the bars are the phone's IMEI, so the sticker can be scanned anywhere an IMEI is asked — when you buy the phone back, or in another shop's software. Shop's own code: the bars are the code the app gave the phone. A phone with no IMEI always gets the shop's code. Scanning either one finds the phone in the app.",
       "example": "IMEI chosen → a customer brings the phone back → scan its sticker in the purchase form and the IMEI is filled in."
+    },
+    "design": {
+      "title": "Sticker design",
+      "body": "How the sticker is laid out. \"Classic\" is the sticker as it always was. Standard: shop and date on top, the bars, IMEI and price below. Details grid: storage, PTA, condition and the code in a table. Small tag: centred, for small rolls. QR + barcode: a QR beside the bars — both find the phone when scanned. Showcase card: a dark top bar and a large price. The ticks below still decide what is printed, in every design. A very short roll (under 22 mm high) always prints the compact sticker.",
+      "example": "Choose \"Showcase card\" on a 60 × 40 mm roll for phones in the display; keep \"Small tag\" on 38 × 25 mm for boxes."
     }
   },
   "price": {

@@ -115,6 +115,7 @@ Owner / product decision-maker: **Abdur Rehman Afzal**.
 
 ## The sale bill's designs (shopkeepers 2026-11-29, ADR-150)
 - Read ADR-150 before touching `sales/designs.py`, the `design` part of `sales.service.receipt_html`, `profile.DESIGNS` / `header_parts` / `footer_parts` or `BillDesignCard.tsx`.
+- Sticker designs (ADR-151, `labels/designs.py`, the choice in `LabelSheet.tsx`): the same rule for stickers — a design lays out the parts `labels.service` made, the ticks (`want`) decide what prints, the classic page stays byte for byte, a roll under 22 mm keeps the compact sticker; a new design must pass `e2e/label-designs.spec.ts` (nothing outside the sticker at 60 × 40, 50 × 30, 38 × 25 with every tick on). A QR is always `codes.svg("qr", …)` in a sized box — it scales by its `viewBox`.
 - Rules: a design is only a look — `receipt_html` works out every figure and row once and a design lays them out (never a total or a tax line of its own); "classic" must keep printing exactly what it printed; a new thing on the bill is added to the pieces handed over (`P`) so every design shows it; a design prints nothing the bill does not know (no FBR line without an FBR number, no "checked" claim, real QR and bars from `barcodes.codes.svg`); an 80 mm design ends with `THERMAL_INK` and uses rules and boxes, never a filled band; only the two "English + Urdu" designs print two languages.
 
 ## Report pages: one look, the reader's choices, whole rows (shopkeepers 2026-11-26, ADR-144)
