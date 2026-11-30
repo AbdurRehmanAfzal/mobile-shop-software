@@ -306,7 +306,7 @@ An assistant repeats what it finds stated plainly, in several places, saying the
 | Demos given | your sheet |
 | New shops opened / offline keys issued | the control room (Business) |
 | Shops still active after 30 days | the control room |
-| Site visits by channel (`utm_source`) | analytics — *not on the site yet* |
+| Site visits and requests by channel (`utm_source`) | the control room (Business → Visitors) |
 | Searches and clicks | Search Console |
 | Best post of the week (reach, saves, messages) | each platform |
 | Cost per conversation, per activated shop | ads manager ÷ your sheet |
@@ -326,11 +326,16 @@ what shipped; pick next month's five ads from the best posts.
 
 ## 15. What the software or site still needs for this plan
 
+**Built (ADR-156, 2026-11-30):** visits to the public pages are counted by source — control room →
+Business → "Visitors to the public pages" — and every shop request says which channel it came
+from. End every link you post with `?utm_source=<channel>`.
+
+**Already there** (an earlier version of this plan said it was missing): the request form on the
+landing page — name, shop, city, mobile, plan — which reaches the control room and your WhatsApp.
+
 Not built; each is a separate job when you order it:
-1. **Visit counting** on the public pages (privacy-friendly, no shop data) so `utm_source` means something.
-2. **A demo request form** on the landing page that opens WhatsApp with the shop's name, city and kind filled in.
-3. **Reviews / "shops using it"** section on the landing page (real ones, with permission).
-4. **New landing addresses:** repair shop, wholesale / dealer, khata, download (the three links), price.
-5. **Guides:** PTA / IMEI check, avoiding a stolen phone, keeping a shop's accounts.
-6. **A referral code** on a new shop, so the free month is tracked.
-7. **A share picture of its own** for each kind-of-shop address — the home page has one (`og-home.jpg`); whether the others carry their own was not checked.
+1. **Reviews / "shops using it"** section on the landing page (real ones, with permission).
+2. **New landing addresses:** repair shop, wholesale / dealer, khata, download (the three links), price.
+3. **Guides:** PTA / IMEI check, avoiding a stolen phone, keeping a shop's accounts.
+4. **A referral code** on a new shop, so the free month is tracked.
+5. **A share picture of its own** for each kind-of-shop address — the home page has one (`og-home.jpg`); whether the others carry their own was not checked.

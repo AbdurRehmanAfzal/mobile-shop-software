@@ -130,6 +130,10 @@ Owner / product decision-maker: **Abdur Rehman Afzal**.
 - Read ADR-154 before touching `AppLinkCard.tsx`, the `windows` job of `deploy.yml`, `windows.yml` or the `/MobileShop-Setup.exe` part of `deploy/Caddyfile`.
 - Rules: the web, Android and Windows links live in that one card — a new way to get the software gets a row there; the APK and the installer are built by the release and a failed build of either never stops the site's deploy; a shop made on a one-PC install gets `LOCAL_TRIAL_DAYS` without grace and then the ordinary soft-lock until a key (ADR-155) — never a second lock, and never an expiry on a database that had none; a call to Claude goes through `ai.service._Guard` so a failure is a plain message, and its cause is never sent to the app.
 
+## Visits to the public pages (owner 2026-11-30, ADR-156)
+- Read ADR-156 before touching `public/visits.py`, `lib/visit.ts`, `POST /public/visit` or the Visitors card of `ProviderPage.tsx`. The marketing plan is `docs/45-MARKETING-PLAN.md`.
+- Rules: only a count per day, page and source is kept — never an address, a device, a cookie or an id of a visitor; a new public address goes into `visits.PAGES` and calls `countVisit`; a logged-in user, the Android app and a one-PC install are never counted; the numbers are the server's and for the provider only.
+
 ## Report pages: one look, the reader's choices, whole rows (shopkeepers 2026-11-26, ADR-144)
 - Read ADR-144 before touching `exports/frame.py`, `exports/options.py`, `exports.router._printable`, `exports/a4.py`, `DownloadButton.tsx` or `lib/share.printPagePdf`.
 - Totals and the clock (ADR-145): a report's totals are the server's sum of its own columns (`a4.totals`) on the printed page only — Excel / CSV stay plain data; never total a rate, an age or a running balance. The side panel's quick rows keep the owner's order (`FIRST` in `SidePanel.tsx`) and must fit 1280×720 in all four designs (`appearance.spec.ts`). `LiveClock` is the device's clock, never a bill's time.

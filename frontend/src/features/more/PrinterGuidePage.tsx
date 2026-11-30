@@ -8,7 +8,9 @@ import { ArrowLeft, Bluetooth, Cable, Check, Lightbulb, Printer, Wifi, type Luci
 import { Link, useNavigate } from 'react-router-dom'
 import { useLang } from '@/components/Bilingual'
 import { LOCALES, setLocale, type Locale } from '@/i18n'
+import { useEffect } from 'react'
 import { useAuth } from '@/lib/auth'
+import { countVisit } from '@/lib/visit'
 
 const LANG: Record<Locale, string> = { ur: 'اردو', roman: 'Roman', en: 'English' }
 const WAYS: { k: 'usb' | 'wifi' | 'bluetooth'; Icon: LucideIcon }[] = [{ k: 'usb', Icon: Cable }, { k: 'wifi', Icon: Wifi }, { k: 'bluetooth', Icon: Bluetooth }]
@@ -18,6 +20,7 @@ export default function PrinterGuidePage() {
   const { pick, ur, roman, cls, dir } = useLang()
   const nav = useNavigate()
   const signedIn = useAuth((s) => !!s.accessToken)
+  useEffect(() => { countVisit('/printer-guide') }, []) // ADR-156
   const locale: Locale = ur ? 'ur' : roman ? 'roman' : 'en'
   const h2 = ur ? `${cls('lg')} font-bold` : 'text-xl font-extrabold tracking-tight'
   const body = ur ? cls('md') : 'text-[15px] font-medium'

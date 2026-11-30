@@ -19,6 +19,60 @@ import { waNumber } from '@/lib/phone'
 import { openExternal } from '@/lib/open'
 
 type Tab = 'overview' | 'shops' | 'payments' | 'keys'
+interface Visits {
+  since: string; until: string; visits: number; requests: number
+  sources: { source: string; visits: number; requests: number }[]
+  pages: { path: string; visits: number }[]
+}
+
+/** ADR-156: which channel brings visitors to the public pages, and requests — the server's counts */
+function VisitsCard() {
+  const { pick } = useLang()
+  const [days, setDays] = useState(30)
+  const { data: v } = useGet<Visits>(['prov-visits', days], `/api/v1/admin/visits?days=${days}`)
+  const top = Math.max(1, ...(v?.sources ?? []).map((s) => s.visits))
+  return (
+    <section className="card flex flex-col gap-3 lg:col-span-2" data-testid="prov-visits">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="flex items-center gap-1"><BiLabel text="prov.visits.title" size="md" bold /><Help term="provider.visits" size="sm" /></span>
+        <div className="flex gap-1.5">
+          {[7, 30, 90].map((d) => (
+            <button key={d} type="button" aria-pressed={days === d} onClick={() => setDays(d)} className={`tap h-9 rounded-full border px-3 text-xs font-bold ${days === d ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'}`}>{pick('prov.visits.days').replace('{{n}}', String(d))}</button>
+          ))}
+        </div>
+      </div>
+      {!v ? <Loading /> : (
+        <>
+          <div className="grid grid-cols-2 gap-2">
+            <Tile label="prov.visits.visits" value={v.visits} testid="prov-visits-total" />
+            <Tile label="prov.visits.requests" value={v.requests} testid="prov-visits-requests" />
+          </div>
+          {!v.sources.length ? <BiLabel text="prov.visits.none" size="sm" tone="text-muted" /> : (
+            <div className="flex flex-col gap-1.5">
+              <div className="flex items-center gap-2 text-xs font-semibold text-muted"><span className="w-28 shrink-0">{pick('prov.visits.source')}</span><span className="flex-1" /><span className="w-14 text-end">{pick('prov.visits.visits')}</span><span className="w-16 text-end">{pick('prov.visits.requests')}</span></div>
+              {v.sources.map((s) => (
+                <div key={s.source} className="flex items-center gap-2 text-sm" data-testid={`visit-src-${s.source}`}>
+                  <span className="w-28 shrink-0 truncate font-bold" dir="ltr">{s.source}</span>
+                  <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-ground"><span className="block h-full rounded-full bg-emerald" style={{ width: `${Math.round((s.visits / top) * 100)}%` }} /></span>
+                  <span className="num w-14 text-end" dir="ltr">{s.visits}</span>
+                  <span className="num w-16 text-end font-bold" dir="ltr">{s.requests}</span>
+                </div>
+              ))}
+            </div>
+          )}
+          {v.pages.length ? (
+            <div className="flex flex-col gap-1 border-t border-line pt-2">
+              <span className="text-xs font-semibold text-muted">{pick('prov.visits.pages')}</span>
+              {v.pages.map((p) => <div key={p.path} className="flex items-center justify-between gap-2 text-sm"><span className="truncate" dir="ltr">{p.path}</span><span className="num" dir="ltr">{p.visits}</span></div>)}
+            </div>
+          ) : null}
+          <BiLabel text="prov.visits.hint" size="sm" tone="text-muted" />
+        </>
+      )}
+    </section>
+  )
+}
+
 interface Overview {
   counts: Record<string, number>
   paying_shops: number; mrr: string; arpu: string; collected_total: string; collected_month: string; collected_prev_month: string
@@ -137,6 +191,7 @@ function OverviewTab({ go }: { go: (t: Tab) => void }) {
             <div key={p.plan} className="flex items-center justify-between gap-2 text-sm"><span className="font-bold capitalize">{p.plan}</span><span className="num" dir="ltr">{n('prov.shopsN', p.shops)} · {rs(p.mrr)} {pick('prov.perMonth')}</span></div>
           ))}
         </section>
+        <VisitsCard />
         <section className="card flex flex-col gap-2 lg:col-span-2">
           <span className="flex items-center gap-1"><BiLabel text="prov.usage" size="md" bold /><Help term="provider.usage" size="sm" /></span>
           <div className="grid grid-cols-2 gap-2">

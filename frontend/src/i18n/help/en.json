@@ -2066,6 +2066,11 @@
     }
   },
   "provider": {
+    "visits": {
+      "title": "Visitors by source",
+      "body": "How many times the public pages (the landing page, its shop-kind pages and the two guides) were opened, by where the visitor came from, and how many shop requests each source sent. It tells you which channel is worth your time and money.",
+      "example": "In 30 days: facebook 420 visits and 9 requests, tiktok 900 visits and 2 requests — Facebook brings fewer people but more shops."
+    },
     "page": {
       "title": "Business",
       "body": "Your business as the software owner: income, payments by channel, fees coming and overdue, each shop's package and time left, who uses the app online or offline, and the license keys.",

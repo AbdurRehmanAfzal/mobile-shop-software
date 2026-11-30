@@ -5,7 +5,7 @@ the mobile numbers in SUPERUSER_PHONES.
 """
 
 import uuid
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from typing import Annotated, Literal
 
@@ -234,6 +234,8 @@ class ShopRequestOut(BaseModel):
     phone: str
     plan: str
     note: str | None
+    source: str | None = None
+    landing: str | None = None
     created_at: datetime
     handled_at: datetime | None
 
@@ -456,6 +458,16 @@ def pin_reset_decide(
     from app.modules.privacy import service as privacy
 
     return privacy.decide_reset(db, admin.user, reset_id, action == "approve")
+
+
+@router.get("/visits")
+def site_visits(_: Super, db: DB, days: int = 30):
+    """ADR-156: visits to the public pages and requests, by source, page and day"""
+    from app.db.base import utcnow
+    from app.modules.public import visits
+
+    today = utcnow().date()
+    return visits.summary(db, today - timedelta(days=max(1, min(days, 366)) - 1), today)
 
 
 @router.get("/shop-requests", response_model=list[ShopRequestOut])

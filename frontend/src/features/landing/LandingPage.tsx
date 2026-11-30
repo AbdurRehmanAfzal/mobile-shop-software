@@ -11,6 +11,7 @@ import { ErrorText } from '@/components/ui'
 import { MAKER } from '@/features/auth/AuthLayout'
 import { LOCALES, setLocale, type Locale } from '@/i18n'
 import { ApiError, post } from '@/lib/api'
+import { countVisit, visitSource } from '@/lib/visit'
 import { normalisePhone } from '@/lib/format'
 import { useGet } from '@/lib/queries'
 import { waNumber } from '@/lib/phone'
@@ -127,6 +128,8 @@ export default function LandingPage({ topic }: { topic?: Topic }) {
   // the tab title, description and address of this page in the visitor's language (SEO, link
   // previews) — a shop-kind page (ADR-115) carries its own; the app's come back on leaving
   const tk = topic ? `landing.topic.${topic}` : 'landing'
+  // ADR-156: which channel brings visitors (a count per page and source, nothing about the visitor)
+  useEffect(() => { countVisit(topic ? TOPICS[topic] : '/welcome') }, [topic])
   useEffect(() => {
     const title = pick(`${tk}.metaTitle`)
     const about = pick(`${tk}.metaDesc`)
@@ -459,7 +462,7 @@ export default function LandingPage({ topic }: { topic?: Topic }) {
 
         {/* start: request + payment */}
         <section id="start" className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          <RequestForm info={info} />
+          <RequestForm info={info} landing={topic ? TOPICS[topic] : '/welcome'} />
           <div className="flex min-w-0 flex-col gap-3">
             <h2 className={h2}>{pick('landing.payTitle')}</h2>
             <p className={`text-muted ${body}`}>{pick('landing.paySub')}</p>
@@ -649,7 +652,7 @@ function AccountRow({ a }: { a: Info['accounts'][number] }) {
   )
 }
 
-function RequestForm({ info }: { info: Info | undefined }) {
+function RequestForm({ info, landing }: { info: Info | undefined; landing: string }) {
   const { pick, ur, cls } = useLang()
   const [f, setF] = useState({ name: '', shop_name: '', city: '', phone: '', plan: 'trial', note: '' })
   const [busy, setBusy] = useState(false)
@@ -663,7 +666,7 @@ function RequestForm({ info }: { info: Info | undefined }) {
     setBusy(true)
     setError(null)
     try {
-      await post('/api/v1/public/shop-requests', { ...f, city: f.city || null, note: f.note || null, phone: normalisePhone(f.phone) }, { auth: false })
+      await post('/api/v1/public/shop-requests', { ...f, city: f.city || null, note: f.note || null, phone: normalisePhone(f.phone), source: visitSource(), landing }, { auth: false })
       setDone(true)
     } catch (err) {
       setError(err instanceof ApiError ? err : new Error('failed'))

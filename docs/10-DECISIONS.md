@@ -362,6 +362,18 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-156 · 2026-11-30 · Accepted · Which channel brings visitors: a count per public page and source, and the source on a shop request
+
+- **Context:** marketing starts (docs/45). Nothing said which channel a visitor or a shop request came from, so a post or an ad could not be judged. The landing page already has the request form (`shop_requests`, 2026-10-29) — it only lacked the source.
+- **Decision:**
+  - **A daily count, nothing else** (`public/visits.py`, table `site_visits`: day, page, source, count). No visitor, address, device, cookie or id is stored, so there is nothing to consent to and nothing to leak. `POST /public/visit` adds one; a crawler (by its name) and a one-PC install are not counted.
+  - **The app says the source** (`lib/visit.ts`): the link's `utm_source`, else the kind of site the visitor came from (facebook, google, chatgpt …), else `direct`. It is kept for the browser tab, a page is counted once per tab, and a logged-in user or the Android app is never counted.
+  - **Only known pages and tidy names:** the page must be one of the public addresses (`visits.PAGES`, else "other"); a source is lower-case letters, digits, `_ . -` up to 40; a day takes at most 60 different sources, the rest land in "other" — a flood of made-up names cannot grow the table.
+  - **A request carries its source and page** (`shop_requests.source`, `.landing`, both nullable; old requests keep NULL and are shown as "unknown").
+  - **The provider reads it** in the control room: Business → "Visitors to the public pages" (7 / 30 / 90 days; visits and requests by source, visits by page — `GET /admin/visits`, the provider only), and each open request says where it came from.
+- **What the numbers are not:** unique people (one person on two days is two visits; a private window counts again), or tamper-proof (anyone may send a count). They rank channels; they are not an audit. Shops opened per source is not shown — a request is opened into a shop by hand and the two are not linked beyond the request itself.
+- **Consequences:** migration `4b7d9f1c3e5a` (additive, idempotent); `tests/test_site_visits.py`, `lib/visit.test.ts`, `e2e/visits.spec.ts`. A new public address is added to `visits.PAGES` and calls `countVisit`.
+
 ## ADR-155 · 2026-11-30 · Accepted · A new one-PC install runs 7 days, then waits for a key
 
 - **Context:** ADR-154 found that a shop made on the Windows program had no expiry until its first key, so nothing made a new install ask for one. The owner: a trial of 7 days; no offline install is in use today (the shops run on the web and Android), so nothing running is affected.

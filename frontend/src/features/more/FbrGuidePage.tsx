@@ -6,11 +6,12 @@
  *  It describes the software (ADR-050); it is not tax advice and says so. */
 
 import { ArrowLeft, Check, Handshake, Landmark, Lightbulb, ShieldAlert, Store, Wrench, type LucideIcon } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useLang } from '@/components/Bilingual'
 import { LOCALES, setLocale, type Locale } from '@/i18n'
 import { useAuth } from '@/lib/auth'
+import { countVisit } from '@/lib/visit'
 
 const LANG: Record<Locale, string> = { ur: 'اردو', roman: 'Roman', en: 'English' }
 const WHO: Record<string, { Icon: LucideIcon; tone: string }> = {
@@ -24,6 +25,7 @@ export default function FbrGuidePage() {
   const { pick, ur, roman, cls, dir } = useLang()
   const nav = useNavigate()
   const signedIn = useAuth((s) => !!s.accessToken)
+  useEffect(() => { countVisit('/fbr-guide') }, []) // ADR-156
   const locale: Locale = ur ? 'ur' : roman ? 'roman' : 'en'
   const h2 = ur ? `${cls('lg')} font-bold` : 'text-xl font-extrabold tracking-tight'
   const body = ur ? cls('md') : 'text-[15px] font-medium'
