@@ -16,6 +16,7 @@ function imei(base: string): string {
 
 const DESIGNS = ['classic', 'standard', 'grid', 'tag', 'qr', 'showcase']
 const ALL = 'shop,name,specs,ram,battery,cycles,price,barcode,imei,condition,pta,date,code'
+// the classic sticker is tried with two more lines still (the last four digits, the price in code): its text then prints a little smaller
 
 test('sticker designs: every design fits its sticker; the sheet offers them', async ({ page, request }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
@@ -37,7 +38,7 @@ test('sticker designs: every design fits its sticker; the sheet offers them', as
   const shot = await page.context().newPage()
   for (const size of ['60x40', '50x30', '38x25']) {
     for (const d of DESIGNS) {
-      const r = await request.get(`/api/v1/labels/devices?ids=${dev.id}&size=${size}&lang=en&fv=2&preview=true&design=${d}&fields=${ALL}`, { headers: h })
+      const r = await request.get(`/api/v1/labels/devices?ids=${dev.id}&size=${size}&lang=en&fv=2&preview=true&design=${d}&fields=${d === 'classic' ? `${ALL},last4,pcode` : ALL}`, { headers: h })
       expect(r.ok(), `${d} ${size}`).toBeTruthy()
       const html = await r.text()
       expect(html, `${d} ${size}`).toContain('Rs. 580,000')
@@ -54,6 +55,17 @@ test('sticker designs: every design fits its sticker; the sheet offers them', as
           if (kids && el.tagName !== 'svg') return // only the leaves: text lines and the code pictures
           if (el.closest('svg') && el.tagName !== 'svg') return
           if (r.bottom > box.bottom + 0.6 || r.top < box.top - 0.6 || r.right > box.right + 0.6 || r.left < box.left - 0.6) bad.push(`${el.className || el.tagName}: ${(el.textContent ?? '').slice(0, 24)}`)
+        })
+        // and no two lines of text lie on top of each other (the classic sticker did, with every tick on)
+        const leaves = [...document.querySelectorAll('.label *')].filter((el) => !el.closest('svg') && el.children.length === 0 && (el.textContent ?? '').trim() && el.getBoundingClientRect().height > 0)
+        for (let i = 0; i < leaves.length; i++) for (let j = i + 1; j < leaves.length; j++) {
+          const p = leaves[i].getBoundingClientRect(), q = leaves[j].getBoundingClientRect()
+          const x = Math.min(p.right, q.right) - Math.max(p.left, q.left), y = Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top)
+          if (x > 2 && y > 2.5) bad.push(`overlap: ${(leaves[i].textContent ?? '').slice(0, 18)} / ${(leaves[j].textContent ?? '').slice(0, 18)}`)
+        }
+        document.querySelectorAll('.label .bar').forEach((bar) => {
+          const q = bar.getBoundingClientRect()
+          leaves.forEach((el) => { const p = el.getBoundingClientRect(); const x = Math.min(p.right, q.right) - Math.max(p.left, q.left), y = Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top); if (x > 2 && y > 2.5) bad.push(`over the bars: ${(el.textContent ?? '').slice(0, 18)}`) })
         })
         return bad
       })

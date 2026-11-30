@@ -2709,3 +2709,17 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 **Next**: the owner's review. On a real sticker printer and with a scanner: each design at the shop's roll size.
 
 **Open questions**: the classic sticker overlaps when every tick is on at once (as before) — fix it, or leave it since shops tick fewer?
+
+## 2026-11-30 — The classic sticker when every tick is on
+
+**Before it**: #171 (ADR-151) merged by the owner; CI green on the pull request; the Deploy run had just started when last looked at.
+
+**Asked (owner)**: fix the classic sticker too (the price printed over the details with every tick on).
+
+**Done** (branch `develop`): `labels.service._label` counts its lines and tightens a crowded sticker (one line for the name, then smaller text); the price with both codes stacks the codes; `e2e/label-designs.spec.ts` fails on overlapping lines. Recorded in ADR-151.
+
+**Verified**: see the session's last message.
+
+**Next**: the owner's review; a print on a real sticker printer.
+
+**Open questions**: none.

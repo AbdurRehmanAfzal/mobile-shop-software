@@ -212,6 +212,10 @@ def _page(
     .compact .bar{{flex:1 1 auto;height:auto;min-height:5mm}}
     .compact .bar.qr{{height:auto}}
     .compact .imei{{font-size:2mm;font-weight:700;letter-spacing:.04em}}
+    .cc{{display:flex;flex-direction:column;align-items:flex-end;line-height:1.05}} .cc .code{{font-size:{1.9 * s:.2f}mm}}
+    .label[data-tight] .name{{-webkit-line-clamp:1}} .label[data-tight] .price{{line-height:1}} .label[data-tight] .row{{align-items:flex-end}}
+    .label[data-tight="2"] .shop{{font-size:{1.8 * s:.2f}mm}} .label[data-tight="2"] .name{{font-size:{2.4 * s:.2f}mm}} .label[data-tight="2"] .specs{{font-size:{1.75 * s:.2f}mm}}
+    .label[data-tight="2"] .price{{font-size:{3.3 * s:.2f}mm}} .label[data-tight="2"] .imei{{font-size:{1.8 * s:.2f}mm}} .label[data-tight="2"] .meta{{font-size:{1.7 * s:.2f}mm}}
     """
     if design != "classic":  # ADR-151: the classic page stays exactly as it was
         from app.modules.labels import designs
@@ -223,6 +227,11 @@ def _page(
         f'<!doctype html><html lang="{"ur" if ur else "en"}"><head><meta charset="utf-8">'
         f"<title>{html.escape(title)}</title><style>{css}</style></head><body>{inner}</body></html>"
     )
+
+
+# what one printed line of the classic sticker takes of its height, in the type scale's units (the
+# name counted as its two lines; the bars at their smallest scannable height)
+_LINE = {"shop": 2.4, "name": 5.94, "specs": 2.3, "row": 4.8, "bar": 3.5, "imei": 2.4, "meta": 2.2}
 
 
 def _label(parts: dict, want: set[str], ur: bool, compact: bool = False) -> str:
@@ -267,6 +276,10 @@ def _label(parts: dict, want: set[str], ur: bool, compact: bool = False) -> str:
         row.append(f'<div class="code">{e(parts["pcode"])}</div>')
     if "code" in want and parts.get("code"):
         row.append(f'<div class="code">{e(parts["code"])}</div>')
+    if len(row) == 3:
+        # 2026-11-30: the price with both codes was wider than the sticker and the second code was
+        # cut off — the two codes stand one above the other beside the price
+        row = [row[0], f'<div class="cc">{row[1]}{row[2]}</div>']
     if row:
         mid.append(f'<div class="row">{"".join(row)}</div>')
     if "barcode" in want and parts.get("barcode"):
@@ -296,7 +309,15 @@ def _label(parts: dict, want: set[str], ur: bool, compact: bool = False) -> str:
     ]
     meta = [m for m in meta if m]
     bottom = f'<div class="meta">{e(" · ".join(meta))}</div>' if meta else ""
-    return f'<div class="label"><div class="lt">{"".join(top)}</div><div class="lm">{"".join(mid)}</div>{bottom}</div>'
+    # 2026-11-30: with every tick on, the lines needed more than the sticker's height and the price
+    # was printed over the details. The lines are counted (in the type scale's own units, a
+    # sticker being 25 high): when they do not fit, the name keeps one line (data-tight="1"), and when
+    # that is not enough the lines are set a little smaller (data-tight="2"). A sticker whose
+    # lines fit is printed exactly as before.
+    need = 1.8 + sum(_LINE[k] * "".join(top + mid + [bottom]).count(f'class="{k}') for k in _LINE)
+    need += 3.5 * ("".join(mid).count('class="bar qr"'))  # a QR needs more height than bars
+    tight = "" if need <= 25 else (' data-tight="1"' if need - 2.97 <= 25.3 else ' data-tight="2"')
+    return f'<div class="label"{tight}><div class="lt">{"".join(top)}</div><div class="lm">{"".join(mid)}</div>{bottom}</div>'
 
 
 def _one(design: str, parts: dict, want: set[str], ur: bool, compact: bool) -> str:
