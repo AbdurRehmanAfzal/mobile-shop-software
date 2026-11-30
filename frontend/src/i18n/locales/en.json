@@ -2046,6 +2046,7 @@
       "tomorrow": "tomorrow",
       "grace": "Your plan has ended. {{n}} grace days left, then the app stops saving.",
       "locked": "Your plan has ended. The app only shows your data until the fee is paid.",
+      "lockedKey": "The time of this program has ended. It only shows your data until the key from the software provider is typed in.",
       "pending": "Payment received, verification pending.",
       "staff": "The shop's plan ends in {{n}} days — please inform the owner.",
       "staffGrace": "The shop's plan has ended — please inform the owner today.",
@@ -2092,6 +2093,9 @@
     },
     "lock": {
       "title": "The plan has ended",
+      "key": "Enter the key",
+      "bodyKey": "The time of this program has ended. Your data is safe and nothing has been deleted: you can view everything, download it and back it up. Pay the fee, ask the software provider for your key and type it in — new sales and purchases open at once.",
+      "staffKey": "Please ask the owner to get the key from the software provider. Until then the app only shows data.",
       "body": "Your data is safe and nothing has been deleted. You can view everything, download it and back it up. New sales and purchases open again the moment the fee is paid.",
       "view": "View my data",
       "pay": "Pay the fee",

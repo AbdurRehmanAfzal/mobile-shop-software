@@ -3,7 +3,7 @@
  *  screenshot, and sees what was approved. */
 
 import { Camera, Check, Copy, CreditCard, Download, KeyRound, MessageCircle, Printer, Send } from 'lucide-react'
-import { useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { BiAlert, BiButton, BiInput, BiLabel, useLang } from '@/components/Bilingual'
 import Help from '@/components/Help'
 import { Chip, ErrorText, KV, Loading, MoneyText, PageHeader, Section, fmtDate } from '@/components/ui'
@@ -28,6 +28,15 @@ export default function FeesPage() {
   const redeem = useDocMutation<{ code: string }, { until: string | null; receipt_no: string | null }>('POST', () => '/api/v1/plan/redeem')
   const [code, setCode] = useState('')
   const [redeemed, setRedeemed] = useState<string | null>(null)
+  // ADR-155: "Enter the key" on the lock screen of a one-PC install lands on the key's box
+  const keyBox = useRef<HTMLDivElement>(null)
+  const wantKey = new URLSearchParams(window.location.search).get('key') === '1'
+  const loaded = !!data
+  useEffect(() => {
+    if (!wantKey || !loaded) return
+    keyBox.current?.scrollIntoView({ block: 'center' })
+    keyBox.current?.querySelector('input')?.focus({ preventScroll: true })
+  }, [wantKey, loaded])
   const [paidOn, setPaidOn] = useState(isoDay(0))
   const [backing, setBacking] = useState(false)
   const report = useDocMutation<Record<string, unknown>, Fee>('POST', () => '/api/v1/fees')
@@ -179,6 +188,7 @@ export default function FeesPage() {
         </form>
       </Section>
 
+      <div ref={keyBox} className={wantKey ? 'rounded-3xl p-3 ring-2 ring-emerald' : undefined}>
       <Section title="fees.code" help="fees.code">
         <BiLabel text="fees.codeHint" size="sm" tone="text-muted" />
         {redeemed ? <BiAlert text={{ en: pick('fees.redeemed').replace('{{date}}', redeemed), ur: pick('fees.redeemed').replace('{{date}}', redeemed), roman: pick('fees.redeemed').replace('{{date}}', redeemed) }} kind="success" /> : null}
@@ -188,6 +198,7 @@ export default function FeesPage() {
         </div>
         <ErrorText error={redeem.error} />
       </Section>
+      </div>
 
       <Section title="fees.backup" help="fees.backup">
         <BiLabel text="fees.backupHint" size="sm" tone="text-muted" />

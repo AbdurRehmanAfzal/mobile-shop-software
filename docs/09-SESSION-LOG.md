@@ -2797,3 +2797,15 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 **Next**: an API key from the console's "API keys" page, then the assistant check again; the release; the first Windows build.
 
 **Open questions**: none.
+
+## 2026-11-30 — The expiry notice of a one-PC install asks for the key (ADR-155)
+
+**Asked (owner)**: when the software expires a popup should open with a button to Software fees.
+
+**Found**: that notice exists (lock screen, popup, bar — ADR-035) but spoke only of paying a fee.
+
+**Done** (branch `develop`): on a one-PC install the three say "ask the provider for your key", the button is "Enter the key" and lands on the key's box of Software fees.
+
+**Verified**: `test_provider_console` (the reminder carries `offline`), tsc clean, vitest 73 passed; in `e2e/plan-reminders.spec.ts` the new lines pass and the two screens were looked at. That spec then fails locally at a later, older step (the control room's "Record a payment" receipt does not appear within 5 s on this PC's large database). **Not verified**: on a really installed PC.
+
+**Next**: the release.
