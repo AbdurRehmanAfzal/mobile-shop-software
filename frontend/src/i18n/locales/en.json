@@ -1769,12 +1769,36 @@
     "expiredShort": "expired"
   },
   "appLink": {
-    "title": "Android app",
-    "hint": "This link always gives the latest app. Send it to a shop, or download it here.",
+    "title": "Links to send to a shop",
+    "hint": "The three ways to use the software. Send one, or all three in one message.",
+    "web": {
+      "t": "Web",
+      "d": "Opens in any browser, on a computer or a phone. Needs internet."
+    },
+    "android": {
+      "t": "Android app",
+      "d": "Installs on an Android phone. Needs internet. Always the latest app."
+    },
+    "pc": {
+      "t": "Windows computer, without internet",
+      "d": "Installs on one Windows PC and keeps its data on that PC. It is extended with a renewal key."
+    },
     "download": "Download",
+    "open": "Open",
+    "copy": "Copy",
     "share": "Share",
     "copied": "Link copied",
-    "message": "Mobile Shop app for Android. Open this link on the phone and install:"
+    "allWa": "All three on WhatsApp",
+    "allShare": "Share all three",
+    "missing": "This file was not made by the last release. The link will work after the next release.",
+    "keyNote": "A shop on the Windows program pays, then you make its key under Business → Keys and send it. The shop types it in More → Software fees.",
+    "message": "Mobile Shop app for Android. Open this link on the phone and install:",
+    "msg": {
+      "all": "Mobile Shop software. Use whichever suits you:",
+      "web": "In a browser (computer or phone). Open and log in:",
+      "android": "Android app. Open this link on the phone and install:",
+      "pc": "Windows computer, works without internet. Download on the PC and install:"
+    }
   },
   "saleTax": {
     "add": "Add tax to this bill",

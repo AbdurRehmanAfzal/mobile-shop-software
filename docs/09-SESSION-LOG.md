@@ -2767,3 +2767,19 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 **Next**: the owner's review; the phone test (`docs/44`).
 
 **Open questions**: none.
+
+## 2026-11-30 — Launch readiness: the three links, the installer on the site, the assistant's errors (ADR-154)
+
+**Before it**: #175 merged by the owner.
+
+**Asked (owner)**: make the product ready as web, Android and offline — one place with the three links for the admin to send; keys for the offline program (expiry, extension after the fee); check everything for a SaaS launch; check the assistant with the owner's Claude key.
+
+**Audit**: keys (`plan/renewal.py`, `admin/licenses.py`, `POST /plan/redeem`), the provider's console, the heartbeat and the installer build exist. Gaps: no address for the installer; only the Android link in the control room; a fresh offline install never expires before its first key; a failing Claude call was a bare 500; the local Claude key is refused (401).
+
+**Done** (branch `develop`): each release builds the Windows installer and serves it at `/MobileShop-Setup.exe`; the control room's card has the three links with WhatsApp / copy / "all three"; a failing assistant call is a plain message (`ai_key_invalid`, `ai_busy`).
+
+**Verified**: `tests/test_ai.py` (4 passed), `ruff check`; tsc clean; vitest 73 passed; the card's checks (English, and no untranslated key in Urdu) ran in a one-off browser test and the card was looked at in both languages. `e2e/admin.spec.ts` itself fails locally before it reaches the card (after login the home page of the local super admin does not appear within 5 s) — its new lines are the ones the one-off test ran. **Not verified**: the changed workflows (they run only on a release); the assistant against the real API.
+
+**Next**: the owner's decisions on the offline expiry; a valid `ANTHROPIC_API_KEY`, then the live assistant check; after the release, look at the Windows job and the download.
+
+**Open questions**: trial length of a new offline install; what to do with offline installs already running (recommended: unchanged until their first key).

@@ -362,6 +362,17 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-154 · 2026-11-30 · Accepted · The three links in one place; the Windows installer served by the site; a failing assistant call says so
+
+- **Context:** the owner wants to launch the product: one place with the web, Android and offline (Windows) links to send to a client, and license keys for the offline program. An audit found the keys, the provider's console and the installer build all exist (ADR-039, `docs/15`), but (1) the installer was only a GitHub Actions artifact — no address to send; (2) the control room showed only the Android link; (3) a call to Claude that failed (the local key was refused with 401) came back as a bare server error.
+- **Decision:**
+  - **The installer is part of a release.** `deploy.yml` calls `windows.yml` beside the Android build and copies `MobileShop-Setup-*.exe` into the web image as `/MobileShop-Setup.exe` (Caddy serves it as a download, 404 when a release had none). A failed Windows build never stops the site's deploy, exactly like the APK. `windows.yml` no longer runs by itself on a push to `main` (the release calls it); a run by hand stays.
+  - **One card, three links** (`AppLinkCard.tsx` in the control room): web, Android app, Windows program — each with open / download, WhatsApp and copy, and "all three" as one message. The card asks the site whether the two files are there and says so when one is not, instead of handing out a dead link.
+  - **The assistant** (`ai.service._Guard`): a refused key is `ai_key_invalid`, any other failure of the call (busy, no credit, no internet on a one-PC install) is `ai_busy` — both 503 with a plain message; the cause goes to the server's log only. A failed call is not counted against the day's limit.
+- **Not done — waits for the owner's decision:** a newly installed Windows program has no expiry until its first key is typed in (`auth.service`: local mode → plan "chain", pinned by `test_local_mode_signup_is_chain_without_expiry`). So a key extends a paid period, but nothing makes a fresh install ask for one. A trial length and what happens to installs already running are the owner's to decide.
+- **Not known:** the release with the Windows job has not run yet — the first one shows how long it adds and how big the web image becomes. The assistant was not run against the real Claude API: the key in the local `backend/.env` is refused.
+- **Consequences:** `tests/test_ai.py::test_a_failing_claude_call_is_a_plain_message`; `e2e/admin.spec.ts` (the three links).
+
 ## ADR-153 · 2026-11-30 · Accepted · The Android app: an update notice, and the places that only worked in a browser
 
 - **Context:** the owner asked whether every feature of the website is in the Android app, because shopkeepers want to use the app. The app is the same React build inside an APK (ADR-004), so every screen is there — but (1) the APK carries its build and never updates itself, with nothing telling the user a newer one exists, so a phone stays on the day it was installed; (2) a few places used browser-only ways that an Android WebView does not do; (3) nothing has been run on a real phone by the developer.

@@ -1711,9 +1711,9 @@
       "example": "3 shops pay Rs. 2,000 a month → the console shows MRR Rs. 6,000."
     },
     "appLink": {
-      "title": "Android app link",
-      "body": "The download link of the shop app for Android phones. It always gives the newest version, so the same link works for every shop.",
-      "example": "A new shop asks for the app: tap WhatsApp, pick the owner; he opens the link on his Infinix Hot 40 and installs."
+      "title": "Links to send",
+      "body": "The three ways a shop can use the software: the web address, the Android app and the program for one Windows computer that works without internet. The Android and Windows links always give the newest version, so the same links work for every shop.",
+      "example": "A new shop in Hall Road asks how to start: tap “All three on WhatsApp”, pick the owner; he installs the app on his Infinix Hot 40 and the program on the counter PC."
     },
     "fees": {
       "title": "Software fees",

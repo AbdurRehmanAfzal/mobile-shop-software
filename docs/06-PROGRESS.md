@@ -458,6 +458,15 @@ Plan, research, assumptions `docs/34-REPAIR-LABS-PLAN.md`, ADR-044.
 | Cash book as a server report; outside links and the exchange's check working in the app | ✅ | `GET /exports/cash-book`, `lib/open.ts`, `ExchangeWizard.tsx` |
 | The test on a real phone | ⏳ owner | `docs/44-ANDROID-APP-TEST.md` |
 
+## Phase 27 — Launch readiness (owner 2026-11-30, ADR-154)
+| Item | Status | Notes |
+|---|---|---|
+| Web, Android and Windows links in one card of the control room | ✅ | `AppLinkCard.tsx` |
+| The Windows installer built by each release and served at `/MobileShop-Setup.exe` | ✅ built, ⏳ first release | `deploy.yml`, `windows.yml`, `Caddyfile` |
+| A failing assistant call is a plain message | ✅ | `ai.service._Guard` |
+| The assistant checked against the real Claude API | ⏳ owner | needs a valid `ANTHROPIC_API_KEY` |
+| A fresh offline install expires / asks for a key | ⏳ owner's decision | ADR-154 "Not done" |
+
 ## Owner side (open)
 Server env variables, server commands, manual testing and decisions: `docs/29-OWNER-PENDING.md` — none done yet (2026-11-01).
 

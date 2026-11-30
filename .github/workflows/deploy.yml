@@ -1,5 +1,6 @@
 # Release: every push to main (develop is merged into main when a version is ready), or by hand.
-#   1. all CI checks (ci.yml), then the signed Android APK (android.yml), served by the site at /app.apk
+#   1. all CI checks (ci.yml), then the signed Android APK (android.yml), served by the site at /app.apk,
+#      and the one-PC Windows installer (windows.yml), served at /MobileShop-Setup.exe
 #   2. build the backend and web images, push them to GitHub's registry (ghcr.io), tagged with the commit
 #   3. SSH to the VPS as 'deploy' and run /opt/mobileshop/deploy.sh <tag> (pull, restart, health check, rollback)
 # Secrets (repo → Settings → Secrets and variables → Actions), the same as the oop-solutions website:
@@ -31,9 +32,14 @@ jobs:
     uses: ./.github/workflows/android.yml
     secrets: inherit
 
+  windows:
+    needs: checks
+    uses: ./.github/workflows/windows.yml
+
   images:
-    # the site is deployed even if the APK build fails (then /app.apk keeps 404ing until the next one)
-    needs: [checks, android]
+    # the site is deployed even if the APK or the Windows build fails (then /app.apk or
+    # /MobileShop-Setup.exe answers 404 until the next release)
+    needs: [checks, android, windows]
     if: always() && needs.checks.result == 'success'
     runs-on: ubuntu-latest
     env:
@@ -50,6 +56,15 @@ jobs:
       - name: Put the APK into the web build
         if: needs.android.result == 'success'
         run: cp "$(ls apk/*.apk | head -1)" frontend/public/app.apk && ls -l frontend/public/app.apk
+      - name: Windows installer for /MobileShop-Setup.exe
+        if: needs.windows.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: MobileShop-Setup
+          path: winsetup
+      - name: Put the installer into the web build
+        if: needs.windows.result == 'success'
+        run: cp "$(ls winsetup/*.exe | head -1)" frontend/public/MobileShop-Setup.exe && ls -l frontend/public/MobileShop-Setup.exe
       - uses: docker/setup-buildx-action@v3
       - uses: docker/login-action@v3
         with:

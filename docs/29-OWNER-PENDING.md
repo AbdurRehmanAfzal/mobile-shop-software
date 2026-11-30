@@ -365,6 +365,16 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 **The Android app on a real phone (2026-11-30, ADR-153)** — after the release. Install the new APK once by hand on every phone that has the app (`/app.apk`): older installs have no update notice. Then run `docs/44-ANDROID-APP-TEST.md` (22 steps, about 20 minutes) on one phone and send back the steps that failed.
 **Landing page (2026-11-30)** — after the release. Open `/welcome`: under "New" the first cards are Bill designs, Sticker designs, Security PIN, Choose what each staff member sees, Reports your way; tap a small screen to see it bigger; the FAQ has the three new questions. Check it in Urdu too. In the app, Urdu: Shop settings → Bill design → "See" now shows the bill (it was empty in Urdu).
 
+### Launch readiness (ADR-154, 2026-11-30)
+| | Step | Expected |
+|---|---|---|
+| [ ] | After the release: Actions → Deploy → the "windows" job | green; if red the site still deploys and the Windows link says the file is not there |
+| [ ] | Control room → "Links to send to a shop" | three rows (Web, Android app, Windows computer), no red note on any |
+| [ ] | Tap Download on the Windows row, install on a PC | the program starts, a shop can be created |
+| [ ] | "All three on WhatsApp" | one message with the three links |
+| [ ] | Server: put a valid Claude key in `ANTHROPIC_API_KEY`, restart, ask the assistant "aaj kitna becha?" | an answer; with a wrong key: "its key is not accepted", never an error page |
+| [ ] | Business → Keys: make a key for an offline shop, type it in that PC's More → Software fees | the paid-until date moves; the key shows "Used" once the PC is online |
+
 ## E. Decisions waiting for you
 
 | Done | Question | Now |

@@ -163,3 +163,42 @@ def test_chat_and_photo_with_fake_api(owner, client, cat, fake):
     r = ali.post("/api/v1/ai/chat", json={"question": "stock?"})
     assert r.status_code == 429 and r.json()["error"]["code"] == "ai_limit"
     assert owner.get("/api/v1/ai/status").json()["used_today"] == 3
+
+
+def test_a_failing_claude_call_is_a_plain_message(owner, cat, fake, monkeypatch):
+    """A refused key or a busy service is an answer the screen can show, never a bare 500;
+    a failed call is not counted against the day's limit."""
+    import anthropic
+    import httpx
+
+    def resp(code):
+        return httpx.Response(
+            code, request=httpx.Request("POST", "https://api.anthropic.com/v1/messages")
+        )
+
+    def refuse(**kw):
+        raise anthropic.AuthenticationError("invalid x-api-key", response=resp(401), body=None)
+
+    def busy(**kw):
+        raise anthropic.APIStatusError("overloaded", response=resp(529), body=None)
+
+    def no_net(**kw):
+        raise anthropic.APIConnectionError(
+            request=httpx.Request("POST", "https://api.anthropic.com")
+        )
+
+    fake.beta.messages.tool_runner = refuse
+    r = owner.post("/api/v1/ai/chat", json={"question": "aaj kitna becha?"})
+    assert r.status_code == 503 and r.json()["error"]["code"] == "ai_key_invalid"
+    assert "x-api-key" not in r.text
+    for f in (busy, no_net):
+        fake.beta.messages.tool_runner = f
+        r = owner.post("/api/v1/ai/chat", json={"question": "aaj kitna becha?"})
+        assert r.status_code == 503 and r.json()["error"]["code"] == "ai_busy"
+    fake.messages.parse = refuse
+    r = owner.post(
+        "/api/v1/ai/read-photo?kind=cnic",
+        files={"file": ("c.jpg", bytes([255, 216, 255]) + b"0" * 64, "image/jpeg")},
+    )
+    assert r.status_code == 503 and r.json()["error"]["code"] == "ai_key_invalid", r.text
+    assert owner.get("/api/v1/ai/status").json()["used_today"] == 0
