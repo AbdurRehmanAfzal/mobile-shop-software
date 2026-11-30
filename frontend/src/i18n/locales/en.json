@@ -7183,5 +7183,39 @@
       }
     },
     "a4Tab": "A4 page"
+  },
+  "busy": {
+    "title": "Please wait",
+    "file": "Getting the file…",
+    "fetch": "Getting the page…",
+    "draw": "Drawing the page…",
+    "pages": "Making the PDF: page {{i}} of {{n}}",
+    "open": "Opening the print page…",
+    "hint": "A long report takes a few seconds. Do not close the app."
+  },
+  "toast": {
+    "saved": "Saved",
+    "deleted": "Deleted",
+    "undone": "Deleted. It stays in the record as deleted.",
+    "corrected": "Corrected",
+    "sale": "Sale saved",
+    "purchase": "Purchase saved. Stock added.",
+    "stock": "Stock added",
+    "item": "Item added",
+    "stockChanged": "Stock changed",
+    "imported": "Import done",
+    "payment": "Payment saved",
+    "expense": "Expense saved",
+    "return": "Return saved",
+    "exchange": "Exchange saved",
+    "repair": "Repair job saved",
+    "delivered": "Delivered",
+    "person": "Person added",
+    "amanat": "Amanat saved",
+    "transfer": "Sent to the branch",
+    "moneyMoved": "Money moved",
+    "staff": "Staff added",
+    "settings": "Settings saved",
+    "queued": "Saved on this phone. It will be sent when the internet is back."
   }
 }

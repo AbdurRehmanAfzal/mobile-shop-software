@@ -4,6 +4,7 @@ import { deviceKey } from './deviceKey'
 import { useAuth } from './auth'
 import { useOffline } from './offline'
 import { unlockToken, usePrivacy } from './privacy'
+import { announce } from './toast'
 
 const BASE = import.meta.env.VITE_API_URL?.replace(/\/$/, '') ?? ''
 
@@ -96,11 +97,13 @@ async function tryRefresh(): Promise<boolean> {
 
 export async function api<T>(method: Method, path: string, body?: unknown, opts: ApiOpts = {}): Promise<T> {
   const auth = opts.auth ?? true
+  // ADR-152: a write the server accepted is said on the screen ("Stock added", "Payment saved")
+  const done = (r: T): T => { if (auth) announce(method, path); return r }
   try {
-    return await rawRequest<T>(method, path, body, auth, opts)
+    return done(await rawRequest<T>(method, path, body, auth, opts))
   } catch (e) {
     if (e instanceof ApiError && e.status === 401 && auth && e.code !== 'bad_credentials') {
-      if (await tryRefresh()) return rawRequest<T>(method, path, body, auth, opts)
+      if (await tryRefresh()) return done(await rawRequest<T>(method, path, body, auth, opts))
     }
     // ADR-147: the owner's PIN lock is closed on this — ask for the PIN; what the screen holds stays
     if (e instanceof ApiError && e.status === 403 && e.code === 'locked') usePrivacy.getState().setAsk(true)

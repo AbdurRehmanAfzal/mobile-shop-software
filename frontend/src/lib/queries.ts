@@ -3,6 +3,7 @@
 import { uid } from '@/lib/id'
 import { ApiError } from './api'
 import { useOffline, type PendingKind } from './offline'
+import { toast } from './toast'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { get, patch, post, api } from './api'
 import { useAuth } from './auth'
@@ -217,6 +218,7 @@ export function useDocMutation<TIn, TOut>(
       } catch (e) {
         if (key && offline && e instanceof ApiError && e.code === 'offline') {
           useOffline.getState().enqueue({ id: key, kind: offline.kind, method: 'POST', path: path(input), body: payload, shopId, label: offline.label(input) })
+          toast('toast.queued', 'info') // ADR-152: kept on the phone, sent when the internet is back
           return { queued: true, id: key } as unknown as TOut
         }
         throw e

@@ -2,6 +2,7 @@ import { Capacitor } from '@capacitor/core'
 import { ApiError, post } from './api'
 import { useAuth } from './auth'
 import { unlockToken } from './privacy'
+import { busy } from './busy'
 import { withDocLang } from './docLang'
 
 export const BASE = import.meta.env.VITE_API_URL?.replace(/\/$/, '') ?? ''
@@ -58,6 +59,10 @@ export async function fileObjectUrl(path: string, shopId?: string): Promise<stri
  *  it (or the app runs as an installed PWA), the document is shown inside the app instead, with
  *  Print and Close buttons. */
 export async function openPrintable(path: string, first?: () => Promise<unknown>): Promise<void> {
+  return busy('open', () => openPrintableNow(path, first)) // ADR-152
+}
+
+async function openPrintableNow(path: string, first?: () => Promise<unknown>): Promise<void> {
   path = withDocLang(path)
   if (Capacitor.isNativePlatform()) {
     await first?.()
@@ -114,6 +119,10 @@ function showInApp(html: string) {
 
 /** Download an authenticated file (CSV export) and save it with the server's filename. */
 export async function downloadFile(path: string, fallbackName = 'export.csv'): Promise<void> {
+  return busy('file', () => downloadFileNow(path, fallbackName)) // ADR-152
+}
+
+async function downloadFileNow(path: string, fallbackName = 'export.csv'): Promise<void> {
   if (Capacitor.isNativePlatform()) return openInChrome(path, false)
   const headers = authHeaders()
   const res = await fetch(`${BASE}${path}`, { headers })
