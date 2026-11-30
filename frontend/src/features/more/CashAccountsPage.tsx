@@ -10,7 +10,7 @@
  *  before. Everything is the live server's: `/ledger/accounts`, `/ledger/accounts/{id}/book`,
  *  `/ledger/transfers`, `/reports/cash-flow`; the page only adds the account balances for its cards. */
 
-import { AlertTriangle, ArrowDownLeft, ArrowLeftRight, ArrowUpDown, ArrowUpRight, Banknote, Download, Landmark, Pencil, Plus, Printer, Smartphone, Trash2, Wallet, type LucideIcon } from 'lucide-react'
+import { AlertTriangle, ArrowDownLeft, ArrowLeftRight, ArrowUpDown, ArrowUpRight, Banknote, Landmark, Pencil, Plus, Smartphone, Trash2, Wallet, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
@@ -18,6 +18,7 @@ import { BiAlert, BiButton, BiInput, BiLabel, BiSegmented, useLang } from '@/com
 import Help from '@/components/Help'
 import RemoveSheet from '@/components/RemoveSheet'
 import { BtnText, Chip, Empty, ErrorText, fmtDate, MoneyText, PageHeader, SearchBox, Sheet } from '@/components/ui'
+import DownloadButton from '@/components/DownloadButton'
 import { api, ApiError, post } from '@/lib/api'
 import RowActions from '@/components/RowActions'
 import { useAuth } from '@/lib/auth'
@@ -92,17 +93,6 @@ export default function CashAccountsPage() {
     if (filter === 'out' && (isTransfer(r) || !(num(r.out) > 0))) return false
     return !query || (r.memo ?? '').toLowerCase().includes(query) || docName(r.document_type).toLowerCase().includes(query) || fmtDate(r.at).includes(query) || String(num(r.in) + num(r.out)).includes(query.replace(/[,\s]/g, ''))
   })
-  function exportCsv() {
-    if (!book || !sel) return
-    const esc = (x: string) => `"${x.replace(/"/g, '""')}"`
-    const head = [pick('cashx.colDate'), pick('cashx.colWhat'), pick('cashx.colType'), pick('cash.in'), pick('cash.out'), pick('cashx.colBalance')]
-    const lines = [head, ...book.rows.map((r) => [fmtDate(r.at), r.memo ?? '', docName(r.document_type), r.in, r.out, r.balance])].map((l) => l.map((x) => esc(String(x))).join(','))
-    const a = document.createElement('a')
-    a.href = URL.createObjectURL(new Blob([`﻿${lines.join('\r\n')}`], { type: 'text/csv;charset=utf-8' }))
-    a.download = `cash-book-${sel.name}.csv`
-    a.click()
-    URL.revokeObjectURL(a.href)
-  }
 
   const tiny = ur ? cls('sm') : 'text-xs font-semibold'
   const small = ur ? cls('sm') : 'text-[13px]'
@@ -195,8 +185,8 @@ export default function CashAccountsPage() {
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {canSee ? <button type="button" onClick={() => setPaying(true)} className={tool} data-testid="cashx-manual"><ArrowUpDown size={15} />{pick('cashx.manual')}</button> : null}
-                {canSee ? <button type="button" onClick={exportCsv} disabled={!book} className={`${tool} disabled:opacity-50`} data-testid="cashx-csv"><Download size={15} />{pick('cashx.exportCsv')}</button> : null}
-                {canSee ? <button type="button" onClick={() => window.print()} className={tool}><Printer size={15} />{pick('cashx.printBook')}</button> : null}
+                {/* 2026-11-30 (ADR-153): the book as the server's report — PDF, Excel, CSV, print and share, in the browser and in the Android app (the screen's own CSV and window.print did not work there) */}
+                {canSee ? <span data-testid="cashx-csv"><DownloadButton path={`/api/v1/exports/cash-book?account_id=${sel.id}`} name={`cash-book-${sel.name}`} compact /></span> : null}
                 {role === 'owner' ? <button type="button" onClick={() => edit(sel)} className={tool} data-testid="cashx-edit"><Pencil size={15} />{pick('crud.editAccount')}</button> : null}
                 {role === 'owner' && !sel.is_default ? <button type="button" onClick={() => setRemoving(sel)} className={`${tool} text-payable`}><Trash2 size={15} />{pick('crud.delete')}</button> : null}
               </div>

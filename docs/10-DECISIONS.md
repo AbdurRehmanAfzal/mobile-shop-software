@@ -362,6 +362,18 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-153 · 2026-11-30 · Accepted · The Android app: an update notice, and the places that only worked in a browser
+
+- **Context:** the owner asked whether every feature of the website is in the Android app, because shopkeepers want to use the app. The app is the same React build inside an APK (ADR-004), so every screen is there — but (1) the APK carries its build and never updates itself, with nothing telling the user a newer one exists, so a phone stays on the day it was installed; (2) a few places used browser-only ways that an Android WebView does not do; (3) nothing has been run on a real phone by the developer.
+- **Decision:**
+  - **A build mark and an update notice.** `vite.config.ts` hashes the app's sources (`src/`, `index.html`, `package.json`, line ends evened out) into a 12-character mark, compiled in as `__APP_BUILD__` and published by the site as `/version.json`. The APK and the site built from one commit carry the same mark whatever machine built them (checked: a web build and a `--mode native` build gave the same mark); no CI file was changed. In the Android app only, `UpdateNotice` asks the site for its mark on opening and on coming to the front (at most every 10 minutes); when it is another one, a card offers "Update" (opens `/app.apk` in the phone's browser) or "Later". Nothing is forced. More shows "Version <mark>".
+  - **The cash book as a server report** (`GET /exports/cash-book`, made with `_file`): the Cash & bank screen built its own CSV with `a.download` and printed with `window.print()` — neither works in the app. It now uses `DownloadButton` like every report (PDF, Excel, CSV, print, share), which also brings the wait screen, the column choices and the staff / PIN rules. Owner / manager only, as the book is (ADR-142).
+  - **Outside links** (`lib/open.openExternal`): WhatsApp, the PTA site and message links open through the phone's own handler in the app, a new tab in a browser — ten places that called `window.open` directly.
+  - **The exchange's "Check now"**: it opened the phone's check in another window so the exchange stays filled. The app has one window: there the exchange is put aside in the tab's storage (30 minutes) and restored when the user comes back.
+- **What was already there and is unchanged:** a print page opens in Chrome with its print window (`openInChrome`, owner 2026-10-28); PDF / Excel / CSV are saved to the phone's Documents or sent through its share sheet (`lib/share.ts`); fingerprint login uses the phone's own (`lib/fingerprint.ts`); the app opens offline because its files are in the APK, and a document made offline waits in `lib/offline.ts`.
+- **Not done / not known:** none of this was run on a phone — `docs/44-ANDROID-APP-TEST.md` is the test for the owner. Printing stays in Chrome (the app cannot talk to a printer, ADR-119); in-app printing would need native Android code that cannot be built or tried here. An app installed before this release has no notice and must be updated once by hand. The provider's own CSV of software fees still uses `a.download` (the provider works in a browser). No iPhone app.
+- **Consequences:** `tests/test_cash_book_export.py`, `lib/appVersion.test.ts`, `e2e/cash-bank.spec.ts` (the book through the Download sheet).
+
 ## ADR-152 · 2026-11-30 · Accepted · A wait screen while a file is made; a short message when something is done
 
 - **Context:** shopkeepers: a tap on PDF does nothing they can see for several seconds, so they do not know it is working; and after an action — stock added, a payment taken — nothing tells them it went through.

@@ -14,6 +14,7 @@ import RowActions from '@/components/RowActions'
 import { useAuth } from '@/lib/auth'
 import { useDocMutation, useGet, useInvalidate } from '@/lib/queries'
 import { waNumber } from '@/lib/phone'
+import { openExternal } from '@/lib/open'
 
 interface Row {
   id: string; invoice_id: string; invoice_no: string; party_id: string; party_name: string; party_phone: string | null; item: string
@@ -122,7 +123,7 @@ export function InstallmentDetailPage() {
       {p.status === 'active' ? (
         <div className="grid grid-cols-2 gap-2">
           <div className="flex items-center gap-1"><div className="min-w-0 flex-1"><BiButton text="inst.collect" icon={<HandCoins size={20} />} full onClick={() => { setAmount(''); setPay(newPay()); collect.reset(); setDone(null); setOpen(true) }} /></div><Help term="inst.collect" size="sm" /></div>
-          <div className="flex items-center gap-1"><div className="min-w-0 flex-1"><BiButton text="inst.remind" icon={<BellRing size={20} />} variant="secondary" full onClick={async () => { const m = await api<{ status: string; link: string | null }>('POST', `/api/v1/installments/${id}/remind`); if (m.status !== 'sent' && m.link) window.open(m.link, '_blank', 'noopener'); setRemindMsg(m.status === 'sent' ? 'inst.reminded' : 'inst.remindOpened'); inv('installment') }} /></div><Help term="inst.remind" size="sm" /></div>
+          <div className="flex items-center gap-1"><div className="min-w-0 flex-1"><BiButton text="inst.remind" icon={<BellRing size={20} />} variant="secondary" full onClick={async () => { const m = await api<{ status: string; link: string | null }>('POST', `/api/v1/installments/${id}/remind`); if (m.status !== 'sent' && m.link) openExternal(m.link); setRemindMsg(m.status === 'sent' ? 'inst.reminded' : 'inst.remindOpened'); inv('installment') }} /></div><Help term="inst.remind" size="sm" /></div>
         </div>
       ) : null}
       {remindMsg ? <BiAlert text={remindMsg} kind="success" /> : null}

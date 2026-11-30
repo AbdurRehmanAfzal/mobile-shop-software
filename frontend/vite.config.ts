@@ -4,13 +4,45 @@ import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import basicSsl from '@vitejs/plugin-basic-ssl'
 import { fileURLToPath, URL } from 'node:url'
+import { createHash } from 'node:crypto'
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import seoPages from './seo-pages'
+
+/** 2026-11-30 (ADR-153): a mark of this build's own sources. The Android app carries its build
+ *  inside the APK and does not update itself; the site publishes its mark as /version.json, and
+ *  the app compares the two to say "a new version is ready". It is a hash of the source files, so
+ *  the APK and the site built from the same commit carry the same mark whatever machine built
+ *  them (line ends are evened out), and it changes only when the app itself changes. */
+function buildMark(): string {
+  const root = fileURLToPath(new URL('.', import.meta.url))
+  const files: string[] = []
+  const walk = (dir: string) => {
+    for (const e of readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))) {
+      const p = join(dir, e.name)
+      if (e.isDirectory()) walk(p)
+      else files.push(p)
+    }
+  }
+  walk(join(root, 'src'))
+  files.push(join(root, 'index.html'), join(root, 'package.json'))
+  const h = createHash('sha256')
+  for (const f of files) {
+    h.update(f.slice(root.length).split('\\').join('/'))
+    h.update(readFileSync(f).toString('latin1').split('\r\n').join('\n'), 'latin1')
+  }
+  return h.digest('hex').slice(0, 12)
+}
+const BUILD = buildMark()
 
 // `npm run dev:phone` (port 5174): https on the Wi-Fi link (self-signed), because a phone browser opens the camera
 // inside the page only on https. Without it Android leaves the page for the camera app and may reload it.
 export default defineConfig(({ mode }) => ({
+  define: { __APP_BUILD__: JSON.stringify(BUILD) },
   plugins: [
     react(),
+    // ADR-153: the site says which build it is (the Android app asks, to offer its update)
+    { name: 'build-mark', generateBundle() { this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ build: BUILD }) }) } },
     // ADR-115: each shop-kind address of the landing page gets its own HTML head (not inside the APK)
     mode === 'native' ? null : seoPages(),
     mode === 'phone' ? basicSsl() : null,

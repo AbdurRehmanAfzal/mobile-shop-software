@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { setLocale, type Locale } from '@/i18n'
 import { useAuth, useCan, type Role } from '@/lib/auth'
+import { APP_BUILD } from '@/lib/appVersion'
 import { moduleFor, useModules, useTrade } from '@/lib/modules'
 import { api } from '@/lib/api'
 import { BiButton, BiInput, BiLabel, BiSegmented, useLang } from '@/components/Bilingual'
@@ -220,6 +221,8 @@ export default function MorePage() {
         <div className="flex items-center gap-3">
           <FileText size={18} className="text-muted" />
           <div className="text-sm font-semibold text-muted" dir="ltr">{me?.user.name} · {me?.user.phone} · {me?.user.role ? pick(`staff.roles.${me.user.role}`) : ''}</div>
+          {/* ADR-153: which build this is — the Android app does not update itself, so support can ask for it */}
+          <div className="text-xs font-semibold text-muted" dir="ltr" data-testid="app-build">{pick('appUpdate.version')} {APP_BUILD}</div>
         </div>
         <BiButton text="auth.logout" variant="danger" full onClick={logout} icon={<LogOut size={20} />} />
       </div>

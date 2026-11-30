@@ -10,6 +10,7 @@ import { BiButton, BiLabel, useLang } from '@/components/Bilingual'
 import Help from '@/components/Help'
 import { BtnText, ErrorText, Sheet } from '@/components/ui'
 import { post } from '@/lib/api'
+import { openExternal } from '@/lib/open'
 
 export const DIRBS = 'https://dirbs.pta.gov.pk/'
 export type PtaResult = 'pta_approved' | 'non_pta' | 'blocked'
@@ -29,7 +30,7 @@ export function PtaCheckSheet({ imei, open, onClose, deviceId, onSaved, onResult
   async function openDirbs() {
     setVia('dirbs')
     setCopied(await copy(imei))
-    window.open(DIRBS, '_blank', 'noopener')
+    openExternal(DIRBS)
   }
   async function answer(r: PtaResult) {
     setErr(null)

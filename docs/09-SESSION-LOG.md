@@ -2737,3 +2737,17 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 **Next**: the owner's review.
 
 **Open questions**: did "stock ata hona" mean stock coming in (built) or an alert when stock runs out (not built)?
+
+## 2026-11-30 — The Android app: update notice, browser-only places, the phone test (ADR-153)
+
+**Before it**: #173 (ADR-152) merged by the owner.
+
+**Asked (owner)**: confirm every web feature is in the mobile app; then: do the update notice, fix the two places, write the phone test list; print, PDF / Excel download and share, fingerprint login and offline must all work on the phone.
+
+**Done** (branch `develop`): a build mark and `/version.json` (`vite.config.ts`), `UpdateNotice.tsx`, the version on More; `GET /exports/cash-book` and `DownloadButton` on Cash & bank; `lib/open.ts` for ten outside links; the exchange kept through "Check now" in the app; `docs/44-ANDROID-APP-TEST.md`.
+
+**Verified**: see the session's last message. **Not verified**: anything on a real Android phone.
+
+**Next**: the owner runs `docs/44` on one phone and sends back what failed.
+
+**Open questions**: in-app printing (needs native Android code and a phone to try it on) — wanted, or is Chrome's print enough?
