@@ -2823,3 +2823,17 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 **Next**: the release (it has a migration); the owner posts links ending `?utm_source=<channel>`.
 
 **Open questions**: the plan's blanks — price shown in posts, ad budget, the referral reward.
+
+## 2026-11-30 — A shopkeeper opens his own shop with a 7-day trial (ADR-157); tutorial scripts
+
+**Before it**: #178 merged; Deploy green; the live site answers `POST /public/visit` (the migration ran on Postgres).
+
+**Asked (owner)**: let a shopkeeper make his own shop with one free week, with the safeguards; is the WhatsApp code free; YouTube tutorials.
+
+**Done** (branch `develop`): `SELF_SIGNUP` with the trial, the limits, the provider's message and marks, the site's offer, "Shops" per source; the default trial is 7 days. `docs/46-YOUTUBE-TUTORIALS.md`: the first three scripts.
+
+**Verified**: `test_self_signup` (6), with the visits, auth, plan, pricing and fee tests; `ruff check`; tsc clean; vitest 76; Playwright `self-signup` against a server started with `SELF_SIGNUP=true` (the three screens were looked at), then on the usual server `landing`, `visits`, `control-landing` pass and `self-signup` skips. `admin.spec` still times out locally on its full-page screenshot (old, this PC's large database). **Not verified**: a real code by WhatsApp (nothing is set up on the server); the address limit behind the live proxy.
+
+**Next**: the owner switches it on (docs/29) and decides on the code by WhatsApp.
+
+**Open questions**: the live Pricing may hold 14 trial days from before — the control room shows it; set 7 there.

@@ -67,9 +67,9 @@ def test_visits_are_counted_by_source_and_page(client, owner, monkeypatch):
     v = admin.get("/api/v1/admin/visits?days=7").json()
     assert v["visits"] == 7 and v["requests"] == 2
     by = {s["source"]: s for s in v["sources"]}
-    assert by["facebook"] == {"source": "facebook", "visits": 5, "requests": 1}
+    assert by["facebook"] == {"source": "facebook", "visits": 5, "requests": 1, "shops": 0}
     assert by["tiktok"]["visits"] == 1 and by["direct"]["visits"] == 1
-    assert by["unknown"] == {"source": "unknown", "visits": 0, "requests": 1}
+    assert by["unknown"] == {"source": "unknown", "visits": 0, "requests": 1, "shops": 0}
     assert v["sources"][0]["source"] == "facebook"  # the busiest first
     pages = {p["path"]: p["visits"] for p in v["pages"]}
     assert pages == {"/welcome": 5, "/used-mobile-shop-software": 1, "other": 1}

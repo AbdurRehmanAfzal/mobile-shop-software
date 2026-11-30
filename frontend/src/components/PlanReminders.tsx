@@ -82,7 +82,7 @@ export function PlanBar() {
           ? pick('plan.bar.grace').replace('{{n}}', String(graceLeft))
           : data.stage === 'urgent'
             ? pick('plan.bar.urgent').replace('{{when}}', pick(n === 0 ? 'plan.bar.today' : 'plan.bar.tomorrow'))
-            : pick(data.stage === 'warn' ? 'plan.bar.warn' : 'plan.bar.info').replace('{{n}}', String(n))
+            : pick(data.plan === 'trial' && data.stage === 'info' ? 'plan.bar.trial' : data.stage === 'warn' ? 'plan.bar.warn' : 'plan.bar.info').replace('{{n}}', String(n))
   const tone = {
     yellow: 'bg-[#FEF3C7] text-[#78350F] border-[#F59E0B]/40',
     orange: 'bg-[#FFEDD5] text-[#7C2D12] border-[#F97316]/40',

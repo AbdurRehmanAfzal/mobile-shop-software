@@ -22,6 +22,12 @@ class Settings(BaseSettings):
     # Owner (2026-10-26): only the product owner creates shops. Public signup stays off in
     # production; the local dev/test setup turns it on so automated tests can make throwaway shops.
     public_signup: bool = False
+    # owner 2026-11-30 (ADR-157): a shopkeeper opens his own shop from the site with a free trial
+    # (the trial's days are the provider's, Super admin → Pricing). Off = only the provider opens
+    # shops. The two limits are shops a day from one address, and from everyone together.
+    self_signup: bool = False
+    self_signup_per_ip: int = 3
+    self_signup_daily: int = 50
     # comma-separated mobile numbers of super users (the product owner), e.g. "03001234567"
     superuser_phones: str = ""
     # WhatsApp Cloud API (Meta); empty = messages are sent by hand from the Messages screen

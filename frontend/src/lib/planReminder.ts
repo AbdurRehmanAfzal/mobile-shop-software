@@ -137,5 +137,6 @@ export function romanBarLine(d: Reminder): string {
   if (d.stage === 'locked') return 'Plan khatam ho gaya. Software sirf dikha raha hai; fee ada karein to sab chal parega.'
   if (d.stage === 'grace') return `Plan khatam ho chuka hai; ${Math.max(0, d.grace_days + (d.days_left ?? 0))} din baqi hain. Software band ho sakta hai aur data lost hone ka khatra hai.`
   const n = d.days_left ?? 0
+  if (d.plan === 'trial' && d.stage === 'info') return `Free trial ke ${n} din baqi hain. Us ke baad chalane ke liye package lein.`
   return `Plan khatam hone mein ${n} din baqi ${n === 1 ? 'hai' : 'hain'}. Software band ho sakta hai aur data lost hone ka khatra hai.`
 }

@@ -20,8 +20,8 @@ import { openExternal } from '@/lib/open'
 
 type Tab = 'overview' | 'shops' | 'payments' | 'keys'
 interface Visits {
-  since: string; until: string; visits: number; requests: number
-  sources: { source: string; visits: number; requests: number }[]
+  since: string; until: string; visits: number; requests: number; shops: number
+  sources: { source: string; visits: number; requests: number; shops: number }[]
   pages: { path: string; visits: number }[]
 }
 
@@ -43,19 +43,21 @@ function VisitsCard() {
       </div>
       {!v ? <Loading /> : (
         <>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-3 gap-2">
             <Tile label="prov.visits.visits" value={v.visits} testid="prov-visits-total" />
             <Tile label="prov.visits.requests" value={v.requests} testid="prov-visits-requests" />
+            <Tile label="prov.visits.shops" value={v.shops} testid="prov-visits-shops" />
           </div>
           {!v.sources.length ? <BiLabel text="prov.visits.none" size="sm" tone="text-muted" /> : (
             <div className="flex flex-col gap-1.5">
-              <div className="flex items-center gap-2 text-xs font-semibold text-muted"><span className="w-28 shrink-0">{pick('prov.visits.source')}</span><span className="flex-1" /><span className="w-14 text-end">{pick('prov.visits.visits')}</span><span className="w-16 text-end">{pick('prov.visits.requests')}</span></div>
+              <div className="flex items-center gap-2 text-xs font-semibold text-muted"><span className="w-24 shrink-0">{pick('prov.visits.source')}</span><span className="flex-1" /><span className="w-12 text-end">{pick('prov.visits.visits')}</span><span className="w-16 text-end">{pick('prov.visits.requests')}</span><span className="w-12 text-end">{pick('prov.visits.shops')}</span></div>
               {v.sources.map((s) => (
                 <div key={s.source} className="flex items-center gap-2 text-sm" data-testid={`visit-src-${s.source}`}>
-                  <span className="w-28 shrink-0 truncate font-bold" dir="ltr">{s.source}</span>
+                  <span className="w-24 shrink-0 truncate font-bold" dir="ltr">{s.source}</span>
                   <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-ground"><span className="block h-full rounded-full bg-emerald" style={{ width: `${Math.round((s.visits / top) * 100)}%` }} /></span>
-                  <span className="num w-14 text-end" dir="ltr">{s.visits}</span>
-                  <span className="num w-16 text-end font-bold" dir="ltr">{s.requests}</span>
+                  <span className="num w-12 text-end" dir="ltr">{s.visits}</span>
+                  <span className="num w-16 text-end" dir="ltr">{s.requests}</span>
+                  <span className="num w-12 text-end font-bold" dir="ltr">{s.shops}</span>
                 </div>
               ))}
             </div>

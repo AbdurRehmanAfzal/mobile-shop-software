@@ -130,6 +130,10 @@ Owner / product decision-maker: **Abdur Rehman Afzal**.
 - Read ADR-154 before touching `AppLinkCard.tsx`, the `windows` job of `deploy.yml`, `windows.yml` or the `/MobileShop-Setup.exe` part of `deploy/Caddyfile`.
 - Rules: the web, Android and Windows links live in that one card — a new way to get the software gets a row there; the APK and the installer are built by the release and a failed build of either never stops the site's deploy; a shop made on a one-PC install gets `LOCAL_TRIAL_DAYS` without grace and then the ordinary soft-lock until a key (ADR-155) — never a second lock, and never an expiry on a database that had none; a call to Claude goes through `ai.service._Guard` so a failure is a plain message, and its cause is never sent to the app.
 
+## A shopkeeper opens his own shop (owner 2026-11-30, ADR-157)
+- Read ADR-157 before touching `auth/selfsignup.py`, `auth.service.signup`, `public/info.self_signup`, `SignupPage.tsx` or the sign-up offers on the landing and login pages.
+- Rules: `SELF_SIGNUP` is the only switch that gives a trial — `PUBLIC_SIGNUP` (dev / tests) must keep making shops with no expiry; the trial's days are the provider's (`pricing.trial_days`), never a second number; the site offers sign-up only when `public/info.self_signup` says so; a new way to open a shop goes through `selfsignup.guard` and tells the provider; a one-PC install has its own trial (ADR-155).
+
 ## Visits to the public pages (owner 2026-11-30, ADR-156)
 - Read ADR-156 before touching `public/visits.py`, `lib/visit.ts`, `POST /public/visit` or the Visitors card of `ProviderPage.tsx`. The marketing plan is `docs/45-MARKETING-PLAN.md`.
 - Rules: only a count per day, page and source is kept — never an address, a device, a cookie or an id of a visitor; a new public address goes into `visits.PAGES` and calls `countVisit`; a logged-in user, the Android app and a one-PC install are never counted; the numbers are the server's and for the provider only.

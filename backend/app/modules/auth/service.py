@@ -52,11 +52,20 @@ def is_superuser(user: User) -> bool:
     return user.phone in settings.superusers
 
 
-def signup(db: Session, data: SignupRequest) -> tuple[User, TokenPair]:
-    """Self-service signup, only when PUBLIC_SIGNUP is on (dev/test). Shops are otherwise
+def signup(db: Session, data: SignupRequest, ip: str = "") -> tuple[User, TokenPair]:
+    """A shop opened without the provider: with SELF_SIGNUP a shopkeeper's own shop on a free
+    trial (ADR-157), with PUBLIC_SIGNUP the throwaway shops of dev / tests. Otherwise shops are
     created by the product owner through the super admin module."""
     from app.core.config import settings
+    from app.modules.auth import selfsignup
 
+    if selfsignup.is_open():
+        selfsignup.guard(db, ip)
+        user = create_shop_with_owner(db, data, trial_from=data.source or "direct")
+        shop = db.scalar(select(Shop).where(Shop.organisation_id == user.organisation_id))
+        tokens = _tokens(user, db, "signup")
+        selfsignup.opened(db, user, shop, ip)
+        return user, tokens
     if not settings.public_signup:
         raise Forbidden(
             code="signup_closed",
@@ -68,9 +77,13 @@ def signup(db: Session, data: SignupRequest) -> tuple[User, TokenPair]:
 
 
 def create_shop_with_owner(
-    db: Session, data: SignupRequest, created_by: uuid.UUID | None = None
+    db: Session,
+    data: SignupRequest,
+    created_by: uuid.UUID | None = None,
+    trial_from: str | None = None,
 ) -> User:
-    """A new customer: organisation, shop, its owner login and default cash account."""
+    """A new customer: organisation, shop, its owner login and default cash account.
+    `trial_from` (ADR-157): the owner opened it himself from this channel — a free trial."""
     if phone_taken(db, data.phone):
         raise Conflict(
             code="phone_taken",
@@ -78,6 +91,10 @@ def create_shop_with_owner(
             message_ur="یہ فون نمبر پہلے سے رجسٹرڈ ہے",
         )
     org = Organisation(name=data.shop_name)
+    if trial_from is not None and not settings.local_mode:
+        from app.modules.auth import selfsignup
+
+        selfsignup.start_trial(db, org, trial_from)
     if settings.local_mode:  # the one-PC install: every module
         org.plan = "chain"
         if settings.local_trial_days > 0:

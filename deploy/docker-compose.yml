@@ -40,6 +40,10 @@ services:
       UPLOAD_DIR: /data/uploads
       WEB_WORKERS: ${WEB_WORKERS:-2}
       PUBLIC_SIGNUP: ${PUBLIC_SIGNUP:-false}
+      # ADR-157: a shopkeeper opens his own shop with a free trial (its days: control room → Pricing)
+      SELF_SIGNUP: ${SELF_SIGNUP:-false}
+      SELF_SIGNUP_PER_IP: ${SELF_SIGNUP_PER_IP:-3}
+      SELF_SIGNUP_DAILY: ${SELF_SIGNUP_DAILY:-50}
       SUPERUSER_PHONES: ${SUPERUSER_PHONES:-}
       # passkeys (fingerprint login on the website) belong to this domain
       WEBAUTHN_RP_ID: ${APP_DOMAIN}

@@ -98,8 +98,22 @@ def summary(db: Session, since: dt.date, until: dt.date) -> dict:
     ):
         key = src or "unknown"
         reqs[key] = reqs.get(key, 0) + 1
+    from app.modules.auth.models import Organisation
+
+    shops: dict[str, int] = {}
+    for src in db.scalars(
+        select(Organisation.signup_source).where(
+            Organisation.signup_source.is_not(None),
+            Organisation.created_at >= start,
+            Organisation.created_at < end,
+        )
+    ):
+        shops[src] = shops.get(src, 0) + 1
     views = by(SiteVisit.source)
-    sources = sorted(set(views) | set(reqs), key=lambda k: (-views.get(k, 0), -reqs.get(k, 0), k))
+    sources = sorted(
+        set(views) | set(reqs) | set(shops),
+        key=lambda k: (-views.get(k, 0), -shops.get(k, 0), -reqs.get(k, 0), k),
+    )
     pages = by(SiteVisit.path)
     days = by(SiteVisit.day)
     return {
@@ -107,8 +121,15 @@ def summary(db: Session, since: dt.date, until: dt.date) -> dict:
         "until": until,
         "visits": sum(views.values()),
         "requests": sum(reqs.values()),
+        "shops": sum(shops.values()),
         "sources": [
-            {"source": k, "visits": views.get(k, 0), "requests": reqs.get(k, 0)} for k in sources
+            {
+                "source": k,
+                "visits": views.get(k, 0),
+                "requests": reqs.get(k, 0),
+                "shops": shops.get(k, 0),
+            }
+            for k in sources
         ],
         "pages": [
             {"path": k, "visits": v} for k, v in sorted(pages.items(), key=lambda x: (-x[1], x[0]))

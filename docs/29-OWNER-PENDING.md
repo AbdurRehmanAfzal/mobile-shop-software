@@ -35,6 +35,7 @@ IMAGE_TAG=$(cat .current-tag) docker compose --env-file .env up -d backend
 | [ ] | `ANTHROPIC_API_KEY` | the assistant and photo reading (CNIC / box label) | your Claude API key from console.anthropic.com → API keys (it starts `sk-ant-api03-`); empty = "not switched on" |
 | [ ] | `AI_DAILY_LIMIT` | calls per shop per day | `200` (default) |
 | [x] | `RCLONE_REMOTE` | off-server copy of the nightly backup | set to `gdrive-safe:` (2026-11-17) |
+| [ ] | `SELF_SIGNUP` (`SELF_SIGNUP_PER_IP`, `SELF_SIGNUP_DAILY`) | a shopkeeper opens his own shop on a free trial (ADR-157) | `false`; `true` to open it. Limits default to 3 a day per address, 50 a day in all |
 | [ ] | `SIGNUP_OTP` / `OTP_DEV_ECHO` | phone code at signup / test echo | `false` / **always `false` on production** |
 
 ## B. On the server — commands still to run
@@ -384,6 +385,16 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 | [ ] | Control room → Business → "Visitors to the public pages" | a row `test1` with 1 visit |
 | [ ] | In that private window send the request form | the request in the control room says "Came from: test1"; the card shows 1 request for `test1` |
 | [ ] | Every link you post ends with `?utm_source=facebook` / `tiktok` / `youtube` / `whatsapp` / `instagram` / `google_ad` | each channel gets its own row |
+
+### Self sign-up with a free trial (ADR-157, 2026-11-30)
+| | Step | Expected |
+|---|---|---|
+| [ ] | Control room → Pricing: trial days | 7 (change it if it shows 14) |
+| [ ] | Server `.env`: `SELF_SIGNUP=true`, then restart | the landing page shows "Open your own shop — 7 days free"; the login page offers it |
+| [ ] | Open a shop from a private window with a number that has none | you are inside the shop; the bar says "Free trial: 7 days left"; you get a WhatsApp message if WhatsApp is set up; the control room shows the shop as "Opened by its owner" |
+| [ ] | Try the same number again | "This phone number is already registered" |
+| [ ] | Optional, costs per message: `SIGNUP_OTP=true` with `WHATSAPP_TOKEN` / `WHATSAPP_PHONE_ID` and an approved code template | the sign-up asks for the code sent on WhatsApp |
+| [ ] | To close it again: `SELF_SIGNUP=false`, restart | the offers disappear; shops already opened keep running their trial |
 
 ## E. Decisions waiting for you
 

@@ -284,7 +284,7 @@ An assistant repeats what it finds stated plainly, in several places, saying the
 - **Dealers and distributors** — one wholesaler onboard brings his retailers; give him a short video to forward.
 - **Printer and accessory sellers** — they meet every new shop; a commission of [..] per sale.
 - **Facebook / WhatsApp groups of the trade** — answer questions with your name on them; post the guide, not the advert.
-- **Free trial** — web: [your trial rule]; offline: 7 days, built in.
+- **Free trial** — web: a shopkeeper opens his own shop from the site, 7 days free (ADR-157; switched on with `SELF_SIGNUP`); offline: 7 days, built in.
 
 ---
 

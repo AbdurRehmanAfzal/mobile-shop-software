@@ -76,13 +76,15 @@ def _me(db, user, x_shop_id: str | None, request: Request | None = None) -> MeOu
 
 
 @router.post("/auth/signup", response_model=AuthResponse, status_code=201)
-def signup(data: SignupRequest, db: DB):
+def signup(data: SignupRequest, request: Request, db: DB):
     if settings.signup_otp:
         from app.modules.otp import service as otp
 
         if not otp.check_token(data.phone, "signup", data.otp_token):
             raise OtpRequired()
-    user, tokens = service.signup(db, data)
+    from app.modules.auth import selfsignup
+
+    user, tokens = service.signup(db, data, ip=selfsignup.address(request))
     return AuthResponse(tokens=tokens, me=_me(db, user, None))
 
 

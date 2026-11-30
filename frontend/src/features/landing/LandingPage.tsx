@@ -18,7 +18,7 @@ import { waNumber } from '@/lib/phone'
 import { SITE, TOPICS, TOPIC_KEYS, type Topic } from './topics'
 
 interface Addon { en: string; ur: string; roman: string; price: number; per: 'month' | 'year' | 'once' }
-interface Info { plans: { key: string; price: number; yearly_price?: number; setup_fee?: number; modules: string[] }[]; trial_days: number; yearly_paid_months?: number; addons?: Addon[]; modules: Record<string, { en: string; ur: string }>; accounts: { label: string; account_name: string; number: string; note: string | null }[]; whatsapp: string | null }
+interface Info { self_signup?: boolean; plans: { key: string; price: number; yearly_price?: number; setup_fee?: number; modules: string[] }[]; trial_days: number; yearly_paid_months?: number; addons?: Addon[]; modules: Record<string, { en: string; ur: string }>; accounts: { label: string; account_name: string; number: string; note: string | null }[]; whatsapp: string | null }
 
 const LANG: Record<Locale, string> = { ur: 'اردو', roman: 'Roman', en: 'English' }
 const BASICS: { key: string; Icon: LucideIcon; shot?: string }[] = [
@@ -180,7 +180,7 @@ export default function LandingPage({ topic }: { topic?: Topic }) {
             <h1 className={ur ? 'ur text-[30px] font-bold leading-[1.8] sm:text-[36px]' : 'text-[34px] font-extrabold leading-[1.08] tracking-[-0.03em] sm:text-[40px] md:text-[46px]'}>{pick(topic ? `${tk}.h1` : 'landing.h1')}</h1>
             <p className={`max-w-lg text-white/85 ${ur ? cls('md') : 'text-[17px] font-medium'}`}>{pick(topic ? `${tk}.sub` : 'landing.sub')}</p>
             <div className="flex flex-wrap gap-2 pt-1">
-              <a href="#start" className={`tap flex min-h-14 items-center gap-2 rounded-2xl bg-white px-5 font-extrabold text-[#0E1613] shadow-[0_10px_30px_-10px_rgba(0,0,0,.45)] ${ur ? cls('md') : 'text-[15px]'}`} data-testid="hero-cta"><Check size={20} strokeWidth={2.6} /> {pick('landing.ctaTrial').replace('{{n}}', String(info?.trial_days ?? 14))}</a>
+              {info?.self_signup ? <Link to="/signup" className={`tap flex min-h-14 items-center gap-2 rounded-2xl bg-white px-5 font-extrabold text-[#0E1613] shadow-[0_10px_30px_-10px_rgba(0,0,0,.45)] ${ur ? cls('md') : 'text-[15px]'}`} data-testid="hero-cta"><Check size={20} strokeWidth={2.6} /> {pick('landing.ctaTrial').replace('{{n}}', String(info?.trial_days ?? 14))}</Link> : <a href="#start" className={`tap flex min-h-14 items-center gap-2 rounded-2xl bg-white px-5 font-extrabold text-[#0E1613] shadow-[0_10px_30px_-10px_rgba(0,0,0,.45)] ${ur ? cls('md') : 'text-[15px]'}`} data-testid="hero-cta"><Check size={20} strokeWidth={2.6} /> {pick('landing.ctaTrial').replace('{{n}}', String(info?.trial_days ?? 14))}</a>}
               <a href={wa(pick('landing.waHello'))} target="_blank" rel="noopener noreferrer" className={`tap flex min-h-14 items-center gap-2 rounded-2xl bg-white/15 px-5 font-bold text-white ring-1 ring-inset ring-white/40 ${ur ? cls('md') : 'text-[15px]'}`}><MessageCircle size={20} /> WhatsApp</a>
             </div>
             <Link to="/login" className={`w-fit text-white/90 underline-offset-4 hover:underline sm:hidden ${ur ? cls('sm') : 'text-sm font-bold'}`}>{pick('landing.haveShop')}</Link>
@@ -462,7 +462,17 @@ export default function LandingPage({ topic }: { topic?: Topic }) {
 
         {/* start: request + payment */}
         <section id="start" className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          <RequestForm info={info} landing={topic ? TOPICS[topic] : '/welcome'} />
+          <div className="flex min-w-0 flex-col gap-4">
+            {info?.self_signup ? (
+              <div className="flex flex-col gap-3 rounded-3xl border border-emerald bg-emerald-tint/40 p-5 shadow-hero" data-testid="self-signup">
+                <h2 className={h2}>{pick('landing.selfTitle').replace('{{n}}', String(info.trial_days))}</h2>
+                <p className={`text-muted ${body}`}>{pick('landing.selfSub').replace('{{n}}', String(info.trial_days))}</p>
+                <Link to="/signup" className={`tap flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-emerald px-5 font-bold text-white ${ur ? cls('md') : ''}`} data-testid="self-signup-go"><Check size={20} /> {pick('landing.selfGo')}</Link>
+                <span className={`text-muted ${ur ? cls('sm') : 'text-sm font-medium'}`}>{pick('landing.selfOr')}</span>
+              </div>
+            ) : null}
+            <RequestForm info={info} landing={topic ? TOPICS[topic] : '/welcome'} />
+          </div>
           <div className="flex min-w-0 flex-col gap-3">
             <h2 className={h2}>{pick('landing.payTitle')}</h2>
             <p className={`text-muted ${body}`}>{pick('landing.paySub')}</p>

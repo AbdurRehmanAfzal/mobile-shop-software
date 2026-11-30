@@ -151,6 +151,16 @@ TEMPLATES: dict[str, dict[str, dict[str, str]]] = {
             "body": "ویب سائٹ سے نئی دکان کی درخواست: {name}، {shop} ({city})، {phone}، پلان {plan}۔ سپر ایڈمن ← دکان کی درخواستیں میں کھولیں۔",
         },
     },
+    "trial_signup_admin": {
+        "en": {
+            "subject": "New trial shop: {shop}",
+            "body": "A shop was opened from the website on a free trial: {shop} ({city}), {name}, {phone}, came from {source}. The trial ends on {until}. See it in the control room → Shops.",
+        },
+        "ur": {
+            "subject": "نئی ٹرائل دکان: {shop}",
+            "body": "ویب سائٹ سے مفت ٹرائل پر دکان کھلی: {shop} ({city})، {name}، {phone}، ذریعہ {source}۔ ٹرائل {until} کو ختم ہوگا۔ کنٹرول روم ← دکانیں میں دیکھیں۔",
+        },
+    },
     "fee_submitted_admin": {
         "en": {
             "subject": "Fee proof from {shop}",
