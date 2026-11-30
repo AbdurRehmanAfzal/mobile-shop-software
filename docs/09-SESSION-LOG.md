@@ -2695,3 +2695,17 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 **Next**: the owner's review; the sticker designs if wanted.
 
 **Open questions**: build the five sticker designs too? Should any other document (payment receipt, repair slip) get designs?
+
+## 2026-11-30 — The price sticker in several designs; the QR that was cut off (ADR-151)
+
+**Before it**: #170 (ADR-149 and ADR-150) merged by the owner.
+
+**Asked (owner)**: the sticker designs of the mock-up too.
+
+**Done** (branch `develop`): `labels/designs.py` (standard, grid, tag, qr, showcase), `design=` on the two label routes, the design choice in `LabelSheet.tsx`; `barcodes.codes.svg("qr")` gets its `viewBox` (the bill's QR was being cut off in its 0.9 in box — live since ADR-052).
+
+**Verified**: see the session's last message. The machine slept twice during browser runs (a negative timer, then a 60 s wait on login); both runs passed when repeated.
+
+**Next**: the owner's review. On a real sticker printer and with a scanner: each design at the shop's roll size.
+
+**Open questions**: the classic sticker overlaps when every tick is on at once (as before) — fix it, or leave it since shops tick fewer?

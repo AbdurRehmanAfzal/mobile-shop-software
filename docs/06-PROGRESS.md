@@ -442,7 +442,8 @@ Plan, research, assumptions `docs/34-REPAIR-LABS-PLAN.md`, ADR-044.
 | Item | Status | Notes |
 |---|---|---|
 | The sale bill in six A4 designs and six 80 mm designs, chosen in Settings with a preview | ✅ | `sales/designs.py`, `BillDesignCard.tsx`; `tests/test_bill_designs.py`, `e2e/bill-designs.spec.ts` |
-| The mock-up's five barcode sticker designs | ⏳ | not started; waits for the owner |
+| The price sticker in five more designs, chosen on the sticker sheet | ✅ | ADR-151; `labels/designs.py`, `LabelSheet.tsx`; `tests/test_label_designs.py`, `e2e/label-designs.spec.ts` |
+| The QR picture scales whole into its box (the bill's QR was cut off) | ✅ | ADR-151; `barcodes/codes.py` |
 
 ## Owner side (open)
 Server env variables, server commands, manual testing and decisions: `docs/29-OWNER-PENDING.md` — none done yet (2026-11-01).
