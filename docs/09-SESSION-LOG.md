@@ -2783,3 +2783,17 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 **Next**: the owner's decisions on the offline expiry; a valid `ANTHROPIC_API_KEY`, then the live assistant check; after the release, look at the Windows job and the download.
 
 **Open questions**: trial length of a new offline install; what to do with offline installs already running (recommended: unchanged until their first key).
+
+## 2026-11-30 — A 7-day trial for a new one-PC install (ADR-155); the assistant's key
+
+**Asked (owner)**: the Claude key in `.env` was replaced — check the assistant; a new offline install gets 7 days; no offline install is running anywhere (web and Android only).
+
+**Done** (branch `develop`): `LOCAL_TRIAL_DAYS` (7): a shop made on the Windows program runs 7 days without grace, then reads only until a key is typed in; the first key gives the usual grace back.
+
+**Assistant**: still refused by Claude ("invalid x-api-key"), now as the plain message of ADR-154 on all four questions. The server reads the new key correctly (changed today, no spaces or quotes); it is 212 characters and starts `sk-ant-usr`, where the keys of console.anthropic.com → API keys start `sk-ant-api03-`. So the assistant has still not answered a real question.
+
+**Verified**: `test_provider_console`, `test_local_web`, `test_plan_reminders`, `test_plans`, `test_ai` pass; `ruff check` clean. The whole backend suite was not run locally. **Not verified**: the trial on a real installed PC.
+
+**Next**: an API key from the console's "API keys" page, then the assistant check again; the release; the first Windows build.
+
+**Open questions**: none.

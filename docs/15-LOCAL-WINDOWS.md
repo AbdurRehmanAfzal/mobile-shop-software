@@ -46,3 +46,8 @@ Setup you still get `dist\MobileShop\` to zip.
   screens are not needed locally.
 - No automatic cloud backup: the Desktop copy is the shop's responsibility (or a USB stick).
 - Printing uses the PC's browser print dialog, as on the website.
+
+## Trial and keys (ADR-155, 2026-11-30)
+A shop made on the program runs `LOCAL_TRIAL_DAYS` (7) days. After that it can read, export and back
+up but not save anything new, until a license key from the provider (Business → Keys) is typed in
+More → Software fees. Each key adds its months. `LOCAL_TRIAL_DAYS=0` in `settings.env` = no expiry.

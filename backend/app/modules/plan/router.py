@@ -98,6 +98,8 @@ def redeem(data: RedeemIn, ctx: Owner, db: DB):
             message_en="This renewal code has already been used",
             message_ur="یہ تجدیدی کوڈ پہلے استعمال ہو چکا ہے",
         )
+    if settings.local_mode and org.grace_days == 0:
+        org.grace_days = None  # ADR-155: the trial had no grace; a paid period has the usual one
     licenses.mark_redeemed(db, info["nonce"], "local" if settings.local_mode else "cloud")
     db.add(
         PlanRenewalCode(

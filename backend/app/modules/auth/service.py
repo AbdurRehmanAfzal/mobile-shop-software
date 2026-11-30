@@ -1,3 +1,4 @@
+import datetime as dt
 import uuid
 from decimal import Decimal
 
@@ -77,8 +78,13 @@ def create_shop_with_owner(
             message_ur="یہ فون نمبر پہلے سے رجسٹرڈ ہے",
         )
     org = Organisation(name=data.shop_name)
-    if settings.local_mode:  # the one-PC install: nothing to pay a server for, never locks
+    if settings.local_mode:  # the one-PC install: every module
         org.plan = "chain"
+        if settings.local_trial_days > 0:
+            # ADR-155: a trial, then read-only until the provider's key is typed in. No days of
+            # grace on top of a trial — the first key gives the usual grace back (plan.redeem).
+            org.plan_expires_at = utcnow() + dt.timedelta(days=settings.local_trial_days)
+            org.grace_days = 0
     shop = Shop(
         organisation=org,
         name=data.shop_name,

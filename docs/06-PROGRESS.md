@@ -465,7 +465,7 @@ Plan, research, assumptions `docs/34-REPAIR-LABS-PLAN.md`, ADR-044.
 | The Windows installer built by each release and served at `/MobileShop-Setup.exe` | ✅ built, ⏳ first release | `deploy.yml`, `windows.yml`, `Caddyfile` |
 | A failing assistant call is a plain message | ✅ | `ai.service._Guard` |
 | The assistant checked against the real Claude API | ⏳ owner | needs a valid `ANTHROPIC_API_KEY` |
-| A fresh offline install expires / asks for a key | ⏳ owner's decision | ADR-154 "Not done" |
+| A new one-PC install: 7-day trial, then read-only until a key | ✅ | ADR-155, `LOCAL_TRIAL_DAYS` |
 
 ## Owner side (open)
 Server env variables, server commands, manual testing and decisions: `docs/29-OWNER-PENDING.md` — none done yet (2026-11-01).

@@ -32,7 +32,7 @@ IMAGE_TAG=$(cat .current-tag) docker compose --env-file .env up -d backend
 | [ ] | `RENEWAL_PUBLIC_KEY` | checks keys (cloud and every one-PC install) | same keygen output |
 | [ ] | `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID`, `WHATSAPP_TEMPLATES` | automatic WhatsApp (reminders, night report, OTP) | from Meta Business (docs/12); empty = messages are sent by hand |
 | [ ] | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | emails | Gmail: `smtp.gmail.com`, `587`, an app password |
-| [ ] | `ANTHROPIC_API_KEY` | the assistant and photo reading (CNIC / box label) | your Claude API key; empty = "not switched on" |
+| [ ] | `ANTHROPIC_API_KEY` | the assistant and photo reading (CNIC / box label) | your Claude API key from console.anthropic.com → API keys (it starts `sk-ant-api03-`); empty = "not switched on" |
 | [ ] | `AI_DAILY_LIMIT` | calls per shop per day | `200` (default) |
 | [x] | `RCLONE_REMOTE` | off-server copy of the nightly backup | set to `gdrive-safe:` (2026-11-17) |
 | [ ] | `SIGNUP_OTP` / `OTP_DEV_ECHO` | phone code at signup / test echo | `false` / **always `false` on production** |
@@ -373,6 +373,7 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 | [ ] | Tap Download on the Windows row, install on a PC | the program starts, a shop can be created |
 | [ ] | "All three on WhatsApp" | one message with the three links |
 | [ ] | Server: put a valid Claude key in `ANTHROPIC_API_KEY`, restart, ask the assistant "aaj kitna becha?" | an answer; with a wrong key: "its key is not accepted", never an error page |
+| [ ] | Install the Windows program on a PC, create a shop, open More → Software fees | "7 days left"; after the 7 days nothing new can be saved, everything can still be read (ADR-155) |
 | [ ] | Business → Keys: make a key for an offline shop, type it in that PC's More → Software fees | the paid-until date moves; the key shows "Used" once the PC is online |
 
 ## E. Decisions waiting for you
