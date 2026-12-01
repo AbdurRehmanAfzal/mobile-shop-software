@@ -6929,6 +6929,11 @@
       "title": "Returns",
       "body": "Returns in the chosen days: from customers and to suppliers, with what was handed back and the cut. View details opens the returns report.",
       "example": "From customers: 2 returns, 2 phones, Rs. 80,000; handed back Rs. 78,000; cut Rs. 2,000."
+    },
+    "hub": {
+      "title": "Return",
+      "body": "Two kinds of return, kept apart. \"Take back what I sold\": a customer or a dealer brings back what you sold him — it comes back into stock and he gets cash or a credit in his khata. \"Send back what I bought\": you give back what you bought from a dealer or from a person — it leaves your stock and he gives the money back or it is cut from what you owe him. Search by IMEI, bill number, model or name, pick the line, look at its bill and the person's khata, then go on. Nothing is saved on this screen.",
+      "example": "Bilal Telecom returns an iPhone sold for Rs. 315,000 with Rs. 115,000 still on udhaar → pick \"Take back what I sold\", find the bill, see his khata, then decide on the next screen how much goes back."
     }
   },
   "acct": {

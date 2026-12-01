@@ -386,6 +386,17 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 | [ ] | In that private window send the request form | the request in the control room says "Came from: test1"; the card shows 1 request for `test1` |
 | [ ] | Every link you post ends with `?utm_source=facebook` / `tiktok` / `youtube` / `whatsapp` / `instagram` / `google_ad` | each channel gets its own row |
 
+### The Return screen (ADR-158, 2026-12-01)
+| | Step | Expected |
+|---|---|---|
+| [ ] | Home → Return (or F9, or More → Return) | two cards: "Take back what I sold", "Send back what I bought"; the first is chosen and the sold phones are listed |
+| [ ] | Scan or type the IMEI of a sold phone, tap it | its sale bill (sold for, paid, still to get) and the buyer's khata show |
+| [ ] | "Take this back" | the usual return form opens with that phone ticked; finish as before |
+| [ ] | "Send back what I bought" → find a phone that is in stock → "Send this back to the seller" | the purchase bill opens with its return sheet on that phone |
+| [ ] | Dealers / Customers | the list narrows to bills of dealers or of customers |
+| [ ] | Log in as a salesman → Return | only "Take back what I sold" |
+| [ ] | A phone's page → Return, and a bill → Return items | open the return form directly, as before |
+
 ### The demo shop for the videos (2026-12-01)
 | | Step | Expected |
 |---|---|---|

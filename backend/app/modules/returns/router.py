@@ -97,6 +97,25 @@ def report(ctx: Ctx, db: DB, date_from: dt.date | None = None, date_to: dt.date 
     return plain(rep.report(db, ctx.shop_id, d_from, d_to, ctx.can(Cap.VIEW_COST)))
 
 
+@router.get("/candidates")
+def candidates(
+    ctx: Transact,
+    db: DB,
+    mode: Annotated[str, Query(pattern="^(sale|purchase)$")] = "sale",
+    q: Annotated[str | None, Query(max_length=80)] = None,
+    who: Annotated[str, Query(pattern="^(all|dealer|customer)$")] = "all",
+):
+    """shopkeepers 2026-12-01 (ADR-158): what can come back — sold lines not yet returned, or
+    bought goods still in the shop — for the Return screen's search. The purchases side shows
+    costs, so it is for a login that may see cost."""
+    from app.modules.returns import candidates as cand
+
+    if mode == "purchase":
+        ctx.require(Cap.VIEW_COST)
+        return plain(cand.bought(db, ctx.shop_id, q, who))
+    return plain(cand.sold(db, ctx.shop_id, q, who))
+
+
 @router.get("/{return_id}", response_model=ReturnOut)
 def get(return_id: uuid.UUID, ctx: Ctx, db: DB):
     return service.to_out(db, service.get_return(db, ctx.shop_id, return_id))

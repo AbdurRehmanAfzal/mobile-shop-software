@@ -46,7 +46,7 @@ const GROUPS: Group[] = [
     items: [
       { key: 'counter.sell', Icon: Tag, to: '/sale/new', tone: T.sell, help: 'more.tile.sell' },
       { key: 'counter.addStock', Icon: PackagePlus, to: '/purchase/new', tone: T.buy, help: 'more.tile.addStock' },
-      { key: 'counter.returnJob', Icon: Undo2, to: '/return/new', tone: T.ret, help: 'more.tile.returnJob' },
+      { key: 'counter.returnJob', Icon: Undo2, to: '/returns/new', tone: T.ret, help: 'more.tile.returnJob' },
       { key: 'counter.khata', Icon: BookOpen, to: '/khata', tone: T.khata, help: 'khata' },
       { key: 'wa.title', Icon: MessageCircle, to: '/whatsapp', tone: T.plain, help: 'more.tile.whatsapp' },
       { key: 'ov.title', Icon: LayoutDashboard, to: '/overview', tone: T.plain, help: 'more.tile.overview', roles: MANAGERS },

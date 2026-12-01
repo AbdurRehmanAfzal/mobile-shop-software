@@ -48,6 +48,8 @@ export function PurchaseDetailPage() {
   const { data: p, isLoading } = usePurchase(id)
   // owner 2026-11-15 (ADR-081): opened from a phone's page with ?return=<device id>
   const returnFor = new URLSearchParams(window.location.search).get('return')
+  // ADR-158: the Return screen names the line that goes back (`?return=1&line=`)
+  const returnLine = new URLSearchParams(window.location.search).get('line')
   const [returning, setReturning] = useState(() => !!returnFor)
   // ADR-090: opened from a phone's page with ?delete=1, the delete sheet opens by itself
   const [voiding, setVoiding] = useState(() => new URLSearchParams(window.location.search).get('delete') === '1')
@@ -106,7 +108,7 @@ export function PurchaseDetailPage() {
           <BiButton text="common.save" full loading={move.isPending} disabled={!to || to.id === p.party_id || reason.trim().length < 2} onClick={async () => { await move.mutateAsync({ party_id: to!.id, reason: reason.trim() }); setMoving(false) }} data-testid="purchase-party-save" />
         </div>
       </Sheet>
-      {p.status === 'posted' ? <PurchaseReturnSheet p={p} open={returning} onClose={() => setReturning(false)} preselect={returnFor ? p.lines.filter((l) => l.device_id === returnFor && !l.returned_at).map((l) => l.id) : undefined} /> : null}
+      {p.status === 'posted' ? <PurchaseReturnSheet p={p} open={returning} onClose={() => setReturning(false)} preselect={returnFor ? p.lines.filter((l) => (returnLine ? l.id === returnLine : l.device_id === returnFor) && !l.returned_at).map((l) => l.id) : undefined} /> : null}
       <Sheet open={voiding} onClose={() => setVoiding(false)} title="common.void">
         <div className="flex flex-col gap-3">
           <DeleteBlockers kind="purchase" id={p.id} open={voiding} onGo={() => setVoiding(false)} />

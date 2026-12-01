@@ -477,6 +477,12 @@ Plan, research, assumptions `docs/34-REPAIR-LABS-PLAN.md`, ADR-044.
 | Demo shop for the videos | ✅ | `backend/app/demo_shop.py` fills an empty shop through the API (`tests/test_demo_shop.py`) |
 | Reviews section, new landing addresses, guides, referral code | ⬜ not ordered | docs/45 §15 |
 
+## Phase 29 — Return screen (shopkeepers 2026-12-01, ADR-158)
+| Item | Status | Notes |
+|---|---|---|
+| One Return screen: sold → take back, bought → send back, with the bill and the khata | ✅ | `ReturnHub.tsx`, `returns/candidates.py`; hands over to the live forms |
+| Printed return voucher (80 mm / A4) | ⏳ not built | in the mock-up; waits for the owner's word |
+
 ## Owner side (open)
 Server env variables, server commands, manual testing and decisions: `docs/29-OWNER-PENDING.md` — none done yet (2026-11-01).
 

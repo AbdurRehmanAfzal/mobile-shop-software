@@ -5450,6 +5450,66 @@
       "changed": "Aap ke dekhne ke baad kuch badal gaya hai. Yeh naya khulasa hai — dekh kar dobara tasdeeq karein.",
       "wrongKind": "Yeh bechne wale ko wapas nahi ja sakta:",
       "confirmUndo": "Khatam karne ki tasdeeq karein"
+    },
+    "hub": {
+      "title": "Wapsi",
+      "today": "Wapsiyon ki list",
+      "choose": "Aap kya wapas karna chahte hain?",
+      "sale": {
+        "t": "Becha hua maal wapas lein",
+        "in": "Maal dukaan mein wapas aayega",
+        "money": "Khareedar ko naqad ya khate mein raqam"
+      },
+      "buy": {
+        "t": "Khareeda hua maal wapas karein",
+        "in": "Maal dukaan se nikal jayega",
+        "money": "Bechne wala naqad wapas dega ya khate se katega"
+      },
+      "search": {
+        "sale": "IMEI scan karein, bill number, model ya khareedar ka naam",
+        "buy": "IMEI scan karein, bill number, model ya bechne wale ka naam"
+      },
+      "list": {
+        "sale": "Becha hua — wapas aa sakta hai",
+        "buy": "Dukaan mein mojood — wapas ja sakta hai"
+      },
+      "who": {
+        "all": "Sab",
+        "dealer": "Dealer",
+        "customer": "Gahak"
+      },
+      "kind": {
+        "dealer": "Dealer",
+        "customer": "Gahak"
+      },
+      "none": "Kuch nahi mila. IMEI, bill number ya naam dekhein.",
+      "pick": "List se ek cheez chunein, us ka bill aur us shakhs ka khata yahan nazar aayega.",
+      "bill": {
+        "sale": "Farokht ka bill",
+        "buy": "Khareed ka bill"
+      },
+      "soldFor": "Becha",
+      "boughtFor": "Khareeda",
+      "billTotal": "Bill ki kul raqam",
+      "paid": {
+        "sale": "Khareedar ne diye",
+        "buy": "Bechne wale ko diye"
+      },
+      "due": {
+        "sale": "Is bill par abhi lene hain",
+        "buy": "Is bill par abhi dene hain"
+      },
+      "openBill": "Bill kholein",
+      "khata": "Khata aur len-den",
+      "openKhata": "Poora khata kholein",
+      "recent": "Taza indraaj",
+      "pieces": "adad",
+      "go": {
+        "sale": "Yeh wapas lein",
+        "buy": "Yeh bechne wale ko wapas karein"
+      },
+      "next": "Agli screen poochegi ke kitni raqam wapas hogi, aur mehfooz karne se pehle asar dikhayegi.",
+      "barcode": "Barcode"
     }
   },
   "delchk": {
@@ -5841,7 +5901,9 @@
     "settle": "Len-den ki raqam ko is ke bills ke sath barabar karein; koi naya paisa nahi hilta.",
     "old": "Software se pehle ka purana len den yahan likhein: jo abhi lena ya dena baqi hai.",
     "oldTheyOwe": "Is ne mujhe paise dene hain (mera lena banta hai).",
-    "oldIOwe": "Main ne is ko paise dene hain (mera dena banta hai)."
+    "oldIOwe": "Main ne is ko paise dene hain (mera dena banta hai).",
+    "retSale": "Jo mobile ya item aap ne gahak ya dealer ko becha tha, woh aap ko wapas kar raha hai",
+    "retBuy": "Jo mobile ya item aap ne dealer ya gahak se khareeda tha, aap use wapas kar rahe hain"
   },
   "dsheet": {
     "thermal": "80 mm parchi (thermal printer)",

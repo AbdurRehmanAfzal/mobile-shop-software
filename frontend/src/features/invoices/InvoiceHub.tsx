@@ -325,7 +325,7 @@ export function CreateSheet({ open, canCost, onClose }: { open: boolean; canCost
   const choices: [string, string, LucideIcon][] = [
     ['ihub.c.sale', '/sale/new', Tag],
     ...(canCost ? [['ihub.c.purchase', '/purchase/new', PackagePlus]] as [string, string, LucideIcon][] : []),
-    ['ihub.c.return', '/return/new', Undo2],
+    ['ihub.c.return', '/returns/new', Undo2],
     ...(has('repairs') ? [['ihub.c.repair', '/repairs/new', Wrench]] as [string, string, LucideIcon][] : []),
     ...(has('exchange') ? [['ihub.c.exchange', '/exchange/new', RotateCcw]] as [string, string, LucideIcon][] : []),
   ]

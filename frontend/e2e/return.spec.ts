@@ -47,8 +47,11 @@ test('walk-in return: hand back 900, shop cuts 100', async ({ page, request }) =
   // return from the home tile
   await page.goto('/')
   await page.getByTestId('fast-actions').getByRole('link', { name: 'Return' }).click()
-  await page.getByPlaceholder("Find the sold phone by IMEI, buyer's name or phone").fill('7518')
-  await page.getByRole('button', { name: /Nokia/ }).first().click()
+  // ADR-158: Return opens the screen with both kinds; the sold phone is found and handed to the form
+  await expect(page.getByTestId('return-hub')).toBeVisible()
+  await page.getByPlaceholder("Scan IMEI, bill no., model or the buyer's name").fill('7518')
+  await page.getByTestId('ret-hub-row').first().click()
+  await page.getByTestId('ret-hub-go').click()
   await expect(page.getByText('Customer had paid')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Take it back' })).toBeDisabled()
   await page.getByPlaceholder('Name, phone or CNIC').fill('Bilal')

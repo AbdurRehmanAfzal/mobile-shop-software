@@ -57,6 +57,7 @@ const PurchaseWizard = page('PurchaseWizard')
 const OpeningStockPage = page('OpeningStockPage')
 const SaleWizard = page('SaleWizard')
 const ReturnWizard = page('ReturnWizard')
+const ReturnHub = page('ReturnHub')
 const SaleDetailPage = page('SaleDetailPage')
 const SalesPage = page('SalesPage')
 const InvoicesPage = page('InvoicesPage')
@@ -173,6 +174,7 @@ export const router = createBrowserRouter([
           { path: '/assistant', element: <ModuleGate module="ai"><AssistantPage /></ModuleGate> },
           { path: '/installments/:id', element: <ModuleGate module="installments"><InstallmentDetailPage /></ModuleGate> },
           { path: '/return/new', element: <ReturnWizard /> },
+          { path: '/returns/new', element: <ReturnHub /> },
           { path: '/stock/opening', element: <OpeningStockPage /> },
           { path: '/stock/count', element: <StockCountPage /> },
           { path: '/stock/id-pending', element: <PendingChecksPage /> },
