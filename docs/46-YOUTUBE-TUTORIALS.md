@@ -11,6 +11,8 @@ changes, the script should not teach a name that is no longer there.
 
 - **A demo shop, never a real one.** Open a fresh shop ("Al-Madina Mobiles, Lahore"), made-up
   people (Ahmed Khan, Bilal Traders), made-up numbers. No real CNIC, no real customer.
+- **Fill it in one go** (videos 3 to 8): see "The demo shop" below. Video 1 is recorded on an
+  empty shop, so record it first or in a second fresh shop.
 - Phone held upright for Shorts, **a computer screen (1920×1080) for tutorials** — text is readable.
 - App language **Urdu or Roman Urdu** for the main video (your audience); say once that English is
   one tap away.
@@ -261,8 +263,8 @@ it "connects to" a printer, and do not name a printer model as tested.
 | 6:30 | The reader's choices: columns, hide cost | "Aur yeh khaas cheez: report mein kaun se column chahiyen, aap chunte hain. Kisi ko report dikhani ho aur cost ya munafa nahi dikhana — ek tick se chhupa dein." |
 | 7:30 | End card | "Ab hisaab accountant ka intezar nahi karta. Agli video: staff aur privacy — salesman ko kya dikhe, kya nahi." |
 
-**Before recording:** enter a week of made-up purchases and sales in the demo shop, or the
-reports will be empty on screen.
+**Before recording:** fill the demo shop ("The demo shop" below), or the reports will be empty
+on screen.
 
 ---
 
@@ -330,6 +332,25 @@ reports will be empty on screen.
 describe an install you have not just done.
 
 ---
+
+## The demo shop (one command)
+
+`backend/app/demo_shop.py` fills an **empty** shop with a week of made-up trade, through the same
+addresses the app uses (it writes nothing itself, so every figure on screen is the software's own).
+
+1. Open a fresh shop for the videos (control room → new shop, or the sign-up page).
+2. On any computer with Python 3.10 or newer:
+   `python backend/app/demo_shop.py --url https://mobileshop.oopsolutions.com --phone 03XXXXXXXXX`
+   It asks for that shop's password, shows the shop's name and waits for `yes`.
+3. About a minute later the shop holds: 12 people (2 dealers, another shop, a repair lab, 6
+   customers, 2 sellers), 10 new phones bought 7 days ago (part paid), 12 accessories bought in
+   dozens with freight, 3 used phones waiting for their ID check, 13 sales spread over the week
+   (cash, udhaar, one already late, one dealer bill), payments in and out, one len-den, 5 expenses,
+   one exchange and 4 repair jobs (received, at the lab, ready, delivered).
+
+It refuses a shop that already has people, bills or items, and what it makes cannot be removed in
+one go — never point it at a real shop. The phone numbers are made up (0399…): do not press a
+WhatsApp button on them while recording. It makes no staff login (video 8 shows that step).
 
 ## After uploading (every video)
 

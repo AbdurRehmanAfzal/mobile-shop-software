@@ -2837,3 +2837,15 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 **Next**: the owner switches it on (docs/29) and decides on the code by WhatsApp.
 
 **Open questions**: the live Pricing may hold 14 trial days from before — the control room shows it; set 7 there.
+
+## 2026-12-01 — The other six tutorial scripts; a demo shop in one command
+
+**Asked (owner)**: write the remaining six tutorial scripts; then a script that fills the demo shop.
+
+**Done** (branch `develop`): videos 4–9 in `docs/46-YOUTUBE-TUTORIALS.md`. `backend/app/demo_shop.py`: logs in as the owner of an empty shop and sends a week of purchases, sales, payments, len-den, expenses, an exchange and repair jobs through the ordinary API (standard library only; it writes no row itself; a shop that is not empty is refused).
+
+**Verified**: `tests/test_demo_shop.py` (3: the week is spread over its days, khata balances, the used phones wait for the check, every repair state, the trial balance balances); `ruff check`; the command run over HTTP against the local server on a fresh shop ("Done: 12 people, 5 purchases, 14 phones, 12 items, 13 sales…"), and refused on a second run. **Not verified**: a run against the live site; the filled shop's screens were not looked at one by one; the scripts' button names against each screen.
+
+**Next**: the owner opens a demo shop and runs it (docs/29), then records.
+
+**Open questions**: none new.

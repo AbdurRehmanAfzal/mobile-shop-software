@@ -386,6 +386,13 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 | [ ] | In that private window send the request form | the request in the control room says "Came from: test1"; the card shows 1 request for `test1` |
 | [ ] | Every link you post ends with `?utm_source=facebook` / `tiktok` / `youtube` / `whatsapp` / `instagram` / `google_ad` | each channel gets its own row |
 
+### The demo shop for the videos (2026-12-01)
+| | Step | Expected |
+|---|---|---|
+| [ ] | Open a fresh shop for the videos and note its login | an empty shop |
+| [ ] | `python backend/app/demo_shop.py --url https://mobileshop.oopsolutions.com --phone <its number>` (docs/46 "The demo shop") | it names the shop, waits for `yes`, then ends with "Done: 12 people, …" |
+| [ ] | Log in to that shop | a week of sales, udhaar, stock, repairs and reports |
+
 ### Self sign-up with a free trial (ADR-157, 2026-11-30)
 | | Step | Expected |
 |---|---|---|

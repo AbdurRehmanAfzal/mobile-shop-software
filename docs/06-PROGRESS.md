@@ -474,6 +474,7 @@ Plan, research, assumptions `docs/34-REPAIR-LABS-PLAN.md`, ADR-044.
 | Visits to the public pages by source; the source on a shop request | ✅ | `public/visits.py`, `lib/visit.ts`, Business → Visitors |
 | A shopkeeper opens his own shop on a free trial | ✅ built, ⏳ owner switches it on | ADR-157, `SELF_SIGNUP` |
 | YouTube tutorial scripts | ✅ all nine | `docs/46-YOUTUBE-TUTORIALS.md` |
+| Demo shop for the videos | ✅ | `backend/app/demo_shop.py` fills an empty shop through the API (`tests/test_demo_shop.py`) |
 | Reviews section, new landing addresses, guides, referral code | ⬜ not ordered | docs/45 §15 |
 
 ## Owner side (open)
