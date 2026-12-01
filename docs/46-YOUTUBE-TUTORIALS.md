@@ -1,7 +1,7 @@
 # YouTube tutorials — scripts
 
 Started 2026-11-30 (owner: "YouTube par tutorial videos banani hain"). The list of nine is in
-`docs/45-MARKETING-PLAN.md` §7; this file holds the scripts. The first three are below.
+`docs/45-MARKETING-PLAN.md` §7; this file holds all nine scripts.
 
 The spoken lines are Roman Urdu, the way a shopkeeper talks. Screen names are the English ones;
 where a button's exact words are not quoted here, **read out what the screen shows** — the app
@@ -128,7 +128,206 @@ karein — number screen par hai. Agli video mein … dekhenge."
 | 4:30 | A dealer's page — "to give"; paying him | "Yehi kaam dealer ke saath ulta hai. Dealer se maal udhaar liya to us ke khate mein 'dene hain' dikhta hai. Jab paise dein, yahin se payment karein." |
 | 5:30 | The khata's PDF / share | "Kisi ko us ka hisaab bhejna ho: download ya share dabayein, PDF banti hai, WhatsApp par bhej dein. Report mein kaun se column dikhne hain, yeh bhi aap chun sakte hain." |
 | 6:30 | The Udhaar list: to get / to give | "Aur poori dukaan ek nazar mein: kis kis se lene hain, kis kis ko dene hain, kul kitna." |
-| 7:30 | End card | "Udhaar ab yaad rakhne ki cheez nahi, dekhne ki cheez hai. Agli video: accessories — dozen aur carton mein khareed, piece mein bech." |
+| 7:30 | End card | "Udhaar ab yaad rakhne ki cheez nahi, dekhne ki cheez hai. Agli video: bechna aur exchange." |
+
+---
+
+## Video 4 — Bechna aur exchange: purana de kar naya lena
+
+- **Title:** Mobile Bechna Aur Exchange (Purana De Kar Naya) — Bill, Udhaar, Kai Phone Ek Saath | Mobile Shop Software Urdu
+- **Length:** 8–10 minutes
+- **Thumbnail words:** "Exchange ka hisaab 1 minute mein" · two phones with an arrow between them
+- **Tags:** mobile exchange software, mobile sale bill software, mobile shop billing urdu, old for new mobile, dealer sale several phones, bill design, mobile shop software pakistan
+
+**Chapters**
+```
+0:00 Is video mein
+0:30 Seedhi sale: scan, qeemat, bill
+2:00 Customer ka naam aur udhaar
+3:00 Bill ka design aur WhatsApp
+4:10 Exchange: purana phone le kar naya dena
+6:30 Purane phone ka check
+7:30 Dealer ko kai phone ek bill mein
+8:40 Khulasa
+```
+
+| Time | Screen | Bolna |
+|---|---|---|
+| 0:00 | Home | "Is video mein teen cheezein: seedhi sale, exchange — yani customer purana phone de kar naya le — aur dealer ko kai phone ek hi bill mein." |
+| 0:30 | Sell → scan or type the IMEI → price → paid → save | "'Sell' dabayein. Phone ko scan karein ya IMEI likhein. Qeemat, kitne paise mile, save. Yeh das second ka kaam hai." |
+| 2:00 | Picking the customer on the sale; paid less than the price | "Agar customer ka naam chun lein to yeh sale us ke khate mein bhi likhi jati hai. Paise kam diye to baqi udhaar — khud ba khud." |
+| 3:00 | The bill; Settings → bill design; share | "Bill ke kai design hain, A4 ke bhi aur 80 mm slip ke bhi. Settings mein ek dafa chun lein. Bill print karein ya WhatsApp par bhej dein." |
+| 4:10 | Home → "Exchange (old for new)" → the steps | "Ab exchange. Home par 'Exchange' dabayein. Software ek ek qadam poochhta hai: customer kaun sa phone de raha hai, kitne mein, aur kaun sa le raha hai, kitne mein. Farq khud nikal aata hai — customer ko itne dene hain ya aap ko." |
+| 6:30 | The check boxes on the incoming phone; "Check now" and the skip | "Jo purana phone aa raha hai woh used phone hai, is liye us ka check bhi yahin hai. 'Check now' dabayein, ya agar abhi nahi karna to wajah likh kar aage barhein — yeh bhi record mein rehta hai ke check chhora gaya." |
+| 7:30 | A sale with several phones picked; one price for all | "Dealer das phone le ja raha hai? Sale mein kai phone ek saath chunein, aur agar sab ka rate ek hai to ek hi dafa likh dein. Har phone phir bhi apne IMEI ke saath bill par aata hai." |
+| 8:40 | End card | "Sale, exchange, aur dealer ka bill. Agli video: accessories." |
+
+---
+
+## Video 5 — Accessories: items, colour aur size, dozen aur carton, stickers
+
+- **Title:** Mobile Accessories Shop Software — Items, Colour/Size, Dozen-Carton Mein Khareed, Barcode Sticker (Urdu)
+- **Length:** 8–10 minutes
+- **Thumbnail words:** "Hazaron items, ek scan" · hanging accessory packets and a barcode scanner
+- **Tags:** mobile accessories shop software, accessories inventory software pakistan, barcode sticker software, accessories wholesale software, cover charger stock, price sticker printing, accessories shop urdu
+
+**Chapters**
+```
+0:00 Accessories ka masla
+0:40 Naya item: pehle se bani list se
+2:10 Colour aur size (variants)
+3:30 Khareed: dozen, box ya carton mein
+5:00 Bechna: piece mein, scan se
+6:00 Sticker aur barcode print karna
+7:40 Kam stock aur kam qeemat par rok
+8:40 Khulasa
+```
+
+| Time | Screen | Bolna |
+|---|---|---|
+| 0:00 | A wall of accessories, then the items screen | "Accessories ki dukaan mein phone se zyada mushkil kaam hai: hazaron chhoti cheezein, har ek ka alag rate. Dekhte hain inhein kaise sambhalte hain." |
+| 0:40 | Items → new item → search the built-in list | "Naya item banate waqt naam likhna shuru karein — software mein accessories ki list pehle se bani hui hai: charger, cable, cover, handsfree. List se chunein, sab kuch dobara likhne ki zaroorat nahi." |
+| 2:10 | Colour and size on the item | "Ek hi cover teen rang aur do size mein hai? Colour aur size yahin daal dein. Har rang-size ka apna stock, apni qeemat aur apna barcode banta hai." |
+| 3:30 | A purchase with an item line: bought by the dozen / carton, cost, the line's total | "Ab khareed. Dealer se aap dozen ya carton mein lete hain. Yahan likhein kitne dozen, kis rate par — software khud piece ka hisaab bana leta hai. Neeche line ka total aur andaza munafa nazar aata hai." |
+| 5:00 | Sell → scan an item's barcode → quantity | "Bechte waqt bas scan karein. Kitne piece, save. Stock khud kam ho jata hai." |
+| 6:00 | Selecting items → print stickers → design and size | "Sticker: items chunein, 'print' dabayein. Sticker ke design aur size chunein — 60 by 40, 50 by 30 ya 38 by 25. Sticker par kya chhape — naam, qeemat, barcode — yeh aap tick karte hain. Kaun sa printer lein, is par hamari website par poori guide hai." |
+| 7:40 | The minimum price / low stock on an item | "Do kaam ki cheezein: kam se kam qeemat rakh dein to salesman us se neeche nahi bech sakta. Aur stock ki screen par nazar aata hai kaun sa item khatam hone wala hai." |
+| 8:40 | End card | "Yeh thi accessories. Agar aap ki dukaan sirf accessories ki hai to software mein phone wali screens aati hi nahi. Agli video: repair." |
+
+**Say only what is true:** the software prints through the device's own print window; do not say
+it "connects to" a printer, and do not name a printer model as tested.
+
+---
+
+## Video 6 — Repair: job sheet, bahar ki lab, customer ko status
+
+- **Title:** Mobile Repair Shop Software — Job Sheet, Lab Ko Bhejna, Customer Ko Status Link (Urdu)
+- **Length:** 7–9 minutes
+- **Thumbnail words:** "Repair ka phone kahan hai?" · an opened phone on a technician's desk
+- **Tags:** mobile repair shop software, repair job sheet software, mobile repairing software pakistan, repair status link, repair lab hisaab, technician software urdu
+
+**Chapters**
+```
+0:00 Repair counter ka masla
+0:40 Naya job banana
+2:10 Repair ka sticker
+3:10 Apna technician ya bahar ki lab
+4:40 Lab se wapsi aur us ka kharcha
+5:50 Customer ko status ka link
+6:50 Delivery aur paise
+7:40 Khulasa
+```
+
+| Time | Screen | Bolna |
+|---|---|---|
+| 0:00 | A drawer of phones with paper chits, then Repair | "Repair mein do sawal roz aate hain: 'mera phone ban gaya?' aur 'lab ko kitne dene hain?' Dono ka jawab ab ek jagah." |
+| 0:40 | Home → Repair → new job: customer, phone, fault, estimate, advance | "'Repair' dabayein, naya job. Customer ka naam aur number, kaun sa phone, kya kharabi, andaza kitna lagega, aur advance mila to woh." |
+| 2:10 | The repair sticker | "Job bante hi us ka sticker print karein aur phone par laga dein. Sticker par job ka number aur barcode hota hai — phone kabhi gum nahi hota. Customer ka screen lock sticker par nahi chhapta." |
+| 3:10 | Assigning the job: own technician, or sending to a lab | "Kaam apna technician karega ya bahar ki lab? Lab ko bheja to yahan likh dein kis lab ko, kab." |
+| 4:40 | The job coming back from the lab with its charge; the lab's khata | "Phone lab se wapas aaya to lab ka kharcha likhein. Yeh lab ke khate mein chala jata hai — mahine ke aakhir mein pata hai kis lab ko kitna dena hai." |
+| 5:50 | The status link sent to the customer | "Customer ko ek link bhej dein. Woh khud dekh leta hai ke phone kis marhale par hai — aap ko baar baar call nahi aati." |
+| 6:50 | Delivering the job, taking the balance | "Phone tayyar. Deliver karein, baqi paise lein, bill dein. Is repair mein kitna bacha, yeh report mein nazar aata hai." |
+| 7:40 | End card | "Repair ka poora safar: job, sticker, lab, status, delivery. Agli video: reports." |
+
+---
+
+## Video 7 — Reports: munafa, stock, PDF aur Excel
+
+- **Title:** Mobile Shop Ki Reports — Munafa, Stock, Udhaar | PDF, Excel, Print, WhatsApp (Mobile Shop Software Urdu)
+- **Length:** 7–9 minutes
+- **Thumbnail words:** "Aaj kitna kamaya?" · a phone showing a simple report
+- **Tags:** mobile shop reports, profit report software, stock report mobile shop, shop accounts software urdu, excel report shop, daily sale report pakistan
+
+**Chapters**
+```
+0:00 Hisaab ek nazar mein
+0:40 Aaj ka hisaab
+1:40 Reports ki poori list
+2:50 Munafa: din, mahina, brand aur model
+4:10 Stock ki value
+5:10 Download: PDF, Excel, CSV, print, share
+6:30 Columns apni marzi ke, cost chhupana
+7:30 Khulasa
+```
+
+| Time | Screen | Bolna |
+|---|---|---|
+| 0:00 | Hisaab | "Din ke aakhir mein ek hi sawal hota hai: aaj kya hua? Dekhte hain software kya batata hai." |
+| 0:40 | Today: sales, profit, cash | "Yeh aaj ka hisaab hai: sale, munafa, cash mein kitna aaya, udhaar kitna gaya." |
+| 1:40 | Reports — the list of every report | "'Reports' mein har report ek list mein hai, naam aur ek line ke saath ke woh kya batati hai. Dhoondne ki zaroorat nahi." |
+| 2:50 | A profit report; sales by brand and model | "Munafa din ya mahine ke hisaab se. Aur brand aur model ke hisaab se: kaun sa model sab se zyada bika, kis par sab se zyada bacha." |
+| 4:10 | Stock summary: kinds → brands → models | "Stock: phone, laptop, accessories — har qisam ka card. Card kholein to brand, phir model, phir piece. Upar kul kitne piece aur kitni maliyat." |
+| 5:10 | Download button on a report: PDF, Excel, CSV, print, share; the wait screen | "Har report par 'Download' hai: PDF, Excel, CSV, print, ya seedha WhatsApp par share. File bante waqt screen batati hai kya ho raha hai." |
+| 6:30 | The reader's choices: columns, hide cost | "Aur yeh khaas cheez: report mein kaun se column chahiyen, aap chunte hain. Kisi ko report dikhani ho aur cost ya munafa nahi dikhana — ek tick se chhupa dein." |
+| 7:30 | End card | "Ab hisaab accountant ka intezar nahi karta. Agli video: staff aur privacy — salesman ko kya dikhe, kya nahi." |
+
+**Before recording:** enter a week of made-up purchases and sales in the demo shop, or the
+reports will be empty on screen.
+
+---
+
+## Video 8 — Staff aur privacy: salesman ko munafa na dikhe, security PIN
+
+- **Title:** Salesman Ko Munafa Aur Khata Na Dikhe — Staff Switches Aur Security PIN (Mobile Shop Software Urdu)
+- **Length:** 7–9 minutes
+- **Thumbnail words:** "Munafa sirf maalik dekhe" · a phone with a padlock over part of the screen
+- **Tags:** shop software staff permissions, hide profit from staff, salesman login software, security pin shop software, mobile shop software privacy, staff management pakistan
+
+**Chapters**
+```
+0:00 Masla: staff sab kuch dekh leta hai
+0:40 Naya staff member banana
+1:50 Har staff ke switches
+3:30 Salesman ke login se dekhna
+4:30 Security PIN: maalik ke login par bhi taala
+6:00 PIN bhool gaye to
+7:00 Khulasa
+```
+
+| Time | Screen | Bolna |
+|---|---|---|
+| 0:00 | You | "Bohat se dukaandar software is liye nahi lete ke salesman munafa aur dealer ka hisaab dekh lega. Is ka hal software ke andar hai." |
+| 0:40 | Staff → add a member: name, number, role | "'Staff' mein naya member banayein: naam, number, aur role — salesman, technician ya manager. Har ek ka apna login." |
+| 1:50 | The switches of one staff member | "Ab is member ke switches. Cost aur munafa, purane bill, dealers ke balance, khata, reports, downloads — har ek ka alag switch. Jo band karein woh us ke login mein nahi aata." |
+| 3:30 | Logged in as the salesman: no cost, no profit | "Dekhein — yeh salesman ka login hai. Bill bana sakta hai, stock dekh sakta hai, lekin cost aur munafa kahin nahi." |
+| 4:30 | Settings → security PIN → the areas; a masked figure; unlocking | "Doosri cheez: security PIN. Kabhi aap ka apna phone kisi ke haath mein hota hai. PIN laga dein aur chunein kaun se hisse us ke peechhe hon — munafa, khata, reports. Wahan raqam ki jagah parda nazar aata hai; PIN likhein to khul jata hai." |
+| 6:00 | Forgot PIN → the request → the code | "PIN bhool gaye? 'Forgot PIN' dabayein. Request software provider ke paas jati hai, woh manzoor karta hai, aap ko ek dafa ka code milta hai aur aap naya PIN rakhte hain. Aap ka PIN kisi ko nazar nahi aata — provider ko bhi nahi." |
+| 7:00 | End card | "Staff kaam kare, hisaab aap ke paas rahe. Aakhri video: internet ke baghair Windows computer par." |
+
+---
+
+## Video 9 — Internet ke baghair: Windows computer par install aur key
+
+- **Title:** Mobile Shop Software Offline — Windows PC Par Install, Baghair Internet, License Key (Urdu)
+- **Length:** 6–8 minutes
+- **Thumbnail words:** "Internet band, dukaan chalu" · a desktop PC with a crossed-out wifi sign
+- **Tags:** mobile shop software offline, shop software without internet, mobile shop software for pc, windows shop software pakistan, offline billing software, mobile shop software download
+
+**Chapters**
+```
+0:00 Kis ke liye
+0:40 Download aur install
+2:00 Pehli dafa kholna, dukaan banana
+3:10 7 din ka trial
+4:00 Key lena aur likhna
+5:20 Backup
+6:10 Web, Android ya offline: kaun sa lein
+7:00 Khulasa
+```
+
+| Time | Screen | Bolna |
+|---|---|---|
+| 0:00 | You | "Jahan internet theek nahi chalta, ya aap chahte hain ke data sirf apne computer mein rahe — yeh video un ke liye hai." |
+| 0:40 | The download link → the installer → Next, Next, Finish | "Link description mein hai. File download karein, kholein, 'Next' dabate jayein. Desktop par 'Mobile Shop' ka nishan aa jata hai." (Windows may ask whether to run a downloaded program — show that screen and say it is the same file from the link.) |
+| 2:00 | Opening the program; creating the shop | "Program kholein. Yeh browser mein khulta hai, lekin internet istemal nahi karta — sab kuch isi computer mein hai. Dukaan ka naam, apna naam, number, password." |
+| 3:10 | The bar: days left | "Saat din muft hain. Upar patti batati hai kitne din baqi hain." |
+| 4:00 | More → Software fees → the key's box | "Saat din baad software sirf dikhata hai, nayi entry nahi leta — data kahin nahi jata. Chalane ke liye fees dein, hum WhatsApp par aap ki key bhejte hain. 'More', phir 'Software fees', key yahan likhein. Is ke liye bhi internet nahi chahiye." |
+| 5:20 | The backup button | "Aur backup. Yeh button aap ka sara data ek file mein de deta hai. Hafte mein ek dafa USB mein rakh lein — computer kharab ho to hisaab mehfooz." |
+| 6:10 | A simple slide: Web · Android · Windows offline | "Kaun sa lein? Web aur Android app: internet chahiye, har jagah se khulta hai, data hamare server par mehfooz. Windows wala: internet nahi chahiye, ek computer par chalta hai, backup aap ki zimmedari." |
+| 7:00 | End card | "Yeh thi poori training. Baqi videos playlist mein hain. Free trial ka link aur WhatsApp number description mein." |
+
+**Before recording:** install on a clean Windows PC and record that real first run — do not
+describe an install you have not just done.
 
 ---
 
@@ -140,9 +339,3 @@ karein — number screen par hai. Agli video mein … dekhenge."
 - Add the video to one playlist: "Mobile Shop Software — Poori Training (Urdu)".
 - Cut one 30–45 s Short from each tutorial (the single most useful moment) for Shorts, TikTok and Reels.
 - A week later: control room → Business → "Visitors to the public pages" → the `youtube` row.
-
-## Still to write
-
-4. Selling and exchange (old for new). 5. Accessories: items, variants, dozen / carton, stickers.
-6. Repairs and labs. 7. Reports and downloads. 8. Staff, switches and the security PIN.
-9. Offline on a Windows PC and the key.

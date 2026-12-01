@@ -473,7 +473,7 @@ Plan, research, assumptions `docs/34-REPAIR-LABS-PLAN.md`, ADR-044.
 | The marketing plan | ✅ | `docs/45-MARKETING-PLAN.md` |
 | Visits to the public pages by source; the source on a shop request | ✅ | `public/visits.py`, `lib/visit.ts`, Business → Visitors |
 | A shopkeeper opens his own shop on a free trial | ✅ built, ⏳ owner switches it on | ADR-157, `SELF_SIGNUP` |
-| YouTube tutorial scripts | ✅ first three | `docs/46-YOUTUBE-TUTORIALS.md` |
+| YouTube tutorial scripts | ✅ all nine | `docs/46-YOUTUBE-TUTORIALS.md` |
 | Reviews section, new landing addresses, guides, referral code | ⬜ not ordered | docs/45 §15 |
 
 ## Owner side (open)
