@@ -2931,3 +2931,31 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 **Next**: the owner unticks Mobiles for that shop (docs/29) after the release.
 
 **Open questions**: should Repairs be switched off automatically when a shop is set to accessories only?
+
+## 2026-12-02 — Repairs goes off with the Mobiles tick (ADR-163)
+
+**Before it**: #187 merged; Deploy green; live build `033817a50508` carries the accessories-only wording.
+
+**Asked (owner)**: when Mobiles is unticked, Repairs should switch off by itself.
+
+**Done** (branch `develop`): `TradePicker` takes `repairs` out when a tick leaves the shop with neither Mobiles nor Laptops (a note says so; it comes back with Mobiles / Laptops when the package has it; a hand tick is still possible); `order.apply` no longer brings Repairs back for such a shop.
+
+**Verified**: `test_package_order` (new case) with `test_business_lines`; `ruff check app tests`; tsc clean; Playwright `trade-repairs` (new), `package-lines`, `modules`. **Not verified**: the whole backend suite locally.
+
+**Next**: push, PR, release; then the owner unticks Mobiles for the accessories shop.
+
+**Open questions**: none new.
+
+## 2026-12-02 — A phone or an item instead of money (ADR-164)
+
+**Before it**: #188 open (Repairs off with the Mobiles tick), not yet merged when this was written.
+
+**Asked (shopkeepers, through the owner)**: under "How was it paid?" / "How did you pay?" and money received / paid, an option that a phone or an item was given instead of money — the buyer's old phone on a sale (worth less or more, difference on the khata or handed back), the shop's phone or item to a dealer or customer on a purchase or in len-den.
+
+**Done** (branch `develop`, app only): the tile in `PayPicker`, the panel `GoodsInstead.tsx`, and the three forms opening on a person with the khata as the way of paying (`?party=&onkhata=1`; the exchange takes `?party=&device=&price=`). No new posting: exchange, purchase with nothing paid, sale on udhaar.
+
+**Verified**: `tests/test_goods_instead.py` (2: the khata after goods taken and goods given, no cash moved, the books balance; the owner's 16,000-for-15,000 example with 1,000 handed back); tsc clean; Playwright `goods-instead` (new) — the sale panel and the khata panel looked at. See the reply for vitest and the sale / purchase specs. **Not verified**: the whole two-bill path clicked through to the end in the browser (the forms it opens are the ordinary ones); Urdu / Roman Urdu by eye.
+
+**Next**: the owner's word on whether one bill for any mix of goods and money is wanted (a server change).
+
+**Open questions**: that one.

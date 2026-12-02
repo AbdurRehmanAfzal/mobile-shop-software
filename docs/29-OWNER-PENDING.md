@@ -386,11 +386,21 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 | [ ] | In that private window send the request form | the request in the control room says "Came from: test1"; the card shows 1 request for `test1` |
 | [ ] | Every link you post ends with `?utm_source=facebook` / `tiktok` / `youtube` / `whatsapp` / `instagram` / `google_ad` | each channel gets its own row |
 
+### A phone or an item instead of money (ADR-164, 2026-12-02)
+| | Step | Expected |
+|---|---|---|
+| [ ] | Sell one phone to a named customer → "How was it paid?" → "Phone / item instead of money" → "One old phone for this phone (exchange)" | the exchange opens on that customer and that phone; add his old phone and its value; the difference is taken, put on the khata or handed back |
+| [ ] | The same with his phone worth more than yours | "Hand back" shows the difference; give all, part or none |
+| [ ] | A person's khata → Money received → "Phone / item instead of money" → "Take it in from …" | Add stock opens on him, on udhaar; after saving, his khata is lower by the phone's value |
+| [ ] | A dealer's khata → Money paid → the same tile → "Give it to …" | the sale opens on him on udhaar; after saving, what you owe him is lower |
+| [ ] | Add stock from a dealer → "How did you pay?" → the tile → the button | the bill is saved on udhaar and the done screen offers "Now give the phone / item to …" |
+
 ### An accessories-only shop (ADR-162, 2026-12-02)
 | | Step | Expected |
 |---|---|---|
 | [ ] | Control room → the accessories shop → "What this shop trades": untick **Mobiles** (and Laptops), keep Accessories → Save | saved; the same three ticks are on the new-shop form |
-| [ ] | If the shop does no repairs: switch the Repairs module off for it too | no Repair in its menu |
+| [ ] | After unticking Mobiles (Laptops off): look under the ticks and at the module list | a note says Repairs was switched off with it; Repairs is unticked in the list (tick it by hand if this shop repairs phones) |
+| [ ] | For a shop you already set to accessories only before 2026-12-02: untick Repairs in its module list yourself | no Repair in its menu |
 | [ ] | Log in as that shop: Home, Sell, Stock, Invoices, Return, Day's hisaab, Settings | nothing about phones, IMEI, tablets or watches; Sell says "Add an item"; Stock opens its items |
 | [ ] | Log in as a mobile shop | everything as before |
 

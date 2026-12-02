@@ -6,6 +6,7 @@ import { clearDrafts, useDraft } from '@/lib/draft'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { BiButton, BiInput, BiLabel, BiSegmented, useLang } from '@/components/Bilingual'
 import Help from '@/components/Help'
+import GoodsInstead from '@/components/GoodsInstead'
 import PayPicker, { PartPay, billPayReady, billPayment, newPay, type PayState } from '@/components/PayPicker'
 import NotInPackage from '@/components/NotInPackage'
 import StockItemPicker from '@/components/StockItemPicker'
@@ -120,6 +121,25 @@ export default function PurchaseWizard() {
 
   // ADR-090: Edit a purchase — the form opens filled from it; saving replaces it (the old one kept as Deleted)
   const [replaceId] = useState(() => params.get('replace'))
+  // ADR-164: goods instead of money. `?party=&onkhata=1`: someone gives the shop a phone or an
+  // item instead of money — it is bought from him with nothing paid, on his khata. `then=sale`:
+  // it came from a sale that is made after. `giveAfter`: the shop pays this bill with goods.
+  const [onKhata] = useState(() => !!params.get('onkhata') && !!params.get('party'))
+  const [thenSale] = useState(() => params.get('then') === 'sale')
+  const [goods, setGoods] = useState(false)
+  const [giveAfter, setGiveAfter] = useState(false)
+  useEffect(() => {
+    const pid = params.get('party')
+    if (!pid || replaceId) return
+    void get<Party>(`/api/v1/parties/${pid}`).then((p) => {
+      setKind(p.kinds.some((k) => k === 'supplier' || k === 'shop') ? 'supplier' : 'walk_in')
+      setChosen(true)
+      setParty(p)
+      setDevices([]); setMisc([]); setDiscount(''); setPaidNow('')
+      if (params.get('onkhata')) setPay(newPay('udhaar'))
+      setStep(1)
+    }).catch(() => undefined)
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const [replaceNo, setReplaceNo] = useState('')
   const [replaceWhy, setReplaceWhy] = useState('')
   const rep = useDocMutation<Record<string, unknown>, Purchase>('POST', () => `/api/v1/purchases/${replaceId}/replace`)
@@ -199,6 +219,8 @@ export default function PurchaseWizard() {
         </div>
       ) : null}
 
+      {/* ADR-164: whose khata this goes on, from the first screen */}
+      {onKhata && party && step === 1 ? <span className={`rounded-2xl bg-gold/15 px-3 py-2 font-semibold text-ink ${ur ? cls('sm') : 'text-sm'}`} data-testid="goods-banner">{pick('gpay.banner.in').replace('{{name}}', party.name)}</span> : null}
       {step === 0 ? (
         <div className="flex flex-col gap-3">
           {trade.devices ? <span className="flex items-center gap-1"><BiLabel text={trade.mobiles ? 'purchase.chooseTitle' : 'goods.chooseTitle'} size="lg" bold /><Help term="purchase.source" size="sm" /></span> : <BiLabel text="goods.dealerTitle" size="lg" bold />}
@@ -292,7 +314,10 @@ export default function PurchaseWizard() {
           {devices.length || misc.some((x) => x.description) ? (
             <>
               <div className="flex items-center gap-1"><BiLabel text="counter.paidHowBuy" size="md" bold /><Help term="purchase.paidHow" size="sm" /></div>
-              <PayPicker value={pay} onChange={setPay} />
+              <PayPicker value={pay} onChange={(p) => { setGoods(false); setGiveAfter(false); setPay(p) }} goods={onKhata ? undefined : () => setGoods(!goods)} goodsOn={goods} />
+              {/* ADR-164: the shop pays this bill with a phone or an item */}
+              {goods ? <GoodsInstead dir="give" where="purchase" party={party} onGo={() => { setPay(newPay('udhaar')); setPaidNow(''); setGiveAfter(true); setGoods(false) }} /> : null}
+              {giveAfter && party ? <span className={`rounded-2xl bg-gold/15 px-3 py-2 font-semibold text-ink ${ur ? cls('sm') : 'text-sm'}`} data-testid="goods-after">{pick('gpay.give.after').replace('{{name}}', party.name)}</span> : null}
               {kind !== 'supplier' ? (
                 <>
                   <span className="flex items-center gap-1"><BiLabel text="counter.idCheck" size="md" bold /><Help term="purchase.idCheck" size="sm" /></span>
@@ -361,6 +386,8 @@ export default function PurchaseWizard() {
             <span className="num text-[34px]" dir="ltr">{withCur(Number(result.total).toLocaleString('en-US'))}</span>
             <span className="num text-sm opacity-80" dir="ltr">{result.no}</span>
           </div>
+          {/* ADR-164: what comes next when goods stand in for money */}
+          {giveAfter || thenSale ? <BiButton text={{ en: pick(thenSale ? 'gpay.thenSale' : 'gpay.giveNow').replace('{{name}}', result.party_name ?? ''), ur: pick(thenSale ? 'gpay.thenSale' : 'gpay.giveNow').replace('{{name}}', result.party_name ?? ''), roman: pick(thenSale ? 'gpay.thenSale' : 'gpay.giveNow').replace('{{name}}', result.party_name ?? '') }} full onClick={() => nav(`/sale/new?party=${result.party_id}&onkhata=1`)} data-testid="goods-next" /> : null}
           {kind !== 'supplier' && result.lines.some((l) => l.device_id) ? (
             <div className="rounded-2xl border border-gold/40 bg-gold-tint/40 px-4 py-3">
               <div className="flex items-center gap-2"><ShieldCheck size={20} className="text-gold-text" /><BiLabel text="purchase.verifyTitle" size="md" bold /><Help term="idcheck" size="sm" /></div>

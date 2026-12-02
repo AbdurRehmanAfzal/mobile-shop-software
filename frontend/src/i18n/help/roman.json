@@ -7040,5 +7040,10 @@
       "body": "Do lists, alag alag: jo khareedar wapas laye, aur jo aap ne bechne walon ko wapas kiya. Tareekhein chunein, phir dealer ya gahak, ek shakhs, brand ya model se mehdood karein, ya IMEI ya bill number talaash karein. Khane screen par mojood list ka majmua dikhate hain: kitni wapsiyan, un ki maliyat, naqad wapas diya (ya mila), katoti, aur jo khate mein gaya. \"Brand aur model\" aur \"Log\" wohi wapsiyan group mein dikhate hain; shakhs ki line par us ka mojooda khata bhi hai. Download ka button yehi list PDF, Excel ya CSV mein deta hai — poori, ya jaisi aap ne filter ki.",
       "example": "Is mahine, Dealer, Samsung → teen wapsiyan 210,000 ki: 150,000 naqad wapas, 5,000 katoti, 55,000 un ke khate mein. PDF ke liye download dabayein."
     }
+  },
+  "gpay": {
+    "title": "Raqam ki jagah phone ya item",
+    "body": "Kabhi haath badalne wali cheez raqam nahi hoti. Khareedar bill ke kuch hisse ke badle apna purana phone deta hai; aap dealer ko phone de kar adaigi karte hain; koi apna khata maal se barabar karta hai. Software yeh unhi bills se karta hai jo is mein pehle se hain: jo maal aap lete hain woh us shakhs se khareeda hua likha jata hai aur kuch ada nahi hota, jo maal aap dete hain woh use udhaar par becha jata hai. Dono us ke khate mein jate hain jahan doosre bill se milte hain; farq khate mein rehta hai, ya naqad liya ya wapas diya jata hai. Ek purane phone ke badle ek phone Exchange se hota hai, jo dono ek bill mein karta hai.",
+    "example": "Aap iPhone 150,000 mein bechte hain; khareedar 130,000 ka phone deta hai → Exchange: 20,000 lene hain. Agar us ka phone 160,000 ka ho to 10,000 wapas dein ya us ke khate mein rehne dein."
   }
 }

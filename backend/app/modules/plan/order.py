@@ -305,6 +305,15 @@ def apply(db: Session, org: Organisation, snap: dict, *, by: uuid.UUID, months: 
     # ADR-122: accessories is in every package, but a shop the provider set up without them
     # (mobiles only, laptops only) keeps that — what a shop trades is the provider's to give
     no_items = org.modules is not None and "accessories" not in org.modules
+    # ADR-163: a shop set up for accessories only had Repairs switched off with the tick; a
+    # package order does not bring it back
+    now = org.modules or []
+    no_repairs = (
+        org.modules is not None
+        and "no_mobiles" in now
+        and "laptops" not in now
+        and "repairs" not in now
+    )
     plans.set_plan(
         db,
         org,
@@ -321,7 +330,11 @@ def apply(db: Session, org: Organisation, snap: dict, *, by: uuid.UUID, months: 
         if by_hand or no_items:
             base = chosen if chosen is not None else mods.PLAN_DEFAULTS.get(org.plan, [])
             chosen = mods.clean(
-                [k for k in [*base, *by_hand] if not (no_items and k == "accessories")]
+                [
+                    k
+                    for k in [*base, *by_hand]
+                    if not (no_items and k == "accessories") and not (no_repairs and k == "repairs")
+                ]
             )
         org.modules = chosen
     used = int(snap.get("deal_months") or 0)

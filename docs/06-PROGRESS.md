@@ -493,7 +493,13 @@ Plan, research, assumptions `docs/34-REPAIR-LABS-PLAN.md`, ADR-044.
 | Item | Status | Notes |
 |---|---|---|
 | A shop set up without mobiles and laptops is shown nothing about phones | ✅ | sell, stock chips, bills kinds, returns, hisaab, overviews, settings, bulk, balances, reports list; `e2e/accessories-only.spec.ts` |
-| Repairs wording for such a shop | — left | its own module; the provider switches it off |
+| Repairs goes off with the Mobiles tick for an accessories-only shop, and a package order does not bring it back | ✅ | ADR-163, `TradePicker`, `order.apply` |
+
+## Phase 31 — Goods instead of money (shopkeepers 2026-12-02, ADR-164)
+| Item | Status | Notes |
+|---|---|---|
+| "Phone / item instead of money" on the sale, the purchase and money received / paid | ✅ | `GoodsInstead.tsx`, `PayPicker goods`; existing postings only (exchange, purchase on khata, sale on udhaar) |
+| One bill for any mix of goods and money (not only one phone for one phone) | — not built | two bills joined by the khata today; ask if a single bill is wanted |
 
 ## Owner side (open)
 Server env variables, server commands, manual testing and decisions: `docs/29-OWNER-PENDING.md` — none done yet (2026-11-01).

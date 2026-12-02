@@ -174,3 +174,39 @@ def test_provider_sets_module_prices_and_the_discount(client, owner, monkeypatch
         admin.put("/api/v1/admin/pricing", json={**body, "discount_per_year": 40}).status_code
         == 422
     )
+
+
+def test_an_accessories_only_shop_keeps_repairs_off_through_a_package_order(
+    client, owner, monkeypatch
+):
+    """ADR-163: unticking Mobiles switches Repairs off with it; ordering a package later does not
+    bring it back; Repairs the provider ticked by hand for such a shop stays."""
+    admin = _admin(client, monkeypatch)
+    def mods():
+        return set(_plan(owner)["modules"])
+
+    def order_pro():
+        order = {"plan": "pro", "modules": [], "addons": [], "months": 1}
+        r = owner.post("/api/v1/fees", json={"amount": 5000, "method": "Cash", "order": order})
+        assert r.status_code == 201, r.text
+        pend = admin.get("/api/v1/admin/fee-payments", params={"status": "pending"}).json()
+        ok = admin.post(f"/api/v1/admin/fee-payments/{pend[0]['id']}/approve", json={})
+        assert ok.status_code == 200, ok.text
+
+    # accessories only, as the provider's ticks write it: no mobiles, no laptops, no repairs
+    r = admin.patch(
+        f"/api/v1/admin/shops/{owner.shop_id}/modules",
+        json={"modules": ["accessories", "expenses", "reports", "no_mobiles"]},
+    )
+    assert r.status_code == 200, r.text
+    order_pro()
+    after = mods()
+    assert "no_mobiles" in after and "repairs" not in after and "installments" in after
+    assert owner.get("/api/v1/repairs").status_code == 403
+    # the provider ticked Repairs by hand for such a shop: the order keeps what he chose
+    admin.patch(
+        f"/api/v1/admin/shops/{owner.shop_id}/modules",
+        json={"modules": ["accessories", "repairs", "no_mobiles"]},
+    )
+    order_pro()
+    assert "repairs" in mods() and "no_mobiles" in mods()

@@ -4,8 +4,8 @@
 
 import { ArrowLeftRight, Check, FileText, Pencil, Plus, Printer, Receipt, ShieldAlert, ShieldCheck, Smartphone, UserCheck } from 'lucide-react'
 import { useStepUrl } from '@/lib/steps'
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { BiButton, BiInput, BiLabel, useLang } from '@/components/Bilingual'
 import DocActions from '@/components/DocShare'
 import DocLangPicker from '@/components/DocLangPicker'
@@ -66,6 +66,18 @@ export default function ExchangeWizard() {
   const { data: stock } = useDevices({ status: 'in_stock', q: q || undefined })
   const m = useDocMutation<Record<string, unknown>, ExchangeOut>('POST', () => '/api/v1/exchanges', undefined, undefined, { key: () => idem })
   const small = ur ? cls('sm') : 'text-xs font-semibold'
+  // ADR-164: a sale's "phone instead of money" opens the exchange on that customer and that phone
+  const [sp] = useSearchParams()
+  useEffect(() => {
+    if (held) return
+    const pid = sp.get('party')
+    const did = sp.get('device')
+    void (async () => {
+      const [p, d] = await Promise.all([pid ? get<Party>(`/api/v1/parties/${pid}`).catch(() => null) : null, did ? get<Device>(`/api/v1/devices/${did}`).catch(() => null) : null])
+      if (d && d.status === 'in_stock') { setNewDev(d); setPrice(sp.get('price') || (d.asking_price ? String(Number(d.asking_price)) : '')) }
+      if (p) { setParty(p); setStep(1) }
+    })()
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
   // ADR-128: the ID check never stops an exchange without a way on. The phone going out: check it
   // or skip it here (a stolen flag still needs the owner and a reason, as in a sale). The phone
   // coming in: skip its check now, or leave it for later, as in a purchase.

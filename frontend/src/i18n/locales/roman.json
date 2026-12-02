@@ -1590,7 +1590,8 @@
     "saleUntil": "Sale kab tak (khali = jab tak aap band na karein)",
     "trade": {
       "title": "Yeh dukaan kya bechti hai?",
-      "hint": "Jo yeh dukaan khareedti aur bechti hai us par tick lagayein. Jis par tick nahi woh us ki app mein chhup jata hai, sath likha aata hai ke package mein shamil nahi. Kam az kam ek tick rehta hai."
+      "hint": "Jo yeh dukaan khareedti aur bechti hai us par tick lagayein. Jis par tick nahi woh us ki app mein chhup jata hai, sath likha aata hai ke package mein shamil nahi. Kam az kam ek tick rehta hai.",
+      "noRepairs": "Is ke saath Repairs bhi band ho gaya: sirf accessories ki dukaan mein marammat ka kaam nahi. Agar yeh dukaan phone marammat ke liye leti hai to neeche list mein Repairs par tick lagayein."
     },
     "pinResets": "Security PIN reset",
     "pinResetApprove": "Manzoor",
@@ -7463,5 +7464,30 @@
       "purchase": "Khate mein gayi raqam: jo naqad wapas nahi li gayi — bechne wale ko dene wali raqam se kati ya us ke zimme hai."
     },
     "wholeNote": "Filter poori wapsi rakhta hai: do cheezon wali wapsi mein ek bhi mile to dono nazar aati hain."
+  },
+  "gpay": {
+    "tile": "Raqam ki jagah phone / item",
+    "take": {
+      "title": "Woh raqam ki jagah phone ya item de raha hai",
+      "sale": "Pehle use le lein: yeh us se khareeda hua maal likha jayega, kuch ada nahi hoga, aur us ki maliyat us ke khate mein jayegi. Phir yeh sale use udhaar par karein — khata farq dikhayega: lena, wapas dena ya chhor dena. Yeh bill abhi mehfooz nahi; baad mein banayein.",
+      "khata": "Yeh us se khareeda hua maal likha jayega, kuch ada nahi hoga. Us ki maliyat us ke khate mein jayegi aur jo us ne dena hai us se kategi; zyada ho to baqi aap ke zimme.",
+      "go": "{{name}} se le lein",
+      "exchange": "Ek purana phone de kar yeh phone (exchange)",
+      "exchangeHint": "Dono ek bill mein: purane phone ki maliyat katti hai, aur farq liya jata hai, khate mein jata hai ya wapas diya jata hai."
+    },
+    "give": {
+      "title": "Aap raqam ki jagah phone ya item de rahe hain",
+      "purchase": "Yeh khareed udhaar par mehfooz hogi. Phir jo phone ya item aap de rahe hain woh use khate par bechein: yeh aap ke zimme se kategi, aur farq khate mein rahega ya naqad diya jayega.",
+      "khata": "Yeh use udhaar par bechi jayegi, kuch wasool nahi hoga. Us ki maliyat us ke khate mein jayegi aur jo aap ne dena hai us se kategi; zyada ho to baqi us ke zimme.",
+      "go": "{{name}} ko dein",
+      "after": "Udhaar par mehfooz hoga. Save ke baad agli screen {{name}} ko phone / item dene ka button dikhayegi."
+    },
+    "needParty": "Pehle shakhs chunein (walk-in nahi): raqam ki jagah maal us ke khate se guzarta hai.",
+    "banner": {
+      "in": "{{name}} yeh raqam ki jagah de raha hai: kuch ada nahi hoga, maliyat khate mein jayegi.",
+      "out": "Aap yeh {{name}} ko raqam ki jagah de rahe hain: kuch wasool nahi hoga, maliyat khate mein jayegi."
+    },
+    "thenSale": "Ab {{name}} ko sale karein",
+    "giveNow": "Ab {{name}} ko phone / item dein"
   }
 }
