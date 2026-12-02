@@ -139,8 +139,9 @@ def overview(db: Session) -> dict:
     total = month = prev = ZERO
     by_channel: dict[str, dict] = {}
     monthly: dict[str, Decimal] = {}
+    # the twelve months that end with this one: in December that is January of the same year
     first12 = (
-        month_start.replace(year=month_start.year - 1)
+        month_start.replace(month=1)
         if month_start.month == 12
         else month_start.replace(year=month_start.year - 1, month=month_start.month + 1)
     )
