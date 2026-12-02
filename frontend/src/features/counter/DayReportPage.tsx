@@ -1,6 +1,7 @@
 /** Hisaab for a day or a period: sale, how the money came, udhaar given and received back, expense,
  *  profit, and the list of what was sold. `?from=&to=` (or `?date=`) picks the period; default today. */
 
+import { useTrade } from '@/lib/modules'
 import DownloadButton from '@/components/DownloadButton'
 import { useAuth } from '@/lib/auth'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -46,6 +47,7 @@ const OUT_HELP: Record<string, { helpKey: string }> = {
 
 export default function DayReportPage() {
   const { pick, ur, cls } = useLang()
+  const trade = useTrade() // ADR-162: no phone counts for a shop without phones
   const [params, setParams] = useSearchParams()
   const role = useAuth((x) => x.me?.user.role)
   const manager = role === 'owner' || role === 'manager'
@@ -65,7 +67,7 @@ export default function DayReportPage() {
           <section className="flex items-center gap-3 rounded-3xl bg-sell px-5 py-4 text-sell-fg">
             <span className="flex flex-1 flex-col">
               <span className="flex items-center gap-1"><BiLabel text="counter.sold" size="md" bold tone="text-current" /><span className="[&_button]:text-current"><Help term="counter.glance.sales" size="sm" /></span></span>
-              <span className={ur ? cls('sm') : 'text-sm font-semibold'}><span className="num">{data.phones_sold}</span> {pick('counter.phones')}</span>
+              {trade.devices ? <span className={ur ? cls('sm') : 'text-sm font-semibold'}><span className="num">{data.phones_sold}</span> {pick('counter.phones')}</span> : null}
             </span>
             <span className="num text-[30px]" dir="ltr">{withCur(n(data.sales_total))}</span>
           </section>
@@ -75,7 +77,7 @@ export default function DayReportPage() {
             <span className={`num text-[30px] leading-tight ${Number(data.cash_net) < 0 ? 'text-[#F28B82]' : 'text-[#8FE3B4]'}`} dir="ltr">{Number(data.cash_net) < 0 ? '− ' : ''}{withCur(n(data.cash_net))}</span>
             <Why label="counter.cameIn" help="counter.day.cameIn" reasons={IN_HELP} total={data.money_in} parts={data.came_in} keyPrefix="counter.inWhy" tone="text-[#8FE3B4]" />
             <Why label="counter.wentOut" help="counter.day.wentOut" reasons={OUT_HELP} total={data.money_out} parts={data.went_out} keyPrefix="counter.outWhy" tone="text-[#F28B82]" />
-            <BiLabel text="counter.netCashHint" size="sm" tone="text-current opacity-70" />
+            <BiLabel text={trade.devices ? 'counter.netCashHint' : 'goods.netCashHint'} size="sm" tone="text-current opacity-70" />
           </section>
 
           <div className="grid grid-cols-3 gap-2">

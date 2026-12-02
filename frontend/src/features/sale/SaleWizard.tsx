@@ -414,7 +414,7 @@ export default function SaleWizard() {
           )}
           {multi && picked.length ? <BiButton text={{ en: pick('sale.addPicked').replace('{{n}}', String(picked.length)), ur: pick('sale.addPicked').replace('{{n}}', String(picked.length)), roman: pick('sale.addPicked').replace('{{n}}', String(picked.length)) }} icon={<Check size={22} />} full onClick={() => pickMany((stock ?? []).filter((x) => picked.includes(x.id)))} data-testid="sale-add-picked" /> : null}
           </>) : <BiLabel text="goods.tapItem" size="md" tone="text-muted" />}
-          {has('accessories') ? <BiButton text="items.sellButton" icon={<Watch size={22} />} variant={trade.devices ? 'secondary' : 'primary'} full onClick={() => setPickingItem(true)} data-testid="sell-item" /> : null}
+          {has('accessories') ? <BiButton text={trade.devices ? 'items.sellButton' : 'goods.sellItem'} icon={<Watch size={22} />} variant={trade.devices ? 'secondary' : 'primary'} full onClick={() => setPickingItem(true)} data-testid="sell-item" /> : null}
           <div className="flex items-center gap-1">
             <IconChip icon={<Headphones size={18} />} text="counter.otherItem" onClick={() => { setMisc([{ key: uid(), description: '', qty: '1', unit_price: '' }]); setStep(1) }} />
             <Help term="sale.items" size="sm" />
@@ -515,8 +515,8 @@ export default function SaleWizard() {
             </div>
           ))}
           <div className="flex flex-wrap items-center gap-2">
-            <IconChip icon={<Smartphone size={18} />} text="counter.addAnother" onClick={() => setPicking(true)} />
-            {has('accessories') ? <IconChip icon={<Watch size={18} />} text="items.sellButton" onClick={() => setPickingItem(true)} /> : null}
+            {trade.devices ? <IconChip icon={<Smartphone size={18} />} text="counter.addAnother" onClick={() => setPicking(true)} /> : null}
+            {has('accessories') ? <IconChip icon={<Watch size={18} />} text={trade.devices ? 'items.sellButton' : 'goods.sellItem'} onClick={() => setPickingItem(true)} /> : null}
             <IconChip icon={<Headphones size={18} />} text="counter.otherItem" onClick={() => setMisc([...misc, { key: uid(), description: '', qty: '1', unit_price: '' }])} />
             {!more ? <IconChip icon={<SlidersHorizontal size={18} />} text="counter.moreOptions" onClick={() => setMore(true)} /> : null}
             <Help term="sale.items" size="sm" />

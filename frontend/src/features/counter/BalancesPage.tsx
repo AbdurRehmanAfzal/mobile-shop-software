@@ -3,6 +3,7 @@
  *  was paid and what is left; Receive / Pay opens the usual payment form with the person, the
  *  direction and the bill already filled in. Owner / manager only (dealer payables are cost). */
 
+import { useTrade } from '@/lib/modules'
 import { ArrowDown, ArrowUp, Smartphone, User, Users, Wrench } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -33,7 +34,8 @@ export default function BalancesPage() {
   const nav = useNavigate()
   const inv = useInvalidate()
   // a phone's page links here with ?q=<IMEI> (ADR-059)
-  const [view, setView] = useState<View>(() => (new URLSearchParams(window.location.search).get('view') as View) || 'imei')
+  const trade = useTrade() // ADR-162: no "by phone" view for a shop without phones
+  const [view, setView] = useState<View>(() => (new URLSearchParams(window.location.search).get('view') as View) || (trade.devices ? 'imei' : 'customer'))
   const [dir, setDir] = useState<Dir>('')
   const [q, setQ] = useState(() => new URLSearchParams(window.location.search).get('q') ?? '')
   const [open, setOpen] = useState<Group | null>(null)
@@ -79,7 +81,7 @@ export default function BalancesPage() {
 
       <div className="flex items-center gap-1">
         <div role="radiogroup" aria-label={pick('bal.view')} className="flex flex-1 rounded-2xl border border-line bg-surface p-1">
-          {VIEWS.map(({ v, icon: Icon }) => (
+          {VIEWS.filter(({ v }) => v !== 'imei' || trade.devices).map(({ v, icon: Icon }) => (
             <button key={v} type="button" role="radio" aria-checked={view === v} onClick={() => { setView(v); setOpen(null) }} className={`tap flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-bold ${view === v ? 'bg-ink text-ground' : 'text-muted'}`} data-testid={`bal-view-${v}`}>
               <Icon size={17} />
               {pick(`bal.views.${v}`)}

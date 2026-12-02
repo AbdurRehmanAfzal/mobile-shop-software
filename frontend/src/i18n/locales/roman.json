@@ -5631,7 +5631,14 @@
     "dealerTitle": "Kis dealer se khareeda?",
     "stepDealer": "Kaunsa dealer?",
     "stockTitle": "Stock",
-    "sellWhat": "Aap kya bech rahe hain?"
+    "sellWhat": "Aap kya bech rahe hain?",
+    "sellItem": "Item shamil karein",
+    "netCashHint": "Jo aaya minus jo gaya. Maal par laga paisa ab dukaan mein samaan hai.",
+    "retSearch": {
+      "sale": "Bill number, item ya khareedar ka naam",
+      "buy": "Bill number, item ya bechne wale ka naam"
+    },
+    "retNone": "Kuch nahi mila. Bill number, item ya naam dekhein."
   },
   "old": {
     "title": "Purana hisaab",
@@ -5744,7 +5751,8 @@
       },
       "returns": {
         "t": "Wapsiyan",
-        "d": "Jo phone aur cheezein wapas aayin, aur jo dealer ko wapas gayin."
+        "d": "Jo phone aur cheezein wapas aayin, aur jo dealer ko wapas gayin.",
+        "di": "Jo cheezein wapas aayin, aur jo dealeron ko wapas gayin."
       },
       "profit": {
         "t": "Nafa nuqsan",
@@ -5824,7 +5832,8 @@
       },
       "balances": {
         "t": "Khule baqaya jaat",
-        "d": "Lena aur dena, phone, customer, dealer aur karigar ke hisaab se."
+        "d": "Lena aur dena, phone, customer, dealer aur karigar ke hisaab se.",
+        "di": "Lena aur dena: gahak, dealer aur technician ke hisaab se."
       },
       "ageing": {
         "t": "Udhaar ki umar",
@@ -5925,7 +5934,9 @@
     "oldTheyOwe": "Is ne mujhe paise dene hain (mera lena banta hai).",
     "oldIOwe": "Main ne is ko paise dene hain (mera dena banta hai).",
     "retSale": "Jo mobile ya item aap ne gahak ya dealer ko becha tha, woh aap ko wapas kar raha hai",
-    "retBuy": "Jo mobile ya item aap ne dealer ya gahak se khareeda tha, aap use wapas kar rahe hain"
+    "retBuy": "Jo mobile ya item aap ne dealer ya gahak se khareeda tha, aap use wapas kar rahe hain",
+    "retSaleItems": "Jo item aap ne gahak ya dealer ko becha tha, woh aap ko wapas kar raha hai",
+    "retBuyItems": "Jo item aap ne dealer ya gahak se khareeda tha, aap use wapas kar rahe hain"
   },
   "dsheet": {
     "thermal": "80 mm parchi (thermal printer)",

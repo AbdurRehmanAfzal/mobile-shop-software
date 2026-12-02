@@ -21,7 +21,7 @@ import { BtnText, Empty, List, Loading, PageHeader, SearchBox } from '@/componen
 import PeriodPicker, { periodOf, periodQuery, type Period } from '@/features/counter/PeriodPicker'
 import { useAuth, useCan } from '@/lib/auth'
 import { formatMoney } from '@/lib/format'
-import { useModules } from '@/lib/modules'
+import { useModules, useTrade } from '@/lib/modules'
 import { useGet } from '@/lib/queries'
 import { BillCard, BillSheet, CreateSheet, DeleteSheet, FixSheet, Groups, LedgerTable, ReportSheet, SettleSheet, kindKey, useShare, type Act, type BillRow, type HubData } from './InvoiceHub'
 
@@ -89,7 +89,8 @@ export default function InvoicesPage() {
     { v: 'returned', t: 'inv.state.returned' },
     { v: 'void', t: 'inv.state.void' },
   ] as const
-  const cats = ['', 'phone', ...(has('laptops') ? ['laptop'] : []), 'watch', 'tablet', ...(has('accessories') ? ['items'] : [])]
+  const trade = useTrade() // ADR-162: only the kinds this shop trades
+  const cats = ['', ...(trade.mobiles ? ['phone'] : []), ...(has('laptops') ? ['laptop'] : []), ...(trade.mobiles ? ['watch', 'tablet'] : []), ...(has('accessories') ? ['items'] : [])]
   const figure = (label: string, value: string, sub: string, tone: string, testid: string, onClick?: () => void, help?: string) => {
     const body = (
       <>

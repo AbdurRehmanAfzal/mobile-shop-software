@@ -65,7 +65,7 @@ export const REPORTS: Report[] = [
   { id: 'itemSheet', group: 'stock', to: at('/stock/summary'), units: true, download: { path: () => '/api/v1/exports/stock-cost', name: 'stock-item-wise' } },
   { id: 'oldStock', group: 'stock', to: at('/reports?tab=old'), module: 'reports', managers: true, units: true, download: { path: () => '/api/v1/exports/stock-ageing', name: 'old-stock' } },
   { id: 'byType', group: 'stock', to: at('/reports?tab=types'), module: 'reports', managers: true, units: true },
-  { id: 'stockAudit', group: 'stock', to: audit('/audit/stock'), module: 'reports', managers: true },
+  { id: 'stockAudit', group: 'stock', to: audit('/audit/stock'), module: 'reports', managers: true, units: true },
   { id: 'count', group: 'stock', to: at('/stock/count'), managers: true },
   { id: 'items', group: 'stock', to: at('/accessories/reports'), module: 'accessories' },
   { id: 'transfers', group: 'stock', to: at('/transfers'), managers: true, branches: true },

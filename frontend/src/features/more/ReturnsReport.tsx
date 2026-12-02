@@ -13,6 +13,7 @@ import { useAuth } from '@/lib/auth'
 import { withCur } from '@/lib/format'
 import { api } from '@/lib/api'
 import { useGet } from '@/lib/queries'
+import { useTrade } from '@/lib/modules'
 import BillActions from './BillActions'
 import ReturnSlip from '@/components/ReturnSlip'
 
@@ -35,6 +36,7 @@ export default function ReturnsReport({ url, qk }: { url: string; qk: unknown[] 
   const { pick, ur, cls } = useLang()
   const { data: d, error, refetch } = useGet<Report>(qk, url)
   const [tab, setTab] = useState<'sale' | 'purchase'>('sale')
+  const trade = useTrade() // ADR-162: no phone counts for a shop without phones
   const [open, setOpen] = useState<ReturnRow | null>(null)
   const nav = useNavigate()
   // ADR-101: after an undo, the right return can be entered at once (it points back at this one)
@@ -86,15 +88,15 @@ export default function ReturnsReport({ url, qk }: { url: string; qk: unknown[] 
       </div>
 
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-4" data-testid="ret-tiles">
-        {tile('ret.t.count', t.count, `${t.phones} ${pick('ret.t.phones')}`)}
+        {tile('ret.t.count', t.count, trade.devices ? `${t.phones} ${pick('ret.t.phones')}` : undefined)}
         {tile('ret.t.amount', rs(t.amount))}
         {tile(sale ? 'ret.t.refund' : 'ret.t.refundGot', rs(t.refund))}
         {tile(sale ? 'ret.t.kept' : 'ret.t.cutLost', rs(t.kept), undefined, Number(t.kept) ? (sale ? 'text-emerald-deep' : 'text-payable') : '')}
         {tile('ret.t.toKhata', rs(t.to_khata))}
         {d.show_cost && sale ? tile('ret.t.undone', rs(t.profit_undone)) : null}
         {d.show_cost ? <div className="flex min-w-0 flex-col rounded-2xl bg-surface px-3 py-2.5 shadow-sm ring-1 ring-line" data-testid="ret-net"><span className="flex items-center gap-1"><span className={`text-muted ${ur ? cls('sm') : 'text-[11px] font-semibold'}`}>{pick('ret.t.net')}</span><Help term="ret.net" size="sm" /></span><MoneyText value={t.net} tone="auto" size="md" signed /></div> : null}
-        {sale ? tile('ret.t.another', t.took_another) : null}
-        {sale ? tile('ret.t.again', t.sold_again) : null}
+        {sale && trade.devices ? tile('ret.t.another', t.took_another) : null}
+        {sale && trade.devices ? tile('ret.t.again', t.sold_again) : null}
         {sale ? tile('ret.t.warranty', t.in_warranty) : null}
         {t.voided ? tile('ret.t.voided', t.voided) : null}
       </div>

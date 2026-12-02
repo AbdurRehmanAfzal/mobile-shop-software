@@ -19,7 +19,7 @@ import PeriodPicker, { periodOf, periodQuery, type Period } from '@/features/cou
 import { DeleteSheet, FixSheet, ReportSheet, SettleSheet, kindKey, num, rs, signed, type BillRef } from '@/features/invoices/InvoiceHub'
 import { api, ApiError } from '@/lib/api'
 import { useAuth, useCan } from '@/lib/auth'
-import { useModules } from '@/lib/modules'
+import { useModules, useTrade } from '@/lib/modules'
 import { useGet, useInvalidate } from '@/lib/queries'
 
 type M = string
@@ -110,7 +110,8 @@ export default function SalePurchasePage() {
   const tiny = ur ? cls('sm') : 'text-xs font-semibold'
   const chip = (on: boolean) => `tap h-10 shrink-0 rounded-full border-2 px-3.5 font-bold ${on ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'} ${small}`
   const head = 'tap flex min-h-14 min-w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl border border-line bg-surface px-1.5 py-1'
-  const cats = ['', 'phone', ...(has('laptops') ? ['laptop'] : []), 'watch', 'tablet', ...(has('accessories') ? ['items'] : [])]
+  const trade = useTrade() // ADR-162: only the kinds this shop trades
+  const cats = ['', ...(trade.mobiles ? ['phone'] : []), ...(has('laptops') ? ['laptop'] : []), ...(trade.mobiles ? ['watch', 'tablet'] : []), ...(has('accessories') ? ['items'] : [])]
   const deals = S ? ['', 'udhaar', 'paid', ...(canCost ? ['loss'] : [])] : ['', 'udhaar', 'paid']
   const figure = (label: string, value: string, sub: string, tone: string, testid: string, onClick?: () => void) => {
     const body = <><span className={`text-muted ${tiny}`}>{pick(label)}</span><span className={`num text-lg ${tone}`} dir="ltr">{value}</span><span className={`text-muted ${tiny}`}>{sub}</span></>
@@ -199,10 +200,11 @@ const plTone = (v: M | null | undefined) => (num(v) < 0 ? 'text-payable' : 'text
 
 /** a card per kind of stock, then the brands */
 function Overview({ d, S, cat, canCost, hide, pl, setCat, setBrand }: { d: Data; S: boolean; cat: string; canCost: boolean; hide: Fmt; pl: Fmt; setCat: (k: string) => void; setBrand: (b: string) => void }) {
+  const { mobiles } = useTrade() // ADR-162: only the kinds this shop trades
   const { pick, ur, cls } = useLang()
   const { t } = useTranslation()
   const has = useModules()
-  const kinds = d.kinds.filter((x) => x.key !== 'laptop' || has('laptops')).filter((x) => x.key !== 'items' || has('accessories'))
+  const kinds = d.kinds.filter((x) => x.key !== 'laptop' || has('laptops')).filter((x) => x.key !== 'items' || has('accessories')).filter((x) => mobiles || !['phone', 'tablet', 'watch'].includes(x.key))
   const tiny = ur ? cls('sm') : 'text-xs font-semibold'
   return (
     <div className="flex flex-col gap-3">

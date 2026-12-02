@@ -2915,3 +2915,19 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 **Next**: push, PR, release when the owner says.
 
 **Open questions**: none new.
+
+## 2026-12-02 — An accessories-only shop is shown nothing about phones (ADR-162)
+
+**Before it**: #186 merged; Deploy green; the return slip is live (build `a2843c8b574f`).
+
+**Asked (owner)**: an accessories shopkeeper wants to see only accessories; a shop made as an accessories shop in the control room should show only that.
+
+**Found**: the switch exists (the three ticks, `no_mobiles`, ADR-109 / 122) on the shop sheet and the new-shop form; Home, Add stock and More followed it. A walk through such a shop found phone kinds, counts, IMEI words, phone settings and locked "Mobiles / Laptops" chips on many other screens.
+
+**Done** (branch `develop`, app only): those places ask `useTrade()` — see ADR-162 for the list; item wordings under `goods.*`, `say.ret*Items`, `hub.r.*.di` in three languages; the stock audit left the Reports list for such a shop.
+
+**Verified**: tsc clean; Playwright `accessories-only` (new: twenty screens of such a shop, no phone word; no locked chips; "Add an item"); the Sell screen looked at. See the reply for vitest and the specs of the touched screens on a mobile shop. **Not verified**: Urdu / Roman Urdu on these screens by eye; a real accessories shop's own walk-through.
+
+**Next**: the owner unticks Mobiles for that shop (docs/29) after the release.
+
+**Open questions**: should Repairs be switched off automatically when a shop is set to accessories only?
