@@ -7033,5 +7033,12 @@
       "body": "How your sale bill looks. Choose one design for the A4 page and one for the 80 mm slip; every bill you print or share after that uses it, and you can change back any time. \"Classic\" is the bill as it always was. Only the look changes: the items, IMEI, totals, tax, your terms and the QR are the same in every design. \"See\" shows your own last bill in that design. The hand-over sheet prints an empty list of checks for you to tick with a pen. The English + Urdu designs print both languages on one bill.",
       "example": "Choose \"Navy corporate\" for A4 and \"With barcodes\" for the slip: the next sale's A4 bill has the dark band, and its slip has the bill number as a barcode."
     }
+  },
+  "retl": {
+    "page": {
+      "title": "Return lists",
+      "body": "Two lists, kept apart: what buyers brought back, and what you sent back to sellers. Pick the dates, then narrow by dealers or customers, one person, a brand or a model, or search an IMEI or a bill number. The tiles add up the list on screen: how many returns, their value, cash handed back (or got back), the cut, and what went to the khata. \"Brand & model\" and \"People\" show the same returns grouped; a person's line also shows his khata now. The download button gives this list as a PDF, Excel or CSV — whole, or as you filtered it.",
+      "example": "This month, Dealers, Samsung → three returns worth Rs. 210,000: Rs. 150,000 handed back, Rs. 5,000 cut, Rs. 55,000 went to their khata. Press download for the PDF."
+    }
   }
 }

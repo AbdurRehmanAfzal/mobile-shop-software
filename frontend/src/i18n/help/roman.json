@@ -7033,5 +7033,12 @@
       "body": "Aap ka sale bill kaisa dikhe. A4 page ke liye ek aur 80 mm parchi ke liye ek design chunein; is ke baad har bill jo aap chhapein ya bhejein isi mein hoga, aur aap kabhi bhi wapas badal sakte hain. \"Classic\" wohi bill hai jo hamesha tha. Sirf shakal badalti hai: cheezein, IMEI, kul raqam, tax, aap ki sharait aur QR har design mein ek jaise hain. \"Dekhein\" aap ka apna aakhri bill us design mein dikhata hai. Hawalgi ki sheet par check ki khali list chhapti hai jis par aap qalam se nishan lagate hain. English + Urdu wale design ek hi bill par dono zabanein chhapte hain.",
       "example": "A4 ke liye \"Navy corporate\" aur parchi ke liye \"Barcode ke saath\" chunein: agli sale ke A4 bill par gehri patti hogi aur parchi par bill number barcode mein."
     }
+  },
+  "retl": {
+    "page": {
+      "title": "Wapsiyon ki lists",
+      "body": "Do lists, alag alag: jo khareedar wapas laye, aur jo aap ne bechne walon ko wapas kiya. Tareekhein chunein, phir dealer ya gahak, ek shakhs, brand ya model se mehdood karein, ya IMEI ya bill number talaash karein. Khane screen par mojood list ka majmua dikhate hain: kitni wapsiyan, un ki maliyat, naqad wapas diya (ya mila), katoti, aur jo khate mein gaya. \"Brand aur model\" aur \"Log\" wohi wapsiyan group mein dikhate hain; shakhs ki line par us ka mojooda khata bhi hai. Download ka button yehi list PDF, Excel ya CSV mein deta hai — poori, ya jaisi aap ne filter ki.",
+      "example": "Is mahine, Dealer, Samsung → teen wapsiyan 210,000 ki: 150,000 naqad wapas, 5,000 katoti, 55,000 un ke khate mein. PDF ke liye download dabayein."
+    }
   }
 }

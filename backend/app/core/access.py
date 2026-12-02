@@ -37,7 +37,7 @@ _RULES: list[tuple[frozenset[Cap], re.Pattern[str]]] = [
         frozenset({Cap.EXPORT}),
         re.compile(
             r"^/api/v1/(?:exports/"
-            r"|bills-hub/[a-z]+/sheet$"
+            r"|bills-hub/[a-z]+/sheet$|returns/ledger/sheet$"
             rf"|devices/{_ID}/ledger-sheet$"
             r"|repairs/report$|repairs/labs/report$|shop-audit/report$"
             r"|reports/overview/export$|bulk/export/|plan/backup$"
@@ -59,7 +59,7 @@ _RULES: list[tuple[frozenset[Cap], re.Pattern[str]]] = [
         # any one of the two report capabilities opens these (a salesman has only REPORTS_OWN)
         frozenset({Cap.REPORTS_ALL, Cap.REPORTS_OWN}),
         re.compile(
-            r"^/api/v1/(?:reports/(?:day|trends)$|returns/report$|accessories/reports/"
+            r"^/api/v1/(?:reports/(?:day|trends)$|returns/(?:report|ledger|ledger/sheet)$|accessories/reports/"
             r"|exports/day$)"
         ),
     ),

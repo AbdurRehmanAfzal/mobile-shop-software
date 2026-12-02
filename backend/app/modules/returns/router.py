@@ -97,6 +97,81 @@ def report(ctx: Ctx, db: DB, date_from: dt.date | None = None, date_to: dt.date 
     return plain(rep.report(db, ctx.shop_id, d_from, d_to, ctx.can(Cap.VIEW_COST)))
 
 
+def _ledger(ctx, db, side, date_from, date_to, party_id, who, brand, model, q) -> dict:
+    from app.core.clock import today as shop_today
+    from app.core.errors import ValidationFailed
+    from app.modules.returns import ledger as led
+
+    if side == "purchase":
+        ctx.require(Cap.VIEW_COST)  # what the shop paid: for a login that may see cost
+    d_to = date_to or shop_today()
+    d_from = access.since(ctx, date_from or d_to.replace(day=1))  # ADR-146
+    if d_from > d_to or (d_to - d_from).days > 3700:
+        raise ValidationFailed(
+            code="bad_period", message_en="Check the dates", message_ur="تاریخیں دیکھیں"
+        )
+    return led.ledger(
+        db,
+        ctx.shop_id,
+        ctx,
+        side,
+        d_from,
+        d_to,
+        party_id=party_id,
+        who=who,
+        brand=brand,
+        model=model,
+        q=q,
+    )
+
+
+Side = Annotated[str, Query(pattern="^(sale|purchase)$")]
+WhoQ = Annotated[str, Query(pattern="^(all|dealer|customer)$")]
+Text80 = Annotated[str | None, Query(max_length=80)]
+
+
+@router.get("/ledger")
+def returns_ledger(
+    ctx: Ctx,
+    db: DB,
+    side: Side = "sale",
+    date_from: dt.date | None = None,
+    date_to: dt.date | None = None,
+    party_id: uuid.UUID | None = None,
+    who: WhoQ = "all",
+    brand: Text80 = None,
+    model: Text80 = None,
+    q: Text80 = None,
+):
+    """shopkeepers 2026-12-02 (ADR-160): the sale-returns list or the purchase-returns list of a
+    period, filtered, with its totals, by brand and model, and by person with the balance now"""
+    return plain(_ledger(ctx, db, side, date_from, date_to, party_id, who, brand, model, q))
+
+
+@router.get("/ledger/sheet")
+def returns_ledger_sheet(
+    ctx: Ctx,
+    db: DB,
+    format: Annotated[str, Query(pattern="^(csv|xlsx|pdf)$")] = "pdf",
+    lang: Annotated[str | None, Query(pattern="^(en|ur)$")] = None,
+    side: Side = "sale",
+    date_from: dt.date | None = None,
+    date_to: dt.date | None = None,
+    party_id: uuid.UUID | None = None,
+    who: WhoQ = "all",
+    brand: Text80 = None,
+    model: Text80 = None,
+    q: Text80 = None,
+):
+    """the same list as a file: the A4 page (pdf), Excel or CSV — whole, or as filtered"""
+    from app.modules.exports.router import _file
+    from app.modules.returns import ledger as led
+
+    data = _ledger(ctx, db, side, date_from, date_to, party_id, who, brand, model, q)
+    head, rows, title = led.sheet(data, lang == "ur")
+    return _file(format, ctx, db, lang, f"{side}-returns", head, rows, title=title)
+
+
 @router.get("/candidates")
 def candidates(
     ctx: Transact,

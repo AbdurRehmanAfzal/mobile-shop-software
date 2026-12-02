@@ -42,6 +42,9 @@ export const REPORTS: Report[] = [
   { id: 'cash', group: 'daily', to: at('/more/cash'), managers: true },
   { id: 'expenses', group: 'daily', to: at('/expenses'), module: 'expenses', managers: true, download: { path: (p) => `/api/v1/exports/expenses?${dates(p)}`, name: 'expenses' } },
   { id: 'returns', group: 'daily', to: at('/returns') },
+  // ADR-160: the two return lists, each with its filters and its file
+  { id: 'saleReturns', group: 'daily', to: at('/returns/sale'), download: { path: (p) => `/api/v1/returns/ledger/sheet?side=sale&${dates(p)}`, name: 'sale-returns' } },
+  { id: 'purchaseReturns', group: 'daily', to: at('/returns/purchase'), managers: true, download: { path: (p) => `/api/v1/returns/ledger/sheet?side=purchase&${dates(p)}`, name: 'purchase-returns' } },
   // ---- sales and profit ----
   { id: 'profit', group: 'sales', to: at('/reports?tab=profit'), module: 'reports', managers: true, download: { path: (p) => `/api/v1/exports/profit-loss?${dates(p)}`, name: 'profit-loss' } },
   { id: 'top', group: 'sales', to: at('/reports?tab=top'), module: 'reports', managers: true, download: { path: (p) => `/api/v1/exports/top-sellers?${dates(p)}`, name: 'best-sellers' } },

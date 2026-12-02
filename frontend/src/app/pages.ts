@@ -39,6 +39,7 @@ export { default as OpeningStockPage } from '@/features/purchase/OpeningStockPag
 export { default as SaleWizard } from '@/features/sale/SaleWizard'
 export { default as ReturnWizard } from '@/features/sale/ReturnWizard'
 export { default as ReturnHub } from '@/features/sale/ReturnHub'
+export { PurchaseReturnsPage, SaleReturnsPage } from '@/features/more/ReturnsLedger'
 export { SaleDetailPage, SalesPage } from '@/features/sale/SalesPage'
 export { default as InvoicesPage } from '@/features/invoices/InvoicesPage'
 export { default as SalePurchasePage } from '@/features/trade/SalePurchasePage'

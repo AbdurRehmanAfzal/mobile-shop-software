@@ -5515,7 +5515,9 @@
         "buy": "Yeh bechne wale ko wapas karein"
       },
       "next": "Agli screen poochegi ke kitni raqam wapas hogi, aur mehfooz karne se pehle asar dikhayegi.",
-      "barcode": "Barcode"
+      "barcode": "Barcode",
+      "saleList": "Farokht ki wapsiyan",
+      "buyList": "Khareed ki wapsiyan"
     }
   },
   "delchk": {
@@ -5893,6 +5895,14 @@
       "stockLedger": {
         "t": "Stock ledger",
         "d": "Aik muddat mein har cheez ka aana jana, khareed, farokht, munafa aur us ke baad ka stock."
+      },
+      "saleReturns": {
+        "t": "Farokht ki wapsiyon ki list",
+        "d": "Jo kuch khareedar wapas laye: tareekh, shakhs, dealer ya gahak, brand aur model ke hisaab se, khate ke saath."
+      },
+      "purchaseReturns": {
+        "t": "Khareed ki wapsiyon ki list",
+        "d": "Jo kuch bechne walon ko wapas gaya: tareekh, shakhs, brand aur model ke hisaab se, khate ke saath."
       }
     }
   },
@@ -7408,5 +7418,33 @@
     "now": "Update",
     "later": "Baad mein",
     "version": "Version"
+  },
+  "retl": {
+    "title": {
+      "sale": "Farokht ki wapsiyon ki list",
+      "purchase": "Khareed ki wapsiyon ki list"
+    },
+    "search": "IMEI, wapsi ya bill number, model ya naam",
+    "pieces": "adad",
+    "items": "Items",
+    "f": {
+      "person": "Har shakhs",
+      "brand": "Har brand",
+      "model": "Har model"
+    },
+    "clear": "Filter hatayein",
+    "fileAll": "Download mein in tareekhon ki poori list hogi.",
+    "fileFiltered": "Download mein filter ki hui list hogi.",
+    "view": {
+      "list": "List",
+      "brands": "Brand aur model",
+      "people": "Log"
+    },
+    "balanceNow": "Khata ab",
+    "khataNote": {
+      "sale": "Khate mein gayi raqam: jo naqad wapas nahi di gayi — khareedar ke udhaar se kati ya us ke haq mein jama hai.",
+      "purchase": "Khate mein gayi raqam: jo naqad wapas nahi li gayi — bechne wale ko dene wali raqam se kati ya us ke zimme hai."
+    },
+    "wholeNote": "Filter poori wapsi rakhta hai: do cheezon wali wapsi mein ek bhi mile to dono nazar aati hain."
   }
 }
