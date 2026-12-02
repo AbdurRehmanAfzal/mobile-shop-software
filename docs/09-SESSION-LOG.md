@@ -2973,3 +2973,15 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 **Next**: the owner tries it on demo entries after the release.
 
 **Open questions**: should the Cash & bank book hide deleted entries and their reversals behind a switch?
+
+## 2026-12-02 — The khata statement: an eye on every column (ADR-166)
+
+**Asked (a shopkeeper, through the owner, with the report's PDF and a screenshot)**: choose which columns the report shows, with an eye button per column — some fields are hidden when the customer or dealer is in front.
+
+**Done** (branch `develop`): `khata-report?hide=<table>.<column>,…` (the tables built from column lists); the eye chips in the report window, remembered on the device; texts in three languages.
+
+**Verified**: the page with nothing hidden is byte for byte the old one (compared with a copy saved before the change, three variants); `test_party_khata` (new case: columns gone with their cells, other tables untouched, unknown names ignored, a strange value refused, never more than the login may see) with `test_report_options`, `test_privacy_pin`; `ruff check app tests`; tsc clean; Playwright `party-khata-full` (the eye hides Cost and Balance, and brings Balance back; the PDF still downloads) — the window looked at. **Not verified**: the printed page on paper; Urdu by eye.
+
+**Next**: PR #189 (delete with everything attached) is open; this goes with it or after it.
+
+**Open questions**: the same eye for other reports? They have the ADR-144 "leave out columns" choice in the download button, not an eye per column on screen.

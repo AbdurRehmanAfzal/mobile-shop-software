@@ -362,6 +362,18 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-166 · 2026-12-02 · Accepted · The khata statement: an eye on every column
+**Context**: a shopkeeper shows or prints a person's khata statement while that customer or dealer is looking on, and some columns are not for their eyes (the cost, the running balance, what a phone sold for). The report window had only whole sections to tick and "Hide profit". He asked for an eye beside every column to show or hide it.
+
+**Decision** (no migration):
+- **Server**: `GET /parties/{id}/khata-report` takes `hide=<table>.<column>,…` (`units/khata.py`). The four tables are now built from column lists (key, head, cell); a hidden column is left out of the page — head and cells — so the preview, the print and the PDF all follow. The first column of each table (what the line is) cannot be hidden. With nothing hidden the page is byte for byte what it was (checked against a saved copy before the change).
+- Hiding never shows more: cost and profit are still offered only to a login that may see them; an unknown name changes nothing; the value is limited to letters, dots and commas.
+- **App** (`ReportWindow` in `PartyKhataFull.tsx`): under the section ticks, each shown table has its columns as chips with an eye (open / struck through). The choice is sent to the server and remembered on the device (`localStorage`), as a per-viewer convenience; Reset clears it.
+
+**Not done**: the Excel / CSV button of this window is the statement export (`/exports/parties/{id}/statement`), which has its own columns and the reader's choices of ADR-144; the balance card at the top of the page is not hideable; other reports keep their ADR-144 choices.
+
+**Consequences**: a new column of this report is one line in its table's list and one in `COLS` / `pkh.col.*`. `units/khata.py` is shared with the new product on `staging`: carry this over when that restarts.
+
 ## ADR-165 · 2026-12-02 · Accepted · The owner may delete an entry with everything that stands in the way
 **Context**: a shopkeeper made a demo customer and a demo dealer, entered a purchase, a sale and payments, and then wanted them gone. He had to clear the len-den, delete the product, delete the customer — and the money entries were still in Cash & bank. His words: not easy, too technical. Through the owner: a "force delete" for a product with debit / credit on it and for a person, after a warning, that undoes what is attached by itself; a ledger to download first as a backup; and a delete on the entries of Cash & bank.
 

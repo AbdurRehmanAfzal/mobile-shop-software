@@ -149,7 +149,19 @@ test('person page: the full khata of a dealer', async ({ page, request }) => {
   await page.getByTestId('pkh-rep-month').click()
   await page.getByTestId('pkh-rep-sec-models').uncheck()
   await expect(page.getByTestId('pkh-rep-frame')).toBeVisible()
+  // ADR-166: a column is left out with its eye — the server's page comes back without it
+  const frame = page.getByTestId('pkh-rep-frame')
+  await expect(frame).toHaveAttribute('srcdoc', /<th class='n'>Cost<\/th>/)
+  await expect(page.getByTestId('pkh-col-models-cost')).toHaveCount(0) // that table is unticked
+  await page.getByTestId('pkh-col-units-cost').click()
+  await expect(page.getByTestId('pkh-col-units-cost')).toHaveAttribute('aria-pressed', 'false')
+  await expect(frame).not.toHaveAttribute('srcdoc', /<th class='n'>Cost<\/th>/)
+  await page.getByTestId('pkh-col-ledger-running').click()
+  await expect(frame).not.toHaveAttribute('srcdoc', /<th class='n'>Balance<\/th>/)
   await page.screenshot({ path: 'test-results/party-khata-report.png' })
+  // the eye again brings it back
+  await page.getByTestId('pkh-col-ledger-running').click()
+  await expect(frame).toHaveAttribute('srcdoc', /<th class='n'>Balance<\/th>/)
   // shopkeepers 2026-11-29: the PDF button gives a real PDF of the statement shown (it used to save the
   // print page under a .pdf name: "Failed to load PDF document")
   const [pdf] = await Promise.all([page.waitForEvent('download', { timeout: 120_000 }), page.getByTestId('pkh-rep-pdf').click()])

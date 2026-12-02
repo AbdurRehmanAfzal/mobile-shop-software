@@ -509,6 +509,12 @@ Plan, research, assumptions `docs/34-REPAIR-LABS-PLAN.md`, ADR-044.
 | Delete on the lines of the Cash & bank book (owner) | ✅ | bills through the force sheet, payments / expenses through their own delete |
 | Hide deleted entries and their reversals in the Cash & bank book | — not built | they show struck through; ask if a "hide deleted" switch is wanted |
 
+## Phase 33 — The khata statement's columns (shopkeepers 2026-12-02, ADR-166)
+| Item | Status | Notes |
+|---|---|---|
+| An eye on every column of the khata statement: hidden from the preview, the print and the PDF | ✅ | `khata.report_html` `hide=`, `ReportWindow` |
+| The same for this window's Excel / CSV | — not built | that button is another export with its own columns |
+
 ## Owner side (open)
 Server env variables, server commands, manual testing and decisions: `docs/29-OWNER-PENDING.md` — none done yet (2026-11-01).
 

@@ -521,6 +521,16 @@ export function WaSheet({ open, party, text, onClose }: { open: boolean; party: 
 /* ------------------------------------------------------------------ the full ledger report */
 
 const SECS = ['channels', 'models', 'units', 'ledger'] as const
+/** ADR-166: the columns of each table the reader may leave out (the first column — what the line
+ *  is — always stays). `cost`: only for a login that sees cost; `profit`: only when profit prints. */
+const COLS: Record<(typeof SECS)[number], string[]> = {
+  channels: ['in', 'out'],
+  models: ['bought', 'inShop', 'sold', 'returned', 'soldTo', 'cost'],
+  units: ['bill', 'state', 'cost', 'soldFor', 'profit'],
+  ledger: ['date', 'debit', 'credit', 'running'],
+}
+const HIDE_KEY = 'mobileshop.khataHide'
+const savedHide = (): string[] => { try { const v = JSON.parse(localStorage.getItem(HIDE_KEY) ?? '[]'); return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : [] } catch { return [] } }
 
 /** the server's A4 page for the period and sections chosen, previewed here, printed, downloaded, shared */
 export function ReportWindow({ party, canCost, waText, onClose }: { party: Party; canCost: boolean; waText: string; onClose: () => void }) {
@@ -530,6 +540,10 @@ export function ReportWindow({ party, canCost, waText, onClose }: { party: Party
   const [to, setTo] = useState('')
   const [secs, setSecs] = useState<string[]>([...SECS])
   const [hideProfit, setHideProfit] = useState(true)
+  // ADR-166: columns left out of the page, e.g. the cost while the dealer looks on. The server
+  // leaves them out (so print and PDF follow); the choice is remembered on this device.
+  const [hidden, setHidden] = useState<string[]>(savedHide)
+  const toggleCol = (key: string) => setHidden((h) => { const n = h.includes(key) ? h.filter((x) => x !== key) : [...h, key]; try { localStorage.setItem(HIDE_KEY, JSON.stringify(n)) } catch { /* not kept */ } return n })
   const [html, setHtml] = useState<string | null>(null)
   const [err, setErr] = useState('')
   const [note, setNote] = useState('')
@@ -546,6 +560,7 @@ export function ReportWindow({ party, canCost, waText, onClose }: { party: Party
   if (to) qs.set('date_to', to)
   qs.set('sections', secs.join(',') || 'ledger')
   if (canCost && !hideProfit) qs.set('profit', 'true')
+  if (hidden.length) qs.set('hide', hidden.join(','))
   const path = `/api/v1/parties/${party.id}/khata-report?${qs}`
   const range = `${from ? `&date_from=${from}` : ''}${to ? `&date_to=${to}` : ''}`
   useEffect(() => {
@@ -587,7 +602,27 @@ export function ReportWindow({ party, canCost, waText, onClose }: { party: Party
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             {canCost ? <label className={`flex min-h-9 cursor-pointer items-center gap-1.5 text-ink ${small}`}><input type="checkbox" checked={hideProfit} onChange={(e) => setHideProfit(e.target.checked)} className="h-4 w-4" data-testid="pkh-rep-hideprofit" />{pick('pkh.hideProfitPrint')}</label> : null}
             {SECS.map((k) => <label key={k} className={`flex min-h-9 cursor-pointer items-center gap-1.5 text-ink ${small}`}><input type="checkbox" checked={secs.includes(k)} onChange={(e) => setSecs(e.target.checked ? [...secs, k] : secs.filter((x) => x !== k))} className="h-4 w-4" data-testid={`pkh-rep-sec-${k}`} />{pick(`pkh.sec.${k}`)}</label>)}
-            <button type="button" onClick={() => { pickPreset('all'); setSecs([...SECS]); setHideProfit(true) }} className={`tap ms-auto text-muted underline ${small}`}>{pick('pkh.reset')}</button>
+            <button type="button" onClick={() => { pickPreset('all'); setSecs([...SECS]); setHideProfit(true); setHidden([]); try { localStorage.removeItem(HIDE_KEY) } catch { /* nothing kept */ } }} className={`tap ms-auto text-muted underline ${small}`}>{pick('pkh.reset')}</button>
+          </div>
+          {/* ADR-166: every column of the tables shown, with an eye to leave it out */}
+          <div className="flex flex-col gap-1.5" data-testid="pkh-rep-cols">
+            <span className={`text-muted ${small}`}>{pick('pkh.colsHint')}</span>
+            {SECS.filter((k) => secs.includes(k)).map((k) => {
+              const cols = COLS[k].filter((c) => (c !== 'cost' || canCost) && (c !== 'profit' || (canCost && !hideProfit)))
+              return (
+                <div key={k} className="flex flex-wrap items-center gap-1.5">
+                  <span className={`min-w-28 text-ink ${small}`}>{pick(`pkh.sec.${k}`)}</span>
+                  {cols.map((c) => {
+                    const off = hidden.includes(`${k}.${c}`)
+                    return (
+                      <button key={c} type="button" aria-pressed={!off} onClick={() => toggleCol(`${k}.${c}`)} className={`tap inline-flex min-h-9 items-center gap-1.5 rounded-full border px-2.5 ${small} ${off ? 'border-line bg-ground text-muted line-through' : 'border-ink/25 bg-surface text-ink'}`} data-testid={`pkh-col-${k}-${c}`}>
+                        {off ? <EyeOff size={14} /> : <Eye size={14} />}{pick(`pkh.col.${c}`)}
+                      </button>
+                    )
+                  })}
+                </div>
+              )
+            })}
           </div>
           {err ? <BiAlert text={{ en: err, ur: err }} /> : null}
         </div>

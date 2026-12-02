@@ -386,6 +386,14 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 | [ ] | In that private window send the request form | the request in the control room says "Came from: test1"; the card shows 1 request for `test1` |
 | [ ] | Every link you post ends with `?utm_source=facebook` / `tiktok` / `youtube` / `whatsapp` / `instagram` / `google_ad` | each channel gets its own row |
 
+### The khata statement's columns (ADR-166, 2026-12-02)
+| | Step | Expected |
+|---|---|---|
+| [ ] | A person's page → the full ledger report | under the ticks: each table's columns with an eye |
+| [ ] | Tap the eye of "Cost" under "Every phone" | the Cost column is gone from the page; the chip is struck through |
+| [ ] | PDF, then Print A4 | the hidden column is not in the file or the print |
+| [ ] | Close and open the report again | the choice is still there (this device); Reset brings every column back |
+
 ### Delete with everything attached (ADR-165, 2026-12-02) — try it on demo entries only
 | | Step | Expected |
 |---|---|---|

@@ -117,6 +117,7 @@ def party_khata_report(
     sections: str | None = None,
     profit: bool = False,
     lang: str | None = Query(default=None, pattern="^(en|ur)$"),
+    hide: str | None = Query(default=None, max_length=400, pattern=r"^[A-Za-z.,]*$"),
 ):
     """Mock-up 21: the full ledger report as an A4 page — the period, the sections ticked; cost and
     profit only for those who may see cost."""
@@ -132,6 +133,7 @@ def party_khata_report(
         profit=profit,
         lang=lang,
         can_cost=ctx.can(Cap.VIEW_COST),
+        hide=hide,
     )
 
 

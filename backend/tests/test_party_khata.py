@@ -110,3 +110,37 @@ def test_report_and_cost_hiding(owner, client, cat):
     assert k["old_balance"] is None and k["stock"]["dearest"] is None
     t = ali.get(f"/api/v1/parties/{sup['id']}/khata-report?lang=en&profit=true").text
     assert "Profit" not in t and "Cost" not in t
+
+
+def test_the_reader_hides_columns_of_the_report(owner, client, cat):
+    """ADR-166: a column the reader leaves out is not in the page at all — head and cells — so a
+    dealer looking on, a print or a PDF never shows it"""
+    sup, p, _ids, _due = _setup(owner, cat)
+    url = f"/api/v1/parties/{sup['id']}/khata-report?lang=en&profit=true"
+    full = owner.get(url).text
+    assert "<th class='n'>Cost</th>" in full and "<th class='n'>Sold for</th>" in full
+    assert "They owe more (debit)" in full and "<th class='n'>Balance</th>" in full
+    t = owner.get(url + "&hide=models.cost,units.cost,units.profit,ledger.running").text
+    assert "<th class='n'>Cost</th>" not in t and "<th class='n'>Profit</th>" not in t
+    assert "<th class='n'>Balance</th>" not in t
+    assert "<th class='n'>Sold for</th>" in t and "They owe more (debit)" in t
+    assert "50,000" not in t.split("Every phone, where it is now")[1].split("Every entry")[0]
+    # every line still has as many cells as the head has columns
+    units = t.split("Every phone, where it is now")[1].split("</table>")[0]
+    first = units.split("<tbody>")[1].split("</tr>")[0]
+    assert units.count("</th>") == 4 and first.count("<td") == 4
+    # hiding one table's column leaves the other tables alone
+    t = owner.get(url + "&hide=channels.out").text
+    assert "<th class='n'>Paid</th>" not in t and "<th class='n'>Received</th>" in t
+    assert "<th class='n'>Cost</th>" in t
+    # a name that is no column changes nothing; a strange value is refused
+    assert owner.get(url + "&hide=units.nothing,what.ever").text == full
+    assert owner.get(url + "&hide=<script>").status_code == 422
+    # hiding never shows more: a login without cost still gets no cost
+    owner.post(
+        "/api/v1/staff",
+        json={"name": "Ali", "phone": "03211234567", "password": "secret123", "role": "salesman"},
+    )
+    ali = login(client, "03211234567")
+    assert "Cost" not in ali.get(url + "&hide=units.bill").text
+    assert p["no"] not in ali.get(url + "&hide=units.bill,ledger.what").text
