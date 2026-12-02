@@ -364,6 +364,7 @@ def report_html(
     profit: bool = False,
     lang: str | None = None,
     can_cost: bool = False,
+    hide: str | None = None,
 ) -> str:
     import html
 
@@ -390,47 +391,73 @@ def report_html(
         word = T["owes" if v > 0 else "weOwe" if v < 0 else "clear"][i]
         return f"{rs(v)} <small>({e(word)})</small>" if v else e(word)
 
+    # shopkeepers 2026-12-02 (ADR-166): the reader leaves columns out of a table (`hide`), e.g.
+    # the cost when the dealer is looking on. A column is a head and a cell; the first column of
+    # a table (what the line is) always stays. Cost and profit are offered only as before.
+    gone = {x.strip() for x in (hide or "").split(",") if x.strip()}
+
+    def table(sec: str, cols: list, lines: list, empty: str = "") -> str:
+        """cols: (key, head, cell(row), class, allowed). Hidden or not-allowed columns drop out."""
+        keep = [c for c in cols if c[4] and f"{sec}.{c[0]}" not in gone]
+        head = "".join(
+            # the head carries only the alignment; the colour of a debit / credit is the cell's
+            f"<th class='{c[3].split()[0]}'>{e(c[1])}</th>" if c[3] else f"<th>{e(c[1])}</th>"
+            for c in keep
+        )
+        body = "".join(
+            "<tr>"
+            + "".join(
+                f"<td class='{c[3]}'>{c[2](r)}</td>" if c[3] else f"<td>{c[2](r)}</td>"
+                for c in keep
+            )
+            + "</tr>"
+            for r in lines
+        ) or (f"<tr><td colspan='{len(keep)}'>{e(empty)}</td></tr>" if empty else "")
+        return f"<h2>{e(T[sec][i])}</h2><table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>"
+
     parts = []
     if "channels" in want and k["channels"]:
-        rows = "".join(
-            f"<tr><td>{e(METHOD.get(c['method'], (c['method'],) * 2)[i])}</td><td class='n'>{rs(c['in'])}</td><td class='n'>{rs(c['out'])}</td></tr>"
-            for c in k["channels"]
-        )
         parts.append(
-            f"<h2>{e(T['channels'][i])}</h2><table><thead><tr><th>{e(T['method'][i])}</th><th class='n'>{e(T['in'][i])}</th><th class='n'>{e(T['out'][i])}</th></tr></thead><tbody>{rows}</tbody></table>"
+            table(
+                "channels",
+                [
+                    ("method", T["method"][i], lambda c: e(METHOD.get(c["method"], (c["method"],) * 2)[i]), "", True),
+                    ("in", T["in"][i], lambda c: rs(c["in"]), "n", True),
+                    ("out", T["out"][i], lambda c: rs(c["out"]), "n", True),
+                ],
+                k["channels"],
+            )
         )
     if "models" in want and k["models"]:
-        rows = "".join(
-            f"<tr><td>{e(m['brand_name'] or '')} {e(m['model_name'] or '')}</td><td class='n'>{m['bought']}</td><td class='n'>{m['in_shop']}</td><td class='n'>{m['sold']}</td><td class='n'>{m['returned']}</td><td class='n'>{m['sold_to']}</td>"
-            + (f"<td class='n'>{rs(m['total_cost'])}</td>" if can_cost else "")
-            + "</tr>"
-            for m in k["models"]
-        )
-        head = "".join(
-            f"<th class='n'>{e(T[x][i])}</th>"
-            for x in ("bought", "inShop", "sold", "returned", "soldTo")
-        )
         parts.append(
-            f"<h2>{e(T['models'][i])}</h2><table><thead><tr><th>{e(T['unit'][i])}</th>{head}"
-            + (f"<th class='n'>{e(T['cost'][i])}</th>" if can_cost else "")
-            + f"</tr></thead><tbody>{rows}</tbody></table>"
+            table(
+                "models",
+                [
+                    ("unit", T["unit"][i], lambda m: f"{e(m['brand_name'] or '')} {e(m['model_name'] or '')}", "", True),
+                    ("bought", T["bought"][i], lambda m: m["bought"], "n", True),
+                    ("inShop", T["inShop"][i], lambda m: m["in_shop"], "n", True),
+                    ("sold", T["sold"][i], lambda m: m["sold"], "n", True),
+                    ("returned", T["returned"][i], lambda m: m["returned"], "n", True),
+                    ("soldTo", T["soldTo"][i], lambda m: m["sold_to"], "n", True),
+                    ("cost", T["cost"][i], lambda m: rs(m["total_cost"]), "n", can_cost),
+                ],
+                k["models"],
+            )
         )
     if "units" in want and k["units"]:
-        rows = "".join(
-            f"<tr><td><b>{e(u['label'])}</b><br><small>{ltr(u['imei1'] or '')}</small></td><td>{ltr(u['no'])}<br><small>{ltr(u['date'])}</small></td>"
-            f"<td>{e(T['s.' + u['state']][i])}</td>"
-            + (f"<td class='n'>{rs(u['cost'])}</td>" if can_cost else "")
-            + f"<td class='n'>{rs(u['sold_for'])}</td>"
-            + (f"<td class='n'>{rs(u['profit'])}</td>" if show_profit else "")
-            + "</tr>"
-            for u in k["units"]
-        )
         parts.append(
-            f"<h2>{e(T['units'][i])}</h2><table><thead><tr><th>{e(T['unit'][i])}</th><th>{e(T['bill'][i])}</th><th>{e(T['state'][i])}</th>"
-            + (f"<th class='n'>{e(T['cost'][i])}</th>" if can_cost else "")
-            + f"<th class='n'>{e(T['soldFor'][i])}</th>"
-            + (f"<th class='n'>{e(T['profit'][i])}</th>" if show_profit else "")
-            + f"</tr></thead><tbody>{rows}</tbody></table>"
+            table(
+                "units",
+                [
+                    ("unit", T["unit"][i], lambda u: f"<b>{e(u['label'])}</b><br><small>{ltr(u['imei1'] or '')}</small>", "", True),
+                    ("bill", T["bill"][i], lambda u: f"{ltr(u['no'])}<br><small>{ltr(u['date'])}</small>", "", True),
+                    ("state", T["state"][i], lambda u: e(T["s." + u["state"]][i]), "", True),
+                    ("cost", T["cost"][i], lambda u: rs(u["cost"]), "n", can_cost),
+                    ("soldFor", T["soldFor"][i], lambda u: rs(u["sold_for"]), "n", True),
+                    ("profit", T["profit"][i], lambda u: rs(u["profit"]), "n", show_profit),
+                ],
+                k["units"],
+            )
         )
     if "ledger" in want:
         # a deleted entry and its reversal cancel out: neither is printed (the balance is the server's)
@@ -439,16 +466,19 @@ def report_html(
             for r in st["rows"]
             if not r["reversed"] and not str(r["document_type"]).startswith("reversal:")
         ]
-        rows = (
-            "".join(
-                f"<tr><td>{ltr(r['at'].date() if hasattr(r['at'], 'date') else r['at'])}</td><td><b>{e(DOC.get(r['document_type'], (r['document_type'],) * 2)[i])}</b><br><small>{e(r['memo'] or '')}</small></td>"
-                f"<td class='n o'>{rs(r['debit']) if Decimal(r['debit']) else '—'}</td><td class='n g'>{rs(r['credit']) if Decimal(r['credit']) else '—'}</td><td class='n'><b>{bal_text(r['balance'])}</b></td></tr>"
-                for r in live
-            )
-            or f"<tr><td colspan='5'>{e(T['none'][i])}</td></tr>"
-        )
         parts.append(
-            f"<h2>{e(T['ledger'][i])}</h2><table><thead><tr><th>{e(T['date'][i])}</th><th>{e(T['what'][i])}</th><th class='n'>{e(T['debit'][i])}</th><th class='n'>{e(T['credit'][i])}</th><th class='n'>{e(T['running'][i])}</th></tr></thead><tbody>{rows}</tbody></table>"
+            table(
+                "ledger",
+                [
+                    ("date", T["date"][i], lambda r: ltr(r["at"].date() if hasattr(r["at"], "date") else r["at"]), "", True),
+                    ("what", T["what"][i], lambda r: f"<b>{e(DOC.get(r['document_type'], (r['document_type'],) * 2)[i])}</b><br><small>{e(r['memo'] or '')}</small>", "", True),
+                    ("debit", T["debit"][i], lambda r: rs(r["debit"]) if Decimal(r["debit"]) else "—", "n o", True),
+                    ("credit", T["credit"][i], lambda r: rs(r["credit"]) if Decimal(r["credit"]) else "—", "n g", True),
+                    ("running", T["running"][i], lambda r: f"<b>{bal_text(r['balance'])}</b>", "n", True),
+                ],
+                live,
+                empty=T["none"][i],
+            )
         )
     period = (
         f"{ltr(date_from or '…')} → {ltr(date_to or shop_today())}"

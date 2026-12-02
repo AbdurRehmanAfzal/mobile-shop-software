@@ -6701,7 +6701,26 @@
       "actions": "Aap kya karna chahte hain?",
       "actLenden": "Baghair bill ke raqam",
       "actOld": "Purana hisaab"
-    }
+    },
+    "col": {
+      "in": "Mile",
+      "out": "Diye",
+      "bought": "Khareede",
+      "inShop": "Dukaan mein",
+      "sold": "Bike",
+      "returned": "Wapas",
+      "soldTo": "Unhein beche",
+      "cost": "Laagat",
+      "bill": "Bill",
+      "state": "Ab",
+      "soldFor": "Bika",
+      "profit": "Munafa",
+      "date": "Tareekh",
+      "debit": "Debit",
+      "credit": "Credit",
+      "running": "Baqaya"
+    },
+    "colsHint": "Column: aankh daba kar koi column safhe se hatayein (print aur PDF se bhi). Isi device par yaad rehta hai."
   },
   "ihub": {
     "profitVisible": "Munafa nazar aa raha hai",

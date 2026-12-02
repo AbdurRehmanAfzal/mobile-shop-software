@@ -6701,7 +6701,26 @@
       "actions": "What do you want to do?",
       "actLenden": "Money without a bill",
       "actOld": "Old balance"
-    }
+    },
+    "col": {
+      "in": "Received",
+      "out": "Paid",
+      "bought": "Bought",
+      "inShop": "In shop",
+      "sold": "Sold",
+      "returned": "Returned",
+      "soldTo": "Sold to them",
+      "cost": "Cost",
+      "bill": "Bill",
+      "state": "Now",
+      "soldFor": "Sold for",
+      "profit": "Profit",
+      "date": "Date",
+      "debit": "Debit",
+      "credit": "Credit",
+      "running": "Balance"
+    },
+    "colsHint": "Columns: tap the eye to leave one out of the page (also from print and PDF). Kept on this device."
   },
   "ihub": {
     "profitVisible": "Profit visible",
