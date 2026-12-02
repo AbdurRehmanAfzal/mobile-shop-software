@@ -3,6 +3,7 @@ import uuid
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
+from fastapi.responses import HTMLResponse
 
 from app.core import access
 from app.core.idempotency import IdemKey
@@ -194,6 +195,21 @@ def candidates(
 @router.get("/{return_id}", response_model=ReturnOut)
 def get(return_id: uuid.UUID, ctx: Ctx, db: DB):
     return service.to_out(db, service.get_return(db, ctx.shop_id, return_id))
+
+
+@router.get("/{return_id}/receipt", response_class=HTMLResponse)
+def receipt(
+    return_id: uuid.UUID,
+    ctx: Ctx,
+    db: DB,
+    format: Annotated[str, Query(pattern="^(thermal|a4)$")] = "thermal",
+    lang: Annotated[str | None, Query(pattern="^(en|ur)$")] = None,
+):
+    """owner 2026-12-02 (ADR-161): the return's slip to hand over — 80 mm or A4, in the shop's
+    language"""
+    from app.modules.returns import slip
+
+    return HTMLResponse(slip.page(db, ctx, return_id, format, lang))
 
 
 @router.post("/{return_id}/void", response_model=ReturnOut)

@@ -362,6 +362,19 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-161 · 2026-12-02 · Accepted · The slip of a return, 80 mm and A4
+**Context**: the owner's Return mock-up ends with a printable voucher, and a return had no paper at all — nothing to hand to the buyer who brought a phone back or to the seller it went back to. Left out of ADR-158 until the owner asked for it.
+
+**Decision** (no migration, nothing stored):
+- **`returns/slip.py`**, `GET /returns/{id}/receipt?format=thermal|a4&lang=`: the shop's own header and footer (`profile.header_html / footer_html`), "Sale return" / "Purchase return", the return number, date, the bill it is against, the person, each item with its IMEI and price, the value, cash handed back / got back with its account, the cut, what went on the khata, the khata right after this return (the ledger up to the return's own posting), the reason, the condition, who entered it. A deleted return prints "DELETED". The A4 page has two signature lines.
+- It follows the shop's language unless `?lang=` says otherwise; money through `profile.money`; the 80 mm slip ends with `THERMAL_INK`, the A4 page with `PRINT_SAFE`.
+- **Cost**: a return to a seller is at the shop's cost, so its amounts and the khata print only for a login with `VIEW_COST`; without it the slip lists the items only. A dealer's khata goes through `access.party_balance`. The address was already under the old-bill rule of `access._BILL`.
+- **App**: `ReturnSlip.tsx` (the server's page through `openPrintable`) — on the done screen of a buyer's return; on a new done pane of the return-to-seller sheet (the sheet used to close at once; it now shows "Returned to the seller", the slip and Done); in the returns report's sheet; on each row of the two return lists.
+
+**Limits**: one layout, not a choice of designs like the sale bill (ADR-150); no QR or barcode on it.
+
+**Consequences**: a new fact about a return that should print is added in `slip.page`, once, for both sizes.
+
 ## ADR-160 · 2026-12-02 · Accepted · Two return lists with filters, the khata and a file
 **Context** (shopkeepers, through the owner): the sale returns and the purchase returns should each have their own list with every filter — customer, dealer, dates, brand, model — and the account side: what was handed back, what went on the khata, with whom and for which item; and the ledger of each as a download, whole or as filtered, the way People & khata gives one.
 

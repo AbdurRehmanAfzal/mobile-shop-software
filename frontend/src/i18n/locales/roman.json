@@ -5024,7 +5024,8 @@
     "gotNow": "Abhi mile",
     "later": "Baqi {{n}} bechne wale ke khate mein — us ne aap ko dene hain.",
     "zero": "Is bill par bechne wale ke saath hisaab: zero.",
-    "confirm": "Wapas karein"
+    "confirm": "Wapas karein",
+    "done": "Bechne wale ko wapas ho gaya"
   },
   "ptachk": {
     "button": "PTA check",
@@ -5518,6 +5519,11 @@
       "barcode": "Barcode",
       "saleList": "Farokht ki wapsiyan",
       "buyList": "Khareed ki wapsiyan"
+    },
+    "slip": {
+      "t": "Wapsi ki slip",
+      "thermal": "Slip 80 mm",
+      "a4": "Slip A4"
     }
   },
   "delchk": {

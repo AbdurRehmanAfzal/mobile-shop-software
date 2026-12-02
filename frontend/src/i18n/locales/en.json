@@ -5024,7 +5024,8 @@
     "gotNow": "Received now",
     "later": "The other {{n}} stays in the seller's khata — he owes you.",
     "zero": "Balance with the seller for this bill: zero.",
-    "confirm": "Return it"
+    "confirm": "Return it",
+    "done": "Returned to the seller"
   },
   "ptachk": {
     "button": "PTA check",
@@ -5518,6 +5519,11 @@
       "barcode": "Barcode",
       "saleList": "Sale returns list",
       "buyList": "Purchase returns list"
+    },
+    "slip": {
+      "t": "Return slip",
+      "thermal": "Slip 80 mm",
+      "a4": "Slip A4"
     }
   },
   "delchk": {

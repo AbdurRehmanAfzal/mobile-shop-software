@@ -14,6 +14,7 @@ import { withCur } from '@/lib/format'
 import { api } from '@/lib/api'
 import { useGet } from '@/lib/queries'
 import BillActions from './BillActions'
+import ReturnSlip from '@/components/ReturnSlip'
 
 type M = string
 interface Item { device_id: string | null; label: string; imei: string | null; status_now: string | null; price: M; cost?: M; profit_undone?: M; sold_again?: { invoice_id: string | null; date: string; price: M; profit?: M } }
@@ -146,6 +147,8 @@ function Detail({ r, showCost, manage, onSaved }: { r: ReturnRow; showCost: bool
   const days = r.days_after == null ? null : r.days_after === 0 ? pick('ret.d.sameDay') : pick('ret.d.days').replace('{{n}}', String(r.days_after))
   return (
     <div className="flex flex-col gap-3" data-testid="ret-detail">
+      {/* ADR-161: the slip of this return, any time later */}
+      <ReturnSlip id={r.id} />
       <div className="card flex flex-col divide-y divide-line py-1">
         <KV k="ret.d.when" v={<span dir="ltr">{fmtDate(r.date)}{days ? ` · ${days}` : ''}</span>} />
         <KV k="ret.d.bill" v={link(sale ? `/sales/${r.bill_id}` : `/purchases/${r.bill_id}`, <span dir="ltr">{r.bill_no}{r.bill_date ? ` · ${fmtDate(r.bill_date)}` : ''}</span>)} />

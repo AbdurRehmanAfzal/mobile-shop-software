@@ -130,6 +130,10 @@ Owner / product decision-maker: **Abdur Rehman Afzal**.
 - Read ADR-154 before touching `AppLinkCard.tsx`, the `windows` job of `deploy.yml`, `windows.yml` or the `/MobileShop-Setup.exe` part of `deploy/Caddyfile`.
 - Rules: the web, Android and Windows links live in that one card — a new way to get the software gets a row there; the APK and the installer are built by the release and a failed build of either never stops the site's deploy; a shop made on a one-PC install gets `LOCAL_TRIAL_DAYS` without grace and then the ordinary soft-lock until a key (ADR-155) — never a second lock, and never an expiry on a database that had none; a call to Claude goes through `ai.service._Guard` so a failure is a plain message, and its cause is never sent to the app.
 
+## The slip of a return (owner 2026-12-02, ADR-161)
+- Read ADR-161 before touching `returns/slip.py`, `GET /returns/{id}/receipt` or `ReturnSlip.tsx`.
+- Rules: the slip is the server's page and shows only what the return document and the ledger hold (never a figure of its own); it follows the shop's language, uses `profile.header_html / footer_html / money`, and the 80 mm size ends with `THERMAL_INK`; the amounts of a return to a seller print only with `VIEW_COST`; the app opens it with `openPrintable` — wherever a return is shown, `ReturnSlip` offers both sizes.
+
 ## The two return lists (shopkeepers 2026-12-02, ADR-160)
 - Read ADR-160 before touching `returns/ledger.py`, `features/more/ReturnsLedger.tsx` or the `retl.*` texts.
 - Rules: every figure is the server's (`GET /returns/ledger`) and is the returns report's (`report.report`) narrowed and added up — never a second way to work a return's money out; a filter asks the server and keeps whole returns; the file is the server's (`/returns/ledger/sheet`, through `_file`) and holds what the screen's filters hold; the bought side needs `VIEW_COST`; a person's balance goes through `access.party_balance`.
