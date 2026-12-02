@@ -362,6 +362,18 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-163 · 2026-12-02 · Accepted · Unticking Mobiles switches Repairs off for an accessories-only shop
+**Context**: after ADR-162 an accessories-only shop still had "Repair" in its menu, because Repairs is its own module and had to be switched off by hand. The owner: it should go off by itself when Mobiles is unticked.
+
+**Decision** (no migration):
+- **The provider's ticks** (`TradePicker` in `AdminPage.tsx`): when a tick leaves the shop with neither Mobiles nor Laptops, `repairs` is taken out of the module list in the same change, and a line under the ticks says so. Ticking Mobiles or Laptops again puts `repairs` back when the shop's package has it. The module list below still lets the provider tick Repairs by hand — an accessories shop that does take phones for repair keeps it.
+- A shop without mobiles that keeps **Laptops** keeps Repairs (laptops are repaired too).
+- **A package order does not bring it back** (`order.apply`): for a shop set up with `no_mobiles`, without `laptops` and without `repairs`, the modules of the package it orders are applied without `repairs` — the same way a shop set up without accessories keeps that (ADR-122). Repairs ticked by hand for such a shop is kept.
+
+**Not done**: nothing changes for a shop already set to accessories only before this — the provider opens it and unticks Repairs (or unticks and re-ticks nothing: the module list shows it). No repair job is deleted when the module goes off; its screens are hidden.
+
+**Consequences**: what follows from "accessories only" is decided in one place in the app (the tick) and one on the server (the order); another module that should go with it is added in both.
+
 ## ADR-162 · 2026-12-02 · Accepted · An accessories-only shop is shown nothing about phones
 **Context**: the owner gave the software to an accessories shop; the shopkeeper asked to see only what is about accessories. The switch exists since ADR-109 / ADR-122 (the provider's three ticks: Mobiles, Laptops, Accessories; `no_mobiles`), and Home, Add stock and the More tiles already followed it. An audit of a shop set to accessories only found the rest still talking about phones.
 

@@ -2931,3 +2931,17 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 **Next**: the owner unticks Mobiles for that shop (docs/29) after the release.
 
 **Open questions**: should Repairs be switched off automatically when a shop is set to accessories only?
+
+## 2026-12-02 — Repairs goes off with the Mobiles tick (ADR-163)
+
+**Before it**: #187 merged; Deploy green; live build `033817a50508` carries the accessories-only wording.
+
+**Asked (owner)**: when Mobiles is unticked, Repairs should switch off by itself.
+
+**Done** (branch `develop`): `TradePicker` takes `repairs` out when a tick leaves the shop with neither Mobiles nor Laptops (a note says so; it comes back with Mobiles / Laptops when the package has it; a hand tick is still possible); `order.apply` no longer brings Repairs back for such a shop.
+
+**Verified**: `test_package_order` (new case) with `test_business_lines`; `ruff check app tests`; tsc clean; Playwright `trade-repairs` (new), `package-lines`, `modules`. **Not verified**: the whole backend suite locally.
+
+**Next**: push, PR, release; then the owner unticks Mobiles for the accessories shop.
+
+**Open questions**: none new.

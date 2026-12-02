@@ -390,7 +390,8 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 | | Step | Expected |
 |---|---|---|
 | [ ] | Control room → the accessories shop → "What this shop trades": untick **Mobiles** (and Laptops), keep Accessories → Save | saved; the same three ticks are on the new-shop form |
-| [ ] | If the shop does no repairs: switch the Repairs module off for it too | no Repair in its menu |
+| [ ] | After unticking Mobiles (Laptops off): look under the ticks and at the module list | a note says Repairs was switched off with it; Repairs is unticked in the list (tick it by hand if this shop repairs phones) |
+| [ ] | For a shop you already set to accessories only before 2026-12-02: untick Repairs in its module list yourself | no Repair in its menu |
 | [ ] | Log in as that shop: Home, Sell, Stock, Invoices, Return, Day's hisaab, Settings | nothing about phones, IMEI, tablets or watches; Sell says "Add an item"; Stock opens its items |
 | [ ] | Log in as a mobile shop | everything as before |
 

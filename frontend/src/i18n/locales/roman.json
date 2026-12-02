@@ -1590,7 +1590,8 @@
     "saleUntil": "Sale kab tak (khali = jab tak aap band na karein)",
     "trade": {
       "title": "Yeh dukaan kya bechti hai?",
-      "hint": "Jo yeh dukaan khareedti aur bechti hai us par tick lagayein. Jis par tick nahi woh us ki app mein chhup jata hai, sath likha aata hai ke package mein shamil nahi. Kam az kam ek tick rehta hai."
+      "hint": "Jo yeh dukaan khareedti aur bechti hai us par tick lagayein. Jis par tick nahi woh us ki app mein chhup jata hai, sath likha aata hai ke package mein shamil nahi. Kam az kam ek tick rehta hai.",
+      "noRepairs": "Is ke saath Repairs bhi band ho gaya: sirf accessories ki dukaan mein marammat ka kaam nahi. Agar yeh dukaan phone marammat ke liye leti hai to neeche list mein Repairs par tick lagayein."
     },
     "pinResets": "Security PIN reset",
     "pinResetApprove": "Manzoor",

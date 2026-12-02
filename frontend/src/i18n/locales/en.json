@@ -1590,7 +1590,8 @@
     "saleUntil": "Sale until (empty = until you switch it off)",
     "trade": {
       "title": "What does this shop trade?",
-      "hint": "Tick what this shop buys and sells. What is not ticked is hidden in its app, with a note that it is not in its package. At least one stays ticked."
+      "hint": "Tick what this shop buys and sells. What is not ticked is hidden in its app, with a note that it is not in its package. At least one stays ticked.",
+      "noRepairs": "Repairs was switched off with it: an accessories-only shop has nothing to repair. Tick Repairs in the list below if this shop takes phones for repair."
     },
     "pinResets": "Security PIN resets",
     "pinResetApprove": "Approve",

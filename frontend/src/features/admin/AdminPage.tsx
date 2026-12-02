@@ -50,8 +50,16 @@ function TradePicker({ catalogue, plan, value, onChange }: { catalogue: ModuleCa
   const toggle = (l: (typeof TRADE)[number]) => {
     const key = l === 'mobiles' ? 'no_mobiles' : l
     const has = list.includes(key)
-    onChange(has ? list.filter((k) => k !== key) : [...list, key])
+    let next = has ? list.filter((k) => k !== key) : [...list, key]
+    // owner 2026-12-02 (ADR-163): a shop left with accessories only has nothing to repair, so
+    // Repairs goes off with the tick; it comes back with Mobiles or Laptops when the package has it.
+    // The module list below still lets the provider tick it by hand.
+    const devices = !next.includes('no_mobiles') || next.includes('laptops')
+    if (!devices) next = next.filter((k) => k !== 'repairs')
+    else if (!on.mobiles && !on.laptops && (catalogue.plans[plan] ?? []).includes('repairs') && !next.includes('repairs')) next = [...next, 'repairs']
+    onChange(next)
   }
+  const noRepairs = !on.mobiles && !on.laptops && !list.includes('repairs')
   return (
     <div className="flex flex-col gap-2 rounded-2xl border-2 border-ink p-3" data-testid="trade-picker">
       <span className="flex items-center gap-1"><BiLabel text="admin.trade.title" size="md" bold /><Help term="admin.trade" size="sm" /></span>
@@ -64,6 +72,7 @@ function TradePicker({ catalogue, plan, value, onChange }: { catalogue: ModuleCa
           </label>
         ))}
       </div>
+      {noRepairs ? <span className={`rounded-xl bg-ground px-3 py-2 text-muted ${ur ? cls('sm') : 'text-xs font-semibold'}`} data-testid="trade-no-repairs">{pick('admin.trade.noRepairs')}</span> : null}
     </div>
   )
 }
@@ -87,7 +96,7 @@ function ModulePicker({ catalogue, plan, value, onChange }: { catalogue: ModuleC
         {/* what the shop trades has its own three ticks above (ADR-122) */}
         {Object.entries(catalogue.modules).filter(([k]) => !TRADE_KEYS.includes(k)).map(([k, names]) => (
           <label key={k} className={`flex items-center gap-3 px-4 py-2.5 ${custom ? '' : 'opacity-60'}`}>
-            <input type="checkbox" disabled={!custom} checked={shown.includes(k)} onChange={() => toggle(k)} className="h-5 w-5 accent-[rgb(var(--emerald))]" />
+            <input type="checkbox" disabled={!custom} checked={shown.includes(k)} onChange={() => toggle(k)} className="h-5 w-5 accent-[rgb(var(--emerald))]" data-testid={`mod-${k}`} />
             <span className={`flex-1 ${ur ? cls('sm') : 'text-sm font-semibold'}`}>{ur ? names.ur : names.en}</span>
           </label>
         ))}
