@@ -386,6 +386,15 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 | [ ] | In that private window send the request form | the request in the control room says "Came from: test1"; the card shows 1 request for `test1` |
 | [ ] | Every link you post ends with `?utm_source=facebook` / `tiktok` / `youtube` / `whatsapp` / `instagram` / `google_ad` | each channel gets its own row |
 
+### A phone or an item instead of money (ADR-164, 2026-12-02)
+| | Step | Expected |
+|---|---|---|
+| [ ] | Sell one phone to a named customer → "How was it paid?" → "Phone / item instead of money" → "One old phone for this phone (exchange)" | the exchange opens on that customer and that phone; add his old phone and its value; the difference is taken, put on the khata or handed back |
+| [ ] | The same with his phone worth more than yours | "Hand back" shows the difference; give all, part or none |
+| [ ] | A person's khata → Money received → "Phone / item instead of money" → "Take it in from …" | Add stock opens on him, on udhaar; after saving, his khata is lower by the phone's value |
+| [ ] | A dealer's khata → Money paid → the same tile → "Give it to …" | the sale opens on him on udhaar; after saving, what you owe him is lower |
+| [ ] | Add stock from a dealer → "How did you pay?" → the tile → the button | the bill is saved on udhaar and the done screen offers "Now give the phone / item to …" |
+
 ### An accessories-only shop (ADR-162, 2026-12-02)
 | | Step | Expected |
 |---|---|---|

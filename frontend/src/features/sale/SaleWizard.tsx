@@ -11,6 +11,7 @@ import { BiAlert, BiButton, BiInput, BiLabel, useLang } from '@/components/Bilin
 import Help from '@/components/Help'
 import PartyPicker from '@/components/PartyPicker'
 import { CnicInput, PhoneInput } from '@/components/FieldInputs'
+import GoodsInstead from '@/components/GoodsInstead'
 import PayPicker, { PartPay, billPayReady, billPayment, newPay, payInfo, remitPkr, type PayState } from '@/components/PayPicker'
 import StockItemPicker from '@/components/StockItemPicker'
 import type { PriceFor } from '@/features/accessories/types'
@@ -156,6 +157,8 @@ export default function SaleWizard() {
 
   // ADR-090: Edit a bill — the form opens filled from it; saving replaces it (the old one kept as Deleted)
   const [replaceId] = useState(() => params.get('replace'))
+  const [goods, setGoods] = useState(false)
+  const [onKhata] = useState(() => !!params.get('onkhata'))
   const [replaceNo, setReplaceNo] = useState('')
   const [replaceWhy, setReplaceWhy] = useState('')
   const rep = useDocMutation<Record<string, unknown>, Invoice>('POST', () => `/api/v1/sales/${replaceId}/replace`)
@@ -185,6 +188,8 @@ export default function SaleWizard() {
   useEffect(() => {
     const pid = params.get('party')
     if (pid) get<Party>(`/api/v1/parties/${pid}`).then((p) => { setParty(p); setWalkIn(false) }).catch(() => undefined)
+    // ADR-164: goods given instead of money — the bill goes on his khata, nothing is received
+    if (pid && params.get('onkhata')) setPay(newPay('udhaar'))
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -531,7 +536,10 @@ export default function SaleWizard() {
           {taxOn ? <BiInput label="saleTax.rate" help={<Help term="sale.taxRate" size="sm" />} type="number" inputMode="decimal" min={0} max={100} value={rateShown} onChange={(e) => setTaxRate(e.target.value)} className="num" /> : null}
 
           <div className="flex items-center gap-1"><BiLabel text="counter.howPaid" size="md" bold /><Help term="udhaar" /></div>
-          <PayPicker value={pay} onChange={setPay} remittance />
+          {onKhata && party ? <span className={`rounded-2xl bg-gold/15 px-3 py-2 font-semibold text-ink ${ur ? cls('sm') : 'text-sm'}`} data-testid="goods-banner">{pick('gpay.banner.out').replace('{{name}}', party.name)}</span> : null}
+          <PayPicker value={pay} onChange={(p) => { setGoods(false); setPay(p) }} remittance goods={trade.devices ? () => setGoods(!goods) : undefined} goodsOn={goods} />
+          {/* ADR-164: the buyer gives his old phone or an item for part of the bill */}
+          {goods ? <GoodsInstead dir="take" where="sale" party={walkIn ? null : party} exchangeTo={lines.length === 1 && !misc.length ? `/exchange/new?device=${lines[0].device.id}&price=${lines[0].price}${party && !walkIn ? `&party=${party.id}` : ''}` : null} onGo={() => nav(`/purchase/new?party=${party!.id}&onkhata=1&then=sale`)} /> : null}
           {has('installments') && lines.length ? (
             <div className="flex items-center gap-1">
               <label className="tap flex min-h-14 min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-2xl border border-line bg-surface px-4">

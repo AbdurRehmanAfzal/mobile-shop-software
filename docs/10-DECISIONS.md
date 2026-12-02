@@ -362,6 +362,24 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-164 · 2026-12-02 · Accepted · A phone or an item instead of money
+**Context** (shopkeepers, through the owner): under "How was it paid?" on a sale, "How did you pay?" on a purchase, and money received / paid on a person's khata, there should be a way to say that a phone or an item changed hands instead of money. A buyer gives his old phone for part of the bill — worth less, the same, or more than the bill, with the difference on the khata or handed back; the shop pays a dealer or a customer with a phone or an item; in len-den the shop gives an item.
+
+**What the books already do**: goods are never a way of paying in the ledger — they are stock. Goods taken from a person = a purchase from him with nothing paid (Dr stock, Cr his khata). Goods given = a sale to him on udhaar (Dr his khata, Cr sales, with its cost and profit). Both meet the other bill on his one khata, so the difference is his balance; cash for the rest is an ordinary payment. One old phone for one phone is the **exchange** (`/exchanges`), which does both in one transaction and can hand money back. `tests/test_goods_instead.py` pins all of this, including the owner's example (a 16,000 phone for a 15,000 one, 1,000 handed back).
+
+**Decision — no new kind of entry, no migration, no server change**:
+- A tile **"Phone / item instead of money"** in `PayPicker` (it is not a pay method: it opens a panel, `GoodsInstead.tsx`), on the sale, the purchase and the payment form (so also len-den).
+- **Sale**: for one phone and nothing else, the panel's first button opens the exchange on that customer and that phone (`/exchange/new?party=&device=&price=`), waiting for his old phone. Otherwise (or for an item): "Take it in from <name>" opens Add stock on him with udhaar chosen (`/purchase/new?party=&onkhata=1&then=sale`); its done screen offers "Now make the sale to <name>", which opens the sale on him on udhaar. The sale in hand is not saved meanwhile, and the panel says so.
+- **Purchase**: the panel sets the bill to udhaar; its done screen offers "Now give the phone / item to <name>" — a sale to him on udhaar.
+- **Money received / paid (and len-den)**: the panel opens Add stock from him, or a sale to him, on his khata.
+- A form opened this way shows whose khata it goes on. A walk-in has no khata, so the panel asks for a person first. The tile is not offered on a payment tied to one bill, nor to a shop without phones on the sale (items still go through the khata).
+
+**Why not one posting "paid by goods"**: it would be a second way to bring stock in and out with its own cost, verification, IMEI and profit rules; a sale and a purchase already carry all of them, and the khata joins them.
+
+**Limits**: two bills, not one — if the second is not made, the first stands on the khata as an ordinary udhaar (which is true); only the exchange is a single transaction. The used phone taken in waits for its ID check like any bought from a person.
+
+**Consequences**: a new place where money is asked for offers the tile through `PayPicker goods`; goods never become a `PaymentMethod`.
+
 ## ADR-163 · 2026-12-02 · Accepted · Unticking Mobiles switches Repairs off for an accessories-only shop
 **Context**: after ADR-162 an accessories-only shop still had "Repair" in its menu, because Repairs is its own module and had to be switched off by hand. The owner: it should go off by itself when Mobiles is unticked.
 

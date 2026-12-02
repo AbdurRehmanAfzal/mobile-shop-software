@@ -7040,5 +7040,10 @@
       "body": "Two lists, kept apart: what buyers brought back, and what you sent back to sellers. Pick the dates, then narrow by dealers or customers, one person, a brand or a model, or search an IMEI or a bill number. The tiles add up the list on screen: how many returns, their value, cash handed back (or got back), the cut, and what went to the khata. \"Brand & model\" and \"People\" show the same returns grouped; a person's line also shows his khata now. The download button gives this list as a PDF, Excel or CSV — whole, or as you filtered it.",
       "example": "This month, Dealers, Samsung → three returns worth Rs. 210,000: Rs. 150,000 handed back, Rs. 5,000 cut, Rs. 55,000 went to their khata. Press download for the PDF."
     }
+  },
+  "gpay": {
+    "title": "A phone or an item instead of money",
+    "body": "Sometimes money is not what changes hands. A buyer gives his old phone for part of the bill; you pay a dealer with a phone; someone settles his khata with goods. The software keeps this honest with the bills it already has: goods you take are entered as stock bought from that person with nothing paid, goods you give are sold to him on udhaar. Both go on his khata, where they meet the other bill; the difference stays on the khata, or is taken or handed back in cash. One old phone for one phone goes through Exchange, which does both in one bill.",
+    "example": "You sell an iPhone for Rs. 150,000; the buyer gives a phone worth Rs. 130,000 → Exchange: Rs. 20,000 to take. If his phone is worth Rs. 160,000 you hand back Rs. 10,000 or leave it on his khata."
   }
 }

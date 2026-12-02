@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import Say from '@/components/Say'
 import { BiAlert, BiButton, BiInput, BiLabel, useLang } from '@/components/Bilingual'
 import { isQueued } from '@/lib/offline'
+import GoodsInstead from '@/components/GoodsInstead'
 import PayPicker, { newPay, payInfo, payReady, remitPkr, type PayState } from '@/components/PayPicker'
 import Help from '@/components/Help'
 import { ErrorText, MoneyText } from '@/components/ui'
@@ -39,6 +40,8 @@ export default function PaymentForm({ party, direction, onDone, allocation, allo
   // owner 2026-11-26 (ADR-136): an entry made late can carry the day it really happened
   const [day, setDay] = useState('')
   const [result, setResult] = useState<Payment | null>(null)
+  // ADR-164: a phone or an item instead of money — taken from him, or given to him
+  const [goods, setGoods] = useState(false)
   const [queued, setQueued] = useState(false)
   const m = useDocMutation<Record<string, unknown>, Payment>('POST', () => '/api/v1/payments', undefined, { kind: 'payment', label: (b) => `${pick(lending ? (direction === 'in' ? 'lending.take' : 'lending.give') : direction === 'in' ? 'pay.in' : 'pay.out')} · ${party.name} · ${withCur(Number((b as { amount?: number }).amount ?? 0).toLocaleString('en-US'))}` }, { key: () => idem })
 
@@ -123,7 +126,8 @@ export default function PaymentForm({ party, direction, onDone, allocation, allo
       {lending ? <span className="flex items-center gap-1"><BiLabel text={direction === 'in' ? 'lending.formHintIn' : 'lending.formHintOut'} size="sm" tone="text-muted" /><Help term="payment.lending" size="sm" /></span> : null}
       <BiInput label="common.amount" help={lending ? <Help term="payment.lendAmount" size="sm" /> : <Help term="payment.amount" size="sm" />} type="number" inputMode="decimal" min={1} step="1" value={amount} onChange={(e) => setAmount(e.target.value)} required autoFocus hint={allocation && Number(amount) > allocation.remaining ? 'unit.moreThanLeft' : undefined} />
       <span className="flex items-center gap-1"><BiLabel text="pay.method" size="md" tone="text-muted" /><Help term="common.method" size="sm" /></span>
-      <PayPicker value={pay} onChange={(p) => { setPay(p); if (p.method === 'remittance' && remitPkr(p) > 0) setAmount(String(remitPkr(p))) }} udhaar={false} remittance={direction === 'in'} />
+      <PayPicker goods={allocation || many ? undefined : () => setGoods(!goods)} goodsOn={goods} value={pay} onChange={(p) => { setGoods(false); setPay(p); if (p.method === 'remittance' && remitPkr(p) > 0) setAmount(String(remitPkr(p))) }} udhaar={false} remittance={direction === 'in'} />
+      {goods ? <GoodsInstead dir={direction === 'in' ? 'take' : 'give'} where="khata" party={party} /> : null}
       {lending ? <BiInput label="lending.dueDate" help={<Help term="payment.lendDue" size="sm" />} type="date" value={due} onChange={(e) => setDue(e.target.value)} dir="ltr" /> : null}
       <BiInput label="pkh.e.date" hint="pkh.e.dateHint" type="date" value={day} max={isoDay(0)} onChange={(e) => setDay(e.target.value)} dir="ltr" data-testid="pay-date" />
       <BiInput label="common.notes" help={<Help term="common.notes" size="sm" />} value={notes} onChange={(e) => setNotes(e.target.value)} />

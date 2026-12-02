@@ -1,7 +1,7 @@
 /** "How was it paid?" for sales and purchases (owner, 2026-10-28): Cash · Online · Cheque ·
  *  Remittance (sales) · Udhaar, each asking only what is needed to find the payment later. */
 
-import { BookOpen, Banknote, Globe, Landmark, ScrollText, type LucideIcon } from 'lucide-react'
+import { ArrowLeftRight, BookOpen, Banknote, Globe, Landmark, ScrollText, type LucideIcon } from 'lucide-react'
 import { BiInput, BiLabel, useLang } from './Bilingual'
 import Help from './Help'
 import { cur, formatMoney, isoDay } from '@/lib/format'
@@ -54,7 +54,9 @@ const METHODS: { m: PayMethod; Icon: LucideIcon; t: string; help: string }[] = [
   { m: 'udhaar', Icon: BookOpen, t: 'counter.udhaar', help: 'udhaar' },
 ]
 
-export default function PayPicker({ value, onChange, remittance = false, udhaar = true }: { value: PayState; onChange: (p: PayState) => void; remittance?: boolean; udhaar?: boolean }) {
+/** `goods`: ADR-164 — a tile "Phone / item instead of money"; it is not a way of paying, the form
+ *  shows what to do (`GoodsInstead`). `goodsOn`: that panel is open. */
+export default function PayPicker({ value, onChange, remittance = false, udhaar = true, goods, goodsOn = false }: { value: PayState; onChange: (p: PayState) => void; remittance?: boolean; udhaar?: boolean; goods?: () => void; goodsOn?: boolean }) {
   const { pick, ur, cls } = useLang()
   const set = (patch: Partial<PayState>) => onChange({ ...value, ...patch })
   const big = (on: boolean) => `tap flex min-h-[68px] flex-col items-center justify-center gap-1 rounded-2xl border-2 px-2 font-bold ${on ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'} ${ur ? cls('md') : 'text-[15px]'}`
@@ -94,6 +96,15 @@ export default function PayPicker({ value, onChange, remittance = false, udhaar 
             <span className={`absolute end-0.5 top-0.5 ${value.method === m ? '[&_button]:text-ground' : ''}`}><Help term={help} size="sm" /></span>
           </div>
         ))}
+        {goods ? (
+          <div className="relative">
+            <button type="button" aria-pressed={goodsOn} onClick={goods} className={`${big(goodsOn)} w-full`} data-testid="pay-goods">
+              <ArrowLeftRight size={22} />
+              <span className="leading-tight">{pick('gpay.tile')}</span>
+            </button>
+            <span className={`absolute end-0.5 top-0.5 ${goodsOn ? '[&_button]:text-ground' : ''}`}><Help term="gpay" size="sm" /></span>
+          </div>
+        ) : null}
       </div>
 
       {value.method === 'online' ? (

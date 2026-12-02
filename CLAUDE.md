@@ -130,6 +130,10 @@ Owner / product decision-maker: **Abdur Rehman Afzal**.
 - Read ADR-154 before touching `AppLinkCard.tsx`, the `windows` job of `deploy.yml`, `windows.yml` or the `/MobileShop-Setup.exe` part of `deploy/Caddyfile`.
 - Rules: the web, Android and Windows links live in that one card — a new way to get the software gets a row there; the APK and the installer are built by the release and a failed build of either never stops the site's deploy; a shop made on a one-PC install gets `LOCAL_TRIAL_DAYS` without grace and then the ordinary soft-lock until a key (ADR-155) — never a second lock, and never an expiry on a database that had none; a call to Claude goes through `ai.service._Guard` so a failure is a plain message, and its cause is never sent to the app.
 
+## A phone or an item instead of money (shopkeepers 2026-12-02, ADR-164)
+- Read ADR-164 before touching `GoodsInstead.tsx`, the `goods` tile of `PayPicker`, or the `?party=&onkhata=1` start of the sale / purchase forms and `?party=&device=` of the exchange.
+- Rules: goods are never a way of paying — no new payment method or posting; goods taken are a purchase from that person with nothing paid, goods given are a sale to him on udhaar, and the khata joins them (one old phone for one phone is the exchange); the panel only explains and opens the right form on that person; a walk-in has no khata, so a person is asked for; `tests/test_goods_instead.py` pins the books — keep it passing.
+
 ## The slip of a return (owner 2026-12-02, ADR-161)
 - Read ADR-161 before touching `returns/slip.py`, `GET /returns/{id}/receipt` or `ReturnSlip.tsx`.
 - Rules: the slip is the server's page and shows only what the return document and the ledger hold (never a figure of its own); it follows the shop's language, uses `profile.header_html / footer_html / money`, and the 80 mm size ends with `THERMAL_INK`; the amounts of a return to a seller print only with `VIEW_COST`; the app opens it with `openPrintable` — wherever a return is shown, `ReturnSlip` offers both sizes.
