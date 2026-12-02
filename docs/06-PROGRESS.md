@@ -482,6 +482,10 @@ Plan, research, assumptions `docs/34-REPAIR-LABS-PLAN.md`, ADR-044.
 |---|---|---|
 | One Return screen: sold → take back, bought → send back, with the bill and the khata | ✅ | `ReturnHub.tsx`, `returns/candidates.py`; hands over to the live forms |
 | Printed return voucher (80 mm / A4) | ⏳ not built | in the mock-up; waits for the owner's word |
+| "Return to the seller" as a main, marked button on a phone's page | ✅ | ADR-159, `DeviceEasyView.tsx` |
+| A receipt for every fee payment, A4 and 80 mm, from the control room and the shop | ✅ | ADR-159, `plan/receipt.py`, `FeeReceipt.tsx` |
+| The provider corrects a shop's login number | ✅ | ADR-159, `POST /admin/shops/{id}/owner-phone` |
+| December: the provider's 12-month chart | ✅ fixed | it stopped the deploy of #180 / #181 |
 
 ## Owner side (open)
 Server env variables, server commands, manual testing and decisions: `docs/29-OWNER-PENDING.md` — none done yet (2026-11-01).

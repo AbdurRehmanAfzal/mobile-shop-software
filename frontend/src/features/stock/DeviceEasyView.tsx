@@ -9,6 +9,7 @@
 import {
   BadgeCheck, Barcode, Battery, BatteryCharging, Box, CalendarClock, ChevronRight, CircleDollarSign, Cpu, HandCoins, HardDrive, Hash, Lock, MapPin, MemoryStick, Palette, Pencil, ShieldCheck,
   Sparkles, Store, Tag, TrendingUp, UserRound, Wallet, Wrench, ReceiptText,
+  Undo2,
 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { BiLabel, useLang, type BiText } from '@/components/Bilingual'
@@ -24,7 +25,9 @@ import { hasPta, specLine } from './StockPage'
 import type { Money } from './DeviceLedger'
 
 /** the main jobs, as big buttons */
-const MAIN = ['sell', 'return', 'loan', 'repair', 'repairBack', 'approvalBack', 'faultyCleared']
+// owner 2026-12-02: "Return to the seller" sits with the main jobs too, and both returns are marked
+const MAIN = ['sell', 'return', 'returnSeller', 'loan', 'repair', 'repairBack', 'approvalBack', 'faultyCleared']
+const RETURNS = ['return', 'returnSeller']
 const money = (v: string | number | null | undefined) => (v == null ? null : withCur(Number(v).toLocaleString('en-US', { maximumFractionDigits: 0 })))
 
 /** a band that names the next group of lines */
@@ -171,8 +174,8 @@ export default function DeviceEasyView({ d, acts, canSeeCost, onPta, aside, extr
         {main.length ? (
           <div className="grid grid-cols-2 gap-2" data-testid="device-main-actions">
             {main.map((a, i) => (
-              <button key={a.key} type="button" onClick={a.run} className={`tap flex min-h-14 items-center justify-center rounded-2xl px-3 text-[15px] font-extrabold active:translate-y-0.5 ${i === 0 ? 'col-span-2 bg-emerald text-white shadow-cta' : 'border-2 border-ink/15 bg-surface text-ink'}`} data-testid={a.testid ?? `main-${a.key}`}>
-                {pick(a.label)}
+              <button key={a.key} type="button" onClick={a.run} className={`tap flex min-h-14 items-center justify-center gap-2 rounded-2xl px-3 text-[15px] font-extrabold active:translate-y-0.5 ${i === 0 ? 'col-span-2 bg-emerald text-white shadow-cta' : RETURNS.includes(a.key) ? 'bg-ink text-ground shadow-hero' : 'border-2 border-ink/15 bg-surface text-ink'}`} data-testid={a.testid ?? `main-${a.key}`}>
+                {RETURNS.includes(a.key) ? <Undo2 size={20} strokeWidth={2.4} /> : null}{pick(a.label)}
               </button>
             ))}
           </div>

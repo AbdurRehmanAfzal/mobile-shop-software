@@ -123,6 +123,63 @@ def set_password(
     return user
 
 
+def set_phone(
+    db: Session, admin: User, shop_id: uuid.UUID, phone: str, user_id: uuid.UUID | None
+) -> User:
+    """The login number of the shop's owner (or one user of that organisation), corrected by the
+    provider. Only the number changes: the password, the PIN, the shop and its data stay. A number
+    another login already uses is refused."""
+    from app.core.errors import Conflict, ValidationFailed
+    from app.core.pk import normalise_phone
+
+    shop = db.get(Shop, shop_id)
+    if shop is None:
+        raise NotFound()
+    if user_id is not None:
+        user = db.get(User, user_id)
+        if user is None or user.organisation_id != shop.organisation_id:
+            raise NotFound()
+    else:
+        user = db.scalar(
+            select(User)
+            .where(User.organisation_id == shop.organisation_id, User.role == Role.OWNER)
+            .order_by(User.created_at)
+        )
+        if user is None:
+            raise NotFound()
+    try:
+        new = normalise_phone(phone)
+    except ValueError as exc:
+        raise ValidationFailed(
+            code="bad_phone",
+            message_en="Check the mobile number",
+            message_ur="موبائل نمبر دیکھیں",
+        ) from exc
+    if new == user.phone:
+        return user
+    if db.scalar(select(User.id).where(User.phone == new, User.id != user.id)) is not None:
+        raise Conflict(
+            code="phone_taken",
+            message_en="Another login already uses this number",
+            message_ur="یہ نمبر پہلے کسی اور لاگ ان کا ہے",
+        )
+    old = user.phone
+    user.phone = new
+    record_audit(
+        db,
+        shop_id=shop.id,
+        user_id=admin.id,
+        entity="user",
+        entity_id=user.id,
+        action="phone_set_by_admin",
+        before={"phone": old},
+        after={"phone": new},
+    )
+    db.commit()
+    db.refresh(user)
+    return user
+
+
 def forgot(db: Session, phone: str) -> str:
     """'admin' | 'owner' | 'none': whom the request went to."""
     user = db.scalar(select(User).where(User.phone == phone, User.is_active.is_(True)))

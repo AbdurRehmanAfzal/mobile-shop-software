@@ -1597,7 +1597,13 @@
     "pinResetReject": "Na-manzoor",
     "pinResetCode": "Maalik ko khud phone ya WhatsApp kar ke yeh code batayen. Yeh sirf abhi dikhaya ja raha hai.",
     "pinResetMinutes": "Ek baar, {{n}} minute tak kaam karta hai.",
-    "pinResetPassed": "Main ne bata diya"
+    "pinResetPassed": "Main ne bata diya",
+    "loginPhone": {
+      "t": "Login number badlein",
+      "now": "Mojooda login number",
+      "new": "Naya login number",
+      "done": "Login number badal gaya. Password wohi hai."
+    }
   },
   "field": {
     "badMobile": "3 se shuru hone wala 10 hindson ka mobile number likhein, maslan 300 1234567",

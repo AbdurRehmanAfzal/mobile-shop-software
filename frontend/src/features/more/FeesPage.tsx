@@ -6,6 +6,7 @@ import { Camera, Check, Copy, CreditCard, Download, KeyRound, MessageCircle, Pri
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { BiAlert, BiButton, BiInput, BiLabel, useLang } from '@/components/Bilingual'
 import Help from '@/components/Help'
+import FeeReceipt from '@/components/FeeReceipt'
 import { Chip, ErrorText, KV, Loading, MoneyText, PageHeader, Section, fmtDate } from '@/components/ui'
 import type { PlanOut } from '@/lib/auth'
 import { openPrintable, uploadFile } from '@/lib/files'
@@ -217,7 +218,7 @@ export default function FeesPage() {
                 <div className="flex items-center gap-2">
                   <span className={`text-muted ${small}`} dir="ltr">{fmtDate(p.created_at)} · {p.months} {pick(p.months === 1 ? 'admin.month' : 'admin.months')}</span>
                   <Chip text={`fees.status.${p.status}`} tone={p.status === 'approved' ? 'ok' : p.status === 'rejected' ? 'bad' : 'warn'} />
-                  {p.status === 'approved' ? <button type="button" onClick={() => void openPrintable(`/api/v1/plan/receipts/${p.id}?lang=${ur ? 'ur' : 'en'}`)} className="tap flex h-8 items-center gap-1 rounded-full border border-line px-2.5 text-xs font-bold"><Printer size={14} /> {p.receipt_no ?? pick('fees.receipt')}</button> : null}
+                  {p.status === 'approved' ? <FeeReceipt id={p.id} no={p.receipt_no} /> : null}
                 </div>
                 {Number(p.to_dues ?? 0) > 0 ? <span className={`text-muted ${small}`}>{pick('fees.due.toDues')} <span className="num" dir="ltr">{withCur(Number(p.to_dues).toLocaleString('en-US'))}</span></span> : null}
                 {p.decision_note ? <span className="text-sm text-payable">{p.decision_note}</span> : null}

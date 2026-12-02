@@ -2861,3 +2861,17 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 **Next**: the owner's word on the printed return voucher (80 mm / A4), which the mock-up has and the software does not.
 
 **Open questions**: none new.
+
+## 2026-12-02 — The December deploy block; fee receipts in two sizes; a login number corrected (ADR-159)
+
+**Before it**: #181 merged, but the Deploy of #180 and #181 both stopped at the backend checks: the provider's 12-month chart began a year early in December (`admin/business.py`), so `test_overview_collections…` failed from 1 December. Fixed (`4b4f667`), PR #182. Lesson: #180's deploy was not checked after the merge.
+
+**Asked (owner)**: an invoice for every fee payment, also one he records himself, as 80 mm and A4; change a shop's wrong login number from the control room; on the item page bring the return button out of More and mark it.
+
+**Done** (branch `develop`): `plan/receipt.py` (one page, `?format=a4|thermal`), `GET /admin/fee-payments/{id}/receipt`, `FeeReceipt.tsx` on every approved payment (control room and the shop's fees page); `POST /admin/shops/{id}/owner-phone` with its form in the shop sheet; "Return to the seller" among the main buttons of a phone's page, both returns marked.
+
+**Verified**: `tests/test_admin_receipt_phone.py` (3) with `test_fee_dues`, `test_plan_reminders`, `test_admin`; `ruff check app tests`; tsc clean. Playwright: see the reply. **Not verified**: a real print on an 80 mm printer; the whole backend suite locally.
+
+**Next**: the owner merges #182 (it releases #180 and #181 too), then this.
+
+**Open questions**: should the receipt carry the provider's letterhead (company name, address, NTN)? The billing settings have no such fields yet.
