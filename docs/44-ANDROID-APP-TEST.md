@@ -12,7 +12,9 @@ Use a test shop or a shop whose data may get a few extra entries.
 1. On the phone open `https://mobileshop.oopsolutions.com/app.apk` in Chrome, download and install
    it (allow "install unknown apps" for Chrome when asked). Installing over an older app keeps the
    login.
-2. Open the app, log in. More → the bottom line shows `Version` and 12 letters and digits. Note it.
+2. Open the app. A fresh install (or after logging out) opens on the **login screen**, never on
+   the page that advertises the software. Log in. More → the bottom line shows `Version` and 12
+   letters and digits. Note it.
 
 ## Counter work
 3. **Sell**: sell one phone to a customer, part paid. The bill's result screen appears and a small

@@ -15,6 +15,7 @@ import { api, get } from '@/lib/api'
 import { fileObjectUrl } from '@/lib/files'
 import AppLinkCard, { APP_LINK, SITE } from './AppLinkCard'
 import AdminDealCard from './AdminDealCard'
+import FeeReceipt from '@/components/FeeReceipt'
 import FeeCreditCard from './FeeCreditCard'
 import ShopBinCard from './ShopBinCard'
 import AdminCredentials from './AdminCredentials'
@@ -123,6 +124,10 @@ export default function AdminPage() {
   // the person who asked for a new password (opened from their request), else the owner
   const [pwFor, setPwFor] = useState<PwReq | null>(null)
   const [pwDone, setPwDone] = useState<{ name: string; phone: string; password: string } | null>(null)
+  // owner 2026-12-02: a shop opened with a wrong number — its login number is corrected here
+  const [newPhone, setNewPhone] = useState('')
+  const [phoneDone, setPhoneDone] = useState<{ name: string; phone: string } | null>(null)
+  const setPhone = useDocMutation<{ phone: string; user_id?: string }, { user_id: string; name: string; phone: string }>('POST', () => `/api/v1/admin/shops/${sel?.id}/owner-phone`)
   const setActiveShop = useAuth((s) => s.setActiveShop)
   const setMe = useAuth((s) => s.setMe)
   const { data: reqs } = useGet<PwReq[]>(['pw-requests'], isSuper ? '/api/v1/admin/password-requests?open_only=true' : null)
@@ -167,7 +172,7 @@ export default function AdminPage() {
   }
   const savePlan = useDocMutation<Record<string, unknown>, AdminShop>('PATCH', () => `/api/v1/admin/shops/${sel?.id}/plan`)
   const addBranch = useDocMutation<typeof branch, AdminShop>('POST', () => `/api/v1/admin/shops/${sel?.id}/branches`, (b) => ({ name: b.name, city: b.city || null }))
-  const openShop = (s: AdminShop) => { setCodeOut(null); makeCode.reset(); recordPay.reset(); setPay({ amount: Number(s.monthly_fee) ? String(Number(s.monthly_fee)) : '', method: 'cash', months: '1', reference: '', paid_on: isoDay(0) }); setGrace(s.grace_days == null ? '' : String(s.grace_days)); setMods(s.modules_custom ? s.modules : null); saveModules.reset(); setPw(''); setPwFor(null); setPwDone(null); setPassword.reset(); setSel(s); setPlan({ plan: s.plan, monthly_fee: Number(s.monthly_fee) ? String(Number(s.monthly_fee)) : '', expires_on: s.plan_expires_at ? s.plan_expires_at.slice(0, 10) : '', note: s.fee_note ?? '' }); setBranch({ name: '', city: '' }); savePlan.reset(); addBranch.reset() }
+  const openShop = (s: AdminShop) => { setCodeOut(null); makeCode.reset(); recordPay.reset(); setPay({ amount: Number(s.monthly_fee) ? String(Number(s.monthly_fee)) : '', method: 'cash', months: '1', reference: '', paid_on: isoDay(0) }); setGrace(s.grace_days == null ? '' : String(s.grace_days)); setMods(s.modules_custom ? s.modules : null); saveModules.reset(); setPw(''); setPwFor(null); setPwDone(null); setPassword.reset(); setNewPhone(''); setPhoneDone(null); setPhone.reset(); setSel(s); setPlan({ plan: s.plan, monthly_fee: Number(s.monthly_fee) ? String(Number(s.monthly_fee)) : '', expires_on: s.plan_expires_at ? s.plan_expires_at.slice(0, 10) : '', note: s.fee_note ?? '' }); setBranch({ name: '', city: '' }); savePlan.reset(); addBranch.reset() }
   const [params] = useSearchParams()
   const wantShop = params.get('shop')
   const { data, isLoading } = useGet<AdminShop[]>(['admin-shops', q], isSuper ? `/api/v1/admin/shops${q ? `?q=${encodeURIComponent(q)}` : ''}` : null)
@@ -421,6 +426,24 @@ export default function AdminPage() {
               </div>
             ) : null}
 
+            {/* owner 2026-12-02: the login number was typed wrong when the shop was opened */}
+            <span className="mt-1 flex items-center gap-1"><BiLabel text="admin.loginPhone.t" size="md" bold /><Help term="admin.loginPhone" size="sm" /></span>
+            <span className="text-sm text-muted">{pick('admin.loginPhone.now')}: <span className="num font-bold text-ink" dir="ltr">{phoneDone?.phone ?? pwFor?.phone ?? sel.owner_phone ?? '—'}</span>{pwFor ? <span> · {pwFor.name}</span> : null}</span>
+            <div className="flex flex-col gap-2" data-testid="login-phone">
+              <PhoneInput label="admin.loginPhone.new" value={newPhone} onChange={setNewPhone} />
+              <BiButton text="common.save" variant="secondary" full disabled={!isMobileOk(newPhone)} loading={setPhone.isPending} onClick={async () => { const r = await setPhone.mutateAsync({ phone: newPhone, user_id: pwFor?.user_id }); setPhoneDone(r); setNewPhone(''); inv('admin-shops'); const rows = await get<AdminShop[]>('/api/v1/admin/shops'); const s = rows.find((x) => x.id === sel.id); if (s) setSel(s) }} data-testid="login-phone-save" />
+            </div>
+            <ErrorText error={setPhone.error} />
+            {phoneDone ? (
+              <div className="flex flex-col gap-2 rounded-2xl bg-sell p-3 text-sell-fg" data-testid="login-phone-done">
+                <span className="text-sm font-bold">{pick('admin.loginPhone.done')}</span>
+                <span className="num" dir="ltr">{phoneDone.name} · {phoneDone.phone}</span>
+                <a href={`https://wa.me/${waNumber(phoneDone.phone)}?text=${encodeURIComponent(`${sel.name}\nMobile Shop\nLogin: ${phoneDone.phone}\n${SITE}`)}`} target="_blank" rel="noopener noreferrer" className="tap flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald font-bold text-white">
+                  <MessageCircle size={18} /> {pick('admin.sendWhatsapp')}
+                </a>
+              </div>
+            ) : null}
+
             {/* owner 2026-11-15 (ADR-088): a new PIN and the password / PIN history — never the values */}
             <span className="flex items-center gap-1 mt-1"><BiLabel text="cred.adminPin" size="md" bold /><Help term="cred.adminPin" size="sm" /></span>
             <AdminCredentials key={sel.id} shopId={sel.id} userId={pwFor?.user_id} />
@@ -465,7 +488,7 @@ export default function AdminPage() {
             <span className="flex items-center gap-1 mt-2"><BiLabel text="admin.recordPayment" size="md" bold /><Help term="admin.recordPayment" size="sm" /></span>
             <BiLabel text="admin.recordHint" size="sm" tone="text-muted" />
             <div className="grid grid-cols-2 gap-2">
-              <BiInput label="fees.amount" help={<Help term="admin.payAmount" size="sm" />} type="number" inputMode="numeric" min={1} value={pay.amount} onChange={(e) => setPay({ ...pay, amount: e.target.value })} className="num" />
+              <BiInput label="fees.amount" help={<Help term="admin.payAmount" size="sm" />} type="number" inputMode="numeric" min={1} value={pay.amount} onChange={(e) => setPay({ ...pay, amount: e.target.value })} className="num" data-testid="pay-amount" />
               <BiInput label="fees.months" help={<Help term="admin.payMonths" size="sm" />} type="number" inputMode="numeric" min={0} max={36} value={pay.months} onChange={(e) => setPay({ ...pay, months: e.target.value })} className="num" />
               <BiInput label="fees.method" help={<Help term="admin.payMethod" size="sm" />} value={pay.method} onChange={(e) => setPay({ ...pay, method: e.target.value })} />
               <BiInput label="admin.paidOn" help={<Help term="admin.paidOn" size="sm" />} type="date" value={pay.paid_on} onChange={(e) => setPay({ ...pay, paid_on: e.target.value })} dir="ltr" />
@@ -474,6 +497,7 @@ export default function AdminPage() {
             {Number(sel.fee_due ?? 0) > 0 ? <span className={`rounded-xl bg-payable-tint px-3 py-2 font-semibold text-payable ${ur ? cls('sm') : 'text-xs'}`}>{pick('admin.credit.clearsFirst').replace('{{n}}', withCur(Number(sel.fee_due).toLocaleString('en-US')))}</span> : null}
             <ErrorText error={recordPay.error} />
             {recordPay.data ? <BiAlert text={{ en: `${pick('admin.receipt')} ${recordPay.data.receipt_no ?? ''}`, ur: `${pick('admin.receipt')} ${recordPay.data.receipt_no ?? ''}`, roman: `${pick('admin.receipt')} ${recordPay.data.receipt_no ?? ''}` }} kind="success" /> : null}
+            {recordPay.data ? <FeeReceipt id={recordPay.data.id} no={recordPay.data.receipt_no} admin /> : null}
             <BiButton text="admin.recordPayment" icon={<CreditCard size={20} />} variant="secondary" full disabled={!Number(pay.amount)} loading={recordPay.isPending} onClick={async () => { await recordPay.mutateAsync(pay); inv('admin-shops', 'fee-stats'); const rows = await get<AdminShop[]>('/api/v1/admin/shops'); const r = rows.find((x) => x.id === sel.id); if (r) setSel(r) }} data-testid="record-payment" />
 
             <AdminDealCard key={sel.id} shop={sel} onSaved={(r) => { setSel(r); setPlan({ plan: r.plan, monthly_fee: Number(r.monthly_fee) ? String(Number(r.monthly_fee)) : '', expires_on: r.plan_expires_at ? r.plan_expires_at.slice(0, 10) : '', note: r.fee_note ?? '' }); setMods(r.modules_custom ? r.modules : null) }} />

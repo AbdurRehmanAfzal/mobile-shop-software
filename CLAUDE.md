@@ -130,6 +130,10 @@ Owner / product decision-maker: **Abdur Rehman Afzal**.
 - Read ADR-154 before touching `AppLinkCard.tsx`, the `windows` job of `deploy.yml`, `windows.yml` or the `/MobileShop-Setup.exe` part of `deploy/Caddyfile`.
 - Rules: the web, Android and Windows links live in that one card — a new way to get the software gets a row there; the APK and the installer are built by the release and a failed build of either never stops the site's deploy; a shop made on a one-PC install gets `LOCAL_TRIAL_DAYS` without grace and then the ordinary soft-lock until a key (ADR-155) — never a second lock, and never an expiry on a database that had none; a call to Claude goes through `ai.service._Guard` so a failure is a plain message, and its cause is never sent to the app.
 
+## Fee receipts and the provider's correction of a login number (owner 2026-12-02, ADR-159)
+- Read ADR-159 before touching `plan/receipt.py`, `FeeReceipt.tsx`, `access.set_phone` or the login-number form of `AdminPage.tsx`.
+- Rules: the receipt is one server page for the shop and the provider (`?format=a4|thermal`), only for an approved payment, and it works nothing out; the 80 mm branch ends with `THERMAL_INK`; wherever fee payments are listed, an approved one shows `FeeReceipt`; correcting a login number changes only the number, refuses one already in use and is written to the audit log — never a way to see or set a password.
+
 ## The Return screen: both kinds behind one door (shopkeepers 2026-12-01, ADR-158)
 - Read ADR-158 before touching `features/sale/ReturnHub.tsx`, `returns/candidates.py` or where Home / F9 / More send "Return".
 - Rules: the screen only finds the line and shows its bill and the person's khata — it posts nothing and hands over to the live forms (`/return/new?invoice=&line=`, `/purchases/{id}?return=1&line=`), never a second return form or a figure of its own; the list is the server's (`GET /returns/candidates`) and decides nothing (the posting and its preview do); the bought side needs `VIEW_COST`; every old address of the return form keeps working.

@@ -160,13 +160,16 @@ export default function LandingPage({ topic }: { topic?: Topic }) {
       <header className="sticky top-0 z-20 border-b border-line bg-ground/90 backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center gap-3 px-5 py-3">
           <span className="well h-9 w-9 shrink-0 rounded-xl bg-emerald text-white"><Smartphone size={20} strokeWidth={2.2} /></span>
-          <span className="min-w-0 flex-1 truncate text-base font-extrabold tracking-tight sm:text-lg">Mobile Shop</span>
+          {/* at phone width the name gives its room to the languages and the login */}
+          <span className="hidden min-w-0 flex-1 truncate text-base font-extrabold tracking-tight sm:block sm:text-lg">Mobile Shop</span>
+          <span className="flex-1 sm:hidden" />
           <div className="flex gap-0.5 rounded-full bg-surface p-0.5" dir="ltr">
             {LOCALES.map((l) => (
               <button key={l} type="button" aria-pressed={l === locale} onClick={() => setLocale(l)} className={`tap h-8 rounded-full px-2.5 text-[12px] font-bold ${l === locale ? 'bg-ink text-ground' : 'text-ink'} ${l === 'ur' ? 'ur' : ''}`}>{LANG[l]}</button>
             ))}
           </div>
-          <Link to="/login" className="tap hidden h-10 items-center rounded-xl border border-line bg-surface px-4 text-sm font-bold sm:flex">{pick('auth.login')}</Link>
+          {/* owner 2026-12-02: on a phone too — a shopkeeper who opens the address must find the login at once */}
+          <Link to="/login" className={`tap flex h-10 shrink-0 items-center rounded-xl bg-ink px-3.5 font-bold text-ground sm:px-4 ${ur ? cls('sm') : 'text-sm'}`} data-testid="landing-login">{pick('auth.login')}</Link>
         </div>
       </header>
 

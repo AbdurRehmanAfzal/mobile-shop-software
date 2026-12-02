@@ -3,7 +3,6 @@ redeeming a renewal code, the renewal receipt, and a full backup of the shop's d
 
 import csv
 import datetime as dt
-import html
 import io
 import uuid
 import zipfile
@@ -142,45 +141,20 @@ def redeem(data: RedeemIn, ctx: Owner, db: DB):
 
 
 @router.get("/receipts/{payment_id}", response_class=HTMLResponse)
-def receipt(payment_id: uuid.UUID, ctx: Money, db: DB, lang: Lang = None):
-    """A print-ready renewal receipt (SUB-0001 …) for an approved payment of this shop."""
+def receipt(
+    payment_id: uuid.UUID,
+    ctx: Money,
+    db: DB,
+    lang: Lang = None,
+    format: Annotated[str, Query(pattern="^(a4|thermal)$")] = "a4",
+):
+    """A print-ready receipt (SUB-0001 …) for an approved payment of this shop: A4 or 80 mm."""
+    from app.modules.plan import receipt as rc
+
     p = db.get(FeePayment, payment_id)
     if p is None or p.organisation_id != ctx.shop.organisation_id or p.status != fees.APPROVED:
         raise NotFound(code="receipt_not_found")
-    org = ctx.shop.organisation
-    ur = lang == "ur"
-    e = html.escape
-    until = org.plan_expires_at.strftime("%d-%m-%Y") if org.plan_expires_at else "-"
-    paid_on = (p.paid_on or (p.handled_at or p.created_at).date()).strftime("%d-%m-%Y")
-    t = {
-        "title": "تجدید کی رسید" if ur else "Renewal receipt",
-        "shop": "دکان" if ur else "Shop",
-        "plan": "پلان" if ur else "Plan",
-        "amount": "رقم" if ur else "Amount",
-        "method": "ذریعہ" if ur else "Paid through",
-        "ref": "حوالہ" if ur else "Reference",
-        "date": "تاریخ" if ur else "Date",
-        "months": "مہینے" if ur else "Months",
-        "until": "ادا شدہ تک" if ur else "Paid until",
-        "dues": "پچھلی باقی فیس میں" if ur else "Against fee still unpaid",
-        "thanks": "شکریہ! آپ کا پلان تجدید ہو گیا۔" if ur else "Thank you! Your plan is renewed.",
-    }
-    rows = [
-        (t["shop"], ctx.shop.name),
-        (t["plan"], org.plan),
-        (t["amount"], f"Rs. {p.amount:,.0f}"),
-        (t["method"], p.method),
-        (t["ref"], p.reference or "-"),
-        (t["date"], paid_on),
-        *([(t["dues"], f"Rs. {p.to_dues:,.0f}")] if p.to_dues else []),
-        (t["months"], str(p.months)),
-        (t["until"], until),
-    ]
-    body = "".join(f"<tr><th>{e(k)}</th><td>{e(v)}</td></tr>" for k, v in rows)
-    page = f"""<!doctype html><html lang="{"ur" if ur else "en"}" dir="{"rtl" if ur else "ltr"}"><head><meta charset="utf-8"><title>{e(p.receipt_no or t["title"])}</title>
-<style>body{{font-family:{"'Noto Nastaliq Urdu',serif" if ur else "system-ui,sans-serif"};max-width:560px;margin:32px auto;padding:0 20px;color:#0f172a}}h1{{font-size:22px;margin:0 0 4px}}.no{{font-size:28px;font-weight:800;margin:0 0 16px}}table{{width:100%;border-collapse:collapse}}th,td{{text-align:{"right" if ur else "left"};padding:8px 6px;border-bottom:1px solid #e2e8f0}}th{{font-weight:600;color:#475569;width:42%}}td{{font-family:system-ui,sans-serif;direction:ltr;text-align:{"right" if ur else "left"}}}.ok{{margin-top:18px;padding:12px 14px;border-radius:12px;background:#ecfdf5;color:#065f46;font-weight:600}}@media print{{button{{display:none}}}}</style></head>
-<body><h1>{e(t["title"])} · Mobile Shop</h1><p class="no">{e(p.receipt_no or "")}</p><table>{body}</table><p class="ok">{e(t["thanks"])}</p><button onclick="print()">Print</button></body></html>"""
-    return HTMLResponse(page)
+    return HTMLResponse(rc.page(db, p, ur=lang == "ur", fmt=format))
 
 
 @router.get("/fee-invoice", response_class=HTMLResponse)

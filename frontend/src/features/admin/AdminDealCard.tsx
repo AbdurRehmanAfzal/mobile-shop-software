@@ -8,6 +8,7 @@ import { BadgePercent, CheckCircle2, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { BiAlert, BiButton, BiInput, BiLabel, useLang } from '@/components/Bilingual'
 import Help from '@/components/Help'
+import FeeReceipt from '@/components/FeeReceipt'
 import { ErrorText } from '@/components/ui'
 import { api } from '@/lib/api'
 import { isoDay, withCur } from '@/lib/format'
@@ -19,7 +20,7 @@ interface Deal { plan: string; price: string; months: number | null; months_left
 interface ShopLite { id: string; plan: string; fee_deal?: Deal | null }
 interface Quote { total: string; per_month: string; months: number; discount_pct: number; deal_months: number; extras: string[] }
 interface Catalogue { modules: Record<string, { en: string; ur: string }>; plans: Record<string, string[]> }
-interface Paid { receipt_no?: string | null }
+interface Paid { id?: string; receipt_no?: string | null }
 
 const rs = (v: string | number) => withCur(Number(v).toLocaleString('en-US', { maximumFractionDigits: 0 }))
 const paid = (p: string): PlanKey => ((PLANS as readonly string[]).includes(p) ? (p as PlanKey) : 'basic')
@@ -121,6 +122,7 @@ export default function AdminDealCard<S extends ShopLite>({ shop, onSaved }: { s
           setO({ ...o, amount: '', reference: '' })
         }} />
       {pay.data ? <BiAlert text={{ en: `${pick('admin.payOrder.done')} ${pay.data.receipt_no ?? ''}`, ur: `${pick('admin.payOrder.done')} ${pay.data.receipt_no ?? ''}`, roman: `${pick('admin.payOrder.done')} ${pay.data.receipt_no ?? ''}` }} kind="success" /> : null}
+      {pay.data?.id ? <FeeReceipt id={pay.data.id} no={pay.data.receipt_no} admin /> : null}
     </div>
   )
 }

@@ -2063,6 +2063,11 @@
       "title": "Security PIN reset",
       "body": "Kisi dukaan ka maalik security PIN bhool gaya aur reset manga hai. Sirf screen dekh kar manzoor na karein: maalik ko us number par phone ya WhatsApp karein jo aap jante hain aur tasdeeq karein ke waqai wohi hain. Manzoor karne par ek baar ka code milta hai — khud batayen; yeh ek baar, 30 minute tak chalta hai aur maalik is se naya PIN banata hai. Agar tasdeeq na ho sake to na-manzoor karein. Aap ko kabhi kisi ka PIN nazar nahi aata. Har request, manzoori aur na-manzoori us dukaan ke audit log mein hai.",
       "example": "Phonecity ke maalik ne request bheji. Aap us ke apne number par phone karte hain, woh tasdeeq karta hai, aap Manzoor daba kar use code 48210377 batate hain."
+    },
+    "loginPhone": {
+      "title": "Login number badlein",
+      "body": "Jab dukaan ghalat mobile number se khul gayi ho to sahi number yahan likhein. Sirf number badalta hai: password, PIN, dukaan aur us ka sara data waisa hi rehta hai. Jo number pehle kisi aur login ka ho woh qabool nahi hota. Kisi mulazim ka number badalne ke liye pehle password ki darkhwast se us shakhs ko chunein.",
+      "example": "Dukaan 0300-1234567 ki jagah 0300-1234576 se khul gayi → 03001234567 likh kar save karein; malik isi number aur purane password se login karega."
     }
   },
   "provider": {

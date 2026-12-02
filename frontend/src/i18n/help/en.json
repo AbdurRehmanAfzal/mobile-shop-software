@@ -2063,6 +2063,11 @@
       "title": "Security PIN resets",
       "body": "A shop's owner forgot the security PIN and asked for a reset. Do not approve from the screen alone: call or WhatsApp the owner on the number you know and make sure it is really them. Approve gives a one-time code — pass it on yourself; it works once, for 30 minutes, and the owner sets a new PIN with it. Reject if you cannot confirm who is asking. You never see anyone's PIN. Every request, approval and rejection is in that shop's audit log.",
       "example": "Phonecity's owner asks. You call him on his own number, he confirms, you press Approve and read him the code 48210377."
+    },
+    "loginPhone": {
+      "title": "Change the login number",
+      "body": "When a shop was opened with a wrong mobile number, write the right one here. Only the number changes: the password, the PIN, the shop and all its data stay as they are. A number another login already uses is refused. To change one staff member's number, pick that person from a password request first.",
+      "example": "The shop was opened with 0300-1234576 instead of 0300-1234567 → write 03001234567 and save; the owner logs in with it and his old password."
     }
   },
   "provider": {

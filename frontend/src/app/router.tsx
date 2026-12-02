@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core'
 import { Suspense, lazy, type ComponentType } from 'react'
 import { Navigate, Outlet, createBrowserRouter, useLocation } from 'react-router-dom'
 import LandingPage from '@/features/landing/LandingPage'
@@ -109,8 +110,11 @@ function Waiting() {
 function RequireAuth() {
   const token = useAuth((s) => s.accessToken)
   const { pathname } = useLocation()
-  // a visitor on the root without a login sees the landing page; deep links still go to login
-  return token ? <Suspense fallback={<Waiting />}><Outlet /></Suspense> : <Navigate to={pathname === '/' ? '/welcome' : '/login'} replace />
+  // a visitor on the root without a login sees the landing page; deep links still go to login.
+  // The installed app (Android) is for a shop that already has the software: it opens on the login
+  // (owner 2026-12-02), never on the page that sells it.
+  const landing = pathname === '/' && !Capacitor.isNativePlatform()
+  return token ? <Suspense fallback={<Waiting />}><Outlet /></Suspense> : <Navigate to={landing ? '/welcome' : '/login'} replace />
 }
 
 function RedirectIfAuthed() {

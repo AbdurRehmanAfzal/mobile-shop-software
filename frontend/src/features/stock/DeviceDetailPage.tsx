@@ -237,7 +237,7 @@ export default function DeviceDetailPage() {
           {/* ADR-114: the phone's details as they print — 80 mm slip or A4 — with the same jobs below */}
           <DeviceSheetPreview deviceId={d.id} format={style} name={`${d.brand_name}-${d.model_name}-${d.imei1.slice(-4)}`.replace(/\s+/g, '-')} />
           <div className="grid grid-cols-2 gap-2" data-testid="device-sheet-actions">
-            {acts.filter((a) => ['sell', 'return', 'edit', 'price', 'sticker', 'loan', 'repair'].includes(a.key)).map((a, i) => (
+            {acts.filter((a) => ['sell', 'return', 'returnSeller', 'edit', 'price', 'sticker', 'loan', 'repair'].includes(a.key)).map((a, i) => (
               <button key={a.key} type="button" onClick={a.run} className={`tap flex min-h-12 items-center justify-center rounded-2xl px-3 text-sm font-extrabold active:translate-y-0.5 ${i === 0 ? 'col-span-2 bg-emerald text-white shadow-cta' : 'border-2 border-ink/15 bg-surface text-ink'}`} data-testid={`sheet-act-${a.key}`}>{pick(a.label)}</button>
             ))}
           </div>

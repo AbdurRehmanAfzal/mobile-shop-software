@@ -9,6 +9,7 @@ import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { BiAlert, BiButton, BiInput, BiLabel, BiSegmented, useLang } from '@/components/Bilingual'
 import Bars from '@/components/charts/Bars'
 import Help from '@/components/Help'
+import FeeReceipt from '@/components/FeeReceipt'
 import { Empty, ErrorText, Loading, PageHeader, SearchBox, Sheet, fmtDate, fmtDateTime } from '@/components/ui'
 import { api } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
@@ -308,7 +309,9 @@ function PayLine({ p }: { p: PayRow }) {
     <div className="flex items-center gap-3 px-4 py-2.5">
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="truncate text-sm font-bold">{p.shop_name} <span className="font-semibold capitalize text-muted">· {p.method.replace(/_/g, ' ')}</span></span>
-        <span className={`truncate text-muted ${ur ? cls('sm') : 'text-xs'}`} dir="ltr">{fmtDate(p.paid_on)} · {p.months}m{p.reference ? ` · ${p.reference}` : ''}{p.receipt_no ? ` · ${p.receipt_no}` : ''}</span>
+        <span className={`truncate text-muted ${ur ? cls('sm') : 'text-xs'}`} dir="ltr">{fmtDate(p.paid_on)} · {p.months}m{p.reference ? ` · ${p.reference}` : ''}</span>
+        {/* owner 2026-12-02: every received payment has its receipt, A4 or 80 mm */}
+        {p.status === 'approved' ? <span className="mt-1"><FeeReceipt id={p.id} no={p.receipt_no} admin /></span> : null}
       </span>
       <span className="flex flex-col items-end">
         <span className="num text-sm" dir="ltr">{rs(p.amount)}</span>

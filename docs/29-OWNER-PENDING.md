@@ -386,6 +386,23 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 | [ ] | In that private window send the request form | the request in the control room says "Came from: test1"; the card shows 1 request for `test1` |
 | [ ] | Every link you post ends with `?utm_source=facebook` / `tiktok` / `youtube` / `whatsapp` / `instagram` / `google_ad` | each channel gets its own row |
 
+### The login is found at once (2026-12-02)
+| | Step | Expected |
+|---|---|---|
+| [ ] | Install the new APK on a phone that has no login, open it | the login screen (not the landing page) |
+| [ ] | Open `https://mobileshop.oopsolutions.com` in a phone's browser, not logged in | a "Login" button at the top right of the landing page |
+
+### Fee receipts and a wrong login number (ADR-159, 2026-12-02)
+| | Step | Expected |
+|---|---|---|
+| [ ] | Control room → a shop → record a payment | under it: the receipt number with "A4" and "80 mm" |
+| [ ] | Tap "A4", then "80 mm" | the receipt opens as a page / as a slip; print or save as PDF and send |
+| [ ] | Business → Payments | every received payment has the same two buttons |
+| [ ] | In that shop: More → Software fees | the payment shows the same two buttons |
+| [ ] | Control room → a shop → "Change the login number" → write the right number → Save | "Login number changed"; the owner logs in with the new number and the old password |
+| [ ] | Try a number another shop uses | refused: "Another login already uses this number" |
+| [ ] | A phone in stock → its page | "Return to the seller" is a marked button beside Sell |
+
 ### The Return screen (ADR-158, 2026-12-01)
 | | Step | Expected |
 |---|---|---|

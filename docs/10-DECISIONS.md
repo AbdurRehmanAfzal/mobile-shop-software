@@ -362,6 +362,19 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-159 · 2026-12-02 · Accepted · A receipt for every fee payment in two sizes; the provider corrects a login number
+**Context** (owner): shopkeepers ask for an invoice when the provider enters their payment himself, and the control room had no way to print one; it should come as an 80 mm slip and as an A4 page. A shop was opened with a wrong number and the provider could not correct it. On a phone's page "Return to the seller" was under More.
+
+**Decision** (no migration):
+- **One receipt page**, `plan/receipt.py`, for an approved `fee_payments` row: `?format=a4` (default) or `thermal` (72 mm, ends with `THERMAL_INK`), `?lang=`. The shop's own `GET /plan/receipts/{id}` now uses it, and `GET /admin/fee-payments/{id}/receipt` gives the provider the same page for any shop. It shows what the row holds (shop, package, amount, how paid, reference, date, months, paid until, the part against unpaid fee) and works nothing out. A payment still waiting has no receipt.
+- **App**: `FeeReceipt.tsx` — the receipt number with "A4" and "80 mm" — on every approved payment: in the control room right after a payment is recorded (both forms) and on each line of the payments lists, and on the shop's Software fees page.
+- **Login number**: `POST /admin/shops/{id}/owner-phone` (`access.set_phone`) changes the owner's number, or one user's by id. Only the number changes — password, PIN, shop and data stay; a number another login uses is refused (`phone_taken`); the change is in the shop's audit log with the old and new number. The form sits under the owner's password in the shop sheet.
+- **A phone's page**: "Return to the seller" joins the main buttons (`DeviceEasyView.MAIN`), and both return buttons carry the return colour and icon.
+
+**Not done**: the receipt carries no provider letterhead (name, NTN, address) — the billing settings hold only the bank and the support number; sessions already open on the old number are not ended (the login is the same person).
+
+**Consequences**: a new place that lists fee payments shows `FeeReceipt`; a new print size for it is a branch in `plan/receipt.page`.
+
 ## ADR-158 · 2026-12-01 · Accepted · One Return screen for both kinds of return
 **Context**: shopkeepers asked for two clear choices under Return — take back what was sold, or send back what was bought — because a shop sells to and buys from both customers and dealers. They want the bill, the item and the person's dealings on the same screen. The owner sent a mock-up (`chaudhary_mobiles_pos_return_f9_module.html`) and said shops already working must not be disturbed.
 

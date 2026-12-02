@@ -372,6 +372,19 @@ def set_owner_pin(shop_id: uuid.UUID, data: PinIn, current: Super, db: DB):
     return PasswordSetOut(user_id=str(u.id), name=u.name, phone=u.phone)
 
 
+class PhoneIn(BaseModel):
+    phone: str = Field(min_length=7, max_length=20)
+    user_id: uuid.UUID | None = None
+
+
+@router.post("/shops/{shop_id}/owner-phone", response_model=PasswordSetOut)
+def set_owner_phone(shop_id: uuid.UUID, data: PhoneIn, current: Super, db: DB):
+    """owner 2026-12-02: the shop was opened with a wrong number — the owner's (or one user's)
+    login number is corrected; the password and everything else stay"""
+    u = access.set_phone(db, current.user, shop_id, data.phone, data.user_id)
+    return PasswordSetOut(user_id=str(u.id), name=u.name, phone=u.phone)
+
+
 @router.get("/shops/{shop_id}/credential-history")
 def credential_history(shop_id: uuid.UUID, current: Super, db: DB):
     """owner 2026-11-15 (ADR-088): when each password / PIN of the shop changed and by whom"""
@@ -716,6 +729,24 @@ def fee_payments(
 @router.get("/fee-stats", response_model=FeeStatsOut)
 def fee_stats(_: Super, db: DB):
     return fees.stats(db)
+
+
+@router.get("/fee-payments/{payment_id}/receipt", response_class=HTMLResponse)
+def fee_receipt(
+    payment_id: uuid.UUID,
+    _: Super,
+    db: DB,
+    lang: Lang = None,
+    format: Annotated[str, Query(pattern="^(a4|thermal)$")] = "a4",
+):
+    """owner 2026-12-02: the receipt of any approved payment — also one the provider recorded
+    himself — to print or send to the shop, A4 or 80 mm (the same page the shop prints)"""
+    from app.modules.plan import receipt as rc
+
+    p = db.get(fees.FeePayment, payment_id)
+    if p is None or p.status != fees.APPROVED:
+        raise NotFound(code="receipt_not_found")
+    return HTMLResponse(rc.page(db, p, ur=lang == "ur", fmt=format))
 
 
 @router.post("/fee-payments/{payment_id}/approve", response_model=FeeRowOut)

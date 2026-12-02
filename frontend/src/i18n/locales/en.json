@@ -1597,7 +1597,13 @@
     "pinResetReject": "Reject",
     "pinResetCode": "Call or WhatsApp the owner yourself and pass on this code. It is shown only now.",
     "pinResetMinutes": "Works once, for {{n}} minutes.",
-    "pinResetPassed": "I have passed it on"
+    "pinResetPassed": "I have passed it on",
+    "loginPhone": {
+      "t": "Change the login number",
+      "now": "Login number now",
+      "new": "New login number",
+      "done": "Login number changed. The password is the same."
+    }
   },
   "field": {
     "badMobile": "Enter a 10-digit mobile number starting with 3, e.g. 300 1234567",
