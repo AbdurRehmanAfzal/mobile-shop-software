@@ -2901,3 +2901,17 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 **Next**: push, PR, release when the owner says.
 
 **Open questions**: the printed return voucher is still waiting for the owner's word.
+
+## 2026-12-02 — The slip of a return, 80 mm and A4 (ADR-161)
+
+**Before it**: #184 and #185 merged, both Deploys green; the two return lists are live. A flaky test was fixed on the way (#185): the PIN audit checks searched the whole response and a random id held the PIN's digits.
+
+**Asked (owner)**: the return slip in 80 mm and A4.
+
+**Done** (branch `develop`): `returns/slip.py` with `GET /returns/{id}/receipt`; `ReturnSlip.tsx` on the buyer's return done screen, a new done pane of the return-to-seller sheet, the returns report's sheet and the two lists' rows; texts in three languages.
+
+**Verified**: `tests/test_return_slip.py` (2: both kinds, both sizes, the ink rule last, Urdu by default, the khata after, costs hidden without `VIEW_COST`, another shop refused, a deleted return marked) with `test_thermal_ink`; `ruff check app tests`; tsc clean; vitest; Playwright `return-slip` (new), `purchase-return`, `return`; the 80 mm slip in English and Urdu and the A4 page were looked at. **Not verified**: a real print on an 80 mm printer; the slip with a shop logo, terms and bank details in its header / footer; the whole backend suite locally.
+
+**Next**: push, PR, release when the owner says.
+
+**Open questions**: none new.

@@ -481,7 +481,7 @@ Plan, research, assumptions `docs/34-REPAIR-LABS-PLAN.md`, ADR-044.
 | Item | Status | Notes |
 |---|---|---|
 | One Return screen: sold → take back, bought → send back, with the bill and the khata | ✅ | `ReturnHub.tsx`, `returns/candidates.py`; hands over to the live forms |
-| Printed return voucher (80 mm / A4) | ⏳ not built | in the mock-up; waits for the owner's word |
+| Printed return slip (80 mm / A4) for both kinds of return | ✅ | ADR-161, `returns/slip.py`, `ReturnSlip.tsx` |
 | Sale returns list and purchase returns list: filters, by brand / model, by person with the khata, PDF / Excel / CSV | ✅ | ADR-160, `returns/ledger.py`, `ReturnsLedger.tsx` |
 | "Return to the seller" as a main, marked button on a phone's page | ✅ | ADR-159, `DeviceEasyView.tsx` |
 | A receipt for every fee payment, A4 and 80 mm, from the control room and the shop | ✅ | ADR-159, `plan/receipt.py`, `FeeReceipt.tsx` |

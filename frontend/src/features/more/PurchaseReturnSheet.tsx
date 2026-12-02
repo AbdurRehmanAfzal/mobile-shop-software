@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react'
 import { BiButton, BiInput, BiLabel, useLang } from '@/components/Bilingual'
 import Help from '@/components/Help'
 import ReturnPreview, { isStale, usePreview } from '@/components/ReturnPreview'
+import ReturnSlip from '@/components/ReturnSlip'
 import { ErrorText, MoneyText, Sheet } from '@/components/ui'
 import { useCashAccounts, useDocMutation } from '@/lib/queries'
 import type { Purchase } from '@/lib/types'
@@ -31,11 +32,13 @@ export default function PurchaseReturnSheet({ p, open, onClose, preselect }: { p
   // owner 2026-11-18 (ADR-102): nothing is posted before the impact was seen and confirmed
   const [checking, setChecking] = useState(false)
   const [changed, setChanged] = useState(false)
+  // ADR-161: once saved, the slip is offered before the sheet closes
+  const [done, setDone] = useState<ReturnDoc | null>(null)
 
   useEffect(() => {
     if (open) {
       setSelected(preselect?.length ? preselect : open_.map((l) => l.id))
-      setCut(''); setRefund(null); setWhy('faulty'); setNote(''); ret.reset(); setChecking(false); setChanged(false)
+      setCut(''); setRefund(null); setWhy('faulty'); setNote(''); ret.reset(); setChecking(false); setChanged(false); setDone(null)
     }
   }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -56,8 +59,8 @@ export default function PurchaseReturnSheet({ p, open, onClose, preselect }: { p
   async function save() {
     const reason = [pick(`pret.why.${why}`), note.trim()].filter(Boolean).join(' — ')
     try {
-      await ret.mutateAsync({ ...body, reason, reason_code: why === 'faulty' ? 'fault' : why === 'notWanted' ? 'not_selling' : 'other', preview_token: pv.data?.token })
-      onClose()
+      const made = await ret.mutateAsync({ ...body, reason, reason_code: why === 'faulty' ? 'fault' : why === 'notWanted' ? 'not_selling' : 'other', preview_token: pv.data?.token })
+      setDone(made)
     } catch (e) {
       // something changed since the summary: show the new one and ask again
       if (isStale(e)) { ret.reset(); setChanged(true); pv.again() }
@@ -74,7 +77,16 @@ export default function PurchaseReturnSheet({ p, open, onClose, preselect }: { p
 
   return (
     <Sheet open={open} onClose={onClose} title="pret.title">
-      {checking ? (
+      {done ? (
+        <div className="flex flex-col gap-3" data-testid="pret-done">
+          <div className="flex flex-col items-center gap-1 rounded-3xl bg-ret px-5 py-6 text-ret-fg">
+            <BiLabel text="pret.done" size="lg" bold tone="text-current" align="center" />
+            <span className="num text-sm opacity-80" dir="ltr">{done.no}</span>
+          </div>
+          <ReturnSlip id={done.id} big />
+          <BiButton text="common.done" full onClick={onClose} data-testid="pret-done-close" />
+        </div>
+      ) : checking ? (
         <div className="flex flex-col gap-3" data-testid="pret-check">
           <ReturnPreview pv={pv.data} loading={pv.loading} error={pv.error} changed={changed} />
           <ErrorText error={isStale(ret.error) ? null : ret.error} />

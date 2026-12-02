@@ -11,6 +11,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { BiLabel, useLang } from '@/components/Bilingual'
 import DownloadButton from '@/components/DownloadButton'
 import Help from '@/components/Help'
+import ReturnSlip from '@/components/ReturnSlip'
 import { BalanceLabel, Chip, Empty, MoneyText, PageHeader, Pending, SearchBox, fmtDate } from '@/components/ui'
 import PeriodPicker, { periodOf, periodQuery, type Period } from '@/features/counter/PeriodPicker'
 import { useCan } from '@/lib/auth'
@@ -150,7 +151,10 @@ export default function ReturnsLedger({ side }: { side: Side }) {
                     <span className="flex flex-col"><span className="text-muted">{pick('counter.cut')}</span><span className="num text-sm text-ink" dir="ltr">{rs(r.kept)}</span></span>
                     <span className="flex flex-col"><span className="text-muted">{pick('ret.t.toKhata')}</span><span className="num text-sm text-ink" dir="ltr">{rs(r.to_khata)}</span></span>
                   </div>
-                  <Link to={sale ? `/sales/${r.bill_id}` : `/purchases/${r.bill_id}`} className={`flex w-fit items-center gap-1 font-bold text-emerald-deep underline-offset-2 hover:underline ${small}`}><FileText size={14} /><span dir="ltr">{r.bill_no}</span></Link>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <Link to={sale ? `/sales/${r.bill_id}` : `/purchases/${r.bill_id}`} className={`flex w-fit items-center gap-1 font-bold text-emerald-deep underline-offset-2 hover:underline ${small}`}><FileText size={14} /><span dir="ltr">{r.bill_no}</span></Link>
+                    <ReturnSlip id={r.id} />
+                  </div>
                 </div>
               ))}
             </div>

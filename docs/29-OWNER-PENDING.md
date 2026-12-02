@@ -386,6 +386,15 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 | [ ] | In that private window send the request form | the request in the control room says "Came from: test1"; the card shows 1 request for `test1` |
 | [ ] | Every link you post ends with `?utm_source=facebook` / `tiktok` / `youtube` / `whatsapp` / `instagram` / `google_ad` | each channel gets its own row |
 
+### The slip of a return (ADR-161, 2026-12-02)
+| | Step | Expected |
+|---|---|---|
+| [ ] | Take a phone back from a customer; on the done screen press "Slip 80 mm", then "Slip A4" | the slip opens with your shop's header, the phone, IMEI, sold for, cash handed back, cut and the khata after; print it |
+| [ ] | Return a phone to its seller | after Confirm: "Returned to the seller" with the two slip buttons, then Done |
+| [ ] | Returns list → open a return; and the Sale / Purchase returns lists | the same two buttons on every return |
+| [ ] | Print one on the 80 mm printer | all text black and readable |
+| [ ] | As a salesman, print the slip of a return to a seller | the items without the shop's costs |
+
 ### The two return lists (ADR-160, 2026-12-02)
 | | Step | Expected |
 |---|---|---|

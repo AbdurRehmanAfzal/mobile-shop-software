@@ -11,6 +11,7 @@ import { BiButton, BiInput, BiLabel, useLang } from '@/components/Bilingual'
 import Help from '@/components/Help'
 import PartyPicker from '@/components/PartyPicker'
 import ReturnPreview, { isStale, usePreview } from '@/components/ReturnPreview'
+import ReturnSlip from '@/components/ReturnSlip'
 import { ErrorText, List, PageHeader, Row, SearchBox, Sheet, Stepper, fmtDate } from '@/components/ui'
 import { beep, useScan } from '@/lib/scanner'
 import { lookupCode } from '@/components/ScanListener'
@@ -340,6 +341,8 @@ export default function ReturnWizard() {
             <span className="num text-sm opacity-80" dir="ltr">{done.no}</span>
           </div>
           {inv?.lines.some((l) => selected.includes(l.id) && l.device_id) ? <BiLabel text="counter.backInStock" size="md" align="center" tone="text-muted" /> : null}
+          {/* ADR-161: the slip to hand to whoever brought it back */}
+          <ReturnSlip id={done.id} big />
           {/* ADR-097: what usually comes next — he takes another phone; a faulty one gets its fault written */}
           {(inv?.party_id ?? who?.id) ? <BiButton text="ret.sellAnother" icon={<Tag size={22} />} full onClick={() => nav(`/sale/new?party=${inv?.party_id ?? who?.id}`)} data-testid="return-sell-another" /> : null}
           {why === 'fault' && returnedDevice ? <BiButton text="ret.markFaulty" icon={<Wrench size={22} />} full variant="secondary" onClick={() => nav(`/stock/${returnedDevice}`)} data-testid="return-mark-faulty" /> : null}
