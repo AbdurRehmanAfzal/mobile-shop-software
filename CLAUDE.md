@@ -51,6 +51,7 @@ Owner / product decision-maker: **Abdur Rehman Afzal**.
 ## Deleting an entry (owner 2026-11-17, ADR-090 / ADR-099 / ADR-100)
 - Read ADR-099 and ADR-100 before touching a `void_*` / `cancel_*` function, `devices.state.moved_since`, `delcheck/` or `DeleteBlockers.tsx`.
 - Rules: a delete undoes only that entry's own effect and keeps it as Deleted; later separate entries are never cascaded — the delete is refused and `delete-check` says what to undo first; the check is read-only and must agree with the delete's own rule (change both together).
+- ADR-165 (read it before touching `delcheck/force.py`, `ForceDelete.tsx` or `moved_since`): the owner alone may delete a sale, a purchase or a person *with everything that stands in the way* — it only calls the existing deletes in order, in one transaction (all or none), after a preview that is the same run rolled back, a reason and a tick; nothing is ever erased; what a delete cannot undo stops it. A new kind of entry that can hang on a bill gets its line in `force.py` too. A deleted sale and a cancelled loan are not a move.
 
 ## Skipping the ID card check (shopkeepers 2026-11-21, ADR-128)
 - Read ADR-128 before touching `verification.service.override / skip_check / skip_pending`, the sale's `override_reason`, `PendingChecksPage.tsx` or the check boxes of `ExchangeWizard.tsx`.

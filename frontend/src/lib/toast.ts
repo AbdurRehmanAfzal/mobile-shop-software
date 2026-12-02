@@ -30,7 +30,7 @@ export const toast = (key: string, tone: Toast['tone'] = 'ok') => useToasts.getS
 const ID = '[0-9a-fA-F-]{36}'
 /** writes that are not a finished piece of work: nothing is said */
 const SILENT = new RegExp(
-  `^/api/v1/(?:auth/|me/|otp|ai/|privacy/(?:unlock|forgot)|files|attendance/check|barcodes/(?:check|count)|labels/|login-activity|notifications/${ID}/|sales/held|staff-access/[a-z_]+/request|verification/skip|plan/|public/)|/preview(?:/|$)|/remind$`,
+  `^/api/v1/(?:auth/|me/|otp|ai/|delete-check/force/|privacy/(?:unlock|forgot)|files|attendance/check|barcodes/(?:check|count)|labels/|login-activity|notifications/${ID}/|sales/held|staff-access/[a-z_]+/request|verification/skip|plan/|public/)|/preview(?:/|$)|/remind$`,
 )
 /** the first rule that matches says it; `M` = the method it is for (any when left out) */
 const RULES: [RegExp, string, string?][] = [

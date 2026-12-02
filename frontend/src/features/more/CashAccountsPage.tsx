@@ -10,6 +10,8 @@
  *  before. Everything is the live server's: `/ledger/accounts`, `/ledger/accounts/{id}/book`,
  *  `/ledger/transfers`, `/reports/cash-flow`; the page only adds the account balances for its cards. */
 
+import ForceDelete from '@/components/ForceDelete'
+import BillActions from './BillActions'
 import { AlertTriangle, ArrowDownLeft, ArrowLeftRight, ArrowUpDown, ArrowUpRight, Banknote, Landmark, Pencil, Plus, Smartphone, Trash2, Wallet, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -53,7 +55,7 @@ export default function CashAccountsPage() {
   const list = data ?? []
   // the chosen account: the one tapped, else the counter's cash
   const sel = list.find((a) => a.id === picked) ?? list.find((a) => a.is_default) ?? list[0] ?? null
-  const { data: book } = useGet<Book>(['book', sel?.id], sel && canSee ? `/api/v1/ledger/accounts/${sel.id}/book` : null)
+  const { data: book, refetch: refetchBook } = useGet<Book>(['book', sel?.id], sel && canSee ? `/api/v1/ledger/accounts/${sel.id}/book` : null)
   const { data: flow } = useGet<Flow[]>(['cash-flow-month'], canSee ? '/api/v1/reports/cash-flow' : null)
   const create = useDocMutation<Record<string, unknown>, CashAccount>('POST', () => '/api/v1/ledger/accounts')
   const [editing, setEditing] = useState<CashAccount | null>(null)
@@ -216,6 +218,14 @@ export default function CashAccountsPage() {
                               <div className={`num text-base ${inn ? 'text-emerald-deep' : 'text-payable'}`} dir="ltr">{inn ? `+${rs(r.in)}` : `−${rs(r.out)}`}</div>
                               <div className={`num text-muted ${tiny}`} dir="ltr">= {signed(num(r.balance))}</div>
                             </div>
+                            {/* ADR-165: delete the entry behind this line — a bill with what hangs on it, a payment or an expense by its own delete */}
+                            {role === 'owner' && !r.reversed && r.document_id ? (
+                              r.document_type === 'invoice' ? <ForceDelete kind="sale" id={r.document_id} name={r.memo ?? undefined} variant="icon" onDone={() => void refetchBook()} />
+                              : r.document_type === 'purchase' ? <ForceDelete kind="purchase" id={r.document_id} name={r.memo ?? undefined} variant="icon" onDone={() => void refetchBook()} />
+                              : r.document_type === 'payment' || r.document_type === 'lending' ? <BillActions kind="payment" id={r.document_id} no={r.memo ?? ''} canDelete editTo={null} onDone={() => void refetchBook()} />
+                              : r.document_type === 'expense' ? <BillActions kind="expense" id={r.document_id} no={r.memo ?? ''} canDelete editTo={null} onDone={() => void refetchBook()} />
+                              : null
+                            ) : null}
                           </div>
                         )
                       })}

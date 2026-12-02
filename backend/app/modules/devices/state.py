@@ -122,12 +122,43 @@ NEUTRAL_EVENTS = frozenset(
 HARMLESS_EVENTS = NEUTRAL_EVENTS | {EventType.MARKED_FAULTY, EventType.FAULTY_CLEARED}
 
 
+def _undone(events) -> set[int]:
+    """owner 2026-12-02 (ADR-165): a sale that was deleted, and a loan that was cancelled, left
+    the phone where it was — in the shop, at its cost, with the ledger reversed. The pair (out
+    and back) is not a move, so the wrong purchase behind it can still be deleted."""
+    gone: set[int] = set()
+    for e in events:
+        data = e.data or {}
+        if (
+            e.type == EventType.SALE_RETURNED
+            and e.document_type == "invoice_void"
+            and data.get("void")
+        ):
+            out = EventType.SOLD
+        elif e.type == EventType.LOAN_RETURNED and data.get("cancelled"):
+            out = EventType.LOANED_OUT
+        else:
+            continue
+        gone.add(e.seq)
+        before = [
+            x.seq
+            for x in events
+            if x.type == out and x.seq < e.seq and x.document_id == e.document_id
+        ]
+        if before:
+            gone.add(max(before))
+    return gone
+
+
 def moved_since(events, seq: int) -> list:
     """the events after `seq` that really changed where the phone or its money is"""
+    gone = _undone(events)
     return [
         e
         for e in events
-        if e.seq > seq and (e.type not in HARMLESS_EVENTS or e.ledger_group_id is not None)
+        if e.seq > seq
+        and e.seq not in gone
+        and (e.type not in HARMLESS_EVENTS or e.ledger_group_id is not None)
     ]
 
 

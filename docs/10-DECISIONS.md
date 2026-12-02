@@ -362,6 +362,24 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-165 · 2026-12-02 · Accepted · The owner may delete an entry with everything that stands in the way
+**Context**: a shopkeeper made a demo customer and a demo dealer, entered a purchase, a sale and payments, and then wanted them gone. He had to clear the len-den, delete the product, delete the customer — and the money entries were still in Cash & bank. His words: not easy, too technical. Through the owner: a "force delete" for a product with debit / credit on it and for a person, after a warning, that undoes what is attached by itself; a ledger to download first as a backup; and a delete on the entries of Cash & bank.
+
+**What was the rule** (ADR-090 / ADR-100, kept for the ordinary delete): a delete undoes one entry's own effect; later separate entries are never cascaded — the delete is refused and "First do this" lists them, because one tap must never remove things nobody looked at.
+
+**Decision** — the rule stays the default; the owner gets a second, explicit way (no migration):
+- **`delcheck/force.py`**: `POST /delete-check/force/{sale|purchase|party}/{id}/preview` and `POST …/{id}` `{reason}`. It writes no posting of its own: it calls the **existing deletes** in the right order — payments on the bill, its returns, its installment plan, the exchange it belongs to, the loan / repair / reserve a phone is under, the later sale of a phone the purchase brought in — then the entry itself. Each is reversed in the ledger and kept as Deleted, with who and why. **Nothing is erased.**
+- **A person**: every live entry of theirs, newest first (payments and len-den, returns, exchanges, sales, purchases, open repair jobs, loans, old balances), then the person is archived — only when the khata then stands at zero.
+- **One transaction**: all of it, or none. What a delete cannot undo (a repair already given back, a booked lab charge, a phone sent to another branch, a phone that went out and came back) stops it; the answer says what, and nothing has changed.
+- **The preview is the run rolled back** (as ADR-102): it lists exactly what will be deleted, in order, with person and amount — also entries of *other* people that hang on it (a dealer's phone sold to a customer).
+- **Who**: the owner only. A reason is required; the app also asks for a tick "I have read the list". The whole chain is one line in the shop's audit log (`force_delete`) besides each entry's own.
+- **`devices.state.moved_since`** (widens ADR-099): a sale that was deleted and a loan that was cancelled are not a move — the phone is where it was, at its cost, with the ledger reversed. Before, a purchase whose phone had once been sold could never be deleted, even after that sale was deleted; the check and the delete share the rule, so both follow.
+- **App**: `ForceDelete.tsx` — under "First do this" on a sale's and a purchase's delete sheet; on a person's page ("Delete this person with all their entries", with the ledger as PDF / Excel to keep first); on each line of the Cash & bank book for the owner (a bill through this, a payment or an expense through its own delete).
+
+**Not done**: no hard erase of anything (the ledger is append-only); managers keep the ordinary delete only; accessories-only stock lines and repair jobs already delivered are not undone by this; the Cash & bank book still shows a deleted entry and its reversal, struck through — it does not hide them.
+
+**Consequences**: a new kind of entry that can hang on a bill needs a line in `force.py` (how to undo it) beside its line in `delcheck/service.py` (how to say it); `tests/test_force_delete.py` pins the order, the books and all-or-nothing.
+
 ## ADR-164 · 2026-12-02 · Accepted · A phone or an item instead of money
 **Context** (shopkeepers, through the owner): under "How was it paid?" on a sale, "How did you pay?" on a purchase, and money received / paid on a person's khata, there should be a way to say that a phone or an item changed hands instead of money. A buyer gives his old phone for part of the bill — worth less, the same, or more than the bill, with the difference on the khata or handed back; the shop pays a dealer or a customer with a phone or an item; in len-den the shop gives an item.
 

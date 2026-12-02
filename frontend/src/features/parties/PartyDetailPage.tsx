@@ -1,4 +1,5 @@
 import DownloadButton from '@/components/DownloadButton'
+import ForceDelete from '@/components/ForceDelete'
 import { ArrowDown, ArrowUp, BookOpen, HandCoins, History, LayoutDashboard, Pencil, Smartphone, Trash2, Wallet, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
@@ -192,6 +193,9 @@ export default function PartyDetailPage() {
           nav('/parties', { replace: true })
         }}
       />
+      {/* ADR-165: a person with bills or a balance cannot simply be deleted — the owner may delete
+          them with every entry of theirs, after the list and a copy of the ledger */}
+      {tab === 'summary' ? <div className="mt-2" data-testid="party-force"><ForceDelete kind="party" id={party.id} name={party.name} onDone={() => { void inv('parties'); nav('/parties', { replace: true }) }} /></div> : null}
       <Sheet open={paying !== null} onClose={() => setPaying(null)} title={paying === 'out' ? 'counter.gaveMoney' : 'counter.gotMoney'}>
         {paying ? <PaymentForm party={party} direction={paying} onDone={() => setPaying(null)} /> : null}
       </Sheet>

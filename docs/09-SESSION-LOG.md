@@ -2959,3 +2959,17 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 **Next**: the owner's word on whether one bill for any mix of goods and money is wanted (a server change).
 
 **Open questions**: that one.
+
+## 2026-12-02 — The owner deletes an entry with everything that stands in the way (ADR-165)
+
+**Asked (a shopkeeper, through the owner)**: deleting demo entries was too technical — clear the len-den, delete the product, delete the customer, and the cash entries stayed. A "force delete" for a product and for a person, with a warning, undoing what is attached by itself; a ledger to download first; a delete on Cash & bank entries. Understand it properly; existing users must not be affected.
+
+**Understood**: the ordinary delete (ADR-090 / 100) refuses on purpose and lists what to undo. The wish is not to erase, but to have that list undone in one go. So: an explicit second way for the owner that calls the existing deletes in order, in one transaction, after the server's own list — nothing erased, the ordinary delete unchanged.
+
+**Done** (branch `develop`): `delcheck/force.py` with its two routes; `moved_since` no longer counts a deleted sale or a cancelled loan as a move; `ForceDelete.tsx` under "First do this" (sale, purchase), on a person's page with the ledger download, and on the Cash & bank book's lines; texts and help in three languages.
+
+**Verified**: `tests/test_force_delete.py` (4: a sale with its payment; a purchase with the sale made from it and both people's payments; a person, then the other; a delivered repair stops it and nothing changes; owner only; another shop refused; the books balance; the audit line); the delete, purchase, sale, exchange, return, lending, repair, device and audit-integrity tests; `ruff check app tests`; tsc clean; Playwright `force-delete` (new) — the person's sheet looked at. See the reply for the other specs. **Not verified**: chains with an exchange, installments or a return in them (the code paths exist; the tests cover payments, sales, purchases, repairs); the whole backend suite locally.
+
+**Next**: the owner tries it on demo entries after the release.
+
+**Open questions**: should the Cash & bank book hide deleted entries and their reversals behind a switch?
