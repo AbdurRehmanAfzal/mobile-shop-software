@@ -114,6 +114,11 @@ export default function ReturnHub() {
         help={<Help term="ret.hub" />}
         right={<button type="button" onClick={() => nav('/returns')} className={`tap flex min-h-10 items-center gap-1.5 rounded-xl border border-line bg-surface px-3 text-ink ${small}`} data-testid="ret-hub-list"><ListChecks size={18} />{pick('ret.hub.today')}</button>}
       />
+      {/* ADR-160: each kind has its own list, with filters and a file */}
+      <div className={`grid gap-2 ${cost ? 'grid-cols-2' : ''}`}>
+        <button type="button" onClick={() => nav('/returns/sale')} className={`tap flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-line bg-surface px-3 text-ink ${small}`} data-testid="ret-hub-sale-list"><ListChecks size={18} />{pick('ret.hub.saleList')}</button>
+        {cost ? <button type="button" onClick={() => nav('/returns/purchase')} className={`tap flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-line bg-surface px-3 text-ink ${small}`} data-testid="ret-hub-buy-list"><ListChecks size={18} />{pick('ret.hub.buyList')}</button> : null}
+      </div>
 
       <BiLabel text="ret.hub.choose" size="md" bold />
       <div className={`grid gap-3 ${cost ? 'md:grid-cols-2' : ''}`}>

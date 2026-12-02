@@ -130,6 +130,10 @@ Owner / product decision-maker: **Abdur Rehman Afzal**.
 - Read ADR-154 before touching `AppLinkCard.tsx`, the `windows` job of `deploy.yml`, `windows.yml` or the `/MobileShop-Setup.exe` part of `deploy/Caddyfile`.
 - Rules: the web, Android and Windows links live in that one card — a new way to get the software gets a row there; the APK and the installer are built by the release and a failed build of either never stops the site's deploy; a shop made on a one-PC install gets `LOCAL_TRIAL_DAYS` without grace and then the ordinary soft-lock until a key (ADR-155) — never a second lock, and never an expiry on a database that had none; a call to Claude goes through `ai.service._Guard` so a failure is a plain message, and its cause is never sent to the app.
 
+## The two return lists (shopkeepers 2026-12-02, ADR-160)
+- Read ADR-160 before touching `returns/ledger.py`, `features/more/ReturnsLedger.tsx` or the `retl.*` texts.
+- Rules: every figure is the server's (`GET /returns/ledger`) and is the returns report's (`report.report`) narrowed and added up — never a second way to work a return's money out; a filter asks the server and keeps whole returns; the file is the server's (`/returns/ledger/sheet`, through `_file`) and holds what the screen's filters hold; the bought side needs `VIEW_COST`; a person's balance goes through `access.party_balance`.
+
 ## Fee receipts and the provider's correction of a login number (owner 2026-12-02, ADR-159)
 - Read ADR-159 before touching `plan/receipt.py`, `FeeReceipt.tsx`, `access.set_phone` or the login-number form of `AdminPage.tsx`.
 - Rules: the receipt is one server page for the shop and the provider (`?format=a4|thermal`), only for an approved payment, and it works nothing out; the 80 mm branch ends with `THERMAL_INK`; wherever fee payments are listed, an approved one shows `FeeReceipt`; correcting a login number changes only the number, refuses one already in use and is written to the audit log — never a way to see or set a password.

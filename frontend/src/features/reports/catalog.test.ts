@@ -28,7 +28,8 @@ describe('the list of every report (ADR-111)', () => {
     for (const r of REPORTS) {
       const path = r.to(P).split('?')[0]
       expect(routes, r.id).toContain(path)
-      if (r.download) expect(r.download.path(P)).toMatch(/^\/api\/v1\/exports\//)
+      // ADR-160: the two return lists serve their own file
+      if (r.download) expect(r.download.path(P)).toMatch(/^\/api\/v1\/(exports\/|returns\/ledger\/sheet\?)/)
     }
   })
 

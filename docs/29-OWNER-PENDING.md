@@ -386,6 +386,17 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 | [ ] | In that private window send the request form | the request in the control room says "Came from: test1"; the card shows 1 request for `test1` |
 | [ ] | Every link you post ends with `?utm_source=facebook` / `tiktok` / `youtube` / `whatsapp` / `instagram` / `google_ad` | each channel gets its own row |
 
+### The two return lists (ADR-160, 2026-12-02)
+| | Step | Expected |
+|---|---|---|
+| [ ] | Return → "Sale returns list" | this month's returns from buyers, with tiles: returns, pieces, value, handed back, cut, went to the khata |
+| [ ] | Dealers / Customers, then a person, a brand, a model | the list and the tiles narrow together; "Clear filters" brings all back |
+| [ ] | "Brand & model" | each brand with its models, pieces and value; a model opens the list on it |
+| [ ] | "People" | each person with his returns, cash handed back, what went to the khata and his khata now |
+| [ ] | Download → PDF, then Excel | the same list as on screen (as filtered), with a total line |
+| [ ] | "Purchase returns list" | the same for what went back to sellers (owner / manager) |
+| [ ] | Reports | both lists are there with their download buttons |
+
 ### The login is found at once (2026-12-02)
 | | Step | Expected |
 |---|---|---|

@@ -5515,7 +5515,9 @@
         "buy": "Send this back to the seller"
       },
       "next": "The next screen asks how much money goes back and shows the effect before saving.",
-      "barcode": "Barcode"
+      "barcode": "Barcode",
+      "saleList": "Sale returns list",
+      "buyList": "Purchase returns list"
     }
   },
   "delchk": {
@@ -5893,6 +5895,14 @@
       "stockLedger": {
         "t": "Stock ledger",
         "d": "Every piece in and out in a period, with cost, price, profit and the stock at cost after it."
+      },
+      "saleReturns": {
+        "t": "Sale returns list",
+        "d": "Everything buyers brought back: by date, person, dealer or customer, brand and model, with the khata."
+      },
+      "purchaseReturns": {
+        "t": "Purchase returns list",
+        "d": "Everything sent back to sellers: by date, person, brand and model, with the khata."
       }
     }
   },
@@ -7408,5 +7418,33 @@
     "now": "Update",
     "later": "Later",
     "version": "Version"
+  },
+  "retl": {
+    "title": {
+      "sale": "Sale returns list",
+      "purchase": "Purchase returns list"
+    },
+    "search": "IMEI, return or bill no., model or name",
+    "pieces": "pieces",
+    "items": "Items",
+    "f": {
+      "person": "Every person",
+      "brand": "Every brand",
+      "model": "Every model"
+    },
+    "clear": "Clear filters",
+    "fileAll": "The download holds the whole list of these dates.",
+    "fileFiltered": "The download holds the list as filtered.",
+    "view": {
+      "list": "List",
+      "brands": "Brand & model",
+      "people": "People"
+    },
+    "balanceNow": "Khata now",
+    "khataNote": {
+      "sale": "Went to the khata: money not handed back in cash — it came off the buyer's udhaar or stays as his credit.",
+      "purchase": "Went to the khata: money not taken back in cash — it came off what you owe the seller or he owes it to you."
+    },
+    "wholeNote": "A filter keeps whole returns: a return with two items shows both when one of them matches."
   }
 }

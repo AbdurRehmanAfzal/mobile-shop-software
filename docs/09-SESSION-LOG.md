@@ -2887,3 +2887,17 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 **Verified**: tsc clean; vitest 76; Playwright `landing` with a new phone-width test, and the header looked at at 360 px in English and Urdu. **Not verified**: on a real phone with the APK — the native branch cannot run in a browser test; it is step 2 of `docs/44`.
 
 **Next**: push, PR, release (the APK is rebuilt by the release); then the owner installs the new APK.
+
+## 2026-12-02 — Two return lists with filters, the khata and a file (ADR-160)
+
+**Before it**: #183 merged; Deploy green; live build `415aae8c180e`, the admin receipt route answers, the APK was rebuilt.
+
+**Asked (shopkeepers, through the owner)**: a separate sale-returns list and purchase-returns list with every filter (customer, dealer, time, brand, model), the account side (what to give and take, with whom, for which item), and a ledger to download, whole or filtered.
+
+**Done** (branch `develop`): `returns/ledger.py` with `GET /returns/ledger` and `/returns/ledger/sheet`; `ReturnsLedger.tsx` at `/returns/sale` and `/returns/purchase`; a button per kind on the Return screen; two entries in the Reports list; texts and help in three languages.
+
+**Verified**: `tests/test_returns_ledger.py` (3: totals equal the returns report's, every filter, by brand / person with balances, who may see the bought side, the file adds up, Urdu heads); `ruff check app tests`; tsc clean; vitest 76; Playwright `returns-ledger` (new) — three screenshots looked at. See the reply for the neighbouring specs. **Not verified**: the PDF page by eye; Urdu / Roman Urdu on this screen by eye; the wide layout by eye; the whole backend suite locally.
+
+**Next**: push, PR, release when the owner says.
+
+**Open questions**: the printed return voucher is still waiting for the owner's word.

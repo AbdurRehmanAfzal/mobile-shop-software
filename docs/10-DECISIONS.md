@@ -362,6 +362,21 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-160 · 2026-12-02 · Accepted · Two return lists with filters, the khata and a file
+**Context** (shopkeepers, through the owner): the sale returns and the purchase returns should each have their own list with every filter — customer, dealer, dates, brand, model — and the account side: what was handed back, what went on the khata, with whom and for which item; and the ledger of each as a download, whole or as filtered, the way People & khata gives one.
+
+**What existed**: the returns report (ADR-097) — both kinds on one screen as two tabs, its own dates, totals, why / who, every return in a sheet. No filter but the dates, no grouping by brand, model or person, no file.
+
+**Decision** (no migration; the report and every posting are unchanged):
+- **`returns/ledger.py`**: the report's rows of the period for one side, narrowed (person, dealers / customers, brand, model by its name key — ADR-125, a search over return no., bill no., name, phone, item, IMEI) and added up: returns, pieces, value, handed back / got back, cut, went to the khata; **by brand → model** (pieces, value); **by person** with those figures and the **balance now** (`access.party_balance`, ADR-146). The filters' choices are what the period holds.
+- A filter keeps **whole returns** (a return is in when one of its items matches), so a return's own money — handed back, cut, khata — is never split between items.
+- `GET /returns/ledger?side=sale|purchase&…` and `GET /returns/ledger/sheet?format=pdf|xlsx|csv&…` (the same list through `_file`, so it has the report look and the reader's column choices; one line per item, a return's money on its first line, a total line). The bought side needs `VIEW_COST`; without the sale-history capability the list starts today (`access.since`); both addresses are in `access._RULES`.
+- **App**: `ReturnsLedger.tsx` at `/returns/sale` and `/returns/purchase` — period, search, dealers / customers, person / brand / model, the tiles, three views (List, Brand & model, People), the download. Reached from the Return screen (a button per kind) and the Reports list (`saleReturns`, `purchaseReturns`). `/returns` (the report with its detail sheet, undo and correction) stays.
+
+**Limits**: "went to the khata" is the part of a return not settled in cash; the balance shown is the person's whole khata now, not only returns. An item with no model (a counted accessory) is grouped under its own name.
+
+**Consequences**: a new figure about returns is added in `report.report` and shows in both; a new filter is a line in `ledger.keep`.
+
 ## ADR-159 · 2026-12-02 · Accepted · A receipt for every fee payment in two sizes; the provider corrects a login number
 **Context** (owner): shopkeepers ask for an invoice when the provider enters their payment himself, and the control room had no way to print one; it should come as an 80 mm slip and as an A4 page. A shop was opened with a wrong number and the provider could not correct it. On a phone's page "Return to the seller" was under More.
 
