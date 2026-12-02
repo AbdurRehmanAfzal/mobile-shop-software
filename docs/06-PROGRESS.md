@@ -501,6 +501,14 @@ Plan, research, assumptions `docs/34-REPAIR-LABS-PLAN.md`, ADR-044.
 | "Phone / item instead of money" on the sale, the purchase and money received / paid | ✅ | `GoodsInstead.tsx`, `PayPicker goods`; existing postings only (exchange, purchase on khata, sale on udhaar) |
 | One bill for any mix of goods and money (not only one phone for one phone) | — not built | two bills joined by the khata today; ask if a single bill is wanted |
 
+## Phase 32 — Delete with everything attached (owner 2026-12-02, ADR-165)
+| Item | Status | Notes |
+|---|---|---|
+| The owner deletes a sale / purchase / person with what stands in the way: server's list, reason, tick, one transaction | ✅ | `delcheck/force.py`, `ForceDelete.tsx`; existing deletes only, nothing erased |
+| A deleted sale / cancelled loan no longer blocks deleting the purchase behind it | ✅ | `moved_since` |
+| Delete on the lines of the Cash & bank book (owner) | ✅ | bills through the force sheet, payments / expenses through their own delete |
+| Hide deleted entries and their reversals in the Cash & bank book | — not built | they show struck through; ask if a "hide deleted" switch is wanted |
+
 ## Owner side (open)
 Server env variables, server commands, manual testing and decisions: `docs/29-OWNER-PENDING.md` — none done yet (2026-11-01).
 

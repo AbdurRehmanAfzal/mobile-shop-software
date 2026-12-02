@@ -7489,5 +7489,37 @@
     },
     "thenSale": "Ab {{name}} ko sale karein",
     "giveNow": "Ab {{name}} ko phone / item dein"
+  },
+  "fdel": {
+    "button": "Juri hui har cheez samet delete karein",
+    "buttonParty": "Is shakhs ko us ki tamam entries samet delete karein",
+    "warn": "List ki har entry wapas hogi — har ek ulti entry se, aur Deleted ke taur par record mein rahegi. Maal, galla aur khata pehle jaise ho jayenge. Yeh ek qadam mein wapas nahi ho sakta.",
+    "list": "Kya delete hoga, isi tarteeb se",
+    "listSoFar": "Rukne se pehle jo delete ho sakta tha",
+    "blocked": "Yeh ek saath delete nahi ho sakta",
+    "nothing": "Kuch nahi badla.",
+    "backup": "Pehle us ke khate ki copy rakh lein",
+    "read": "Main ne list parh li: {{n}} entries delete hongi",
+    "confirm": "Yeh sab delete karein",
+    "done": "Delete ho gaya",
+    "kept": "Har entry record mein Deleted ke taur par mehfooz hai, kis ne kiya aur kyun.",
+    "k": {
+      "payment": "Payment",
+      "lending": "Len-den",
+      "sale": "Sale ka bill",
+      "purchase": "Khareed ka bill",
+      "return": "Wapsi",
+      "exchange": "Exchange",
+      "repair": "Repair job",
+      "loan": "Amanat",
+      "old_balance": "Purana baqaya",
+      "party": "Shakhs (archive)"
+    },
+    "c": {
+      "repair_given_back": "Repair {{ref}} gahak ko wapas di ja chuki hai: mukammal job delete nahi hoti. Use rehne dein ya khate mein barabar karein.",
+      "party_has_balance": "Sab kuch delete karne ke baad bhi is khate mein {{amount}} baqi hai, aisi entry se jo delete se wapas nahi hoti. Pehle use saaf karein.",
+      "too_deep": "Bohat si entries ek doosre se juri hain. Pehle nayi wali haath se delete karein.",
+      "other": "Ek entry ne delete hone se inkaar kiya. Use khol kar pehle haath se wapas karein."
+    }
   }
 }

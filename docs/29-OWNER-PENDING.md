@@ -386,6 +386,18 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 | [ ] | In that private window send the request form | the request in the control room says "Came from: test1"; the card shows 1 request for `test1` |
 | [ ] | Every link you post ends with `?utm_source=facebook` / `tiktok` / `youtube` / `whatsapp` / `instagram` / `google_ad` | each channel gets its own row |
 
+### Delete with everything attached (ADR-165, 2026-12-02) — try it on demo entries only
+| | Step | Expected |
+|---|---|---|
+| [ ] | Make a demo dealer and a demo customer; buy a phone, sell it on udhaar, take a payment | — |
+| [ ] | Open the sale → Delete | "First do this" lists the payment; under it "Delete with everything attached" (owner only) |
+| [ ] | Tap it | a list: the payment, then the sale bill; Delete is grey until a reason is written and the box is ticked |
+| [ ] | Confirm | "Deleted"; the phone is back in stock, the customer's khata is zero, the galla is lower by what he had paid |
+| [ ] | The demo dealer's page → "Delete this person with all their entries" | the list of his entries; download his ledger first; after Confirm he is gone from People |
+| [ ] | More → Cash & bank → an account's book | each line has a delete for the owner; a deleted entry shows struck through with its reversal |
+| [ ] | Log in as a manager | no "Delete with everything attached" anywhere |
+| [ ] | A customer with a repair already given back | it refuses, says why, and nothing is changed |
+
 ### A phone or an item instead of money (ADR-164, 2026-12-02)
 | | Step | Expected |
 |---|---|---|

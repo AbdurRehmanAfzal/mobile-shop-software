@@ -7045,5 +7045,10 @@
     "title": "Raqam ki jagah phone ya item",
     "body": "Kabhi haath badalne wali cheez raqam nahi hoti. Khareedar bill ke kuch hisse ke badle apna purana phone deta hai; aap dealer ko phone de kar adaigi karte hain; koi apna khata maal se barabar karta hai. Software yeh unhi bills se karta hai jo is mein pehle se hain: jo maal aap lete hain woh us shakhs se khareeda hua likha jata hai aur kuch ada nahi hota, jo maal aap dete hain woh use udhaar par becha jata hai. Dono us ke khate mein jate hain jahan doosre bill se milte hain; farq khate mein rehta hai, ya naqad liya ya wapas diya jata hai. Ek purane phone ke badle ek phone Exchange se hota hai, jo dono ek bill mein karta hai.",
     "example": "Aap iPhone 150,000 mein bechte hain; khareedar 130,000 ka phone deta hai → Exchange: 20,000 lene hain. Agar us ka phone 160,000 ka ho to 10,000 wapas dein ya us ke khate mein rehne dein."
+  },
+  "fdel": {
+    "title": "Juri hui har cheez samet delete",
+    "body": "Jab kisi bill par baad ki entries hon — us ki payment, wapsi, phone aage bik jana — to woh seedha delete nahi hota. Aam taur par pehle woh ek ek kar ke wapas karni hoti hain. Yahan malik sab ek saath keh sakta hai: software har entry ki list tarteeb se dikhata hai, aur aap ki wajah aur tick ke baad sab ek saath delete karta hai. Har ek ulti entry se wapas hoti hai aur record mein Deleted ke taur par rehti hai, is liye maal, galla aur khata pehle jaise ho jate hain. Kisi shakhs ko delete karne se us ki har entry delete hoti hai aur woh archive ho jata hai; pehle us ke khate ki copy rakh lein. Agar koi entry wapas na ho sake (wapas di ja chuki repair, doosri branch ko bheja phone) to yeh ruk jata hai aur kuch nahi badalta.",
+    "example": "Demo gahak ne udhaar par phone liya aur 1,500 diye → \"Is shakhs ko us ki tamam entries samet delete karein\" dikhata hai: Payment, Sale ka bill, Shakhs. Confirm: phone maal mein wapas, 1,500 galle se bahar, aur woh list se ghayab."
   }
 }

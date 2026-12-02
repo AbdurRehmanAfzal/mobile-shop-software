@@ -7045,5 +7045,10 @@
     "title": "A phone or an item instead of money",
     "body": "Sometimes money is not what changes hands. A buyer gives his old phone for part of the bill; you pay a dealer with a phone; someone settles his khata with goods. The software keeps this honest with the bills it already has: goods you take are entered as stock bought from that person with nothing paid, goods you give are sold to him on udhaar. Both go on his khata, where they meet the other bill; the difference stays on the khata, or is taken or handed back in cash. One old phone for one phone goes through Exchange, which does both in one bill.",
     "example": "You sell an iPhone for Rs. 150,000; the buyer gives a phone worth Rs. 130,000 → Exchange: Rs. 20,000 to take. If his phone is worth Rs. 160,000 you hand back Rs. 10,000 or leave it on his khata."
+  },
+  "fdel": {
+    "title": "Delete with everything attached",
+    "body": "A bill cannot simply be deleted when later entries hang on it — a payment against it, a return, the phone sold on. Normally you undo those first, one by one. Here the owner can ask for all of it at once: the software lists every entry it will delete, in order, and after your reason and a tick it deletes them together. Each one is undone by a reversing entry and kept in the record as Deleted, so stock, the galla and the khata go back to what they were. Deleting a person deletes every entry of theirs and archives them; keep a copy of their ledger first. If one entry cannot be undone (a repair already given back, a phone sent to another branch), it stops and nothing is changed.",
+    "example": "A demo customer bought a phone on udhaar and paid Rs. 1,500 → \"Delete this person with all their entries\" lists: Payment, Sale bill, The person. Confirm: the phone is back in stock, the Rs. 1,500 is out of the galla, and he is gone from the list."
   }
 }

@@ -7489,5 +7489,37 @@
     },
     "thenSale": "Now make the sale to {{name}}",
     "giveNow": "Now give the phone / item to {{name}}"
+  },
+  "fdel": {
+    "button": "Delete with everything attached",
+    "buttonParty": "Delete this person with all their entries",
+    "warn": "This undoes every entry in the list — each by a reversing entry, kept as Deleted. Stock, the galla and the khata go back to what they were. It cannot be taken back in one step.",
+    "list": "What will be deleted, in this order",
+    "listSoFar": "What it could delete before it stopped",
+    "blocked": "This cannot be deleted together",
+    "nothing": "Nothing was changed.",
+    "backup": "Keep a copy of their ledger first",
+    "read": "I have read the list: {{n}} entries will be deleted",
+    "confirm": "Delete all of this",
+    "done": "Deleted",
+    "kept": "Every entry is kept in the record as Deleted, with who did it and why.",
+    "k": {
+      "payment": "Payment",
+      "lending": "Len-den",
+      "sale": "Sale bill",
+      "purchase": "Purchase bill",
+      "return": "Return",
+      "exchange": "Exchange",
+      "repair": "Repair job",
+      "loan": "Loan (amanat)",
+      "old_balance": "Old balance",
+      "party": "The person (archived)"
+    },
+    "c": {
+      "repair_given_back": "Repair {{ref}} was already given back to the customer: a finished job is not deleted. Leave it, or settle it on the khata.",
+      "party_has_balance": "After deleting everything, {{amount}} still stands on this khata from an entry that a delete cannot undo. Clear it first.",
+      "too_deep": "Too many entries hang on each other. Delete the newest ones by hand first.",
+      "other": "One of the entries refused to be deleted. Open it and undo it by hand first."
+    }
   }
 }

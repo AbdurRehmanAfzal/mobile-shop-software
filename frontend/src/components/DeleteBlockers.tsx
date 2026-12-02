@@ -10,11 +10,12 @@ import { useNavigate } from 'react-router-dom'
 import { BiLabel, useLang } from '@/components/Bilingual'
 import { get } from '@/lib/api'
 import { withCur } from '@/lib/format'
+import ForceDelete from './ForceDelete'
 
 interface Blocker { code: string; to?: string | null; phone?: string | null; who?: string | null; ref?: string | null; amount?: string | number | null }
 interface Check { ok: boolean; blockers: Blocker[] }
 
-export default function DeleteBlockers({ kind, id, open, onGo }: { kind: string; id: string | undefined; open: boolean; onGo?: () => void }) {
+export default function DeleteBlockers({ kind, id, open, onGo, onForced }: { kind: string; id: string | undefined; open: boolean; onGo?: () => void; onForced?: () => void }) {
   const { pick, ur, cls } = useLang()
   const nav = useNavigate()
   const [chk, setChk] = useState<Check | null>(null)
@@ -48,6 +49,8 @@ export default function DeleteBlockers({ kind, id, open, onGo }: { kind: string;
           ) : null}
         </div>
       ))}
+      {/* ADR-165: or all of it at once — the owner, after the server's list and a reason */}
+      {(kind === 'sale' || kind === 'purchase') && id ? <ForceDelete kind={kind} id={id} onDone={() => { onGo?.(); onForced?.() }} /> : null}
     </div>
   )
 }
