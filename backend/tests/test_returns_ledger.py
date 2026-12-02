@@ -4,7 +4,7 @@ report's (ADR-097), narrowed and added up."""
 
 from decimal import Decimal
 
-from tests.conftest import login, signup
+from tests.conftest import login
 from tests.test_purchases import _dev, _party
 
 L = "/api/v1/returns/ledger"
@@ -105,8 +105,11 @@ def test_the_sale_returns_list_with_its_filters_and_totals(owner, cat):
         people["City Mobile"]["refund"] == "34000.00" and people["City Mobile"]["kept"] == "1000.00"
     )
     assert Decimal(people["City Mobile"]["balance"]) == 0
+
     # the filters keep whole returns
-    one = lambda **p: owner.get(L, params={"side": "sale", **p}).json()  # noqa: E731
+    def one(**p):
+        return owner.get(L, params={"side": "sale", **p}).json()
+
     assert one(who="dealer")["totals"]["amount"] == "35000.00"
     assert one(who="customer")["totals"]["count"] == 1
     assert one(party_id=s["cust"]["id"])["rows"][0]["party_name"] == "Ahmed Khan"
@@ -137,7 +140,7 @@ def test_the_purchase_returns_list_and_who_may_see_it(client, owner, other_owner
     assert row["party_name"] == "Rehman Traders" and row["party_kind"] == "dealer"
     assert row["items"][0]["imei"] == IMEIS[3] and row["items"][0]["brand"] == "Nokia"
     # the dealer was owed 42,000 − 20,000 = 22,000; the return took 4,000 off
-    assert Decimal(d["by_party"][0]["balance"]) == Decimal("-18000")
+    assert Decimal(d["by_party"][0]["balance"]) == Decimal(-18000)
     assert owner.get(L, params={"side": "purchase", "who": "customer"}).json()["rows"] == []
     owner.post(
         "/api/v1/staff",
@@ -148,7 +151,6 @@ def test_the_purchase_returns_list_and_who_may_see_it(client, owner, other_owner
     assert sm.get(L, params={"side": "sale"}).status_code == 200
     assert other_owner.get(L, params={"side": "sale"}).json()["rows"] == []
     assert s["dealer"]["id"]
-    signup  # the fixtures made both shops
 
 
 def test_the_list_as_a_file_adds_up_to_the_totals(owner, cat):
