@@ -2,6 +2,7 @@
  *  Balances show opening → closing (and as-of / current), flows show the period's sum; every tile
  *  opens the list behind it. */
 
+import { useTrade } from '@/lib/modules'
 import DownloadButton from '@/components/DownloadButton'
 import { FileText } from 'lucide-react'
 import { AlertTriangle, ArrowDownLeft, ArrowUpRight, BookOpen, CheckCircle2, Landmark, Package, Receipt, ShieldCheck, Smartphone, Wallet, XCircle, type LucideIcon } from 'lucide-react'
@@ -53,6 +54,7 @@ const n = (v: M | number | null | undefined) => (v == null ? '—' : Number(v).t
 
 export default function OverviewPage() {
   const { pick, ur, cls } = useLang()
+  const trade = useTrade() // ADR-162: no phone counts for a shop without phones
   const role = useAuth((s) => s.me?.user.role)
   const canCost = role === 'owner' || role === 'manager'
   const { period, query } = useAuditPeriod()
@@ -86,7 +88,7 @@ export default function OverviewPage() {
             <Link to={`/invoices?kind=sale&${range}`} className="tap flex flex-col gap-1 rounded-3xl bg-sell px-5 py-4 text-sell-fg" data-testid="kpi-sales">
               <div className="flex items-center justify-between"><span className="flex items-center gap-1"><BiLabel text="audit.netSales" size="md" bold tone="text-current" /><Help term="audit.overview.netSales" size="sm" /></span>{delta(data.sales.net_sales, data.previous.net_sales)}</div>
               <span className="num text-[32px] leading-tight" dir="ltr">{withCur(n(data.sales.net_sales))}</span>
-              <span className={`opacity-80 ${small}`}><span className="num">{data.sales.invoices}</span> {pick('audit.bills')} · <span className="num">{data.sales.phones_sold}</span> {pick('audit.phones')}{Number(data.sales.discounts) ? <> · {pick('counter.discounts')} <span className="num" dir="ltr">{n(data.sales.discounts)}</span></> : null}{Number(data.sales.sales_returns) ? <> · {pick('counter.salesReturns')} <span className="num" dir="ltr">{n(data.sales.sales_returns)}</span></> : null}</span>
+              <span className={`opacity-80 ${small}`}><span className="num">{data.sales.invoices}</span> {pick('audit.bills')}{trade.devices ? <> · <span className="num">{data.sales.phones_sold}</span> {pick('audit.phones')}</> : null}{Number(data.sales.discounts) ? <> · {pick('counter.discounts')} <span className="num" dir="ltr">{n(data.sales.discounts)}</span></> : null}{Number(data.sales.sales_returns) ? <> · {pick('counter.salesReturns')} <span className="num" dir="ltr">{n(data.sales.sales_returns)}</span></> : null}</span>
             </Link>
             {canCost && data.profit ? (
               <Link to="/reports?tab=profit" className={`tap flex flex-col gap-1 rounded-3xl px-5 py-4 ${Number(data.profit.net_profit) >= 0 ? 'bg-ink text-ground' : 'bg-expense text-expense-fg'}`} data-testid="kpi-profit">
@@ -114,7 +116,7 @@ export default function OverviewPage() {
           {/* flows of the period */}
           <span className="flex items-center gap-1"><BiLabel text="audit.inPeriod" size="md" bold /><Help term="audit.overview.inPeriod" size="sm" /></span>
           <section className="grid grid-cols-2 gap-2 lg:grid-cols-4">
-            <Tile to={`/invoices?kind=purchase&${range}`} icon={Package} tone="bg-buy text-buy-fg" label="audit.purchases" help="audit.overview.purchases" value={n(data.purchases.purchases_net)} sub={<><span className="num">{data.purchases.purchases}</span> {pick('audit.bills')} · <span className="num">{data.purchases.phones_bought}</span> {pick('audit.phones')}</>} testid="kpi-purchases" />
+            <Tile to={`/invoices?kind=purchase&${range}`} icon={Package} tone="bg-buy text-buy-fg" label="audit.purchases" help="audit.overview.purchases" value={n(data.purchases.purchases_net)} sub={<><span className="num">{data.purchases.purchases}</span> {pick('audit.bills')}{trade.devices ? <> · <span className="num">{data.purchases.phones_bought}</span> {pick('audit.phones')}</> : null}</>} testid="kpi-purchases" />
             <Tile to="/expenses" icon={Wallet} tone="bg-expense text-expense-fg" label="audit.expenses" help="audit.overview.expenses" value={n(data.expenses.total)} sub={delta(data.expenses.total, data.previous.total_expenses) ?? <span>{pick('audit.vsPrevious')}: <span className="num" dir="ltr">{n(data.previous.total_expenses)}</span></span>} testid="kpi-expenses" />
             <Tile to="/more/cash" icon={ArrowDownLeft} tone="bg-emerald-tint text-emerald-deep" label="audit.moneyIn" help="audit.overview.moneyIn" value={n(data.money.inflows)} sub={<span>{pick('audit.vsPrevious')}: <span className="num" dir="ltr">{n(data.previous.inflows)}</span></span>} testid="kpi-inflows" />
             <Tile to="/more/cash" icon={ArrowUpRight} tone="bg-payable-tint text-payable" label="audit.moneyOut" help="audit.overview.moneyOut" value={n(data.money.outflows)} sub={<span>{pick('audit.vsPrevious')}: <span className="num" dir="ltr">{n(data.previous.outflows)}</span></span>} testid="kpi-outflows" />
@@ -126,7 +128,7 @@ export default function OverviewPage() {
           <section className="grid gap-2 sm:grid-cols-2">
             <BalanceCard to="/more/cash" icon={Landmark} tone="bg-sell text-sell-fg" label="audit.cashBank" help="audit.overview.cashBank" bal={data.money} asOf={asOf} testid="kpi-money"
               extra={<div className={`flex flex-wrap gap-x-3 ${small}`}>{data.money.accounts.map((a) => <span key={a.cash_account_id}>{ur && a.name_ur ? a.name_ur : a.name} <span className="num" dir="ltr">{n(asOf ? a.as_of : a.closing)}</span></span>)}</div>} />
-            <BalanceCard to="/stock/summary" icon={Smartphone} tone="bg-stockt text-stockt-fg" label="audit.stock" help="audit.overview.stock" bal={{ opening: String(data.stock.opening.count), closing: String(data.stock.closing.count), as_of: String(data.stock.as_of.count), current: String(data.stock.current.count) }} asOf={asOf} unit={pick('audit.phones')} testid="kpi-stock"
+            <BalanceCard to="/stock/summary" icon={Smartphone} tone="bg-stockt text-stockt-fg" label={trade.devices ? 'audit.stock' : 'goods.inStock'} help="audit.overview.stock" bal={{ opening: String(data.stock.opening.count), closing: String(data.stock.closing.count), as_of: String(data.stock.as_of.count), current: String(data.stock.current.count) }} asOf={asOf} unit={trade.devices ? pick('audit.phones') : undefined} testid="kpi-stock"
               extra={<div className={small}>{canCost && data.stock.current.cost_value != null ? <>{pick('audit.atCost')} <span className="num" dir="ltr">{n((asOf ? data.stock.as_of : data.stock.closing).cost_value)}</span> · </> : null}{pick('audit.atAsking')} <span className="num" dir="ltr">{n((asOf ? data.stock.as_of : data.stock.closing).asking_value)}</span></div>} />
             <BalanceCard to="/khata?f=get" icon={BookOpen} tone="bg-receivable-tint text-receivable" label="audit.receivable" help="audit.overview.receivable" bal={data.debt.receivable} asOf={asOf} testid="kpi-receivable"
               extra={<div className={small}>{pick('audit.receivedInPeriod')} <span className="num" dir="ltr">{n(data.debt.received_in_period)}</span> · <span className="num">{data.debt.receivable.parties}</span> {pick('audit.people')}</div>} />

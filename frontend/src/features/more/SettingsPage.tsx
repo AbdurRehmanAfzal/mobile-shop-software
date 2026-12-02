@@ -2,6 +2,7 @@
  *  tax, receipt) with its own icon well, big switches, a receipt footer preview, a save bar that
  *  stays in reach, and a plain "Saved" message. */
 
+import { useTrade } from '@/lib/modules'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Boxes, Check, Tablet, Fingerprint, Gauge, Languages, Percent, Receipt, ShieldCheck, Store, Tag } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
@@ -89,6 +90,7 @@ function Toggle({ on, onChange, text, hint, help }: { on: boolean; onChange: (v:
 }
 
 export default function SettingsPage() {
+  const trade = useTrade() // ADR-162: only what this shop trades
   const shopKey = useAuth((s) => s.activeShopId)
   const qc = useQueryClient()
   const { pick, ur, cls } = useLang()
@@ -160,7 +162,7 @@ export default function SettingsPage() {
           </>
         ) : null}
         {/* docs/36: phones are in the Ninth Schedule — the tax was paid at import, none on the bill */}
-        <Toggle on={f.phones_tax_at_import} onChange={flag('phones_tax_at_import')} text="settings.phonesTaxAtImport" help="settings.phonesTaxAtImport" />
+        {trade.mobiles ? <Toggle on={f.phones_tax_at_import} onChange={flag('phones_tax_at_import')} text="settings.phonesTaxAtImport" help="settings.phonesTaxAtImport" /> : null}
       </Card>
 
       <Card icon={<Receipt size={22} />} tone="bg-buy text-buy-fg" title="sale.receipt" hint="settings.receiptHint" help="settings.receipt">
@@ -190,7 +192,7 @@ export default function SettingsPage() {
       <SaleRulesCard current={data?.sale_rules ?? null} />
       <AuditPrefsCard current={data?.audit_prefs ?? null} />
       <ItemPrefsCard current={data?.item_prefs ?? null} />
-      <DevicePrefsCard current={data?.device_prefs ?? null} />
+      {trade.devices ? <DevicePrefsCard current={data?.device_prefs ?? null} /> : null}
 
       <ErrorText error={m.error} />
       {saved ? <BiAlert text="settings.saved" kind="success" /> : null}

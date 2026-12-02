@@ -489,6 +489,12 @@ Plan, research, assumptions `docs/34-REPAIR-LABS-PLAN.md`, ADR-044.
 | December: the provider's 12-month chart | ✅ fixed | it stopped the deploy of #180 / #181 |
 | The Android app opens on the login; the landing page shows Login at phone width | ✅ | `router.tsx` `RequireAuth`, `LandingPage.tsx` header |
 
+## Phase 30 — Accessories-only shops (owner 2026-12-02, ADR-162)
+| Item | Status | Notes |
+|---|---|---|
+| A shop set up without mobiles and laptops is shown nothing about phones | ✅ | sell, stock chips, bills kinds, returns, hisaab, overviews, settings, bulk, balances, reports list; `e2e/accessories-only.spec.ts` |
+| Repairs wording for such a shop | — left | its own module; the provider switches it off |
+
 ## Owner side (open)
 Server env variables, server commands, manual testing and decisions: `docs/29-OWNER-PENDING.md` — none done yet (2026-11-01).
 

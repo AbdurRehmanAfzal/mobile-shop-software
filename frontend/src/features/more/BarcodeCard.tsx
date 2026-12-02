@@ -10,6 +10,7 @@ import { ErrorText } from '@/components/ui'
 import Help from '@/components/Help'
 import { lookupCode, type Lookup } from '@/components/ScanListener'
 import { api, get } from '@/lib/api'
+import { useTrade } from '@/lib/modules'
 import { useAuth } from '@/lib/auth'
 import { openPrintable } from '@/lib/files'
 import { beep, useScan } from '@/lib/scanner'
@@ -22,6 +23,7 @@ function Head({ text, help, className = '' }: { text: string; help: string; clas
 }
 
 export default function BarcodeCard({ Card }: { Card: (p: { icon: ReactNode; tone: string; title: string; hint?: string; help?: string; children: ReactNode }) => JSX.Element }) {
+  const trade = useTrade() // ADR-162: only what this shop trades
   const { pick, ur, cls } = useLang()
   const qc = useQueryClient()
   const shopKey = useAuth((s) => s.activeShopId)
@@ -52,8 +54,9 @@ export default function BarcodeCard({ Card }: { Card: (p: { icon: ReactNode; ton
         <BiInput label="barcode.prefix" value={f.prefix} onChange={(e) => { setOk(false); setF({ ...f, prefix: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6) }) }} dir="ltr" className="num" help={<Help term="barcode.prefix" size="sm" />} />
         <BiInput label="barcode.start" type="number" inputMode="numeric" min={1} value={f.start_number} onChange={(e) => { setOk(false); setF({ ...f, start_number: e.target.value }) }} dir="ltr" className="num" help={<Help term="barcode.start" size="sm" />} />
       </div>
-      <Head text="barcode.mode" help="barcode.mode" />
-      <BiSegmented<'sequence' | 'imei'> value={f.value_mode} onChange={(v) => { setOk(false); setF({ ...f, value_mode: v }) }} options={[{ value: 'sequence', text: 'barcode.modeSeq' }, { value: 'imei', text: 'barcode.modeImei' }]} />
+      {/* ADR-162: "the phone's IMEI" is a choice only for a shop that keeps phones */}
+      {trade.mobiles ? <Head text="barcode.mode" help="barcode.mode" /> : null}
+      {trade.mobiles ? <BiSegmented<'sequence' | 'imei'> value={f.value_mode} onChange={(v) => { setOk(false); setF({ ...f, value_mode: v }) }} options={[{ value: 'sequence', text: 'barcode.modeSeq' }, { value: 'imei', text: 'barcode.modeImei' }]} /> : null}
       {warn ? <BiAlert text={warn} kind="info" /> : null}
       {data ? <span className="flex items-center gap-1"><span className={`text-muted ${small}`} dir="ltr">{pick('barcode.next')}: <b className="num">{data.next_value}</b> · {data.next_type}</span><Help term="barcode.next" size="sm" /></span> : null}
       <ErrorText error={m.error} />

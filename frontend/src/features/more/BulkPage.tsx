@@ -1,7 +1,8 @@
 /** Bulk Excel (owner 2026-10-31, docs/18): download a template with sample rows, fill it in Excel,
- *  upload → a preview that writes nothing → import (all or nothing). The same layout exports the
+ *  upload → a preview that writes nothing → import import (all or nothing). The same layout exports the
  *  shop's current data, so it can be fixed in Excel and brought back. Owner and manager only. */
 
+import { useTrade } from '@/lib/modules'
 import { AlertTriangle, Check, CircleX, Download, FileSpreadsheet, FileUp, Headphones, Receipt, Smartphone, Upload, Users, Wallet, type LucideIcon } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -55,6 +56,7 @@ export default function BulkPage() {
   const lang = ur ? 'ur' : 'en'
   const inv = useInvalidate()
   const [kind, setKind] = useState<Kind | null>(null)
+  const trade = useTrade() // ADR-162: no phone sheet for a shop without phones
   const [file, setFile] = useState<File | null>(null)
   const [opts, setOpts] = useState({ create_catalogue: true, skip_errors: false, allow_below_cost: false })
   const [preview, setPreview] = useState<Preview | null>(null)
@@ -116,7 +118,7 @@ export default function BulkPage() {
 
       {/* 1. what */}
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
-        {KINDS.map(({ kind: k, Icon, tone, help }) => (
+        {KINDS.filter((x) => x.kind !== 'stock' || trade.devices).map(({ kind: k, Icon, tone, help }) => (
           // the "?" sits beside the tile's button (not inside it), at the far end
           <div key={k} className="relative">
             <button type="button" aria-pressed={kind === k} onClick={() => choose(k)} className={`tap flex min-h-[72px] w-full items-center gap-3 rounded-3xl border-2 pe-8 ps-3 text-start ${kind === k ? 'border-ink bg-surface' : 'border-line bg-surface'}`}>

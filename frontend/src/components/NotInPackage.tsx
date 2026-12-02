@@ -17,6 +17,9 @@ export const LINES: Line[] = ['mobiles', 'laptops', 'accessories']
 /** the lines this shop was not given */
 export function useMissingLines(): Line[] {
   const trade = useTrade()
+  // owner 2026-12-02 (ADR-162): a shop set up for accessories only is shown nothing about phones
+  // or laptops — not even as locked lines to ask for
+  if (!trade.devices) return []
   return LINES.filter((l) => !trade[l])
 }
 

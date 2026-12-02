@@ -362,6 +362,22 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-162 · 2026-12-02 · Accepted · An accessories-only shop is shown nothing about phones
+**Context**: the owner gave the software to an accessories shop; the shopkeeper asked to see only what is about accessories. The switch exists since ADR-109 / ADR-122 (the provider's three ticks: Mobiles, Laptops, Accessories; `no_mobiles`), and Home, Add stock and the More tiles already followed it. An audit of a shop set to accessories only found the rest still talking about phones.
+
+**Found and changed** (app only; no migration, the server's rules unchanged; a shop that trades mobiles sees exactly what it saw):
+- Stock: the locked "Mobiles" / "Laptops" chips with the WhatsApp request are gone for a shop with neither (`useMissingLines` answers nothing when `trade.devices` is false). **This narrows ADR-122**: a shop that has phones and lacks another line still sees that line locked; a shop set up without any phone or laptop line is not shown them at all — the provider can still switch them on.
+- Sell: "Accessory / watch" reads "Add an item"; "+ Another phone" is not offered.
+- Bills centre and Sale & purchase: the Mobile / Tablet / Smart watch kinds are not offered.
+- Return screen: the two cards' lines, the search hint and the empty text speak of items, not mobiles or IMEI. Returns report: no phone count, no "took another phone" / "sold again" tiles.
+- Day's hisaab and both overviews: no phone counts; "…is now goods in your shop".
+- Settings: no "phones: tax paid at import", no phone / tablet sale types in the FBR card, no "the phone's IMEI" barcode choice, no device preferences card.
+- Bulk Excel: no phones sheet. Open balances: no "by phone" view. Reports list: the stock audit (phones only) is not listed; two lines are worded for items (`hub.r.<id>.di`).
+
+**Left as it is, on purpose**: Repairs (its own module — an accessories shop that takes phones for repair keeps it; the provider switches it off otherwise); words about the device in hand ("your fingerprint stays on this phone", a printer's "phone / tablet"); two barcode hints that say "phone or item".
+
+**Consequences**: a new screen or text about phones asks `useTrade()` and is hidden or worded for items when `devices` is false; `e2e/accessories-only.spec.ts` walks twenty screens of such a shop and fails on a phone word.
+
 ## ADR-161 · 2026-12-02 · Accepted · The slip of a return, 80 mm and A4
 **Context**: the owner's Return mock-up ends with a printable voucher, and a return had no paper at all — nothing to hand to the buyer who brought a phone back or to the seller it went back to. Left out of ADR-158 until the owner asked for it.
 

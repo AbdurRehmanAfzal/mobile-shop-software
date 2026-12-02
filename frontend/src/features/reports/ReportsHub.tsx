@@ -34,6 +34,8 @@ const TONE: Record<string, string> = {
 }
 const GROUP_TONE: Record<Group, string> = { daily: '', sales: 'bg-sell text-sell-fg', stock: 'bg-stockt text-stockt-fg', people: 'bg-khata text-khata-fg', money: 'bg-emerald-tint text-emerald-deep', staff: 'bg-ground text-ink' }
 
+const ITEM_LINES = new Set(['returns', 'balances'])
+
 export default function ReportsHub() {
   const { pick, ur, cls, dir } = useLang()
   const me = useAuth((s) => s.me)
@@ -45,7 +47,8 @@ export default function ReportsHub() {
   const mine = useMemo(() => reportsFor({ role: me?.user.role, has, shops: me?.shops.length ?? 1, devices: trade.devices, can: (c) => canDo(me?.user, c) }), [me, has, trade.devices])
   const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean)
   const name = (r: Report) => pick(`hub.r.${r.id}.t`)
-  const line = (r: Report) => pick(`hub.r.${r.id}.d`)
+  // ADR-162: a shop without phones reads these lines without the word
+  const line = (r: Report) => pick(`hub.r.${r.id}.${!trade.devices && ITEM_LINES.has(r.id) ? 'di' : 'd'}`)
   const shown = words.length ? mine.filter((r) => words.every((w) => `${name(r)} ${line(r)}`.toLowerCase().includes(w))) : mine
   const small = ur ? cls('sm') : 'text-xs font-semibold'
 

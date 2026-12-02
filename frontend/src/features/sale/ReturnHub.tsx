@@ -16,6 +16,7 @@ import Say from '@/components/Say'
 import { BalanceLabel, Empty, KV, Loading, MoneyText, PageHeader, SearchBox, fmtDate } from '@/components/ui'
 import { useCan } from '@/lib/auth'
 import { useGet, useParty, useStatement } from '@/lib/queries'
+import { useTrade } from '@/lib/modules'
 import { beep, useScan } from '@/lib/scanner'
 
 type Mode = 'sale' | 'purchase'
@@ -50,6 +51,7 @@ export default function ReturnHub() {
   const nav = useNavigate()
   const [params, setParams] = useSearchParams()
   const { pick, ur, cls } = useLang()
+  const trade = useTrade() // ADR-162: a shop without phones is not told about mobiles or IMEIs
   const cost = useCan('view_cost')
   // the purchases side shows what the shop paid, so it is offered only to a login that may see cost
   const mode: Mode = params.get('mode') === 'purchase' && cost ? 'purchase' : 'sale'
@@ -97,7 +99,7 @@ export default function ReturnHub() {
         <span className={`well h-12 w-12 shrink-0 rounded-2xl ${on ? 'bg-ink text-ground' : 'bg-ground text-muted'}`}><Icon size={26} strokeWidth={2.4} /></span>
         <span className="flex min-w-0 flex-col gap-1">
           <span className={ur ? cls('lg') : 'text-lg font-extrabold leading-tight'}>{pick(`ret.hub.${k}.t`)}</span>
-          <Say k={m === 'sale' ? 'say.retSale' : 'say.retBuy'} className="opacity-85" />
+          <Say k={`${m === 'sale' ? 'say.retSale' : 'say.retBuy'}${trade.devices ? '' : 'Items'}`} className="opacity-85" />
           <span className={`mt-1 flex flex-wrap gap-x-3 gap-y-0.5 opacity-80 ${ur ? cls('sm') : 'text-xs font-bold'}`}>
             <span>{pick(`ret.hub.${k}.in`)}</span>
             <span>{pick(`ret.hub.${k}.money`)}</span>
@@ -129,13 +131,13 @@ export default function ReturnHub() {
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <section className="card flex flex-col gap-3">
           <BiLabel text={`ret.hub.list.${side}`} size="md" bold />
-          <SearchBox value={typed} onChange={setTyped} placeholder={`ret.hub.search.${side}`} scan />
+          <SearchBox value={typed} onChange={setTyped} placeholder={trade.devices ? `ret.hub.search.${side}` : `goods.retSearch.${side}`} scan />
           <div className="flex flex-wrap gap-1.5">
             {(['all', 'dealer', 'customer'] as const).map((w) => (
               <button key={w} type="button" aria-pressed={who === w} onClick={() => { setWho(w); setPicked(null) }} data-testid={`ret-who-${w}`} className={`tap min-h-10 rounded-full border-2 px-3.5 ${ur ? cls('sm') : 'text-sm font-bold'} ${who === w ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'}`}>{pick(`ret.hub.who.${w}`)}</button>
             ))}
           </div>
-          {isLoading ? <Loading /> : !rows?.length ? <Empty text="ret.hub.none" /> : (
+          {isLoading ? <Loading /> : !rows?.length ? <Empty text={trade.devices ? 'ret.hub.none' : 'goods.retNone'} /> : (
             <div className="flex max-h-[60vh] flex-col overflow-y-auto rounded-2xl border border-line" data-testid="ret-hub-rows">
               {rows.map((r) => {
                 const on = sel?.line_id === r.line_id

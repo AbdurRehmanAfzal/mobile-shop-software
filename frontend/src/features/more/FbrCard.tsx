@@ -13,6 +13,7 @@ import { ErrorText, fmtDate } from '@/components/ui'
 import { api, post } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
 import { useGet } from '@/lib/queries'
+import { useTrade } from '@/lib/modules'
 
 type CardT = (p: { icon: ReactNode; tone: string; title: string; hint?: string; help?: string; children: ReactNode }) => JSX.Element
 type ToggleT = (p: { on: boolean; onChange: (v: boolean) => void; text: string; hint?: string; help?: string }) => JSX.Element
@@ -23,6 +24,7 @@ interface Sub { id: string; invoice_no: string; total: string; status: 'pending'
 const KINDS: Kind[] = ['phone', 'device', 'item']
 
 export default function FbrCard({ Card, Toggle }: { Card: CardT; Toggle: ToggleT }) {
+  const trade = useTrade() // ADR-162: only what this shop trades
   const { pick, ur, cls } = useLang()
   const qc = useQueryClient()
   const nav = useNavigate()
@@ -57,7 +59,7 @@ export default function FbrCard({ Card, Toggle }: { Card: CardT; Toggle: ToggleT
       <span className="flex items-center gap-1"><BiLabel text="fbr.env" size="sm" tone="text-muted" /><Help term="fbr.env" size="sm" /></span>
       <BiSegmented<'sandbox' | 'production'> value={f.env} onChange={(env) => { setOk(false); setF({ ...f, env }) }} options={[{ value: 'sandbox', text: 'fbr.sandbox' }, { value: 'production', text: 'fbr.production' }]} />
       <BiInput label="fbr.token" type="password" autoComplete="off" value={f.token} onChange={(e) => { setOk(false); setF({ ...f, token: e.target.value }) }} placeholder={data.token_set ? '••••••••  ' + pick('fbr.tokenSaved') : ''} dir="ltr" help={<Help term="fbr.token" size="sm" />} data-testid="fbr-token" />
-      {KINDS.map((k) => (
+      {KINDS.filter((k) => trade.devices || k === 'item').map((k) => (
         <div key={k} className="flex flex-col gap-2 rounded-2xl border border-line p-3">
           {/* FBR's sale-type wording is long: the whole width, the HS code under it */}
           <BiInput label={`fbr.kind.${k}`} value={f.kinds[k].sale_type} onChange={(e) => setKind(k, 'sale_type', e.target.value)} dir="ltr" help={<Help term="fbr.saleType" size="sm" />} />

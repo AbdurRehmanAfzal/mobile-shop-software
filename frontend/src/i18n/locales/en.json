@@ -5631,7 +5631,14 @@
     "dealerTitle": "Which dealer did you buy from?",
     "stepDealer": "Which dealer?",
     "stockTitle": "Stock",
-    "sellWhat": "What are you selling?"
+    "sellWhat": "What are you selling?",
+    "sellItem": "Add an item",
+    "netCashHint": "Came in minus went out. Money spent on stock is now goods in your shop.",
+    "retSearch": {
+      "sale": "Bill no., item or the buyer's name",
+      "buy": "Bill no., item or the seller's name"
+    },
+    "retNone": "Nothing found. Check the bill number, the item or the name."
   },
   "old": {
     "title": "Old balance (purana hisaab)",
@@ -5744,7 +5751,8 @@
       },
       "returns": {
         "t": "Returns",
-        "d": "Phones and items that came back, and those sent back to dealers."
+        "d": "Phones and items that came back, and those sent back to dealers.",
+        "di": "Items that came back, and those sent back to dealers."
       },
       "profit": {
         "t": "Profit and loss",
@@ -5824,7 +5832,8 @@
       },
       "balances": {
         "t": "Open balances",
-        "d": "To get and to give, by phone, customer, dealer and technician."
+        "d": "To get and to give, by phone, customer, dealer and technician.",
+        "di": "To get and to give, by customer, dealer and technician."
       },
       "ageing": {
         "t": "Udhaar by age",
@@ -5925,7 +5934,9 @@
     "oldTheyOwe": "Is ne mujhe paise dene hain (mera lena banta hai).",
     "oldIOwe": "Main ne is ko paise dene hain (mera dena banta hai).",
     "retSale": "Jo mobile ya item aap ne customer ya dealer ko becha tha, woh aap ko wapas kar raha hai",
-    "retBuy": "Jo mobile ya item aap ne dealer ya customer se khareeda tha, aap use wapas kar rahe hain"
+    "retBuy": "Jo mobile ya item aap ne dealer ya customer se khareeda tha, aap use wapas kar rahe hain",
+    "retSaleItems": "Jo item aap ne customer ya dealer ko becha tha, woh aap ko wapas kar raha hai",
+    "retBuyItems": "Jo item aap ne dealer ya customer se khareeda tha, aap use wapas kar rahe hain"
   },
   "dsheet": {
     "thermal": "80 mm slip (thermal printer)",
