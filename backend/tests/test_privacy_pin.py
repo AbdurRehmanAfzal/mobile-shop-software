@@ -12,6 +12,12 @@ from tests.test_crud import _party
 from tests.test_payments import _sale
 from tests.test_reports_owner import A
 
+
+def _said(rows: list[dict]) -> str:
+    """what the audit rows say — their action and what they kept — without the ids and times:
+    a random id or a time can hold the digits of a PIN by chance (it failed CI on 2026-12-02)"""
+    return str([(r["action"], r["before"], r["after"]) for r in rows])
+
 P = "/api/v1/privacy"
 
 
@@ -153,7 +159,7 @@ def test_wrong_pin_is_counted_in_the_database(owner, cat, db):
     db.commit()
     assert owner.post(f"{P}/unlock", json={"pin": "4821"}).status_code == 200
     # every wrong try and the unlock are in the audit log, never the PIN
-    log = owner.get("/api/v1/audit?entity=privacy").text
+    log = _said(owner.get("/api/v1/audit?entity=privacy").json())
     assert "pin_wrong" in log and "unlock" in log and "4821" not in log and "0000" not in log
 
 
@@ -303,7 +309,7 @@ def test_forgot_pin_through_the_provider(client, owner, cat, db, monkeypatch):
 
     # who asked, who approved, the reset: in the shop's audit log, without PIN or code
     h = _open(owner, "7777")
-    log = owner.get("/api/v1/audit?entity=privacy", headers=h).text
+    log = _said(owner.get("/api/v1/audit?entity=privacy", headers=h).json())
     for a in ("reset_requested", "reset_approved", "reset_code_wrong", "reset_done"):
         assert a in log, a
     assert code not in log and "7777" not in log and "4821" not in log
