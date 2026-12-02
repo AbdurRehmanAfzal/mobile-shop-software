@@ -5450,6 +5450,66 @@
       "changed": "Something changed since you looked. This is the new summary — check it and confirm again.",
       "wrongKind": "This cannot go back to the seller:",
       "confirmUndo": "Confirm undo"
+    },
+    "hub": {
+      "title": "Return",
+      "today": "Returns list",
+      "choose": "What do you want to return?",
+      "sale": {
+        "t": "Take back what I sold",
+        "in": "Comes back into stock",
+        "money": "Buyer gets cash or khata credit"
+      },
+      "buy": {
+        "t": "Send back what I bought",
+        "in": "Goes out of stock",
+        "money": "Seller gives cash back or it is cut from the khata"
+      },
+      "search": {
+        "sale": "Scan IMEI, bill no., model or the buyer's name",
+        "buy": "Scan IMEI, bill no., model or the seller's name"
+      },
+      "list": {
+        "sale": "Sold — can come back",
+        "buy": "In the shop — can go back"
+      },
+      "who": {
+        "all": "Everyone",
+        "dealer": "Dealers",
+        "customer": "Customers"
+      },
+      "kind": {
+        "dealer": "Dealer",
+        "customer": "Customer"
+      },
+      "none": "Nothing found. Check the IMEI, the bill number or the name.",
+      "pick": "Pick a line from the list to see its bill and the person's khata.",
+      "bill": {
+        "sale": "The sale bill",
+        "buy": "The purchase bill"
+      },
+      "soldFor": "Sold for",
+      "boughtFor": "Bought for",
+      "billTotal": "Bill total",
+      "paid": {
+        "sale": "Buyer paid",
+        "buy": "Paid to the seller"
+      },
+      "due": {
+        "sale": "Still to get on this bill",
+        "buy": "Still to pay on this bill"
+      },
+      "openBill": "Open the bill",
+      "khata": "Khata and dealings",
+      "openKhata": "Open the full khata",
+      "recent": "Latest entries",
+      "pieces": "pieces",
+      "go": {
+        "sale": "Take this back",
+        "buy": "Send this back to the seller"
+      },
+      "next": "The next screen asks how much money goes back and shows the effect before saving.",
+      "barcode": "Barcode"
     }
   },
   "delchk": {
@@ -5841,7 +5901,9 @@
     "settle": "Len-den ki raqam ko is ke bills ke sath barabar karein; koi naya paisa nahi hilta.",
     "old": "Software se pehle ka purana len den yahan likhein: jo abhi lena ya dena baqi hai.",
     "oldTheyOwe": "Is ne mujhe paise dene hain (mera lena banta hai).",
-    "oldIOwe": "Main ne is ko paise dene hain (mera dena banta hai)."
+    "oldIOwe": "Main ne is ko paise dene hain (mera dena banta hai).",
+    "retSale": "Jo mobile ya item aap ne customer ya dealer ko becha tha, woh aap ko wapas kar raha hai",
+    "retBuy": "Jo mobile ya item aap ne dealer ya customer se khareeda tha, aap use wapas kar rahe hain"
   },
   "dsheet": {
     "thermal": "80 mm slip (thermal printer)",

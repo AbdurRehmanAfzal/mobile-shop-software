@@ -362,6 +362,22 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-158 · 2026-12-01 · Accepted · One Return screen for both kinds of return
+**Context**: shopkeepers asked for two clear choices under Return — take back what was sold, or send back what was bought — because a shop sells to and buys from both customers and dealers. They want the bill, the item and the person's dealings on the same screen. The owner sent a mock-up (`chaudhary_mobiles_pos_return_f9_module.html`) and said shops already working must not be disturbed.
+
+**What already existed**: both postings, their preview, undo, correction and the returns report (ADR-081, 097, 101, 102). What was missing was the door: "Return" (Home, F9, More) opened only the customer's return; the return to the seller could be reached only from inside a purchase bill.
+
+**Decision** (no migration, no change to any posting):
+- **`/returns/new` (`ReturnHub.tsx`)**: two cards — "Take back what I sold" and "Send back what I bought" — each with a line in the shopkeeper's words and what happens to stock and money. Under them a search (IMEI, scan, bill number, model, name), Everyone / Dealers / Customers, and the list. Picking a line shows its bill (sold / bought for, paid, still due, IMEI, barcode, Open the bill) and the person's khata (balance, latest entries, Open the full khata).
+- **It posts nothing.** "Take this back" opens the live return form on that line (`/return/new?invoice=&line=`); "Send this back to the seller" opens the purchase bill's own return sheet on that line (`/purchases/{id}?return=1&line=`). The money, the cut, the reason and the server's preview stay where they were — one copy of each.
+- **`GET /returns/candidates?mode=sale|purchase&q=&who=`** (`returns/candidates.py`, read-only): sale-bill lines not yet returned; purchase-bill lines not yet returned whose phone is in the shop (in stock or faulty). It decides nothing — the posting and its preview do.
+- **Who sees what**: the sold side for anyone who may sell; the bought side shows costs, so it needs `VIEW_COST` (a salesman sees one card, and the server refuses the other).
+- Home's Return tile, F9, More → Return and the bills centre's "Return" now open this screen with the sold side chosen, so the old first step (find the sold phone) is still the first thing on screen. Every deep link to `/return/new` (a phone's page, a bill, the returns report's correction) is unchanged.
+
+**From the mock-up, not built**: a printed return voucher (80 mm / A4) — no return slip exists yet; the "today's returns" tab (the Returns list is one tap away); a second settlement form (the live forms already do cash, an account, the khata and the cut); two languages on one screen (one language at a time is the rule).
+
+**Consequences**: a new way to start a return goes on this screen, never a second return form.
+
 ## ADR-157 · 2026-11-30 · Accepted · A shopkeeper opens his own shop with a free trial
 
 - **Context:** the owner: could a shopkeeper make his own shop and use it free for a week? Until now only the provider opened shops (owner 2026-10-26); a visitor sent a request and waited. The sign-up page and route existed, closed by `PUBLIC_SIGNUP` (on only in dev / tests), and a shop made there had no expiry at all.

@@ -6929,6 +6929,11 @@
       "title": "Wapsiyan",
       "body": "Chune hue dinon ki wapsiyan: customers se aur supplier ko, wapas di gayi raqam aur katauti ke saath. Tafseel dekhein se wapsiyon ki report khulti hai.",
       "example": "Customers se: 2 wapsiyan, 2 phone, Rs. 80,000; wapas diye Rs. 78,000; katauti Rs. 2,000."
+    },
+    "hub": {
+      "title": "Wapsi",
+      "body": "Wapsi ki do qismein, alag alag. \"Becha hua maal wapas lein\": gahak ya dealer woh cheez wapas lata hai jo aap ne use bechi thi — woh dukaan ke maal mein wapas aati hai aur use naqad ya khate mein raqam milti hai. \"Khareeda hua maal wapas karein\": aap woh cheez wapas dete hain jo dealer ya kisi shakhs se khareedi thi — woh aap ke maal se nikalti hai aur woh raqam wapas deta hai ya aap ke zimme se katti hai. IMEI, bill number, model ya naam se talaash karein, cheez chunein, us ka bill aur khata dekhein, phir aage barhein. Is screen par kuch mehfooz nahi hota.",
+      "example": "Bilal Telecom 315,000 mein becha hua iPhone wapas lata hai, 115,000 abhi udhaar hai → \"Becha hua maal wapas lein\" chunein, bill talaash karein, khata dekhein, phir agli screen par tay karein ke kitni raqam wapas hogi."
     }
   },
   "acct": {

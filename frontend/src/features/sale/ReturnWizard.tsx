@@ -61,6 +61,8 @@ export default function ReturnWizard() {
   const [confirm, setConfirm] = useState(false)
   const [replaceId] = useState(() => params.get('replace'))
   const [corrects] = useState(() => params.get('corrects'))
+  // ADR-158: the Return screen hands over one line of a bill (`?invoice=&line=`)
+  const [lineParam] = useState(() => params.get('line'))
   const [old, setOld] = useState<OldReturn | null>(null)
   const [fixWhy, setFixWhy] = useState('')
   const oldLines = old ? old.lines.map((l) => l.invoice_line_id).filter((x): x is string => !!x) : []
@@ -109,6 +111,7 @@ export default function ReturnWizard() {
     setSelected((sel) => {
       const dev = sel.find((s) => s.startsWith('device:'))?.slice(7)
       if (dev) return open.filter((l) => l.device_id === dev).map((l) => l.id)
+      if (!sel.length && lineParam && open.some((l) => l.id === lineParam)) return [lineParam]
       return sel.length ? sel : open.map((l) => l.id)
     })
   }, [inv, old]) // eslint-disable-line react-hooks/exhaustive-deps

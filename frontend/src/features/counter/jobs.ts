@@ -35,7 +35,7 @@ export const JOBS: Job[] = [
   { id: 'exchange', to: '/exchange/new', label: 'more.exchange', Icon: ArrowLeftRight, tone: 'bg-sell text-sell-fg', ink: 'text-sell-icon', fkey: '', module: 'exchange', homeOnly: true },
   { id: 'sales', to: '/sales', label: 'more.sales', Icon: Receipt, tone: 'bg-sell text-sell-fg', ink: 'text-sell-icon', fkey: '', homeOnly: true },
   { id: 'repair', to: '/repairs', label: 'counter.repair', Icon: Wrench, tone: 'bg-repair text-repair-fg', ink: 'text-repair-icon', fkey: 'F7', module: 'repairs' },
-  { id: 'return', to: '/return/new', label: 'counter.returnJob', Icon: Undo2, tone: 'bg-ret text-ret-fg', ink: 'text-ret-icon', fkey: 'F9' },
+  { id: 'return', to: '/returns/new', label: 'counter.returnJob', Icon: Undo2, tone: 'bg-ret text-ret-fg', ink: 'text-ret-icon', fkey: 'F9' },
   { id: 'invoices', to: '/invoices', label: 'inv.short', Icon: FileText, tone: 'bg-khata text-khata-fg', ink: 'text-khata-icon', fkey: 'F10' },
   { id: 'expense', to: '/expenses', label: 'counter.expense', Icon: Wallet, tone: 'bg-expense text-expense-fg', ink: 'text-expense-icon', fkey: 'F8', module: 'expenses' },
 ]

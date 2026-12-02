@@ -2849,3 +2849,15 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 **Next**: the owner opens a demo shop and runs it (docs/29), then records.
 
 **Open questions**: none new.
+
+## 2026-12-01 — One Return screen for both kinds of return (ADR-158)
+
+**Asked (owner, from shopkeepers)**: two options under Return — what was sold comes back, what was bought goes back — to customers and dealers alike, easy, with the invoice, the item and the dealer's dealings; the owner's mock-up `chaudhary_mobiles_pos_return_f9_module.html` read in full; live shops not disturbed.
+
+**Done** (branch `develop`): `/returns/new` (`ReturnHub.tsx`) with the two cards, search / scan, Everyone / Dealers / Customers, the picked line's bill and the person's khata, handing over to the live return form and the purchase bill's return sheet (each takes `?line=`); `GET /returns/candidates` (`returns/candidates.py`); Home, F9, More and the bills centre open the new screen; texts and help in three languages. No migration, no posting changed.
+
+**Verified**: `tests/test_return_candidates.py` (3); `ruff check app tests`; tsc clean; Playwright `return-hub` (new) and `return` (its path through Home updated) pass, the two screenshots were looked at (phone width). See the reply for the neighbouring specs and the older returns tests. **Not verified**: the wide (desktop) layout by eye; Urdu and Roman Urdu on this screen by eye; the whole backend suite locally (CI runs it).
+
+**Next**: the owner's word on the printed return voucher (80 mm / A4), which the mock-up has and the software does not.
+
+**Open questions**: none new.

@@ -40,6 +40,7 @@ const SCREENS: [string, string][] = [
   ['repairs', '/repairs'],
   ['repair-new', '/repairs/new'],
   ['return', '/return/new'],
+  ['return-hub', '/returns/new'],
   ['reports', '/reports'],
   ['expenses', '/expenses'],
   ['more', '/more'],
