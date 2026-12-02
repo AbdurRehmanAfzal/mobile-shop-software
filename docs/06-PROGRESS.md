@@ -486,6 +486,7 @@ Plan, research, assumptions `docs/34-REPAIR-LABS-PLAN.md`, ADR-044.
 | A receipt for every fee payment, A4 and 80 mm, from the control room and the shop | ✅ | ADR-159, `plan/receipt.py`, `FeeReceipt.tsx` |
 | The provider corrects a shop's login number | ✅ | ADR-159, `POST /admin/shops/{id}/owner-phone` |
 | December: the provider's 12-month chart | ✅ fixed | it stopped the deploy of #180 / #181 |
+| The Android app opens on the login; the landing page shows Login at phone width | ✅ | `router.tsx` `RequireAuth`, `LandingPage.tsx` header |
 
 ## Owner side (open)
 Server env variables, server commands, manual testing and decisions: `docs/29-OWNER-PENDING.md` — none done yet (2026-11-01).

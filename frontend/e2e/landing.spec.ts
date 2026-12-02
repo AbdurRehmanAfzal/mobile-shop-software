@@ -86,3 +86,19 @@ test('landing page: modules, prices, request a shop; the super admin opens it fr
   await page.keyboard.press('Escape')
   await expect(page.getByText(`Hamza Iqbal · ${phone}`)).toHaveCount(0)
 })
+
+// owner 2026-12-02: a shopkeeper who opens the address on a phone must find the login at once
+test('the login button is in the header at phone width', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 700 } })
+  await ctx.addInitScript(() => localStorage.setItem('locale', 'en'))
+  const page = await ctx.newPage()
+  await page.goto('/')
+  await expect(page).toHaveURL(/\/welcome$/)
+  const b = page.getByTestId('landing-login')
+  await expect(b).toBeVisible()
+  const box = await b.boundingBox()
+  expect(box!.x + box!.width).toBeLessThanOrEqual(360)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+  await b.click()
+  await expect(page).toHaveURL(/\/login$/)
+})

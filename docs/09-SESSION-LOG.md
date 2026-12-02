@@ -2875,3 +2875,15 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 **Next**: the owner merges #182 (it releases #180 and #181 too), then this.
 
 **Open questions**: should the receipt carry the provider's letterhead (company name, address, NTN)? The billing settings have no such fields yet.
+
+## 2026-12-02 — The app opens on the login; Login on the phone-width landing page
+
+**Before it**: #182 merged, Deploy green — #180, #181 and the December fix are live (the live bundle has `/returns/new`; production no longer serves `/openapi.json`).
+
+**Asked (owner, urgent)**: someone who installs the APK sees the landing page instead of the login; and at the web address on a phone there is no login option.
+
+**Done** (branch `develop`): `RequireAuth` sends the installed app (Capacitor) to `/login` from the root — the web still shows the landing page there; the landing header's Login button shows at every width (it was hidden under 640 px, leaving only a small text link under the hero), and the name gives it room at phone width.
+
+**Verified**: tsc clean; vitest 76; Playwright `landing` with a new phone-width test, and the header looked at at 360 px in English and Urdu. **Not verified**: on a real phone with the APK — the native branch cannot run in a browser test; it is step 2 of `docs/44`.
+
+**Next**: push, PR, release (the APK is rebuilt by the release); then the owner installs the new APK.
