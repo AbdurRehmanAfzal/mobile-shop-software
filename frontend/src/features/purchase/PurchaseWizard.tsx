@@ -502,7 +502,7 @@ export default function PurchaseWizard() {
         </div>
       </Sheet>
 
-      <Sheet open={pickingItem} onClose={() => setPickingItem(false)} title="items.buyTitle">
+      <Sheet open={pickingItem} onClose={() => setPickingItem(false)} title="items.buyTitle" wide>
         {pickingItem ? (
           <StockItemPicker
             mode="buy"
@@ -514,7 +514,7 @@ export default function PurchaseWizard() {
         ) : null}
       </Sheet>
 
-      <Sheet open={editing !== null} onClose={() => setEditing(null)} title={editing && devices.some((x) => x.key === editing.key) ? 'purchase.editDevice' : 'purchase.addDevice'}>
+      <Sheet open={editing !== null} onClose={() => setEditing(null)} title={editing && devices.some((x) => x.key === editing.key) ? 'purchase.editDevice' : 'purchase.addDevice'} wide>
         {editing && editing.lock_type ? (
           <LockedLineSheet
             key={editing.key}

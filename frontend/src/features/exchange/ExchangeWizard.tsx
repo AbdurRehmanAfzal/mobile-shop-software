@@ -250,7 +250,7 @@ export default function ExchangeWizard() {
         </div>
       ) : null}
 
-      <Sheet open={editingOld} onClose={() => setEditingOld(false)} title="exchange.oldDevice">
+      <Sheet open={editingOld} onClose={() => setEditingOld(false)} title="exchange.oldDevice" wide>
         {editingOld ? <DeviceLineSheet initial={old ?? emptyDraft('', 'trade_in')} onSave={(d) => { setOld(d); setEditingOld(false) }} /> : null}
       </Sheet>
       <Sheet open={picking} onClose={() => setPicking(false)} title="exchange.pickNew">

@@ -142,7 +142,7 @@ export default function AccessoriesPage() {
         </List>
       )}
 
-      <Sheet open={adding} onClose={() => setAdding(false)} title="acc.new">
+      <Sheet open={adding} onClose={() => setAdding(false)} title="acc.new" wide>
         {adding ? <ItemForm onDone={async (it, all) => { setAdding(false); await inv('accessories', 'item-options'); if (all && all.length > 1) setQ(it.name); else nav(`/accessories/${it.id}`) }} /> : null}
       </Sheet>
     </div>

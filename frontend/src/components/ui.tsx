@@ -35,7 +35,8 @@ export function PageHeader({ title, back = true, right, help, onBack }: { title:
 /** A bottom sheet. Owner 2026-11-09: a tap beside a form by mistake closed it and everything typed
  *  was lost. Once anything inside has been typed or chosen, a tap outside no longer closes it: a hint
  *  points to Close instead. A sheet nobody touched (help, a list to look at) still closes outside. */
-export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string | BiText; children: ReactNode }) {
+/** `wide`: a long form (add stock, a new item) gets a wider panel on a tablet or a computer */
+export function Sheet({ open, onClose, title, children, wide }: { open: boolean; onClose: () => void; title: string | BiText; children: ReactNode; wide?: boolean }) {
   const { pick } = useLang()
   const [touched, setTouched] = useState(false)
   const [hint, setHint] = useState(false)
@@ -55,7 +56,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
   // translate, a card) would otherwise be placed relative to that box instead of the screen
   return createPortal(
     <div className="fixed inset-0 z-30 flex items-end justify-center bg-ink/50 backdrop-blur-sm" onClick={(e) => { e.stopPropagation(); if (touched) setHint(true); else onClose() }} data-testid="sheet-backdrop">
-      <div className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-ground p-5 pb-[max(20px,env(safe-area-inset-bottom))]" onClick={(e) => e.stopPropagation()} onInput={() => setTouched(true)} onChange={() => setTouched(true)} onClickCapture={(e) => { if ((e.target as HTMLElement).closest('[aria-pressed],[aria-checked],[role="radio"],[role="switch"],input,select,textarea')) setTouched(true) }}>
+      <div data-testid="sheet-panel" className={`max-h-[92dvh] w-full ${wide ? 'max-w-md sm:max-w-2xl' : 'max-w-md'} overflow-y-auto rounded-t-3xl bg-ground p-5 pb-[max(20px,env(safe-area-inset-bottom))]`} onClick={(e) => e.stopPropagation()} onInput={() => setTouched(true)} onChange={() => setTouched(true)} onClickCapture={(e) => { if ((e.target as HTMLElement).closest('[aria-pressed],[aria-checked],[role="radio"],[role="switch"],input,select,textarea')) setTouched(true) }}>
         <div className="mb-4 flex items-center justify-between">
           <BiLabel text={title} size="lg" bold />
           <button type="button" aria-label="Close" onClick={onClose} className={`tap flex min-h-14 min-w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-1.5 py-1 border ${hint ? 'border-payable bg-payable-tint text-payable' : 'border-line bg-surface'}`}>

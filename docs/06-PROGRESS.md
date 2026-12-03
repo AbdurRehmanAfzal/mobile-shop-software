@@ -524,6 +524,8 @@ Plan, research, assumptions `docs/34-REPAIR-LABS-PLAN.md`, ADR-044.
 
 - [x] 2026-12-03 — landing page, `index.html` and `llms.txt` updated with what shipped 1–3 December (returns screen / lists / slip, goods instead of money, the eye, delete with everything, khata columns, stock sheets, accessories-only, fee receipt)
 
+- [x] 2026-12-03 — the "+ New" box (brand / model / size / colour) shows the typed name at every width; the add-stock and new-item panels are wider on a tablet / computer (`Sheet wide`)
+
 ## Owner side (open)
 Server env variables, server commands, manual testing and decisions: `docs/29-OWNER-PENDING.md` — none done yet (2026-11-01).
 
