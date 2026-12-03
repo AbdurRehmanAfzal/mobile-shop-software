@@ -24,11 +24,11 @@ with open("social-calendar-30-days.csv", "w", encoding="utf-8-sig", newline="") 
     w = csv.writer(f)
     w.writerow(["day", "weekday", "post_date", "pillar", "format", "title", "image_line_roman", "image_line_urdu",
                 "caption_roman_urdu", "visual_brief", "linkedin_english", "hashtags", "link_facebook", "link_instagram",
-                "link_tiktok", "link_linkedin", "media_url", "status", "approved_by", "fb_post_id", "ig_post_id",
+                "link_tiktok", "link_linkedin", "caption_facebook", "caption_instagram", "caption_tiktok", "caption_linkedin", "media_url", "status", "approved_by", "fb_post_id", "ig_post_id",
                 "li_post_id", "notes"])
     for d, wd, pillar, fmt, title, hook, ur, cap, vis, li, hs, page in DAYS:
         w.writerow([d, wd, "", pillar, fmt, title, hook, ur, cap + "\n" + CTA, vis, li, HASHTAGS[hs],
-                    utm(page, "facebook"), utm(page, "instagram"), utm(page, "tiktok"), utm(page, "linkedin"),
+                    utm(page, "facebook"), utm(page, "instagram"), utm(page, "tiktok"), utm(page, "linkedin"), "", "", "", "",
                     "", "draft", "", "", "", "", ""])
 
 

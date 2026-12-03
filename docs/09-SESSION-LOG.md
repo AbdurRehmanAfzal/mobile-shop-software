@@ -3036,3 +3036,10 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 - Contents: how to use it, the brand kit (the app's own colours and fonts, five templates, sizes), who we talk to and which problem each module solves, the platforms and the week's shape, the 30 days, a card per day (image line in Roman Urdu and Urdu, caption, what to show, LinkedIn text, hashtags, link), automation (five n8n workflows, what each platform needs, three prompts), the manual routine and ready replies, SEO / AEO / GEO for social, the Monday numbers, the set-up checklist.
 - Not verified: the platform publishing requirements come from vendor and community guides, not from Meta / LinkedIn / TikTok's own pages — the PDF says to check them before building. Posting times are a starting guess, said so. No n8n workflow was built.
 - Open for the owner: trial days (14 on the site's head, 7 in the software), self sign-up, a client's permission for day 28, the ad budget.
+
+## 2026-12-03 — n8n workflow 1 of the posting plan: the daily draft
+
+- Done: `docs/marketing/n8n/01-daily-draft.workflow.json` (8 am Pakistan time → today's row of the calendar → Claude API writes the four captions from the row's facts → saved to the row, `status = drafted` → the brief goes to the person on Telegram; it posts nothing), built from `pick_today.js` and `read_captions.js` by `build_workflow.mjs`; set-up steps in `docs/marketing/n8n/README.md`. The calendar CSV gains four caption columns.
+- Verified: `node build_workflow.mjs` — the two code steps on the real 30-row calendar (today's row picked, a day without a row ends the run, an answer without JSON stops it). **Not verified: the import and the Google Sheets / Telegram / Claude steps on a real n8n server** — no n8n was available here; the README says so.
+- Keys: the Claude key, the Telegram bot token and the Google login go only into n8n's Credentials.
+- Next (when the owner orders): workflows 2–5 (approve, publish, TikTok hand-over, Monday report).
