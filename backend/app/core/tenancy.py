@@ -47,6 +47,9 @@ class CurrentContext(CurrentUser):
     # ADR-147: what the owner's PIN lock takes away from this one request (empty when nothing
     # is locked, the lock is open, or the login is not an owner's)
     locked: frozenset[Cap] = frozenset()
+    # ADR-167: what the user's own eye hides on this screen for this one request (part of
+    # `locked`, kept apart so the answer does not ask for a PIN)
+    hidden: frozenset[Cap] = frozenset()
 
     @property
     def shop_id(self) -> uuid.UUID:
@@ -59,9 +62,9 @@ class CurrentContext(CurrentUser):
     def require(self, cap: Cap) -> None:
         if not self.can(cap):
             if cap in self.locked:
-                from app.core.access import pin_needed
+                from app.core.access import held_back
 
-                raise pin_needed()
+                raise held_back(self, cap)
             raise Forbidden()
 
 
@@ -195,9 +198,12 @@ def get_current_context(
 def _enter(ctx: CurrentContext, request: Request, db: Session) -> CurrentContext:
     """ADR-146: the owner's switches for this login (nothing happens when none is off)"""
     from app.core import access
-    from app.modules.privacy.service import locked_for
+    from app.modules.privacy.service import hidden_for, locked_for
 
     ctx.locked = locked_for(db, ctx.user, ctx.shop_id, request)  # ADR-147
+    ctx.hidden = hidden_for(request)  # ADR-167: the screen's eye, for anyone
+    if ctx.hidden:
+        ctx.locked = ctx.locked | ctx.hidden
     access.gate(ctx, request, db)
     return ctx
 

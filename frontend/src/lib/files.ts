@@ -1,4 +1,5 @@
 import { Capacitor } from '@capacitor/core'
+import { hideHeader } from './hide'
 import { ApiError, post } from './api'
 import { useAuth } from './auth'
 import { unlockToken } from './privacy'
@@ -26,6 +27,8 @@ export function authHeaders(): Record<string, string> {
   if (activeShopId) headers['X-Shop-Id'] = activeShopId
   const unlock = unlockToken() // the owner's PIN lock is open (ADR-147)
   if (unlock) headers['X-Unlock'] = unlock
+  const hide = hideHeader() // ADR-167: files and print pages follow the eye too
+  if (hide) headers['X-Hide'] = hide
   return headers
 }
 

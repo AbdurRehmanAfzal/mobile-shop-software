@@ -1,4 +1,5 @@
 import { setCurrency } from './format'
+import { hidesCap, useHide } from './hide'
 import { create } from 'zustand'
 import { usePrivacy } from './privacy'
 import { persist } from 'zustand/middleware'
@@ -30,6 +31,8 @@ export type Cap = 'view_cost' | 'view_profit' | 'view_sale_history' | 'view_deal
  *  existed answers by its role, exactly as the screens did until now. */
 export function canDo(user: UserOut | null | undefined, cap: Cap): boolean {
   if (!user) return false
+  // ADR-167: closed by the eye on this screen (the server leaves it out of its answers too)
+  if (hidesCap(cap)) return false
   // ADR-147: while the owner's PIN lock is open, the unlocked list (held in memory only)
   const open = usePrivacy.getState().openCaps
   if (open) return open.includes(cap)
@@ -115,13 +118,15 @@ export const useAuth = create<AuthState>()(
 /** ADR-146: one hook for "may this login see / do it" — never a role comparison for these */
 export const useCan = (cap: Cap): boolean => {
   usePrivacy((p) => p.openCaps) // re-render when the PIN lock opens or closes
+  useHide((h) => h.areas) // … and when the eye opens or closes
   return useAuth((s) => canDo(s.me?.user, cap))
 }
 
 /** ADR-147: hidden by the owner's PIN lock (not by a switch): show it masked, with the eye */
-export const isLocked = (user: UserOut | null | undefined, cap: Cap): boolean => !usePrivacy.getState().openCaps && !!user?.locked?.includes(cap)
+export const isLocked = (user: UserOut | null | undefined, cap: Cap): boolean => hidesCap(cap) || (!usePrivacy.getState().openCaps && !!user?.locked?.includes(cap))
 export const useLocked = (cap: Cap): boolean => {
   usePrivacy((p) => p.openCaps)
+  useHide((h) => h.areas)
   return useAuth((s) => isLocked(s.me?.user, cap))
 }
 

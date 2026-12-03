@@ -3,6 +3,7 @@
  *  right PIN opens every locked area for the minutes the owner chose. The unlock lives in memory
  *  only (`lib/privacy.ts`): time up, "Lock now", logout or a refresh closes it. */
 
+import { useHide } from '@/lib/hide'
 import { useQueryClient } from '@tanstack/react-query'
 import { Eye, Lock, LockOpen } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
@@ -155,8 +156,10 @@ export default function PrivacyLock() {
 export function Masked({ label, testid }: { label?: string; testid?: string }) {
   const { pick, ur, cls } = useLang()
   const setAsk = usePrivacy((s) => s.setAsk)
+  const byEye = useHide((h) => h.areas.length > 0) // ADR-167
+  const setMenu = useHide((h) => h.setMenu)
   return (
-    <button type="button" onClick={() => setAsk(true)} aria-label={pick('privacy.show')} className="tap inline-flex min-h-11 items-center gap-2 rounded-2xl border border-line bg-surface px-3 text-ink" data-testid={testid ?? 'privacy-masked'}>
+    <button type="button" onClick={() => (byEye ? setMenu(true) : setAsk(true))} aria-label={pick('privacy.show')} className="tap inline-flex min-h-11 items-center gap-2 rounded-2xl border border-line bg-surface px-3 text-ink" data-testid={testid ?? 'privacy-masked'}>
       {label ? <span className={`text-muted ${ur ? cls('sm') : 'text-xs font-bold'}`}>{pick(label)}</span> : null}
       <span className="num tracking-widest" dir="ltr">••••</span>
       <Eye size={16} className="shrink-0" />

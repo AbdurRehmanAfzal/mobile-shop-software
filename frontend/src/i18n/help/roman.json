@@ -4126,6 +4126,11 @@
       "title": "Shelf / jagah",
       "body": "Phone dukaan mein kahan rakha hai taake koi bhi dhoond le. Optional; search aur stock filter use dhoond lete hain.",
       "example": "Rack A2"
+    },
+    "sheets": {
+      "title": "Stock ki sheets",
+      "body": "Dukaan apne stock ki jo sheets print karti hai, ek saath: har phone haath se ginne ki tally sheet, stock ki poori list aur gahakon ke liye qeematon ki lists, item-wise stock miqdaar aur laagat ke saath, aur qisam o brand ke hisaab se stock ki maliyat. Har ek print ke safhe ke taur par khulti hai ya PDF, Excel ya CSV mein download hoti hai.",
+      "example": "Ginti ka din → Stock → Sheets → Tally sheet → print, kaghaz par har phone par nishan lagayein, phir jo kam ho woh darj karein."
     }
   },
   "loan": {
@@ -7050,5 +7055,10 @@
     "title": "Juri hui har cheez samet delete",
     "body": "Jab kisi bill par baad ki entries hon — us ki payment, wapsi, phone aage bik jana — to woh seedha delete nahi hota. Aam taur par pehle woh ek ek kar ke wapas karni hoti hain. Yahan malik sab ek saath keh sakta hai: software har entry ki list tarteeb se dikhata hai, aur aap ki wajah aur tick ke baad sab ek saath delete karta hai. Har ek ulti entry se wapas hoti hai aur record mein Deleted ke taur par rehti hai, is liye maal, galla aur khata pehle jaise ho jate hain. Kisi shakhs ko delete karne se us ki har entry delete hoti hai aur woh archive ho jata hai; pehle us ke khate ki copy rakh lein. Agar koi entry wapas na ho sake (wapas di ja chuki repair, doosri branch ko bheja phone) to yeh ruk jata hai aur kuch nahi badalta.",
     "example": "Demo gahak ne udhaar par phone liya aur 1,500 diye → \"Is shakhs ko us ki tamam entries samet delete karein\" dikhata hai: Payment, Sale ka bill, Shakhs. Confirm: phone maal mein wapas, 1,500 galle se bahar, aur woh list se ghayab."
+  },
+  "hide": {
+    "title": "Is screen par chhupayein",
+    "body": "Jab koi gahak ya dealer aap ki screen dekh sakta ho to oopar aankh dabayein aur chunein kya chhupana hai: laagat aur munafa, khata, dealeron ke baqaya, maangi hui qeematein. Phir software woh cheezein har jagah se hata deta hai — lists, phone ka page, bill, reports, download aur print — jab tak aap aankh dobara na kholein. Yeh intikhab isi device par rehta hai, reload ke baad bhi. Yeh taala nahi: us ke liye security PIN lagayein.",
+    "example": "Dealer counter par khara hai → aankh → \"Laagat aur munafa\". Ab stock, bill aur phone ke page par laagat ya margin nahi. Woh chala jaye → aankh → \"Sab dikhayein\"."
   }
 }

@@ -7118,7 +7118,8 @@
       "summary": "Khulasa",
       "units": "Tamam cheezein",
       "parties": "Dealer aur customer war",
-      "ledger": "Stock ledger"
+      "ledger": "Stock ledger",
+      "sheets": "Sheets"
     },
     "askingWorth": "Mangi qeemat par maliyat",
     "payable": "Suppliers ko dene baqi",
@@ -7177,7 +7178,16 @@
         "transfer_out": "Branch ko gaya"
       }
     },
-    "partial": "{{t}} mein se {{n}} entries dikh rahi hain — muddat ya filter kam karein"
+    "partial": "{{t}} mein se {{n}} entries dikh rahi hain — muddat ya filter kam karein",
+    "sheets": {
+      "title": "Stock ki sheets",
+      "hint": "Stock ki har sheet print ya download ke liye, ek jagah.",
+      "list": "Stock ki poori list",
+      "listHint": "Dukaan ka har phone aur item, PDF, Excel ya CSV mein; aur gahakon ke liye qeematon ki lists.",
+      "worth": "Stock ki maliyat",
+      "worthHint": "Qisam aur brand ke hisaab se stock, laagat par maliyat ke saath.",
+      "below": "Print ki sheets (Sheets wale tab mein bhi)"
+    }
   },
   "cashx": {
     "exportCsv": "CSV download",
@@ -7540,5 +7550,34 @@
       "too_deep": "Bohat si entries ek doosre se juri hain. Pehle nayi wali haath se delete karein.",
       "other": "Ek entry ne delete hone se inkaar kiya. Use khol kar pehle haath se wapas karein."
     }
+  },
+  "hide": {
+    "title": "Is screen par chhupayein",
+    "hint": "Koi screen dekh raha hai? Jo use nahi dekhna chahiye us par aankh band karein. Ek dafa dabane se wapas aa jata hai.",
+    "short": {
+      "on": "Chhupa hai",
+      "off": "Chhupayein"
+    },
+    "a": {
+      "cost": {
+        "t": "Laagat aur munafa",
+        "d": "Laagat, margin aur munafe ke safhe, har hisse mein."
+      },
+      "ledger": {
+        "t": "Khata aur statement",
+        "d": "Kisi shakhs ka khata, statement aur account ki kitabein."
+      },
+      "dealer_totals": {
+        "t": "Dealeron ke baqaya aur total",
+        "d": "Jo aap ne dealeron ko dena hai aur un se kitna khareeda."
+      },
+      "asking": {
+        "t": "Maangi hui qeematein",
+        "d": "Stock ki list aur phone ke page par."
+      }
+    },
+    "all": "Sab chhupayein",
+    "none": "Sab dikhayein",
+    "note": "Yeh taala nahi: is screen par koi bhi aankh dobara khol sakta hai. Taale ke liye Settings mein security PIN lagayein."
   }
 }

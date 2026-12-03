@@ -4126,6 +4126,11 @@
       "title": "Shelf / place",
       "body": "Where the phone sits in the shop, so anyone can find it. Optional; search and the stock filter find it.",
       "example": "Rack A2"
+    },
+    "sheets": {
+      "title": "Stock sheets",
+      "body": "The sheets a shop prints of its stock, together: the tally sheet to count every phone by hand, the full stock list with price lists for customers, the stock item wise with quantity and cost, and what the stock is worth by kind and brand. Each opens as a page to print or downloads as PDF, Excel or CSV.",
+      "example": "Counting day → Stock → Sheets → Tally sheet → print, tick each phone on paper, then enter what is missing."
     }
   },
   "loan": {
@@ -7050,5 +7055,10 @@
     "title": "Delete with everything attached",
     "body": "A bill cannot simply be deleted when later entries hang on it — a payment against it, a return, the phone sold on. Normally you undo those first, one by one. Here the owner can ask for all of it at once: the software lists every entry it will delete, in order, and after your reason and a tick it deletes them together. Each one is undone by a reversing entry and kept in the record as Deleted, so stock, the galla and the khata go back to what they were. Deleting a person deletes every entry of theirs and archives them; keep a copy of their ledger first. If one entry cannot be undone (a repair already given back, a phone sent to another branch), it stops and nothing is changed.",
     "example": "A demo customer bought a phone on udhaar and paid Rs. 1,500 → \"Delete this person with all their entries\" lists: Payment, Sale bill, The person. Confirm: the phone is back in stock, the Rs. 1,500 is out of the galla, and he is gone from the list."
+  },
+  "hide": {
+    "title": "Hide on this screen",
+    "body": "When a customer or a dealer can see your screen, tap the eye at the top and choose what to hide: cost and profit, the khata, dealers' balances, asking prices. The software then leaves those out everywhere — lists, a phone's page, bills, reports, downloads and print pages — until you open the eye again. The choice stays on this device, also after a reload. It is not a lock: for that, set the security PIN.",
+    "example": "A dealer is standing at the counter → eye → \"Cost and profit\". Stock, bills and a phone's page now show no cost or margin. He leaves → eye → \"Show all\"."
   }
 }

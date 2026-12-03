@@ -1,5 +1,6 @@
 /** Minimal typed API client: bearer token, X-Shop-Id, one automatic refresh on 401, bilingual errors. */
 
+import { hideHeader } from './hide'
 import { deviceKey } from './deviceKey'
 import { useAuth } from './auth'
 import { useOffline } from './offline'
@@ -40,6 +41,8 @@ async function rawRequest<T>(method: Method, path: string, body?: unknown, auth 
   headers['X-Device-Key'] = deviceKey() // login security (ADR-080)
   const unlock = auth ? unlockToken() : null // the owner's PIN lock is open (ADR-147)
   if (unlock) headers['X-Unlock'] = unlock
+  const hide = hideHeader() // ADR-167: what the eye hides on this screen
+  if (hide) headers['X-Hide'] = hide
 
   let res: Response
   try {

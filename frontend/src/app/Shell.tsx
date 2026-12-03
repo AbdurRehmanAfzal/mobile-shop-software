@@ -1,6 +1,7 @@
 /** App frame, "Dukaan counter" (docs/11 v2). Phone: slim header + 5-tab bottom bar.
  *  Laptop (lg+): the same job tiles as a side menu with F-key shortcuts, content beside it. */
 
+import ScreenHide from '@/components/ScreenHide'
 import { useCpidLabel } from '@/lib/cpid'
 import { BtnText, Sheet } from '@/components/ui'
 import { Bell, BookOpen, Boxes, CalendarDays, Check, Home, Languages, LogOut, Menu, MoreHorizontal, Moon, Palette, Settings, Smartphone, Store, Sun, UserRound } from 'lucide-react'
@@ -157,7 +158,9 @@ export default function Shell() {
           </NavLink>
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1"><LiveClock /><PrivacyLock /></div>
         </div>
-        <div className="flex shrink-0 gap-1.5 max-[379px]:grid max-[379px]:w-full max-[379px]:grid-cols-4">
+        <div className="flex shrink-0 gap-1.5 max-[379px]:grid max-[379px]:w-full max-[379px]:grid-cols-5">
+          {/* ADR-167: hide cost, khata, balances or asking prices while someone looks on */}
+          <ScreenHide />
           <button type="button" aria-label={pick('more.language')} onClick={() => setLangOpen(true)} className="tap flex min-h-14 min-w-[52px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl border border-line bg-surface px-1.5 py-1 text-ink">
             <Languages size={20} strokeWidth={1.75} />
             <BtnText k={locale === 'roman' ? { en: 'Roman', ur: 'Roman', roman: 'Roman' } : LANG_NAMES[locale]} />

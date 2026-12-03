@@ -109,6 +109,10 @@ Owner / product decision-maker: **Abdur Rehman Afzal**.
 - Read ADR-146 before touching `core/permissions.py` (`caps_of`, `FLAGS`), `core/access.py`, `users.access`, `useCan` / `canDo` in `lib/auth.ts` or the switches on `StaffPage.tsx`. Phases 2–4 (owner PIN, locked areas, Forgot PIN) are in `docs/06-PROGRESS.md` Phase 23.
 - Rules: a login without switches must run exactly as before (the gate returns at once; `users.access` NULL = the role); a switch only takes away and never gives a role more; the server decides — ask `ctx.can(Cap.X)` in a handler and `useCan('x')` in the app, never a role comparison for cost, profit, khata, reports or downloads; a new download / print address of a report goes into `access._RULES` (a customer's own slip does not); a new answer with a dealer's balance or a profit total uses `access.party_balance` / `access.no_profit`.
 
+## The eye on the screen (owner 2026-12-03, ADR-167)
+- Read ADR-167 before touching `privacy.service.hidden_for` / `SCREEN_AREAS`, `ctx.hidden`, `lib/hide.ts`, `ScreenHide.tsx` or `StockSheetsPage.tsx`.
+- Rules: the eye is the PIN lock's mechanism without a PIN — the request says what is hidden (`X-Hide`) and the server leaves it out as it does for a login without it; it only takes away, only on reading, never Settings, and nothing is stored on the server; it is not a lock and the menu must keep saying so; a refused page answers `screen_hidden`, never `locked`; asking prices are masked by the app (`useHide((h) => h.asking)`) on lists and a phone's page, never where a price is being charged; a new stock sheet gets a card on the Sheets tab, and the stock tabs wrap.
+
 ## Privacy & security: the owner's security PIN (owner 2026-11-27, ADR-147)
 - Read ADR-147 before touching `backend/app/modules/privacy`, `CurrentContext.locked`, `lib/privacy.ts`, `PrivacyLock.tsx` or `PrivacyCard.tsx`.
 - Who is under the PIN (ADR-149): the owner's login always, a manager's only when the owner switched "Also lock managers' logins" on (`_governed`), a salesman's or technician's never; a manager may type the PIN but never manages it.

@@ -24,6 +24,7 @@ const HomePage = page('HomePage')
 const StockSummaryPage = page('StockSummaryPage')
 const StockPeoplePage = page('StockPeoplePage')
 const StockLedgerPage = page('StockLedgerPage')
+const StockSheetsPage = page('StockSheetsPage')
 const DayReportPage = page('DayReportPage')
 const KhataPage = page('KhataPage')
 const BalancesPage = page('BalancesPage')
@@ -170,6 +171,7 @@ export const router = createBrowserRouter([
           // ADR-141: who the stock came from, and every piece in and out
           { path: '/stock/people', element: <StockPeoplePage /> },
           { path: '/stock/ledger', element: <StockLedgerPage /> },
+          { path: '/stock/sheets', element: <StockSheetsPage /> },
           { path: '/hisaab', element: <DayReportPage /> },
           { path: '/khata', element: <KhataPage /> },
           { path: '/balances', element: <BalancesPage /> },

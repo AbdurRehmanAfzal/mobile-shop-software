@@ -109,6 +109,19 @@ def pin_needed() -> Forbidden:
     )
 
 
+def held_back(ctx, caps) -> Forbidden:
+    """what to answer when a capability the lock or the screen's eye took away is needed: hidden
+    by the user's own eye (ADR-167) says so — no PIN is asked for; else the PIN lock's answer"""
+    caps = {caps} if isinstance(caps, Cap) else set(caps)
+    if caps & getattr(ctx, "hidden", frozenset()):
+        return Forbidden(
+            code="screen_hidden",
+            message_en="Hidden on this screen. Tap the eye at the top to show it.",
+            message_ur="اس اسکرین پر چھپایا ہوا ہے۔ دکھانے کے لیے اوپر آنکھ دبائیں۔",
+        )
+    return pin_needed()
+
+
 def restricted(ctx) -> bool:
     """is anything taken away from this request — a switch of the owner's for this login
     (ADR-146) or the owner's PIN lock (ADR-147)?"""
@@ -125,7 +138,7 @@ def gate(ctx, request: Request, db: Session) -> None:
     for need, rule in _RULES:
         # only what the role had and the owner took away is refused here
         if rule.search(path) and need & base and not any(ctx.can(c) for c in need):
-            raise pin_needed() if need & ctx.locked else _refuse()
+            raise held_back(ctx, need) if need & ctx.locked else _refuse()
     if profit_off(ctx):
         from app.modules.exports import options
 
@@ -137,7 +150,11 @@ def gate(ctx, request: Request, db: Session) -> None:
     if not ctx.can(Cap.VIEW_DEALER_TOTALS):
         m = _PARTY.match(path)
         if m and is_dealer(db, ctx.shop_id, uuid.UUID(m.group(1))):
-            raise pin_needed() if Cap.VIEW_DEALER_TOTALS in ctx.locked else _refuse()
+            raise (
+                held_back(ctx, Cap.VIEW_DEALER_TOTALS)
+                if Cap.VIEW_DEALER_TOTALS in ctx.locked
+                else _refuse()
+            )
 
 
 def is_dealer(db: Session, shop_id: uuid.UUID, party_id: uuid.UUID) -> bool:
@@ -172,7 +189,11 @@ def since(ctx, date_from: dt.date | None) -> dt.date | None:
 def recent(ctx, day: dt.date | None) -> None:
     """an older bill is not opened without the sale-history capability"""
     if not ctx.can(Cap.VIEW_SALE_HISTORY) and (day is None or day < shop_today()):
-        raise pin_needed() if Cap.VIEW_SALE_HISTORY in ctx.locked else _refuse()
+        raise (
+            held_back(ctx, Cap.VIEW_SALE_HISTORY)
+            if Cap.VIEW_SALE_HISTORY in ctx.locked
+            else _refuse()
+        )
 
 
 def todays(ctx, rows: list, day=lambda r: r.date) -> list:

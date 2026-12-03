@@ -119,6 +119,26 @@ def locked_for(db: Session, user, shop_id: uuid.UUID, request: Request | None) -
     return frozenset(out)
 
 
+# ADR-167: the areas a user may hide on his own screen with the eye (no PIN). Only what shows
+# figures to someone looking on; never Settings, and never anything but reading.
+SCREEN_AREAS = ("profit", "cost", "dealer_totals", "ledger")
+HIDE_HEADER = "x-hide"
+
+
+def hidden_for(request: Request | None) -> frozenset[Cap]:
+    """the capabilities this one reading request does without because the user's eye is closed
+    on them (`X-Hide: cost,ledger`). It only ever takes away, so any login may ask for it."""
+    if request is None or request.method != "GET" or request.url.path.startswith(ALWAYS_OPEN):
+        return NONE
+    raw = request.headers.get(HIDE_HEADER) or ""
+    out: set[Cap] = set()
+    for k in raw.split(","):
+        k = k.strip()
+        if k in SCREEN_AREAS:
+            out |= AREAS[k]
+    return frozenset(out)
+
+
 def unlock_version(db: Session, user, shop_id: uuid.UUID, request: Request) -> int | None:
     """the PIN version of this request's valid unlock, for a link made while unlocked"""
     row = db.get(ShopPrivacy, shop_id)
