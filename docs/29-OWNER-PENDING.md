@@ -430,6 +430,8 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 | | Step | Expected |
 |---|---|---|
 | [ ] | Control room → the accessories shop → "What this shop trades": untick **Mobiles** (and Laptops), keep Accessories → Save | saved; the same three ticks are on the new-shop form |
+| [ ] | After unticking Mobiles: a gold bar "Not saved yet" with a Save button appears right under the ticks — press it | the bar goes; a green line says the shop is accessories only |
+| [ ] | Ask that shop to close and open the app, then Add stock | step 2 reads "What, how much?" with "Add an item" only — no "Add device", no locked phone |
 | [ ] | After unticking Mobiles (Laptops off): look under the ticks and at the module list | a note says Repairs was switched off with it; Repairs is unticked in the list (tick it by hand if this shop repairs phones) |
 | [ ] | For a shop you already set to accessories only before 2026-12-02: untick Repairs in its module list yourself | no Repair in its menu |
 | [ ] | Log in as that shop: Home, Sell, Stock, Invoices, Return, Day's hisaab, Settings | nothing about phones, IMEI, tablets or watches; Sell says "Add an item"; Stock opens its items |

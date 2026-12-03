@@ -1604,7 +1604,9 @@
       "now": "Mojooda login number",
       "new": "Naya login number",
       "done": "Login number badal gaya. Password wohi hai."
-    }
+    },
+    "modsUnsaved": "Abhi mehfooz nahi. Dukaan ki app Save ke baad hi badlegi.",
+    "accOnlySaved": "Mehfooz: yeh dukaan sirf accessories ki hai. App dobara kholne par us mein phone ki koi cheez nazar nahi aayegi."
   },
   "field": {
     "badMobile": "3 se shuru hone wala 10 hindson ka mobile number likhein, maslan 300 1234567",
@@ -5639,7 +5641,8 @@
       "sale": "Bill number, item ya khareedar ka naam",
       "buy": "Bill number, item ya bechne wale ka naam"
     },
-    "retNone": "Kuch nahi mila. Bill number, item ya naam dekhein."
+    "retNone": "Kuch nahi mila. Bill number, item ya naam dekhein.",
+    "buyItem": "Item shamil karein"
   },
   "old": {
     "title": "Purana hisaab",
