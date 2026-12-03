@@ -1604,7 +1604,9 @@
       "now": "Login number now",
       "new": "New login number",
       "done": "Login number changed. The password is the same."
-    }
+    },
+    "modsUnsaved": "Not saved yet. The shop's app changes only after Save.",
+    "accOnlySaved": "Saved: this shop is accessories only. Its app shows nothing about phones after it is opened again."
   },
   "field": {
     "badMobile": "Enter a 10-digit mobile number starting with 3, e.g. 300 1234567",
@@ -5639,7 +5641,8 @@
       "sale": "Bill no., item or the buyer's name",
       "buy": "Bill no., item or the seller's name"
     },
-    "retNone": "Nothing found. Check the bill number, the item or the name."
+    "retNone": "Nothing found. Check the bill number, the item or the name.",
+    "buyItem": "Add an item"
   },
   "old": {
     "title": "Old balance (purana hisaab)",

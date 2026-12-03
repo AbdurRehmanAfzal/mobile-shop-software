@@ -191,6 +191,8 @@ export default function AdminPage() {
   const { data: catalogue } = useGet<ModuleCatalogue>(['module-catalogue'], isSuper ? '/api/v1/admin/modules' : null)
   const [mods, setMods] = useState<string[] | null>(null)
   const saveModules = useDocMutation<{ modules: string[] | null }, AdminShop>('PATCH', () => `/api/v1/admin/shops/${sel?.id}/modules`)
+  // what is ticked now against what the shop has saved (null = follow the plan)
+  const modsDirty = !!sel && JSON.stringify(mods ? [...mods].sort() : null) !== JSON.stringify(sel.modules_custom ? [...sel.modules].sort() : null)
   const owes = (s: AdminShop) => Number(s.fee_due ?? 0) > 0
   const shown = due === 'bin' ? binned ?? [] : (data ?? []).filter((s) => due === 'all' || (due === 'unpaid' ? owes(s) : due === 'due' ? s.plan_status === 'due_soon' || s.plan_status === 'expired' : s.plan_status === 'locked'))
   const unpaidCount = (data ?? []).filter(owes).length
@@ -459,6 +461,16 @@ export default function AdminPage() {
 
             <span className="flex items-center gap-1 mt-1"><BiLabel text="admin.modulesTitle" size="md" bold /><Help term="admin.modules" size="sm" /></span>
             <TradePicker catalogue={catalogue} plan={plan.plan} value={mods} onChange={setMods} />
+            {/* owner 2026-12-03: the ticks were changed and the Save button, far below the list, was
+                missed — the shop then still showed phones. Say it here, with the button. */}
+            {modsDirty ? (
+              <div className="flex flex-wrap items-center gap-2 rounded-2xl border-2 border-gold bg-gold/15 px-3 py-2.5" data-testid="mods-unsaved" role="alert">
+                <span className={`min-w-0 flex-1 font-bold text-ink ${ur ? cls('sm') : 'text-sm'}`}>{pick('admin.modsUnsaved')}</span>
+                <BiButton text="admin.saveModules" size="md" loading={saveModules.isPending} onClick={async () => { const r = await saveModules.mutateAsync({ modules: mods }); setSel(r) }} data-testid="mods-save-now" />
+              </div>
+            ) : sel.modules.includes('no_mobiles') && !sel.modules.includes('laptops') ? (
+              <span className={`rounded-xl bg-emerald-tint px-3 py-2 font-semibold text-emerald-deep ${ur ? cls('sm') : 'text-xs'}`} data-testid="mods-acc-only">{pick('admin.accOnlySaved')}</span>
+            ) : null}
             <ModulePicker catalogue={catalogue} plan={plan.plan} value={mods} onChange={setMods} />
             <ErrorText error={saveModules.error} />
             <BiButton text="admin.saveModules" variant="secondary" full loading={saveModules.isPending} onClick={async () => { const r = await saveModules.mutateAsync({ modules: mods }); setSel(r) }} />

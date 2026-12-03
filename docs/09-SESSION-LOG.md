@@ -3001,3 +3001,15 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 **Next**: PR; then the owner tries the eye with a dealer at the counter.
 
 **Open questions**: is an eye beside each single figure wanted as well, or is hiding by area enough?
+
+## 2026-12-03 — "Add device" on an accessories shop: the ticks were not saved
+
+**Asked (owner, with a screenshot)**: with only the accessories module given, Add stock still shows "Add device" and "+ Locked phone".
+
+**Found**: the form already hides both when the shop is saved without mobiles (`trade.devices` / `trade.mobiles`); the screenshot's step label "Which phone, how much?" shows that shop still has Mobiles on. What a shop trades is the three ticks, and they are saved only by "Save modules" — a button far below the long module list, easy to miss. Nothing is inferred from the other modules (ADR-109: `no_mobiles` is opt-in).
+
+**Done** (branch `develop`, app only): right under the ticks, a gold "Not saved yet" bar with its own Save button whenever the ticks differ from what is saved, and a green line once a shop is saved as accessories only; the items-only Add stock button reads "Add an item".
+
+**Verified**: tsc clean; Playwright `trade-repairs` (the bar, Save, then that shop's Add stock has no "Add device" and no locked phone), `accessories-only`, `package-lines`; the shop's Add stock screen looked at.
+
+**Next**: the owner unticks Mobiles for that shop and presses Save.
