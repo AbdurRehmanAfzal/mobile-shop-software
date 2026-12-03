@@ -3013,3 +3013,11 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 **Verified**: tsc clean; Playwright `trade-repairs` (the bar, Save, then that shop's Add stock has no "Add device" and no locked phone), `accessories-only`, `package-lines`; the shop's Add stock screen looked at.
 
 **Next**: the owner unticks Mobiles for that shop and presses Save.
+
+## 2026-12-03 — the landing page says what was added from 1 to 3 December
+
+- Done (ADR-115's rule, no new decision): ten cards at the top of the landing page's "New" list (`NEW`, `LATEST = 10`) — the Return screen for both kinds, the two return lists, the return slip, a phone / item instead of money, the eye on the screen, delete with everything attached, the khata statement's columns, the stock sheets tab, accessories-only shops, the fee receipt; four questions (`screenEye`, `returns`, `goodsPay`, `deleteAll`); all in en / ur / roman. `index.html` (`featureList`, `FAQPage`, the noscript list) and `public/llms.txt` carry the same.
+- Worded as built: the eye is "a quick cover, not a lock"; the delete is the owner's and keeps every entry as Deleted; the return slip is not called a PDF (it is a print page).
+- Verified: `tsc` clean, vitest 76 passed (`seo.test.ts`), `e2e/landing.spec.ts` + `control-landing.spec.ts` 4 passed, the section looked at in English and Urdu at 1280 px.
+- Not changed, for the owner: the page head and `llms.txt` still say "14 days free" while the stored default of `pricing.trial_days` is 7 — the owner says which number is right. Self sign-up is not on the landing list because `SELF_SIGNUP` is not on at the server yet. The new cards have no screenshots of their own (two reuse an existing screen).
+- Next: the owner's "push"; the open decisions of the entries above.

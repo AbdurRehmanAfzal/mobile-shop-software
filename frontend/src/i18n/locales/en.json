@@ -2544,6 +2544,22 @@
       "appUpdate": {
         "q": "How does the Android app get new features?",
         "a": "The app shows a card when a new version is out; one tap downloads it and you install it over the old one. Your login and data stay. The website always opens the latest version by itself."
+      },
+      "returns": {
+        "q": "How do I take a return, and can I return a phone to its seller?",
+        "a": "Both from one Return screen. Search the phone or the bill, see the bill and the person's khata, and the app shows what the return will do to stock, cash and khata before you save. Every return has a slip (80 mm or A4), and there is a list of sale returns and one of purchase returns with filters and a download."
+      },
+      "goodsPay": {
+        "q": "A customer wants to give an old phone instead of money. How is that entered?",
+        "a": "Choose \"Phone / item instead of money\" where you pick how it was paid. One old phone for one phone opens the exchange, already filled. Otherwise what you take is bought from that person and what you give is sold to him on his khata, so the khata shows who owes what. A walk-in customer is first saved as a person."
+      },
+      "deleteAll": {
+        "q": "I made test entries. Can I delete a customer or a bill with everything on it?",
+        "a": "Yes — the owner can. The app first lists every bill, payment and return that hangs on it, you write a reason and tick that you have read the list, and all of it is undone together or not at all. Nothing is wiped: each entry stays as Deleted, and what cannot be undone stops the delete and says why."
+      },
+      "screenEye": {
+        "q": "A customer can see my screen. Can I hide cost and profit quickly?",
+        "a": "Yes. The eye at the top of the screen hides cost and profit, the khata, dealers' balances or asking prices in every module with one tap, and shows them again with another. It is a quick cover, not a lock: to keep them from someone using your login, set the security PIN."
       }
     },
     "footer": "Made in Pakistan for Pakistani mobile shops.",
@@ -2871,6 +2887,46 @@
       "donemsg": {
         "t": "You always know it worked",
         "d": "A wait screen with the page count while a PDF is made, and a short message when something is saved: \"Stock added\", \"Payment saved\"."
+      },
+      "returnhub": {
+        "t": "One Return screen for both kinds",
+        "d": "Return opens two doors: a customer brings a phone back, or you send one back to its seller. Search the IMEI, name or bill, see the bill and that person's khata, then go on."
+      },
+      "returnlists": {
+        "t": "Sale returns list and purchase returns list",
+        "d": "Two lists, each with filters by person, dates, brand and model, with what is still to give or to take on every return — and a file to download, whole or filtered."
+      },
+      "returnslip": {
+        "t": "A slip for every return",
+        "d": "Every return prints its own slip on the 80 mm printer or an A4 page, in your shop's language, with your header."
+      },
+      "goodspay": {
+        "t": "A phone or an item instead of money",
+        "d": "The customer gives an old phone instead of cash, or you settle a dealer with stock? Where you choose how it was paid there is now \"Phone / item instead of money\" — it goes on that person's khata."
+      },
+      "forcedelete": {
+        "t": "Delete with everything attached",
+        "d": "Made a test customer, dealer or bill? The owner can delete it together with all that hangs on it: the app lists everything first, asks for a reason, then undoes it in one go. Nothing is wiped — it stays as Deleted."
+      },
+      "screeneye": {
+        "t": "An eye that hides cost and profit on the screen",
+        "d": "A customer is looking at your screen? One tap on the eye at the top hides cost and profit, the khata, dealers' balances or asking prices everywhere. It is a quick cover, not a lock — the PIN is the lock."
+      },
+      "khatacols": {
+        "t": "Choose the columns of a khata statement",
+        "d": "Each column of a person's statement has an eye. Hide what the reader does not need and the preview, the print and the PDF all follow."
+      },
+      "stocksheets": {
+        "t": "Stock sheets on their own tab",
+        "d": "The tally sheet and the other stock sheets no longer sit at the bottom of a long page: Stock has a Sheets tab with a card for each, ready to open or download."
+      },
+      "acconly": {
+        "t": "An accessories shop sees only accessories",
+        "d": "A shop set up for accessories only is shown nothing about phones — no IMEI words, phone settings, device buttons or repairs. Only items, bills, khata, expenses and reports."
+      },
+      "feereceipt": {
+        "t": "A receipt for your software fee",
+        "d": "Every approved fee payment has its receipt under More → Software fees, on an A4 page or the 80 mm printer."
       }
     },
     "float": {

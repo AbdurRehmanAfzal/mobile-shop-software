@@ -2544,6 +2544,22 @@
       "appUpdate": {
         "q": "Android app mein nayi sahooliyat kaise aati hain?",
         "a": "Naya version aane par app ek card dikhati hai; ek tap se download hota hai aur aap use purani app ke upar install kar lete hain. Aap ka login aur data mehfooz rehta hai. Website hamesha khud taza tareen version kholti hai."
+      },
+      "returns": {
+        "q": "Wapsi kaise lun, aur kya phone bechne wale ko wapas kar sakta hun?",
+        "a": "Dono ek hi Return screen se. Phone ya bill talash karein, bill aur us shakhs ka khata dekhein, aur save karne se pehle app dikhati hai ke wapsi se stock, naqdi aur khate par kya hoga. Har wapsi ki slip (80 mm ya A4) hai, aur sale returns aur purchase returns ki alag lists hain, filter aur download ke saath."
+      },
+      "goodsPay": {
+        "q": "Gahak paison ki jagah purana phone dena chahta hai. Yeh kaise darj hoga?",
+        "a": "Adaigi ka tareeqa chunte waqt \"Paison ki jagah phone / saaman\" chunein. Ek phone ke badle ek purana phone ho to exchange bhara hua khulta hai. Warna jo aap lete hain woh us shakhs se khareed aur jo dete hain woh us ke khate par farokht hoti hai, aur khata batata hai kis ne kitna dena hai. Baghair naam ke gahak ko pehle shakhs ke taur par save kiya jata hai."
+      },
+      "deleteAll": {
+        "q": "Main ne test entries ki. Kya gahak ya bill us se juri har cheez samet delete ho sakta hai?",
+        "a": "Ji haan — malik kar sakta hai. App pehle us se jure har bill, payment aur wapsi ki list dikhati hai, aap wajah likhte hain aur tick lagate hain ke list parh li, phir sab kuch ek saath wapas hota hai ya kuch bhi nahi. Kuch mit-ta nahi: har entry Deleted ke naam se rehti hai, aur jo wapas na ho sake woh delete ko rok kar wajah batata hai."
+      },
+      "screenEye": {
+        "q": "Gahak meri screen dekh sakta hai. Kya khareed qeemat aur munafa foran chhup sakte hain?",
+        "a": "Ji haan. Screen ke upar aankh ek tap se har module mein khareed qeemat aur munafa, khata, dealers ka baqaya ya maangi hui qeematein chhupa deti hai, aur doosri tap se wapas dikhati hai. Yeh fori parda hai, taala nahi: aap ka login istemal karne wale se chhupane ke liye security PIN lagayein."
       }
     },
     "footer": "Pakistan mein, Pakistani mobile shops ke liye banaya gaya.",
@@ -2871,6 +2887,46 @@
       "donemsg": {
         "t": "Aap ko hamesha pata chalta hai ke kaam ho gaya",
         "d": "PDF bante waqt pages ki ginti ke saath intezar ki screen, aur save hone par mukhtasar paigham: \"Stock mein aa gaya\", \"Raqam darj ho gayi\"."
+      },
+      "returnhub": {
+        "t": "Dono tarah ki wapsi ek screen par",
+        "d": "Return mein do darwaze: gahak phone wapas laya, ya aap bechne wale ko wapas bhej rahe hain. IMEI, naam ya bill talash karein, bill aur us shakhs ka khata dekhein, phir aage barhein."
+      },
+      "returnlists": {
+        "t": "Sale returns ki list aur purchase returns ki list",
+        "d": "Do lists, har ek mein shakhs, tareekh, brand aur model ke filter, aur har wapsi par kya dena ya lena baqi hai — poori ya filter ki hui file download bhi hoti hai."
+      },
+      "returnslip": {
+        "t": "Har wapsi ki slip",
+        "d": "Har wapsi ki apni slip 80 mm printer ya A4 page par chhapti hai, aap ki dukaan ki zubaan aur header ke saath."
+      },
+      "goodspay": {
+        "t": "Paison ki jagah phone ya saaman",
+        "d": "Gahak naqad ki jagah purana phone de raha hai, ya aap dealer ka hisaab maal se chuka rahe hain? Adaigi ka tareeqa chunte waqt ab \"Paison ki jagah phone / saaman\" bhi hai — woh usi shakhs ke khate mein jata hai."
+      },
+      "forcedelete": {
+        "t": "Har juri hui cheez ke saath delete",
+        "d": "Test gahak, dealer ya bill bana liya? Malik use us se juri har cheez samet delete kar sakta hai: app pehle poori list dikhati hai, wajah poochti hai, phir sab ek saath wapas karti hai. Kuch mit-ta nahi — Deleted ke naam se rehta hai."
+      },
+      "screeneye": {
+        "t": "Screen par khareed qeemat aur munafa chhupane wali aankh",
+        "d": "Gahak aap ki screen dekh raha hai? Upar aankh par ek tap se khareed qeemat aur munafa, khata, dealers ka baqaya ya maangi hui qeematein har jagah chhup jati hain. Yeh fori parda hai, taala nahi — taala PIN hai."
+      },
+      "khatacols": {
+        "t": "Khate ki statement ke column khud chunein",
+        "d": "Statement ke har column ke saath aankh hai. Jo parhne wale ko nahi chahiye woh chhupa dein — preview, print aur PDF sab waise hi bante hain."
+      },
+      "stocksheets": {
+        "t": "Stock ki sheets apne tab par",
+        "d": "Tally sheet aur stock ki baqi sheets ab lambe page ke neeche nahi: Stock mein Sheets ka tab hai jis mein har sheet ka card hai, kholne ya download ke liye tayyar."
+      },
+      "acconly": {
+        "t": "Accessories ki dukaan ko sirf accessories dikhti hain",
+        "d": "Jo dukaan sirf accessories ke liye bani hai use phone ki koi cheez nahi dikhti — na IMEI ke alfaaz, na phone ki setting, na device ke button, na repairs. Sirf items, bill, khata, kharche aur reports."
+      },
+      "feereceipt": {
+        "t": "Software fee ki raseed",
+        "d": "Har manzoor shuda fee ki raseed More → Software fees mein milti hai, A4 page ya 80 mm printer par."
       }
     },
     "float": {

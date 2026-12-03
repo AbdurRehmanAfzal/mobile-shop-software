@@ -522,6 +522,8 @@ Plan, research, assumptions `docs/34-REPAIR-LABS-PLAN.md`, ADR-044.
 | The stock's sheets in their own tab; tabs wrap | ✅ | `/stock/sheets`, `StockSheetsPage.tsx` |
 | An eye beside each single figure (one value at a time) | — not built | the eye hides by area; ask if per-figure eyes are wanted |
 
+- [x] 2026-12-03 — landing page, `index.html` and `llms.txt` updated with what shipped 1–3 December (returns screen / lists / slip, goods instead of money, the eye, delete with everything, khata columns, stock sheets, accessories-only, fee receipt)
+
 ## Owner side (open)
 Server env variables, server commands, manual testing and decisions: `docs/29-OWNER-PENDING.md` — none done yet (2026-11-01).
 

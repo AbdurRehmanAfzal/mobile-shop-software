@@ -36,7 +36,11 @@
 - Udhaar khata: one page per person, ageing, WhatsApp reminders.
 - Len-den: money lent or borrowed with no bill, return dates and reminders.
 - Money in / out: galla, bank, Easypaisa, JazzCash, cheque; transfers; day close.
-- Returns and exchange.
+- Returns and exchange: one Return screen for a customer's return and a return to the seller; the effect on stock, cash and khata is shown before saving; every return has a slip (80 mm or A4); a list of sale returns and a list of purchase returns with filters by person, dates, brand and model, and a file to download.
+- A phone or an item instead of money: on a sale, a purchase, or money received / paid, goods taken are bought from that person and goods given are sold to him on his khata; one old phone for one phone opens the exchange.
+- The eye on the screen: one tap hides cost and profit, the khata, dealers' balances or asking prices in every module (a quick cover, not a lock — the security PIN is the lock).
+- Delete with everything attached (owner only): a sale, a purchase or a person is deleted together with what hangs on it, after a list, a reason and a tick, all or none; every entry stays as Deleted.
+- Khata statement: the reader hides columns with an eye and the print and PDF follow. Stock sheets (tally sheet and others) on their own tab.
 - Repairs: take in, send to an outside repair lab, track every lab, repair sticker, give back with the bill.
 - Accessories: bought by the dozen or box, sold by the piece; FIFO or average cost; low-stock alerts.
 - Installments with guarantor and reminders.
@@ -76,4 +80,7 @@
 - Which printer is needed? A thermal label printer (60 × 40 mm roll), an 80 mm receipt printer and any A4 printer; see the printer guide.
 - Which reports does it have? 45, in one list, from the daily stock tally and udhaar to the general ledger, trial balance and balance sheet.
 - How are dealings from before the software entered? As an old balance on the person's khata — no IMEI, no stock.
+- How is a return taken? From one Return screen, for a customer's return or a return to the seller, with a slip for each and two return lists.
+- Can a customer give an old phone instead of money? Yes — "Phone / item instead of money" puts it on that person's khata, or opens the exchange.
+- Can cost and profit be hidden quickly when a customer looks at the screen? Yes — the eye at the top hides them with one tap.
 - Can staff use it without seeing profit? Yes — the salesman role sells, adds stock, takes returns and payments, but never sees cost or profit.

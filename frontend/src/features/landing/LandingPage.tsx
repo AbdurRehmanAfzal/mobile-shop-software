@@ -2,7 +2,7 @@
  *  screenshots, a sample video, prices, the accounts to pay into and an "open a shop for me" form
  *  that reaches the product owner. Served at /welcome; a visitor on / without a login lands here. */
 
-import { ArrowLeftRight, Banknote, BarChart3, Building2, Calculator, BellRing, BookOpen, Bot, Boxes, CalendarCheck, Check, ChevronDown, CircleHelp, ClipboardCheck, CloudOff, Code2, FileSignature, Copy, CreditCard, Download, FileSpreadsheet, FileText, Fingerprint, FlaskConical, Globe, HandCoins, Headphones, History, IdCard, KeyRound, Languages, Laptop, LineChart, Link2, Lock, MessageCircle, Monitor, PackagePlus, Palette, PauseCircle, Percent, Phone as PhoneIcon, PlayCircle, Printer, QrCode, Receipt, RotateCcw, Scale, ScanBarcode, ScanLine, ShieldCheck, Smartphone, Store, Tablet, Tag, Undo2, UserCog, Users, Wallet, Wrench, X, ZoomIn, type LucideIcon } from 'lucide-react'
+import { ArrowLeftRight, Banknote, BarChart3, Building2, Calculator, BellRing, BookOpen, Bot, Boxes, CalendarCheck, Check, ChevronDown, CircleHelp, ClipboardCheck, CloudOff, Code2, FileSignature, Copy, CreditCard, Download, Eye, FileSpreadsheet, FileText, Fingerprint, FlaskConical, Globe, HandCoins, Headphones, History, IdCard, KeyRound, Languages, Laptop, LineChart, Link2, Lock, MessageCircle, Monitor, PackagePlus, Palette, PauseCircle, Percent, Phone as PhoneIcon, PlayCircle, Printer, QrCode, Receipt, RotateCcw, Scale, ScanBarcode, ScanLine, ShieldCheck, Smartphone, Store, Tablet, Tag, Undo2, UserCog, Users, Wallet, Wrench, X, ZoomIn, type LucideIcon } from 'lucide-react'
 import { createContext, useContext, useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { BiAlert, BiInput, BiLabel, useLang } from '@/components/Bilingual'
@@ -31,6 +31,19 @@ const OPTIONAL_SHOT: Record<string, string> = { accessories: 'items', repairs: '
 const OPTIONAL: Record<string, LucideIcon> = { accessories: Headphones, repairs: Wrench, expenses: Wallet, held_sales: PauseCircle, tax: Receipt, exchange: ArrowLeftRight, reports: BarChart3, exports: Download, notifications: BellRing, loans: RotateCcw, installments: HandCoins, attendance: CalendarCheck, ai: Bot }
 /** what came in the last round (owner 2026-10-31): shown first, with its own screenshots */
 const NEW: { key: string; Icon: LucideIcon; shot?: string }[] = [
+  // owner 2026-12-03: what was added from 1 to 3 December — the Return screen for both kinds, the two
+  // return lists, the return slip, goods instead of money, delete with everything attached, the eye on
+  // the screen, the khata statement's columns, the stock sheets tab, accessories-only shops, fee receipts
+  { key: 'returnhub', Icon: Undo2 },
+  { key: 'returnlists', Icon: FileSpreadsheet },
+  { key: 'returnslip', Icon: Receipt },
+  { key: 'goodspay', Icon: ArrowLeftRight },
+  { key: 'screeneye', Icon: Eye },
+  { key: 'forcedelete', Icon: ShieldCheck },
+  { key: 'khatacols', Icon: BookOpen, shot: 'fullkhata' },
+  { key: 'stocksheets', Icon: ClipboardCheck },
+  { key: 'acconly', Icon: Headphones, shot: 'items' },
+  { key: 'feereceipt', Icon: FileText },
   // owner 2026-11-30: what was added from 26 to 30 November — bill and sticker designs, the security
   // PIN and staff switches, report choices, the app's update notice, the khata page, the bills centre,
   // sale & purchase, cash & bank, stock by dealer, a phone's own ledger, the audit by model
@@ -83,10 +96,10 @@ const NEW: { key: string; Icon: LucideIcon; shot?: string }[] = [
   { key: 'installments', Icon: HandCoins }, { key: 'hazri', Icon: CalendarCheck }, { key: 'otp', Icon: KeyRound }, { key: 'windows', Icon: Monitor },
 ]
 /** the newest round shown open; the rounds before fold under "earlier" */
-const LATEST = 12
+const LATEST = 10
 /** who it is for; a kind of shop with its own page (topics.ts) links to it */
 const FOR: { key: string; topic?: Topic }[] = [{ key: 'used', topic: 'used' }, { key: 'new' }, { key: 'repair' }, { key: 'accessories', topic: 'accessories' }, { key: 'laptops', topic: 'laptops' }, { key: 'dealers' }]
-const FAQ = ['android', 'appUpdate', 'offline', 'verify', 'consent', 'hide', 'designs', 'accessoriesOnly', 'variants', 'laptops', 'reports', 'oldBalance', 'many', 'foreign', 'printers', 'priceCode', 'yearly', 'data', 'phone', 'scanner', 'staff', 'fbr', 'branches', 'cancel'] as const
+const FAQ = ['android', 'appUpdate', 'offline', 'verify', 'consent', 'hide', 'screenEye', 'returns', 'goodsPay', 'deleteAll', 'designs', 'accessoriesOnly', 'variants', 'laptops', 'reports', 'oldBalance', 'many', 'foreign', 'printers', 'priceCode', 'yearly', 'data', 'phone', 'scanner', 'staff', 'fbr', 'branches', 'cancel'] as const
 /** in every plan, no extra charge (owner 2026-11-16) */
 const INCLUDED = ['app', 'users', 'langs', 'offline', 'whatsapp', 'backup', 'updates', 'support', 'contract'] as const
 const EXTRAS: { key: string; Icon: LucideIcon }[] = [{ key: 'offline', Icon: CloudOff }, { key: 'fingerprint', Icon: Fingerprint }, { key: 'cnic', Icon: ShieldCheck }, { key: 'whatsapp', Icon: MessageCircle }]
