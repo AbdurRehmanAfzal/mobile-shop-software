@@ -526,6 +526,8 @@ Plan, research, assumptions `docs/34-REPAIR-LABS-PLAN.md`, ADR-044.
 
 - [x] 2026-12-03 — the "+ New" box (brand / model / size / colour) shows the typed name at every width; the add-stock and new-item panels are wider on a tablet / computer (`Sheet wide`)
 
+- [x] 2026-12-03 — 30-day social posting plan: `docs/marketing/Mobile-Shop-Social-Posting-Plan.pdf` + `social-calendar-30-days.csv` (manual routine and n8n automation; no workflow built yet)
+
 ## Owner side (open)
 Server env variables, server commands, manual testing and decisions: `docs/29-OWNER-PENDING.md` — none done yet (2026-11-01).
 

@@ -1,0 +1,119 @@
+<header class="cover">
+  <div class="brand">OOP Solutions</div>
+  <h1>Mobile Shop software<br>30-day social posting plan</h1>
+  <p class="lead">Instagram · Facebook · TikTok · LinkedIn. One post a day, every post written, with a way to run it by hand and a way to automate it with n8n.</p>
+  <div class="pills"><span>30 posts written</span><span>4 platforms</span><span>Manual + automated</span><span>SEO · AEO · GEO</span></div>
+  <p class="small">Prepared 3 December 2026 for Abdur Rehman Afzal and the person who will post. Builds on the marketing plan in docs/45. Product facts are taken from the live landing page; nothing here promises what the software does not do.</p>
+</header>
+
+<h2>1. How to use this document</h2>
+<div class="cols3">
+  <div class="box"><h4>If you post by hand</h4><p>Open section 6, find today's card, make the picture or video from "What to show", paste the caption, add the hashtag set and the link. Follow the daily checklist in section 9. About 45 minutes a day.</p></div>
+  <div class="box"><h4>If you automate</h4><p>Import <b>social-calendar-30-days.csv</b> into a Google Sheet. n8n reads the row for today, an AI adapts the caption for each platform, a person approves, n8n publishes. Section 8 has the set-up.</p></div>
+  <div class="box rec"><h4>Recommended: both</h4><p>AI and n8n do the writing, scheduling and posting. A person makes the screen recordings, approves each post and answers every comment and message. Never post without a person's yes.</p></div>
+</div>
+<p class="note"><b>The one rule:</b> every screen in a post is a real screenshot or recording from the <b>demo shop</b>. AI tools draw buttons that do not exist and spell Urdu wrongly. AI makes backgrounds and words; the software makes the screens.</p>
+
+<h2>2. The look: same as the software</h2>
+<div class="swatches">
+  <div><i style="background:#1E6B45"></i><b>Emerald</b><span>#1E6B45</span><span>buttons, headlines</span></div>
+  <div><i style="background:#14482F"></i><b>Deep emerald</b><span>#14482F</span><span>dark panels</span></div>
+  <div><i style="background:#1B1F24"></i><b>Charcoal</b><span>#1B1F24</span><span>text</span></div>
+  <div><i style="background:#F6F4EF;border:1px solid #E6E2DA"></i><b>Off-white</b><span>#F6F4EF</span><span>background</span></div>
+  <div><i style="background:#DDEFE3"></i><b>Emerald tint</b><span>#DDEFE3</span><span>soft cards</span></div>
+  <div><i style="background:#C8A14F"></i><b>Gold</b><span>#C8A14F</span><span>one small accent</span></div>
+</div>
+<p>These are the software's own default colours, so a screenshot and a post sit together. Fonts: <b>Manrope</b> (headlines), <b>Inter</b> (text), <b>Noto Nastaliq Urdu</b> (Urdu). All three are free on Google Fonts and in Canva.</p>
+[[templates]]
+[[sizes]]
+<p class="small">Sizes are the ones the 2026 size guides agree on (1080 wide, 4:5 pictures, 9:16 video). Platforms change them; check the platform's help page if a post is cropped.</p>
+<p class="note"><b>Never in a post:</b> a real person's CNIC, face or phone number; a real shop's figures; Apple / Samsung logos as ours; "Pakistan's No. 1" (no proof yet); a printer model as "tested" unless it was; FBR posting as "tested live" (it is ready and off until the shop's NTN and token are in).</p>
+
+<h2>3. Who we talk to, what hurts, what solves it</h2>
+[[who]]
+
+<h2>4. Platforms: what each is for</h2>
+[[platforms]]
+<p><b>When to post (a starting point to test, not a measured fact):</b> shops are busy from early afternoon to night. Start with 10:30 am (before the rush) for pictures and 9:30 pm (after closing) for videos; Friday after 3 pm. After two weeks look at each platform's own "when your followers are online" and move the time.</p>
+<p><b>The week's shape:</b> Mon problem → Tue module → Wed teach or module → Thu module → Fri a kind of shop → Sat pricing / offline → Sun question, offer or proof. Four useful posts for every one that sells.</p>
+
+<h2>5. The 30 days at a glance</h2>
+<p class="small">Day 1 is the Monday you start. Fill the real dates in the sheet's <b>post_date</b> column.</p>
+[[cal]]
+
+<h2>6. Every post, written</h2>
+<p class="small">Caption language is Roman Urdu (how shopkeepers type). The Urdu line goes on the picture. LinkedIn gets the English lines. Add the hashtag set and the link with its <b>utm_source</b> (facebook / instagram / tiktok / linkedin) so the control room shows where shops come from.</p>
+[[cards]]
+
+<h2>7. Hashtag sets</h2>
+<p>Use one set per post. Swap two city tags each time so the block is not identical every day. On TikTok add <b>#fyp #pakistan #mobilemarket</b>. On LinkedIn use only three: #MobileShopSoftware #RetailTech #Pakistan.</p>
+[[tags]]
+
+<h2>8. Automating it with n8n</h2>
+<p>You have n8n on a VPS, the Claude API, Gemini Pro and GPT. The plan below uses each for what it is good at and keeps one person in the loop.</p>
+<div class="flow">
+  <div><b>1 Sheet</b><span>Google Sheet from the CSV: one row per day</span></div>
+  <div><b>2 n8n, 8 am</b><span>reads today's row</span></div>
+  <div><b>3 Claude API</b><span>writes the caption per platform</span></div>
+  <div><b>4 Person</b><span>adds the media, approves on WhatsApp / Telegram</span></div>
+  <div><b>5 n8n publishes</b><span>Facebook, Instagram, LinkedIn; TikTok handed over</span></div>
+  <div><b>6 Sheet</b><span>post ids, status, numbers</span></div>
+</div>
+[[tools]]
+<h3>The five workflows</h3>
+[[flows]]
+<h3>What each platform needs before n8n can post</h3>
+<p class="small">Verify on each platform's developer pages before building — these rules change.</p>
+[[needs]]
+<p class="note"><b>A shortcut:</b> services such as Ayrshare, Buffer or Publer post to all four from one API or n8n node and handle the tokens for a monthly fee. If the Meta / LinkedIn / TikTok app set-up takes more than a few days, start with one of these and move to direct posting later. Compare their current prices yourself; none is recommended here over another.</p>
+<h3>The prompt for workflow 1 (Claude API)</h3>
+<pre>You write social captions for "Mobile Shop" software by OOP Solutions (Pakistan).
+Audience: owners of mobile, laptop and accessories shops in Pakistan.
+Language: Roman Urdu for Facebook, Instagram and TikTok; plain English for LinkedIn.
+Rules:
+- Use ONLY the facts in the row below. Do not add features, numbers, prices or claims.
+- Never write "No. 1", "best", "tested with FBR", or name a printer model.
+- First line is the hook. Short lines. At most one emoji.
+- End Facebook / Instagram / TikTok with: Free demo ke liye WhatsApp: [[WA]]
+- Facebook: 4-6 lines + link. Instagram: 4-6 lines, "link bio mein", then hashtags.
+- TikTok: 2 lines + 5 hashtags. LinkedIn: 3-4 sentences in English + link + 3 hashtags.
+Return JSON: {"facebook": "...", "instagram": "...", "tiktok": "...", "linkedin": "..."}
+
+ROW: title={{title}} | image line={{image_line_roman}} | caption={{caption_roman_urdu}}
+| linkedin={{linkedin_english}} | hashtags={{hashtags}} | link={{link_for_platform}}</pre>
+<h3>The prompt for a background picture (Gemini)</h3>
+<pre>[scene for today's post], clean modern flat style, deep emerald green (#1E6B45) and
+charcoal (#1B1F24) on a warm off-white background (#F6F4EF) with a small gold accent
+(#C8A14F), soft shadows, generous empty space at the top for a headline,
+no text, no letters, no logos, no brand names, no real faces, no ID cards. 4:5.</pre>
+<h3>The prompt for a 30-second video script (Claude)</h3>
+<pre>Write a 30-second vertical video script in Roman Urdu for the row below.
+Shape: 0-3 s the problem as a question on screen; 3-25 s the screen doing it, as
+5 numbered shots, each with the voice line (max 12 words) and what is tapped;
+25-30 s "Free demo — WhatsApp [[WA]]". Use only the facts in the row.</pre>
+
+<h2>9. Doing it by hand: the routine</h2>
+<div class="cols3">
+  <div class="box"><h4>Every day (about 45 min)</h4><ol><li>Open today's card (section 6).</li><li>Take the screenshot or recording on the demo shop.</li><li>Put it in the Canva template.</li><li>Post to Facebook and Instagram; upload the video to TikTok; LinkedIn on Mon, Wed, Sat.</li><li>Put the picture on WhatsApp status.</li><li>Mark the sheet: posted, with the links.</li><li>Answer every comment and message — within the hour in shop hours.</li></ol></div>
+  <div class="box"><h4>Once a week (2-3 hours)</h4><ol><li>Record the week's 4-5 videos in one sitting.</li><li>Make the week's pictures in Canva.</li><li>The owner approves the week on Sunday.</li><li>Monday: fill the numbers sheet (section 11).</li><li>Ask two clients for a review.</li></ol></div>
+  <div class="box"><h4>Once a month</h4><ol><li>Pick the best five posts; repeat them and use them as ads.</li><li>Write next month's 30 rows: keep the week's shape, change the topics.</li><li>Ask the AI assistants the questions in section 10.</li><li>Add anything new in the software to the landing page first, then post it.</li></ol></div>
+</div>
+<h3>Replies the person can paste (then make personal)</h3>
+[[replies]]
+<p class="note">Every lead ends on WhatsApp. Do not answer price or technical questions at length in comments: one clear line, then the number.</p>
+
+<h2>10. SEO, AEO and GEO: being found and being the answer</h2>
+<p><b>SEO</b> is being found in Google. <b>AEO</b> (answer engine) and <b>GEO</b> (generative engine) are being the answer ChatGPT, Gemini or Google's AI gives. An assistant repeats what it finds stated plainly, in several places, saying the same thing — so social profiles are part of it.</p>
+[[seo]]
+<p><b>Monthly check:</b> ask ChatGPT, Gemini, Copilot and Perplexity: "best mobile shop software in Pakistan", "mobile shop software in Urdu", "used mobile shop software with IMEI", "accessories shop software Pakistan". Note whether we are named and which sources they show; the sources are where to be listed next.</p>
+
+<h2>11. What to measure, every Monday</h2>
+[[kpi]]
+<p>Judge the month by <b>demos and shops opened</b>, not likes. Targets are left blank on purpose: set them after the first two weeks show your real numbers.</p>
+
+<h2>12. Before day 1, and what the owner still decides</h2>
+<div class="cols2">
+  <div class="box"><h4>Set-up checklist</h4><ol><li>Four profiles with the same name, logo, cover, bio, phone and link.</li><li>Instagram switched to Business and linked to the Facebook Page.</li><li>Canva brand kit: the six colours, the three fonts, the five templates.</li><li>Demo shop filled (the demo-data script) — every screenshot comes from it.</li><li>The CSV imported to a Google Sheet; real dates in post_date.</li><li>Week 1 made and approved before posting day 1.</li><li>WhatsApp Business quick replies: /demo, /price, /app, /offline.</li></ol></div>
+  <div class="box"><h4>Open decisions (owner)</h4><ol><li><b>Free trial days:</b> the site's head says 14, the software's default is 7. This plan offers a "free demo" and names no number until you say which.</li><li><b>Self sign-up:</b> not on at the server yet, so no post says "open your own shop from the site".</li><li><b>Reviews:</b> day 28 needs one client's written permission; otherwise use the demo shop.</li><li><b>Ad budget:</b> none in month 1; from month 2 boost the best five posts.</li><li><b>Who approves</b> when you are busy.</li></ol></div>
+</div>
+<p class="small">Sources used: DataReportal Digital 2027 Pakistan and NapoleonCat (audience sizes, approximate: Facebook the largest, then Instagram, then LinkedIn); Buffer, Hootsuite and Sprout Social 2026 size guides; n8n community and vendor guides for the publishing requirements. Platform rules change — check the official developer pages before building workflow 3.</p>
