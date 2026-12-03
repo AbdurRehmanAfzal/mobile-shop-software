@@ -3021,3 +3021,10 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 - Verified: `tsc` clean, vitest 76 passed (`seo.test.ts`), `e2e/landing.spec.ts` + `control-landing.spec.ts` 4 passed, the section looked at in English and Urdu at 1280 px.
 - Not changed, for the owner: the page head and `llms.txt` still say "14 days free" while the stored default of `pricing.trial_days` is 7 — the owner says which number is right. Self sign-up is not on the landing list because `SELF_SIGNUP` is not on at the server yet. The new cards have no screenshots of their own (two reuse an existing screen).
 - Next: the owner's "push"; the open decisions of the entries above.
+
+## 2026-12-03 — the "+ New" box shows what is typed; a wider add-stock panel
+
+- A shopkeeper's screenshot: "+ New colour" in Add stock opened a box whose name field was a few pixels wide (the "?", Save and Cancel took the half-width column), on a phone and on a laptop.
+- Done: `catalogue/QuickAdd.tsx` — the name has its own full line, "?", Cancel and Save sit on one line under it (Save takes what is left). It is the one box behind New brand / model / size / colour, the iPhone region and SIM options and the catalogue page, so all of them are fixed. `Sheet` (`components/ui.tsx`) gains `wide` (`sm:max-w-2xl`; a phone is unchanged): used by Add device (purchase, old stock), the exchange's old phone, the purchase's item picker and the new item form. Every other sheet keeps its width.
+- Verified: `tsc` clean, vitest 76 passed, new `e2e/quick-add-room.spec.ts` (390 px and 1280 px: the field is wide enough, Save stays inside the box, the colour is saved and picked, no sideways scroll) with `add-device`, `catalogue`, `apple-variant`, `easy-items` — 8 passed; looked at both widths.
+- Next: the owner's "push".

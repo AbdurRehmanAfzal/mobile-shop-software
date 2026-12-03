@@ -81,7 +81,7 @@ export default function OpeningStockPage() {
           <BiButton text="common.save" full loading={busy} onClick={save} />
         </>
       ) : saved ? <BiButton text="nav.stock" full onClick={() => nav('/stock')} /> : null}
-      <Sheet open={editing !== null} onClose={() => setEditing(null)} title="purchase.addDevice">
+      <Sheet open={editing !== null} onClose={() => setEditing(null)} title="purchase.addDevice" wide>
         {editing ? (
           <DeviceLineSheet
             key={editing.key}
