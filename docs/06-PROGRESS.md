@@ -515,6 +515,13 @@ Plan, research, assumptions `docs/34-REPAIR-LABS-PLAN.md`, ADR-044.
 | An eye on every column of the khata statement: hidden from the preview, the print and the PDF | ✅ | `khata.report_html` `hide=`, `ReportWindow` |
 | The same for this window's Excel / CSV | — not built | that button is another export with its own columns |
 
+## Phase 34 — The eye on the screen; stock sheets (owner / shopkeepers 2026-12-03, ADR-167)
+| Item | Status | Notes |
+|---|---|---|
+| An eye in the top bar: hide cost and profit, the khata, dealers' balances, asking prices on this screen, in every module | ✅ | `X-Hide`, `privacy.hidden_for`, `ScreenHide.tsx`, `lib/hide.ts` |
+| The stock's sheets in their own tab; tabs wrap | ✅ | `/stock/sheets`, `StockSheetsPage.tsx` |
+| An eye beside each single figure (one value at a time) | — not built | the eye hides by area; ask if per-figure eyes are wanted |
+
 ## Owner side (open)
 Server env variables, server commands, manual testing and decisions: `docs/29-OWNER-PENDING.md` — none done yet (2026-11-01).
 

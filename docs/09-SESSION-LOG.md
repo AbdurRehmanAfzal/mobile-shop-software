@@ -2985,3 +2985,19 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 **Next**: PR #189 (delete with everything attached) is open; this goes with it or after it.
 
 **Open questions**: the same eye for other reports? They have the ADR-144 "leave out columns" choice in the download button, not an eye per column on screen.
+
+## 2026-12-03 — The eye on the screen; the stock's sheets in a tab (ADR-167)
+
+**Before it**: #189 merged and live (delete with everything attached); #190 open (the khata statement's column eyes).
+
+**Asked (owner; shopkeepers)**: explore the software and give every module an eye / a "hide fields" choice for cost, profit, asking and other important figures, for when someone is in front of the screen; and make the sheets at the foot of the stock screens, and the tally sheet, easy to find.
+
+**Explored**: cost and profit are drawn in about sixty places, most behind a role check; the PIN lock (ADR-147) already hides whole areas everywhere through the server. So the eye sends what is hidden with each request and the server leaves it out — one mechanism for every module, downloads and print pages included.
+
+**Done** (branch `develop`): `X-Hide` on reading requests (`privacy.hidden_for`, `ctx.hidden`, `screen_hidden`); the eye and its menu in the top bar (`ScreenHide.tsx`, `lib/hide.ts`), kept on the device; asking prices masked by the app on the stock list and a phone's page; the Sheets tab (`StockSheetsPage.tsx`) and wrapping stock tabs; texts and help in three languages.
+
+**Verified**: `tests/test_screen_hide.py` (3: cost and profit gone for that request only, the khata and dealers' balances, never on writes, never more, unknown names ignored) with `test_privacy_pin` and `test_staff_access`; `ruff check app tests`; tsc clean; vitest 76; Playwright `screen-hide` (new: hides on a phone's page and the stock list, survives a reload, comes back; the Sheets tab and its four cards) — the menu and the Sheets page looked at. See the reply for the other specs. **Not verified**: every one of the sixty places by eye — the server test and two screens stand for the mechanism; Urdu by eye; a phone-width look at the header with five buttons.
+
+**Next**: PR; then the owner tries the eye with a dealer at the counter.
+
+**Open questions**: is an eye beside each single figure wanted as well, or is hiding by area enough?

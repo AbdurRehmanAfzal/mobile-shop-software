@@ -386,6 +386,17 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 | [ ] | In that private window send the request form | the request in the control room says "Came from: test1"; the card shows 1 request for `test1` |
 | [ ] | Every link you post ends with `?utm_source=facebook` / `tiktok` / `youtube` / `whatsapp` / `instagram` / `google_ad` | each channel gets its own row |
 
+### The eye on the screen, and the Sheets tab (ADR-167, 2026-12-03)
+| | Step | Expected |
+|---|---|---|
+| [ ] | Top bar → the eye ("Hide") | "Hide on this screen" with four choices, Hide all and Show all |
+| [ ] | Tick "Cost and profit" and "Asking prices" → Done | the eye turns dark ("Hidden"); stock, a phone's page, bills and reports show no cost, margin or asking price |
+| [ ] | Reload the page | still hidden |
+| [ ] | Open Purchases while cost is hidden | a note: hidden on this screen, tap the eye |
+| [ ] | The eye → Show all | everything is back |
+| [ ] | Stock → the tabs | a "Sheets" tab; on a phone the tabs wrap onto a second line |
+| [ ] | Sheets | the tally sheet, the full stock list with price lists, the item-wise sheet and the stock's worth, without scrolling to find them |
+
 ### The khata statement's columns (ADR-166, 2026-12-02)
 | | Step | Expected |
 |---|---|---|

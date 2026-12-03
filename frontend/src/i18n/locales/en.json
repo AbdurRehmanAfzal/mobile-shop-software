@@ -7118,7 +7118,8 @@
       "summary": "Summary",
       "units": "All items",
       "parties": "By dealer & customer",
-      "ledger": "Stock ledger"
+      "ledger": "Stock ledger",
+      "sheets": "Sheets"
     },
     "askingWorth": "Asking worth",
     "payable": "Still to pay suppliers",
@@ -7177,7 +7178,16 @@
         "transfer_out": "To a branch"
       }
     },
-    "partial": "Showing {{n}} of {{t}} movements — narrow the period or the filters"
+    "partial": "Showing {{n}} of {{t}} movements — narrow the period or the filters",
+    "sheets": {
+      "title": "Stock sheets",
+      "hint": "Every sheet of the stock to print or download, in one place.",
+      "list": "Full stock list",
+      "listHint": "Every phone and item in the shop, as PDF, Excel or CSV; and price lists for customers.",
+      "worth": "What the stock is worth",
+      "worthHint": "The stock by kind and brand with its value at cost.",
+      "below": "Sheets to print (also under the Sheets tab)"
+    }
   },
   "cashx": {
     "exportCsv": "Export CSV",
@@ -7540,5 +7550,34 @@
       "too_deep": "Too many entries hang on each other. Delete the newest ones by hand first.",
       "other": "One of the entries refused to be deleted. Open it and undo it by hand first."
     }
+  },
+  "hide": {
+    "title": "Hide on this screen",
+    "hint": "Someone is looking at the screen? Close the eye on what they should not see. One tap brings it back.",
+    "short": {
+      "on": "Hidden",
+      "off": "Hide"
+    },
+    "a": {
+      "cost": {
+        "t": "Cost and profit",
+        "d": "Cost prices, margins and the profit pages, in every module."
+      },
+      "ledger": {
+        "t": "Khata and statements",
+        "d": "A person's ledger, statements and the account books."
+      },
+      "dealer_totals": {
+        "t": "Dealers' balances and totals",
+        "d": "What you owe dealers and what you bought from them."
+      },
+      "asking": {
+        "t": "Asking prices",
+        "d": "On the stock list and a phone's page."
+      }
+    },
+    "all": "Hide all",
+    "none": "Show all",
+    "note": "This is not a lock: anyone at this screen can open the eye again. For a lock, set the security PIN in Settings."
   }
 }

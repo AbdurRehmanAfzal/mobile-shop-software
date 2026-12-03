@@ -1,4 +1,6 @@
 import DownloadButton from '@/components/DownloadButton'
+import { Dots } from '@/components/ScreenHide'
+import { useHide } from '@/lib/hide'
 import PriceListsButton from './PriceListsButton'
 import { FaultChip } from './Faults'
 import { ArrowUpDown, FileDown, PackagePlus, ScanLine } from 'lucide-react'
@@ -63,6 +65,7 @@ export function specLine(d: Device, pick: (k: string) => string, withColour = tr
 export const hasPta = (d: Device) => (d.category ?? 'phone') === 'phone' || !!d.cellular
 
 export function DeviceRow({ d, onClick }: { d: Device; onClick?: () => void }) {
+  const noAsk = useHide((h) => h.asking) // ADR-167: asking prices hidden by the eye
   const { pick } = useLang()
   const vTone = d.verification_status === 'flagged' ? 'bad' : d.verification_status === 'pending' ? 'warn' : 'ok'
   return (
@@ -80,7 +83,7 @@ export function DeviceRow({ d, onClick }: { d: Device; onClick?: () => void }) {
       }
       right={
         <div className="flex flex-col items-end gap-1">
-          {d.asking_price ? <MoneyText value={d.asking_price} tone="ink" /> : null}
+          {d.asking_price ? (noAsk ? <Dots /> : <MoneyText value={d.asking_price} tone="ink" />) : null}
           <span className="text-[11px] font-bold text-muted">{pick(`stock.status.${d.status}`)}</span>
         </div>
       }
@@ -93,6 +96,7 @@ const daysSince = (iso: string) => Math.max(0, Math.floor((Date.now() - new Date
 
 /** Offer-style card (owner's UI guide: Easypaisa "Buy Package"): title + price, stat columns, pill CTA. */
 export function DeviceCard({ d, onOpen, onSell, selected, onSelect, fields, actions }: { d: Device; onOpen: () => void; onSell?: () => void; selected?: boolean; onSelect?: () => void; fields?: FieldKey[]; actions?: boolean }) {
+  const noAsk = useHide((h) => h.asking) // ADR-167
   const { pick } = useLang()
   const vTone = d.verification_status === 'flagged' ? 'bad' : d.verification_status === 'pending' ? 'warn' : 'ok'
   // the stock page's chosen fields fill the four boxes (owner 2026-11-09); elsewhere the usual four
@@ -111,7 +115,7 @@ export function DeviceCard({ d, onOpen, onSell, selected, onSelect, fields, acti
           <div className="truncate text-[17px] font-extrabold text-ink">{d.brand_name} {d.model_name}</div>
           <div className="truncate text-sm font-semibold text-emerald">{[d.colour_name, specLine(d, pick, false)].filter(Boolean).join(' · ') || '—'}</div>
         </div>
-        {d.asking_price ? <MoneyText value={d.asking_price} tone="ink" size="lg" /> : null}
+        {d.asking_price ? (noAsk ? <Dots /> : <MoneyText value={d.asking_price} tone="ink" size="lg" />) : null}
       </button>
       {fields?.includes('cost') && d.cost_price != null ? <span className="-mt-2 text-xs text-muted">{pick('stock.col.cost')} <MoneyText value={d.cost_price} tone="muted" size="sm" /></span> : null}
       {stats.length ? <div className="grid border-y border-line py-2" style={{ gridTemplateColumns: `repeat(${stats.length}, minmax(0, 1fr))` }}>
@@ -146,6 +150,7 @@ export function DeviceCard({ d, onOpen, onSell, selected, onSelect, fields, acti
 type Sort = 'newest' | 'oldest' | 'priceLow' | 'priceHigh'
 
 export default function StockPage() {
+  const noAskTotal = useHide((h) => h.asking) // ADR-167
   const nav = useNavigate()
   const { pick, ur } = useLang()
   const { t } = useTranslation()
@@ -301,7 +306,7 @@ export default function StockPage() {
       {data ? (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl bg-surface px-3 py-2 text-sm font-semibold text-muted" data-testid="stock-summary-line">
           <span className="font-extrabold text-ink">{t(`stock.countBy.${kind || 'all'}`, { n: rows.length })}</span>
-          <span>{pick('sfx.askingTotal')} <MoneyText value={rows.reduce((s, d) => s + Number(d.asking_price ?? 0), 0)} tone="ink" size="sm" /></span>
+          <span>{pick('sfx.askingTotal')} {noAskTotal ? <Dots /> : <MoneyText value={rows.reduce((s, d) => s + Number(d.asking_price ?? 0), 0)} tone="ink" size="sm" />}</span>
           {canCost ? <span>{pick('sfx.costTotal')} <MoneyText value={rows.reduce((s, d) => s + Number(d.cost_price ?? 0), 0)} tone="muted" size="sm" /></span> : null}
           <Help term="stock.card" size="sm" />
         </div>

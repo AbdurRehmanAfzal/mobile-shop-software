@@ -170,6 +170,7 @@ export default function StockSummaryPage() {
       )}
       {!kind || cards.length === 1 ? (
         <>
+          <span className="flex items-center gap-1"><BiLabel text="sth.sheets.below" size="sm" bold tone="text-muted" /></span>
           {/* owner 2026-11-14 (ADR-075): print every phone to count the stock by hand */}
           <TallySheetCard />
           {/* owner 2026-11-18 (ADR-103): the stock in hand item wise — quantity, price of one, cost */}

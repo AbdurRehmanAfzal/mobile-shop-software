@@ -362,6 +362,22 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-167 · 2026-12-03 · Accepted · The eye on the screen, and the stock's sheets in their own tab
+**Context**: (1) the owner: wherever cost, profit, asking price or other important figures show, there should be an eye and a "hide fields" choice in every module, so the person running the software can hide them when someone stands in front of the screen. (2) shopkeepers: the sheets at the foot of the stock screens, and the tally sheet, are found only by scrolling — they did not know they were there.
+
+**Explored**: two screens had their own eye (bills centre, Sale & purchase); the khata statement has column eyes (ADR-166). But cost and profit are drawn in some sixty places, most by a role check. One mechanism already hides whole areas everywhere, consistently: the owner's PIN lock (ADR-147) — it takes capabilities away from a request and the ADR-146 rules do the hiding, in lists, pages, downloads and print pages alike.
+
+**Decision — the eye rides on that mechanism, without a PIN** (no migration, nothing stored on the server):
+- **Server**: a reading request may carry `X-Hide: cost,ledger,dealer_totals` (`privacy.service.hidden_for`, `SCREEN_AREAS`). Those areas' capabilities are taken from that one request exactly as the lock takes them (`ctx.hidden`, also in `ctx.locked`), so every module answers as it does for a login without them. A page that is nothing but the hidden thing answers `screen_hidden` (not `locked`: no PIN is asked). It only ever takes away, so any login may send it; it never applies to writes, to Settings, to the fee pages, or to unknown names.
+- **App**: an eye in the top bar of every screen (`ScreenHide.tsx`, `lib/hide.ts`) opens "Hide on this screen": Cost and profit · Khata and statements · Dealers' balances and totals · Asking prices, with Hide all / Show all. The choice travels with every request and file, the app's own checks follow (`canDo`, `isLocked`), what was loaded is dropped and asked for again, and the choice is kept on the device so a reload does not show what was hidden. A masked value's eye opens this menu when the eye (not the PIN) closed it.
+- **Asking prices** are not a permission: the app masks them on the stock list (rows, cards, the total line) and a phone's page. Selling still shows the price being charged.
+- **It is not a lock** — anyone at the screen can open the eye; the menu says so and points to the security PIN.
+- **Stock sheets**: a fifth stock tab, **Sheets** (`/stock/sheets`, `StockSheetsPage.tsx`): the tally sheet, the full stock list with price lists, the item-wise sheet and the stock's worth — the same server sheets as before, on one screen. The stock tabs now wrap instead of scrolling sideways, so no tab is out of sight on a phone. The cards also stay at the foot of the summary, under a heading that names the tab.
+
+**Limits**: "profit only" is not offered (a line's own margin beside its cost is not hidden by the profit capability — ADR-146 — which would mislead); hiding cost also hides what a login without cost does not get at all (the purchases list, cost corrections) until the eye opens; customers' balances are not a capability and stay.
+
+**Consequences**: a new figure about cost, profit, the khata or dealers follows the eye by following ADR-146 (`ctx.can`, `access.*`); a new place that shows an asking price in a list asks `useHide((h) => h.asking)`; a new stock sheet gets a card on the Sheets tab.
+
 ## ADR-166 · 2026-12-02 · Accepted · The khata statement: an eye on every column
 **Context**: a shopkeeper shows or prints a person's khata statement while that customer or dealer is looking on, and some columns are not for their eyes (the cost, the running balance, what a phone sold for). The report window had only whole sections to tick and "Hide profit". He asked for an eye beside every column to show or hide it.
 

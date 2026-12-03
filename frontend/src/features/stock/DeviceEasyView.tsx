@@ -6,6 +6,8 @@
  *  Money on this phone and what came with it are lines of the same table. Below: the main jobs as
  *  big buttons, every other job under "More". On a laptop the sticker preview sits beside. */
 
+import { Dots } from '@/components/ScreenHide'
+import { useHide } from '@/lib/hide'
 import {
   BadgeCheck, Barcode, Battery, BatteryCharging, Box, CalendarClock, ChevronRight, CircleDollarSign, Cpu, HandCoins, HardDrive, Hash, Lock, MapPin, MemoryStick, Palette, Pencil, ShieldCheck,
   Sparkles, Store, Tag, TrendingUp, UserRound, Wallet, Wrench, ReceiptText,
@@ -66,6 +68,7 @@ function Line({ icon, label, value, action, action2, help, testid, strong }: { i
 export default function DeviceEasyView({ d, acts, canSeeCost, onPta, aside, extra }: { d: DeviceDetail; acts: Act[]; canSeeCost: boolean; onPta?: () => void; aside?: ReactNode; extra?: ReactNode }) {
   const { pick } = useLang()
   const [moreOpen, setMoreOpen] = useState(false)
+  const noAsk = useHide((h) => h.asking) // ADR-167: asking prices hidden by the eye
   const { data: m } = useGet<Money>(['unit-money', d.id], `/api/v1/devices/${d.id}/money`)
   const act = (k: string) => acts.find((a) => a.key === k) ?? null
   const main = MAIN.map(act).filter((a): a is Act => !!a)
@@ -146,7 +149,7 @@ export default function DeviceEasyView({ d, acts, canSeeCost, onPta, aside, extr
             <Line icon={<CalendarClock size={17} />} label="dview.since" value={pick('dview.days').replace('{{n}}', String(days))} />
 
             <Band text="dview.g.money" />
-            <Line icon={<Tag size={17} />} label="stock.asking" value={money(d.asking_price)} action={act('price') ? { ...act('price')!, label: 'dview.change', testid: 'line-price' } : null} help="asking" testid="dline-asking" strong />
+            <Line icon={<Tag size={17} />} label="stock.asking" value={noAsk ? <Dots /> : money(d.asking_price)} action={act('price') ? { ...act('price')!, label: 'dview.change', testid: 'line-price' } : null} help="asking" testid="dline-asking" strong />
             {s && s.original_asking != null && s.original_asking !== s.asking_price ? <Line icon={<Tag size={17} />} label="unit.askingFirst" value={<span className="text-muted">{money(s.original_asking)}</span>} help="stock.unit.askingFirst" testid="dline-asking-first" /> : null}
             {canSeeCost && s && Number(s.added ?? 0) > 0 ? <Line icon={<Wallet size={17} />} label="dled.base" value={<span className="text-muted">{money(s.cost)}</span>} help="stock.unit.baseCost" testid="dline-base" /> : null}
             {canSeeCost && s && (act('expense') || Number(s.added ?? 0) > 0) ? <Line icon={<ReceiptText size={17} />} label="dled.added" value={Number(s.added ?? 0) > 0 ? <span className="text-receivable">{money(s.added)}</span> : null} action={act('expense') ? { ...act('expense')!, label: 'dview.add', testid: 'line-expense' } : null} help="stock.unit.added" testid="dline-added" /> : null}
