@@ -5978,6 +5978,10 @@
       "purchaseReturns": {
         "t": "Purchase returns list",
         "d": "Everything sent back to sellers: by date, person, brand and model, with the khata."
+      },
+      "oldStockEntries": {
+        "t": "Old stock entries",
+        "d": "What was entered as old stock (no bill): where each unit is now, its cost and corrections."
       }
     }
   },
@@ -7638,5 +7642,44 @@
     "all": "Hide all",
     "none": "Show all",
     "note": "This is not a lock: anyone at this screen can open the eye again. For a lock, set the security PIN in Settings."
+  },
+  "ostk": {
+    "title": "Old stock entries",
+    "tab": "Old stock",
+    "hint": "Everything entered as old stock — in the shop before the software, with no bill. Tap one to open it. A wrong cost or detail is corrected here, and a wrong entry is deleted.",
+    "add": "Add old stock",
+    "search": "IMEI, serial or model",
+    "stat": {
+      "entries": "Entries",
+      "held": "In the shop",
+      "sold": "Sold",
+      "cost": "Cost entered",
+      "costHeld": "Worth still in the shop"
+    },
+    "state": {
+      "all": "All",
+      "held": "In the shop",
+      "sold": "Sold",
+      "left": "Left the shop",
+      "removed": "Deleted"
+    },
+    "kind": {
+      "all": "All kinds"
+    },
+    "costWas": "Entered at",
+    "act": {
+      "edit": "Edit details",
+      "cost": "Correct cost",
+      "delete": "Delete entry"
+    },
+    "none": "Nothing was entered as old stock here",
+    "more": "{{n}} more — narrow the search",
+    "noBill": "Old stock has no bill — see old stock entries",
+    "fix": {
+      "title": "Correct the cost (old stock)",
+      "hint": "The cost typed when this was entered as old stock was wrong. The correction stays in its history; nothing is erased.",
+      "more": "Stock value goes up by {{n}}. No cash moves and no one's khata changes.",
+      "less": "Stock value goes down by {{n}}. No cash moves and no one's khata changes."
+    }
   }
 }

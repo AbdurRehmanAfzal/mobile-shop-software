@@ -5978,6 +5978,10 @@
       "purchaseReturns": {
         "t": "Khareed ki wapsiyon ki list",
         "d": "Jo kuch bechne walon ko wapas gaya: tareekh, shakhs, brand aur model ke hisaab se, khate ke saath."
+      },
+      "oldStockEntries": {
+        "t": "Purane stock ki entries",
+        "d": "Jo purane stock ke taur par darj hua (bill ke baghair): har unit ab kahan hai, us ki cost aur durustiyan."
       }
     }
   },
@@ -7638,5 +7642,44 @@
     "all": "Sab chhupayein",
     "none": "Sab dikhayein",
     "note": "Yeh taala nahi: is screen par koi bhi aankh dobara khol sakta hai. Taale ke liye Settings mein security PIN lagayein."
+  },
+  "ostk": {
+    "title": "Purane stock ki entries",
+    "tab": "Purana stock",
+    "hint": "Jo kuch purane stock ke taur par darj hua — software se pehle dukaan mein tha, bill ke baghair. Kholne ke liye dabayein. Ghalat cost ya tafseel yahin theek hoti hai, aur ghalat entry delete hoti hai.",
+    "add": "Purana stock dalein",
+    "search": "IMEI, serial ya model",
+    "stat": {
+      "entries": "Entries",
+      "held": "Dukaan mein",
+      "sold": "Bik gaye",
+      "cost": "Darj ki hui cost",
+      "costHeld": "Dukaan mein maujood ki maliyat"
+    },
+    "state": {
+      "all": "Sab",
+      "held": "Dukaan mein",
+      "sold": "Bik gaya",
+      "left": "Dukaan se gaya",
+      "removed": "Deleted"
+    },
+    "kind": {
+      "all": "Har qisam"
+    },
+    "costWas": "Darj hua tha",
+    "act": {
+      "edit": "Tafseel badlein",
+      "cost": "Cost theek karein",
+      "delete": "Entry delete karein"
+    },
+    "none": "Yahan purane stock ke taur par kuch darj nahi",
+    "more": "{{n}} aur — talash mehdood karein",
+    "noBill": "Purane stock ka bill nahi hota — purane stock ki entries dekhein",
+    "fix": {
+      "title": "Cost theek karein (purana stock)",
+      "hint": "Purane stock mein dalte waqt cost ghalat likhi gayi thi. Durusti is ki history mein rehti hai; kuch mit-ta nahi.",
+      "more": "Stock ki maliyat {{n}} barhegi. Naqdi nahi hilti aur kisi ka khata nahi badalta.",
+      "less": "Stock ki maliyat {{n}} kam hogi. Naqdi nahi hilti aur kisi ka khata nahi badalta."
+    }
   }
 }

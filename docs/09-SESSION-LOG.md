@@ -3028,3 +3028,28 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 - Done: `catalogue/QuickAdd.tsx` — the name has its own full line, "?", Cancel and Save sit on one line under it (Save takes what is left). It is the one box behind New brand / model / size / colour, the iPhone region and SIM options and the catalogue page, so all of them are fixed. `Sheet` (`components/ui.tsx`) gains `wide` (`sm:max-w-2xl`; a phone is unchanged): used by Add device (purchase, old stock), the exchange's old phone, the purchase's item picker and the new item form. Every other sheet keeps its width.
 - Verified: `tsc` clean, vitest 76 passed, new `e2e/quick-add-room.spec.ts` (390 px and 1280 px: the field is wide enough, Save stays inside the box, the colour is saved and picked, no sideways scroll) with `add-device`, `catalogue`, `apple-variant`, `easy-items` — 8 passed; looked at both widths.
 - Next: the owner's "push".
+
+## 2026-12-03 — the 30-day social posting plan (PDF + sheet)
+
+- Owner: daily posting about the software on OOP Solutions' Instagram, Facebook, TikTok and LinkedIn, in the software's look, every post defined, usable by hand (one person) and with n8n + Claude / Gemini / GPT.
+- Done: `docs/marketing/Mobile-Shop-Social-Posting-Plan.pdf` (the document) and `social-calendar-30-days.csv` (one row per day, for the Google Sheet n8n reads). Built from `social_plan_data.py` (the 30 posts), `social_plan_body.html`, `social_plan_css.py` with `build_social_plan.py`; printed with `print_social_plan.mjs` (run from `frontend/`). It builds on `docs/45-MARKETING-PLAN.md` and keeps its rules (real screenshots from the demo shop, no "No. 1", nothing promised that was not run).
+- Contents: how to use it, the brand kit (the app's own colours and fonts, five templates, sizes), who we talk to and which problem each module solves, the platforms and the week's shape, the 30 days, a card per day (image line in Roman Urdu and Urdu, caption, what to show, LinkedIn text, hashtags, link), automation (five n8n workflows, what each platform needs, three prompts), the manual routine and ready replies, SEO / AEO / GEO for social, the Monday numbers, the set-up checklist.
+- Not verified: the platform publishing requirements come from vendor and community guides, not from Meta / LinkedIn / TikTok's own pages — the PDF says to check them before building. Posting times are a starting guess, said so. No n8n workflow was built.
+- Open for the owner: trial days (14 on the site's head, 7 in the software), self sign-up, a client's permission for day 28, the ad budget.
+
+## 2026-12-03 — n8n workflow 1 of the posting plan: the daily draft
+
+- Done: `docs/marketing/n8n/01-daily-draft.workflow.json` (8 am Pakistan time → today's row of the calendar → Claude API writes the four captions from the row's facts → saved to the row, `status = drafted` → the brief goes to the person on Telegram; it posts nothing), built from `pick_today.js` and `read_captions.js` by `build_workflow.mjs`; set-up steps in `docs/marketing/n8n/README.md`. The calendar CSV gains four caption columns.
+- Verified: `node build_workflow.mjs` — the two code steps on the real 30-row calendar (today's row picked, a day without a row ends the run, an answer without JSON stops it). **Not verified: the import and the Google Sheets / Telegram / Claude steps on a real n8n server** — no n8n was available here; the README says so.
+- Keys: the Claude key, the Telegram bot token and the Google login go only into n8n's Credentials.
+- Next (when the owner orders): workflows 2–5 (approve, publish, TikTok hand-over, Monday report).
+
+## 2026-12-04 — old stock: its own list, a corrected cost (ADR-168)
+
+- A shopkeeper (F A Traders' screenshots): watches and phones entered as old stock with a wrong cost; no way to correct it, no list of what was entered, nothing in the invoices.
+- Found: "Correct cost" on a unit's page was only wired to a purchase bill (`canCost` needed `boughtOn`); an old-stock unit could only be removed and typed again. Other details were already editable ("Edit all details").
+- Done: `devices/opening.py` (`change_cost`, `entries`, `sheet`), `POST /devices/{id}/opening-cost`, `GET /devices/opening-stock/entries` (typed answer — money as text, not a float), `GET /exports/old-stock-entries`; `cancel_opening_stock` reverses the corrections too; `OldStockPage.tsx` at `/stock/old` with a tab, the unit's cost sheet for old stock, a link on the empty invoices page, an entry in the reports list; texts `ostk.*` in three languages.
+- Found by the browser test and fixed: after a corrected cost the entry could no longer be deleted.
+- Verified: `tests/test_old_stock_entries.py` (4: the list, two corrections, sold / removed, filters, the file, a salesman, another shop, a purchase unit refused, a corrected entry removed — trial balance and balance sheet balanced after each step) with `test_crud.py` and `test_delete_check.py` — 15 passed; `ruff check app tests` clean; `tsc` clean; vitest 76; `e2e/old-stock.spec.ts` and `accessories-only`, `invoices-hub`, `screen-hide`, `add-device`, `fix-after-purchase` — 8 passed. The full pytest suite was not run here (CI runs it).
+- Not done, said to the owner: old stock is not shown as a bill in the invoices (it is not a purchase); accessories entered with an opening quantity are not in this list; no date filter on the screen (the server has it); the landing page does not mention it yet.
+- Parked: the n8n workflows 2–5 of the posting plan (code steps written, workflow files not built).

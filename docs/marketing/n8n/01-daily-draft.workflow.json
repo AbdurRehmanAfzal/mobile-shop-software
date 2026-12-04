@@ -1,0 +1,236 @@
+{
+  "name": "Mobile Shop — 1 Daily draft",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * *"
+            }
+          ]
+        }
+      },
+      "name": "Every day 8 am",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ],
+      "id": "every-day-am"
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "PASTE-THE-GOOGLE-SHEET-ADDRESS-HERE"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "calendar"
+        },
+        "options": {}
+      },
+      "name": "Read the calendar",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        220,
+        300
+      ],
+      "id": "read-the-calendar"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// n8n Code node \"Pick today's row\" (Run once for all items).\n// Finds the sheet row whose post_date is today (Pakistan time) and still a draft, and builds the prompt.\nconst WA = '0316 4001668'\nconst today = $now.setZone('Asia/Karachi').toFormat('yyyy-MM-dd')\nconst row = $input.all().map((i) => i.json)\n  .find((r) => String(r.post_date || '').slice(0, 10) === today && String(r.status || 'draft').toLowerCase() === 'draft')\nif (!row) return [] // nothing planned for today, or already drafted: the run ends here\n\nconst system = [\n  'You write social captions for \"Mobile Shop\" software by OOP Solutions (Pakistan).',\n  'Audience: owners of mobile, laptop and accessories shops in Pakistan.',\n  'Language: Roman Urdu for Facebook, Instagram and TikTok; plain English for LinkedIn.',\n  'Rules:',\n  '- Use ONLY the facts in the row. Do not add features, numbers, prices or claims.',\n  '- Never write \"No. 1\", \"best\", \"tested with FBR\", or name a printer model.',\n  '- First line is the hook. Short lines. At most one emoji.',\n  `- End Facebook, Instagram and TikTok with: Free demo ke liye WhatsApp: ${WA}`,\n  '- Facebook: 4-6 lines, then the Facebook link.',\n  '- Instagram: 4-6 lines, then \"Link bio mein\", then the hashtags.',\n  '- TikTok: 2 lines, then 5 of the hashtags.',\n  '- LinkedIn: 3-4 sentences in English, then the LinkedIn link, then #MobileShopSoftware #RetailTech #Pakistan.',\n  'Answer with one JSON object and nothing else: {\"facebook\": \"...\", \"instagram\": \"...\", \"tiktok\": \"...\", \"linkedin\": \"...\"}',\n].join('\\n')\n\nconst user = [\n  `title: ${row.title}`,\n  `line on the picture: ${row.image_line_roman}`,\n  `caption (Roman Urdu): ${row.caption_roman_urdu}`,\n  `LinkedIn facts (English): ${row.linkedin_english}`,\n  `hashtags: ${row.hashtags}`,\n  `Facebook link: ${row.link_facebook}`,\n  `LinkedIn link: ${row.link_linkedin}`,\n].join('\\n')\n\nreturn [{ json: { ...row, today, body: { model: 'claude-opus-5-5', max_tokens: 2000, system, messages: [{ role: 'user', content: user }] } } }]\n"
+      },
+      "name": "Pick today's row",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ],
+      "id": "pick-today-s-row"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "name": "Ask Claude",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        300
+      ],
+      "id": "ask-claude"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// n8n Code node \"Read the captions\" (Run once for all items).\n// Takes Claude's answer, reads the four captions and writes the message for the person.\nconst row = $('Pick today\\'s row').first().json\nconst answer = $input.first().json\nconst text = (answer.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('')\nconst a = text.indexOf('{')\nconst z = text.lastIndexOf('}')\nif (a < 0 || z <= a) throw new Error('Claude did not answer with JSON: ' + text.slice(0, 200))\nconst cap = JSON.parse(text.slice(a, z + 1))\nfor (const k of ['facebook', 'instagram', 'tiktok', 'linkedin']) {\n  if (typeof cap[k] !== 'string' || !cap[k].trim()) throw new Error('No caption for ' + k)\n}\nconst message = [\n  `Day ${row.day} — ${row.title} (${row.format})`,\n  '',\n  `ON THE PICTURE: ${row.image_line_roman}`,\n  `URDU: ${row.image_line_urdu}`,\n  '',\n  `WHAT TO SHOW: ${row.visual_brief}`,\n  '',\n  '— FACEBOOK —', cap.facebook, '',\n  '— INSTAGRAM —', cap.instagram, '',\n  '— TIKTOK —', cap.tiktok, '',\n  '— LINKEDIN —', cap.linkedin, '',\n  'Make the picture / video, check the words, then post. Nothing is posted automatically.',\n].join('\\n')\nreturn [{ json: { day: row.day, status: 'drafted', caption_facebook: cap.facebook, caption_instagram: cap.instagram, caption_tiktok: cap.tiktok, caption_linkedin: cap.linkedin, message: message.slice(0, 4000) } }]\n"
+      },
+      "name": "Read the captions",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        300
+      ],
+      "id": "read-the-captions"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "PASTE-THE-GOOGLE-SHEET-ADDRESS-HERE"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "calendar"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "day"
+          ],
+          "value": {
+            "day": "={{ $json.day }}",
+            "status": "={{ $json.status }}",
+            "caption_facebook": "={{ $json.caption_facebook }}",
+            "caption_instagram": "={{ $json.caption_instagram }}",
+            "caption_tiktok": "={{ $json.caption_tiktok }}",
+            "caption_linkedin": "={{ $json.caption_linkedin }}"
+          }
+        },
+        "options": {}
+      },
+      "name": "Save to the calendar",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1100,
+        300
+      ],
+      "id": "save-to-the-calendar"
+    },
+    {
+      "parameters": {
+        "chatId": "PASTE-THE-TELEGRAM-CHAT-ID-HERE",
+        "text": "={{ $('Read the captions').first().json.message }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "name": "Send to the person",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1320,
+        300
+      ],
+      "id": "send-to-the-person"
+    }
+  ],
+  "connections": {
+    "Every day 8 am": {
+      "main": [
+        [
+          {
+            "node": "Read the calendar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the calendar": {
+      "main": [
+        [
+          {
+            "node": "Pick today's row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick today's row": {
+      "main": [
+        [
+          {
+            "node": "Ask Claude",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask Claude": {
+      "main": [
+        [
+          {
+            "node": "Read the captions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the captions": {
+      "main": [
+        [
+          {
+            "node": "Save to the calendar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save to the calendar": {
+      "main": [
+        [
+          {
+            "node": "Send to the person",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "timezone": "Asia/Karachi",
+    "executionOrder": "v1"
+  }
+}

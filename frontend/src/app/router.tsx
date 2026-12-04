@@ -25,6 +25,7 @@ const StockSummaryPage = page('StockSummaryPage')
 const StockPeoplePage = page('StockPeoplePage')
 const StockLedgerPage = page('StockLedgerPage')
 const StockSheetsPage = page('StockSheetsPage')
+const OldStockPage = page('OldStockPage')
 const DayReportPage = page('DayReportPage')
 const KhataPage = page('KhataPage')
 const BalancesPage = page('BalancesPage')
@@ -172,6 +173,7 @@ export const router = createBrowserRouter([
           { path: '/stock/people', element: <StockPeoplePage /> },
           { path: '/stock/ledger', element: <StockLedgerPage /> },
           { path: '/stock/sheets', element: <StockSheetsPage /> },
+          { path: '/stock/old', element: <OldStockPage /> },
           { path: '/hisaab', element: <DayReportPage /> },
           { path: '/khata', element: <KhataPage /> },
           { path: '/balances', element: <BalancesPage /> },

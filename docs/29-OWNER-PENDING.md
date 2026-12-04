@@ -386,6 +386,14 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 | [ ] | In that private window send the request form | the request in the control room says "Came from: test1"; the card shows 1 request for `test1` |
 | [ ] | Every link you post ends with `?utm_source=facebook` / `tiktok` / `youtube` / `whatsapp` / `instagram` / `google_ad` | each channel gets its own row |
 
+### Old stock: the list and a corrected cost (ADR-168, 2026-12-04)
+- [ ] Stock → the **Old stock** tab: the units entered as old stock are listed with the figures on top (entries, in the shop, sold, cost).
+- [ ] On a unit entered with a wrong cost: **Correct cost** → type the right cost and a reason → the unit's page and the list show the new cost, with the old one struck through.
+- [ ] **Edit details** on a row opens the unit's page with its details form; **Delete entry** removes a wrong entry (it stays in the list under "Deleted").
+- [ ] Invoices → filter to a kind that has only old stock → "Old stock has no bill — see old stock entries" opens the list.
+- [ ] The download button on the list gives the PDF / Excel of what the filters hold.
+- [ ] As a salesman: the list shows no cost and no Correct cost.
+
 ### The eye on the screen, and the Sheets tab (ADR-167, 2026-12-03)
 | | Step | Expected |
 |---|---|---|
