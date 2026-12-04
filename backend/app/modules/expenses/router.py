@@ -42,6 +42,7 @@ def list_expenses(
     date_from: dt.date | None = None,
     date_to: dt.date | None = None,
     category_id: uuid.UUID | None = None,
+    partner_id: uuid.UUID | None = None,
     limit: int = Query(default=100, le=500),
 ):
     return [
@@ -52,6 +53,7 @@ def list_expenses(
             date_from=date_from,
             date_to=date_to,
             category_id=category_id,
+            partner_id=partner_id,
             limit=limit,
         )
     ]

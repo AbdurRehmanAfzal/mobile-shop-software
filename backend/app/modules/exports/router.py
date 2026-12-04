@@ -1064,6 +1064,24 @@ def forecast(ctx: Reports, db: DB, format: Fmt = "csv", lang: Lang = None):
     )
 
 
+@router.get("/partners/{partner_id}/ledger")
+def partner_ledger(
+    partner_id: uuid.UUID,
+    ctx: Reports,
+    db: DB,
+    format: Fmt = "pdf",
+    lang: Lang = None,
+    date_from: dt.date | None = None,
+    date_to: dt.date | None = None,
+):
+    """ADR-169: one partner's ledger — what he spent for the shop and what he took"""
+    from app.modules.expenses import partners
+
+    data = partners.ledger(db, ctx.shop_id, partner_id, date_from, date_to)
+    head, rows = partners.sheet(data)
+    return _file(format, ctx, db, lang, "partner-ledger", head, rows, f"Partner ledger — {data['partner']['name']}")
+
+
 @router.get("/old-stock-entries")
 def old_stock_entries(
     ctx: Ctx,

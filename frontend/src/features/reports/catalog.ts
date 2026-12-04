@@ -40,6 +40,8 @@ export const REPORTS: Report[] = [
   { id: 'purchases', group: 'daily', to: at('/purchases'), download: { path: (p) => `/api/v1/exports/purchases?${dates(p)}`, name: 'purchases' } },
   { id: 'lending', group: 'daily', to: audit('/audit/lending'), module: 'reports', managers: true },
   { id: 'cash', group: 'daily', to: at('/more/cash'), managers: true },
+  // ADR-169: who spent what for the shop and who took what, per partner
+  { id: 'partners', group: 'money', to: at('/partners'), module: 'expenses', managers: true },
   { id: 'expenses', group: 'daily', to: at('/expenses'), module: 'expenses', managers: true, download: { path: (p) => `/api/v1/exports/expenses?${dates(p)}`, name: 'expenses' } },
   { id: 'returns', group: 'daily', to: at('/returns') },
   // ADR-160: the two return lists, each with its filters and its file

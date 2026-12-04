@@ -530,6 +530,9 @@ Plan, research, assumptions `docs/34-REPAIR-LABS-PLAN.md`, ADR-044.
 
 - [x] 2026-12-04 — old stock (ADR-168): the list at `/stock/old` with figures, filters and a download; a wrong cost corrected on the unit; a corrected entry can still be deleted; a way in from the invoices page and the reports list
 
+- [x] 2026-12-04 — partners (ADR-169): partners of a shop, each expense marked with whose it is, per-partner figures (spent for the shop / took / share), a ledger per partner with a download; migration `6d9f1b3e5a7c`
+- [x] 2026-12-05 — CI: `opentelemetry-api` capped below 1.46 (it broke every request with FastAPI on a fresh install)
+
 ## Owner side (open)
 Server env variables, server commands, manual testing and decisions: `docs/29-OWNER-PENDING.md` — none done yet (2026-11-01).
 

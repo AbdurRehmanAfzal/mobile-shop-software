@@ -362,6 +362,21 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-169 · 2026-12-04 · Accepted · Partners: who spent, who took
+
+**Context.** A shop run by two partners wants each partner's expenses kept apart: who spent what for the shop, who took what for himself, a ledger for each and the figures side by side.
+
+**Decision.**
+- A partner is a row of `partners` (name, an optional share %, active) and a nullable `expenses.partner_id`. **The mark is not a posting**: an expense posts what it always posted (Dr its expense account — or the owner's drawing — Cr the cash account), so the books, the day close and every report are the same with or without it. A shop without partners has no rows and sees nothing new.
+- Meaning, derived from the expense documents (`expenses/partners.py`): any category but `owner_drawing` marked with a partner = he spent it for the shop; an `owner_drawing` marked with a partner = he took it for himself. A voided expense is never counted; a corrected one (void + new) carries its partner.
+- `summary` (`GET /partners/summary`): per partner spent / took / total, his top categories, per month, the expenses nobody was marked on; when every active partner has a share and they make 100%, what each should have taken of the total taken and how far over or under he is. `ledger` (`GET /partners/{id}/ledger`, file `GET /exports/partners/{id}/ledger`): his lines oldest first with spent-so-far and taken-so-far.
+- Who: the owner adds, changes and removes partners (MANAGE_SETTINGS); anyone who enters expenses picks one; the figures and ledgers need REPORTS_ALL (owner / manager). A partner with marked expenses is archived (his ledger stays), one without is deleted.
+- The app: a partner picker in the expense form only when the shop has partners ("Which partner took it?" on a drawing), the partner on each expense row and a filter by partner, `/partners` and `/partners/{id}` (`PartnersPage.tsx`), an entry in the reports list.
+
+**Not done, on purpose — each needs its own posting and the owner's order.** A partner paying a shop expense from his own pocket (the shop then owes him: Dr expense, Cr his capital); a partner putting money into the shop (capital in — ADR-142 has no free cash entry); splitting the profit between partners and a capital account per partner; a login per partner.
+
+**Consequences.** `tests/test_partners.py` pins the figures and that another shop's partner cannot be used. Additive migration `6d9f1b3e5a7c`.
+
 ## ADR-168 · 2026-12-04 · Accepted · Old stock: its own list, and a wrong cost corrected
 
 **Context.** A shopkeeper entered watches and phones as old stock with a wrong cost. A unit from a purchase bill has "Correct cost" (ADR-063), an old-stock unit had none — it could only be removed and typed again. Old stock has no bill, so he found it neither in the invoices nor anywhere as a list of what he had entered.

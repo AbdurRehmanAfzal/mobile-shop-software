@@ -27,6 +27,7 @@ class ExpenseCreate(BaseModel):
     date: dt.date | None = None
     party_id: uuid.UUID | None = None
     staff_user_id: uuid.UUID | None = None
+    partner_id: uuid.UUID | None = None  # ADR-169
     description: str | None = Field(default=None, max_length=200)
     receipt_path: str | None = None
     notes: str | None = None
@@ -47,6 +48,8 @@ class ExpenseOut(BaseModel):
     party_name: str | None = None
     staff_user_id: uuid.UUID | None
     staff_name: str | None = None
+    partner_id: uuid.UUID | None = None
+    partner_name: str | None = None
     description: str | None
     receipt_path: str | None
     notes: str | None
