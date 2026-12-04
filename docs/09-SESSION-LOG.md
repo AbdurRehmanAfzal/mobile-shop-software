@@ -3043,3 +3043,13 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 - Verified: `node build_workflow.mjs` — the two code steps on the real 30-row calendar (today's row picked, a day without a row ends the run, an answer without JSON stops it). **Not verified: the import and the Google Sheets / Telegram / Claude steps on a real n8n server** — no n8n was available here; the README says so.
 - Keys: the Claude key, the Telegram bot token and the Google login go only into n8n's Credentials.
 - Next (when the owner orders): workflows 2–5 (approve, publish, TikTok hand-over, Monday report).
+
+## 2026-12-04 — old stock: its own list, a corrected cost (ADR-168)
+
+- A shopkeeper (F A Traders' screenshots): watches and phones entered as old stock with a wrong cost; no way to correct it, no list of what was entered, nothing in the invoices.
+- Found: "Correct cost" on a unit's page was only wired to a purchase bill (`canCost` needed `boughtOn`); an old-stock unit could only be removed and typed again. Other details were already editable ("Edit all details").
+- Done: `devices/opening.py` (`change_cost`, `entries`, `sheet`), `POST /devices/{id}/opening-cost`, `GET /devices/opening-stock/entries` (typed answer — money as text, not a float), `GET /exports/old-stock-entries`; `cancel_opening_stock` reverses the corrections too; `OldStockPage.tsx` at `/stock/old` with a tab, the unit's cost sheet for old stock, a link on the empty invoices page, an entry in the reports list; texts `ostk.*` in three languages.
+- Found by the browser test and fixed: after a corrected cost the entry could no longer be deleted.
+- Verified: `tests/test_old_stock_entries.py` (4: the list, two corrections, sold / removed, filters, the file, a salesman, another shop, a purchase unit refused, a corrected entry removed — trial balance and balance sheet balanced after each step) with `test_crud.py` and `test_delete_check.py` — 15 passed; `ruff check app tests` clean; `tsc` clean; vitest 76; `e2e/old-stock.spec.ts` and `accessories-only`, `invoices-hub`, `screen-hide`, `add-device`, `fix-after-purchase` — 8 passed. The full pytest suite was not run here (CI runs it).
+- Not done, said to the owner: old stock is not shown as a bill in the invoices (it is not a purchase); accessories entered with an opening quantity are not in this list; no date filter on the screen (the server has it); the landing page does not mention it yet.
+- Parked: the n8n workflows 2–5 of the posting plan (code steps written, workflow files not built).

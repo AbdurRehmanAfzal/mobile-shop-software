@@ -63,6 +63,8 @@ export const REPORTS: Report[] = [
   { id: 'stockLedger', group: 'stock', to: at('/stock/ledger') },
   { id: 'worth', group: 'stock', to: at('/stock/summary'), download: { path: () => '/api/v1/exports/stock-summary', name: 'stock-worth' } },
   { id: 'itemSheet', group: 'stock', to: at('/stock/summary'), units: true, download: { path: () => '/api/v1/exports/stock-cost', name: 'stock-item-wise' } },
+  // ADR-168: what was entered as old stock (no bill), with its corrections
+  { id: 'oldStockEntries', group: 'stock', to: at('/stock/old'), units: true, download: { path: () => '/api/v1/exports/old-stock-entries', name: 'old-stock-entries' } },
   { id: 'oldStock', group: 'stock', to: at('/reports?tab=old'), module: 'reports', managers: true, units: true, download: { path: () => '/api/v1/exports/stock-ageing', name: 'old-stock' } },
   { id: 'byType', group: 'stock', to: at('/reports?tab=types'), module: 'reports', managers: true, units: true },
   { id: 'stockAudit', group: 'stock', to: audit('/audit/stock'), module: 'reports', managers: true, units: true },

@@ -115,6 +115,13 @@ export default function DeviceDetailPage() {
   const lastFix = (history ?? []).filter((e) => buyEv && e.seq > buyEv.seq && e.type === 'corrected' && (e.data as { field?: string } | null)?.field === 'cost').pop()
   const boughtFor = lastFix ? Number((lastFix.data as { to?: string }).to ?? 0) : buyEv?.amount != null ? Number(buyEv.amount) : null
   const soldSince = !!buyEv && (history ?? []).some((e) => e.seq > buyEv.seq && e.type === 'sold')
+  // ADR-168: a unit that came in as old stock has no bill — its cost is corrected on the unit itself
+  const cameEv = [...(history ?? [])].reverse().find((e) => e.type === 'purchased' || e.type === 'transferred_in')
+  const oldEv = cameEv?.document_type === 'opening_stock' ? cameEv : undefined
+  const oldFix = (history ?? []).filter((e) => oldEv && e.seq > oldEv.seq && e.type === 'corrected' && e.document_type === 'opening_stock' && (e.data as { field?: string } | null)?.field === 'cost').pop()
+  const oldCost = oldFix ? Number((oldFix.data as { to?: string }).to ?? 0) : oldEv ? Number(oldEv.amount ?? 0) : null
+  const oldGone = !!oldEv && (history ?? []).some((e) => e.seq > oldEv.seq && (e.type === 'sold' || e.document_type === 'opening_stock_void'))
+  const costAsked = useRef(new URLSearchParams(window.location.search).get('cost') === '1')
   const [style, setStyle] = useState<DeviceStyle>(loadStyle)
   // ADR-090: the stock list's 🗑 opens this page with ?delete=1 — offer the delete that fits the phone
   const delAsked = useRef(new URLSearchParams(window.location.search).get('delete') === '1')
@@ -124,7 +131,7 @@ export default function DeviceDetailPage() {
     delAsked.current = false
     const open = history.find((e) => e.document_type === 'opening_stock')
     const here = d.status === 'in_stock'
-    if (canSeeCost && here && open && history.every((e) => e.seq <= open.seq || e.type === 'verified')) setSheet('remove')
+    if (canSeeCost && here && open && history.every((e) => e.seq <= open.seq || e.type === 'verified' || (e.type === 'corrected' && e.document_type === 'opening_stock'))) setSheet('remove')
     else if (canSeeCost && boughtOn && here && !soldSince) nav(`/purchases/${boughtOn}?delete=1`, { replace: true })
     else if (canSeeCost && soldOn && d.status === 'sold') nav(`/sales/${soldOn}?delete=1`, { replace: true })
     else setNoDelete(true)
@@ -134,7 +141,7 @@ export default function DeviceDetailPage() {
   const inStock = d.status === 'in_stock'
   // an old-stock entry typed by mistake can be removed while nothing but verification happened to it
   const opening = history?.find((e) => e.document_type === 'opening_stock')
-  const canRemoveOpening = canSeeCost && inStock && !!opening && history!.every((e) => e.seq <= opening.seq || e.type === 'verified')
+  const canRemoveOpening = canSeeCost && inStock && !!opening && history!.every((e) => e.seq <= opening.seq || e.type === 'verified' || (e.type === 'corrected' && e.document_type === 'opening_stock'))
   const priceLow = sheet === 'price' && d.cost_price != null && text !== '' && Number(text) < Number(d.cost_price)
 
   async function simple(type: string) {
@@ -143,9 +150,13 @@ export default function DeviceDetailPage() {
 
   // every action of this page, for the styles that put each one beside its value (owner 2026-11-10)
   const phoneLike = (d.category ?? 'phone') === 'phone' || !!d.cellular
-  const canCost = canSeeCost && !!boughtOn && boughtFor != null && !soldSince && ['in_stock', 'faulty', 'in_repair', 'with_customer_for_approval', 'on_loan'].includes(d.status)
-  const openCost = () => { setNewCost({ cost: String(boughtFor ?? ''), reason: '', mode: '' }); setCostErr(null); setSheet('cost') }
-  const costDiff = newCost.cost !== '' && boughtFor != null ? Number(newCost.cost) - boughtFor : 0
+  const heldNow = ['in_stock', 'faulty', 'in_repair', 'with_customer_for_approval', 'on_loan'].includes(d.status)
+  const oldMode = !!oldEv && !oldGone // the cost of an old-stock unit: no seller, no cash — stock against capital
+  const costBase = oldMode ? oldCost : boughtFor
+  const canCost = canSeeCost && heldNow && (oldMode ? oldCost != null : !!boughtOn && boughtFor != null && !soldSince)
+  const openCost = () => { setNewCost({ cost: String(costBase ?? ''), reason: '', mode: oldMode ? 'khata' : '' }); setCostErr(null); setSheet('cost') }
+  const costDiff = newCost.cost !== '' && costBase != null ? Number(newCost.cost) - costBase : 0
+  if (costAsked.current && history) { costAsked.current = false; if (canCost) setTimeout(openCost, 0) }
   const pitch = () => {
     const text = [`*${shopName}*`, `*${d.brand_name} ${d.model_name}*`, specLine(d, pick), d.warranty_months ? `${pick('stock.warranty')}: ${d.warranty_months} ${pick('stock.months')}` : '', d.asking_price ? `*${pick('stock.asking')}: ${withCur(Number(d.asking_price).toLocaleString('en-US'))}*` : ''].filter(Boolean).join('\n')
     void navigator.clipboard?.writeText(text).catch(() => undefined)
@@ -313,15 +324,20 @@ export default function DeviceDetailPage() {
         </div>
       </Sheet>
       <FaultSheet open={faultOpen} onClose={() => setFaultOpen(false)} deviceId={d.id} current={d.faults} />
-      <Sheet open={sheet === 'cost'} onClose={() => setSheet(null)} title="purchase.costFix.title">
+      <Sheet open={sheet === 'cost'} onClose={() => setSheet(null)} title={oldMode ? 'ostk.fix.title' : 'purchase.costFix.title'}>
         <div className="flex flex-col gap-3" data-testid="cost-sheet">
-          <span className="flex items-center gap-1"><BiLabel text="purchase.costFix.hint" size="sm" tone="text-muted" /><Help term="purchase.costFix" size="sm" /></span>
+          <span className="flex items-center gap-1"><BiLabel text={oldMode ? 'ostk.fix.hint' : 'purchase.costFix.hint'} size="sm" tone="text-muted" /><Help term="purchase.costFix" size="sm" /></span>
           <div className="flex items-center justify-between rounded-2xl bg-ground px-4 py-3">
             <BiLabel text="purchase.costFix.now" size="sm" tone="text-muted" />
-            <MoneyText value={boughtFor ?? 0} tone="ink" />
+            <MoneyText value={costBase ?? 0} tone="ink" />
           </div>
           <BiInput label="purchase.costFix.new" help={<Help term="purchase.costFix" size="sm" />} type="number" inputMode="decimal" min={0} value={newCost.cost} onChange={(e) => setNewCost({ ...newCost, cost: e.target.value })} className="num" autoFocus data-testid="cost-new" />
-          {costDiff !== 0 ? (
+          {oldMode && costDiff !== 0 ? (
+            <div className={`rounded-2xl px-4 py-3 text-sm font-bold ${costDiff > 0 ? 'bg-payable-tint text-payable' : 'bg-emerald-tint text-emerald-deep'}`} data-testid="cost-effect">
+              {pick(costDiff > 0 ? 'ostk.fix.more' : 'ostk.fix.less').replace('{{n}}', withCur(Math.abs(costDiff).toLocaleString('en-US')))}
+            </div>
+          ) : null}
+          {!oldMode && costDiff !== 0 ? (
             <div className="flex flex-col gap-2" data-testid="cost-mode">
               {/* owner 2026-11-14 (ADR-073): a typing mistake (the money paid was this price) moves cash;
                   a price that really changed goes to the seller's khata */}
@@ -334,7 +350,7 @@ export default function DeviceDetailPage() {
               ))}
             </div>
           ) : null}
-          {costDiff !== 0 && newCost.mode ? (
+          {!oldMode && costDiff !== 0 && newCost.mode ? (
             <div className={`rounded-2xl px-4 py-3 text-sm font-bold ${(newCost.mode === 'khata' ? costDiff > 0 : costDiff > 0) ? 'bg-payable-tint text-payable' : 'bg-emerald-tint text-emerald-deep'}`} data-testid="cost-effect">
               {pick(newCost.mode === 'khata' ? (costDiff > 0 ? 'purchase.costFix.more' : 'purchase.costFix.less') : (costDiff > 0 ? 'purchase.costFix.cashOut' : 'purchase.costFix.cashBack')).replace('{{n}}', withCur(Math.abs(costDiff).toLocaleString('en-US'))).replace('{{who}}', d.source_party_name ?? '')}
             </div>
@@ -347,8 +363,9 @@ export default function DeviceDetailPage() {
             disabled={newCost.reason.trim().length < 2 || newCost.cost === '' || Number(newCost.cost) < 0 || costDiff === 0 || !newCost.mode}
             onClick={async () => {
               try {
-                await api('POST', '/api/v1/purchases/cost', { device_id: d.id, cost: Number(newCost.cost), reason: newCost.reason.trim(), mode: newCost.mode })
-                await inv('devices', 'device', 'history', 'unit-money', 'purchases', 'parties', 'balances')
+                if (oldMode) await api('POST', `/api/v1/devices/${d.id}/opening-cost`, { cost: Number(newCost.cost), reason: newCost.reason.trim() })
+                else await api('POST', '/api/v1/purchases/cost', { device_id: d.id, cost: Number(newCost.cost), reason: newCost.reason.trim(), mode: newCost.mode })
+                await inv('devices', 'device', 'history', 'unit-money', 'purchases', 'parties', 'balances', 'old-stock')
                 setSheet(null)
               } catch (e) { setCostErr(e) }
             }}

@@ -1,3 +1,4 @@
+import datetime as dt
 import uuid
 from decimal import Decimal
 from typing import Annotated, Literal
@@ -141,6 +142,79 @@ def opening_stock(
     data: OpeningStockIn, ctx: Annotated[Ctx, Depends(require_cap(Cap.VIEW_COST))], db: DB
 ):
     return service.add_opening_stock(db, ctx.shop_id, ctx.id, data)
+
+
+class OpeningRow(BaseModel):
+    device_id: uuid.UUID
+    name: str
+    category: str
+    imei1: str | None
+    serial: str | None
+    barcode: str | None
+    condition: str | None
+    status: str
+    state: str
+    entered_at: dt.datetime
+    date: dt.date
+    entered_by: str | None
+    cost_entered: Decimal | None
+    cost_now: Decimal | None
+    corrected: bool
+    added_cost: Decimal | None
+    asking_price: Decimal | None
+    can_fix_cost: bool
+    can_remove: bool
+
+
+class OpeningKind(BaseModel):
+    category: str
+    entries: int
+    held: int
+    cost: Decimal | None
+
+
+class OpeningTotals(BaseModel):
+    entries: int
+    held: int
+    sold: int
+    left: int
+    removed: int
+    corrected: int
+    cost: Decimal | None
+    cost_held: Decimal | None
+    by_category: list[OpeningKind]
+
+
+class OpeningEntries(BaseModel):
+    rows: list[OpeningRow]
+    more: int
+    totals: OpeningTotals
+
+
+@router.get("/opening-stock/entries", response_model=OpeningEntries)
+def opening_entries(
+    ctx: Ctx,
+    db: DB,
+    q: str | None = Query(default=None, max_length=60),
+    category: Literal["phone", "tablet", "watch", "laptop"] | None = None,
+    state: Literal["held", "sold", "left", "removed"] | None = None,
+    date_from: dt.date | None = None,
+    date_to: dt.date | None = None,
+):
+    """ADR-168: every unit entered as old stock, with what the filters hold added up (cost only
+    with VIEW_COST)"""
+    from app.modules.devices import opening
+
+    return opening.entries(
+        db,
+        ctx.shop_id,
+        can_cost=ctx.can(Cap.VIEW_COST),
+        q=q,
+        category=category,
+        state=state,
+        date_from=date_from,
+        date_to=date_to,
+    )
 
 
 class PriceHintOut(BaseModel):
@@ -517,6 +591,20 @@ def raise_event(device_id: uuid.UUID, data: EventIn, ctx: Transact, db: DB):
 
 class CancelIn(BaseModel):
     reason: str = Field(min_length=2, max_length=300)
+
+
+class OpeningCostIn(BaseModel):
+    cost: Decimal = Field(ge=0, max_digits=14, decimal_places=2)
+    reason: str = Field(min_length=2, max_length=200)
+
+
+@router.post("/{device_id}/opening-cost", response_model=DeviceOut)
+def opening_cost(device_id: uuid.UUID, data: OpeningCostIn, ctx: Transact, db: DB):
+    """ADR-168: the wrong cost was typed for a unit entered as old stock (owner / manager)"""
+    from app.modules.devices import opening
+
+    opening.change_cost(db, ctx.shop_id, ctx, device_id, data.cost, data.reason.strip())
+    return service.get_device_out(db, ctx.shop_id, device_id)
 
 
 @router.post("/{device_id}/cancel-opening", response_model=DeviceOut)

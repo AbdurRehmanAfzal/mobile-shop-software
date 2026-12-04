@@ -528,6 +528,8 @@ Plan, research, assumptions `docs/34-REPAIR-LABS-PLAN.md`, ADR-044.
 
 - [x] 2026-12-03 — 30-day social posting plan: `docs/marketing/Mobile-Shop-Social-Posting-Plan.pdf` + `social-calendar-30-days.csv` (manual routine and n8n automation; no workflow built yet)
 
+- [x] 2026-12-04 — old stock (ADR-168): the list at `/stock/old` with figures, filters and a download; a wrong cost corrected on the unit; a corrected entry can still be deleted; a way in from the invoices page and the reports list
+
 ## Owner side (open)
 Server env variables, server commands, manual testing and decisions: `docs/29-OWNER-PENDING.md` — none done yet (2026-11-01).
 

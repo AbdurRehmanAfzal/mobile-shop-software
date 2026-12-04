@@ -946,9 +946,12 @@ def cancel_opening_stock(
     events = sorted(device.events, key=lambda e: e.seq)
     entry = next((e for e in events if e.document_type == "opening_stock"), None)
     # ADR-099: labels, price changes, notes, checks and a fault marked / cleared do not block
+    # ADR-168: a corrected cost is part of the entry, not something that happened to the unit
+    from app.modules.devices import opening
     from app.modules.devices.state import moved_since
 
-    later = moved_since(events, entry.seq) if entry else []
+    fixes = [e for e in events if entry and e.seq > entry.seq and opening.is_cost_fix(e)]
+    later = moved_since([e for e in events if e not in fixes], entry.seq) if entry else []
     if (
         entry is None
         or later
@@ -968,6 +971,15 @@ def cancel_opening_stock(
             entry.ledger_group_id,
             f"Remove opening stock {device.imei1}: {reason}",
         )
+    for f in fixes:
+        if f.ledger_group_id:
+            reverse(
+                db,
+                shop_id,
+                ctx.id,
+                f.ledger_group_id,
+                f"Remove opening stock {device.imei1}: {reason}",
+            )
     apply_event(
         db,
         shop_id,

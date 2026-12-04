@@ -362,6 +362,20 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-168 · 2026-12-04 · Accepted · Old stock: its own list, and a wrong cost corrected
+
+**Context.** A shopkeeper entered watches and phones as old stock with a wrong cost. A unit from a purchase bill has "Correct cost" (ADR-063), an old-stock unit had none — it could only be removed and typed again. Old stock has no bill, so he found it neither in the invoices nor anywhere as a list of what he had entered.
+
+**Decision.**
+- `devices/opening.py`. `change_cost` (`POST /devices/{id}/opening-cost`, owner / manager with VIEW_COST): one correction group dated like the entry moves the difference between stock and the owner's capital (no seller, no cash); a `corrected` event (`document_type = opening_stock`, `field = cost`) says from what to what; `cost_price` moves by the difference, so money spent on the unit later (ADR-140) stays on top. Only while the shop still holds the unit — the purchase's rule.
+- `entries` (`GET /devices/opening-stock/entries`): every unit ever entered as old stock, derived from the events — cost entered, cost now, where it is now (in the shop / sold / left / deleted), who entered it, whether its cost can still be corrected or the entry deleted — with the totals of what the filters hold. Cost only with VIEW_COST. The file is `GET /exports/old-stock-entries` through `_file`.
+- Removing an entry (`cancel_opening_stock`) no longer treats a corrected cost as "something happened to the unit": it reverses the entry's group and each correction's group.
+- The app: `/stock/old` (`OldStockPage.tsx`) with a tab in `StockTabs` (units only), figures and filters from the server, each row handing over to the unit's own page (`?edit=1`, `?cost=1`, `?delete=1`); the unit's cost sheet serves old stock too (no "why" question — there is no seller); the invoices page, when it has no bills, links to the list; an entry in the reports list.
+
+**Not done, on purpose.** Old stock is not shown as a bill in the invoices and gets no bill number: it is not a purchase (nothing was bought from anyone, nothing is owed), and counting it there would raise "Total purchases" by stock the shop already had. Items (accessories) entered with an opening quantity are not in this list — their corrections are the item's stock adjustment.
+
+**Consequences.** A new way old stock can be changed is a line in `opening.py` and must keep `tests/test_old_stock_entries.py` passing (the books balance after every step).
+
 ## ADR-167 · 2026-12-03 · Accepted · The eye on the screen, and the stock's sheets in their own tab
 **Context**: (1) the owner: wherever cost, profit, asking price or other important figures show, there should be an eye and a "hide fields" choice in every module, so the person running the software can hide them when someone stands in front of the screen. (2) shopkeepers: the sheets at the foot of the stock screens, and the tally sheet, are found only by scrolling — they did not know they were there.
 

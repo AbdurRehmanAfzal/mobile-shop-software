@@ -1064,6 +1064,30 @@ def forecast(ctx: Reports, db: DB, format: Fmt = "csv", lang: Lang = None):
     )
 
 
+@router.get("/old-stock-entries")
+def old_stock_entries(
+    ctx: Ctx,
+    db: DB,
+    format: Fmt = "pdf",
+    lang: Lang = None,
+    q: str | None = Query(default=None, max_length=60),
+    category: str | None = Query(default=None, pattern="^(phone|tablet|watch|laptop)$"),
+    state: str | None = Query(default=None, pattern="^(held|sold|left|removed)$"),
+    date_from: dt.date | None = None,
+    date_to: dt.date | None = None,
+):
+    """ADR-168: the list of what was entered as old stock, as the screen's filters hold it"""
+    from app.modules.devices import opening
+
+    cost = ctx.can(Cap.VIEW_COST)
+    data = opening.entries(
+        db, ctx.shop_id, can_cost=cost, q=q, category=category, state=state,
+        date_from=date_from, date_to=date_to, limit=5000,
+    )
+    head, rows = opening.sheet(data, cost)
+    return _file(format, ctx, db, lang, "old-stock-entries", head, rows, "Old stock entries")
+
+
 @router.get("/stock-ageing")
 def stock_ageing(ctx: Reports, db: DB, format: Fmt = "csv", lang: Lang = None):
     cost = ctx.can(Cap.VIEW_COST)

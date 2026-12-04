@@ -14,7 +14,7 @@
 import { BookOpen, Eye, EyeOff, Plus, RotateCcw } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { BiLabel, useLang } from '@/components/Bilingual'
 import Help from '@/components/Help'
 import { BtnText, Empty, List, Loading, PageHeader, SearchBox } from '@/components/ui'
@@ -172,7 +172,11 @@ export default function InvoicesPage() {
       ) : view === 'dealers' || view === 'customers' ? (
         <Groups rows={rows} groups={data.parties.filter((g) => g.role === (view === 'dealers' ? 'dealer' : 'customer'))} role={view === 'dealers' ? 'dealer' : 'customer'} act={act} costOk={costOk} />
       ) : !rows.length ? (
-        <Empty text="inv.none" />
+        <>
+          <Empty text="inv.none" />
+          {/* ADR-168: old stock has no bill — a shopkeeper looked for it here */}
+          {trade.devices ? <Link to="/stock/old" className="tap mx-auto inline-flex min-h-11 items-center rounded-2xl border border-line bg-surface px-4 text-sm font-bold text-emerald-deep" data-testid="inv-old-stock">{pick('ostk.noBill')}</Link> : null}
+        </>
       ) : (
         <>
           {view === 'edited' ? <BiLabel text="ihub.editedSub" size="sm" tone="text-muted" /> : null}

@@ -10,7 +10,8 @@
  *  Every figure is the server's (`/stock-hub/overview`, `/parties`, `/ledger`, read-only); the pages
  *  add up nothing and a filter asks the server. Cost, profit and balances only for owner / manager. */
 
-import { ArrowDownLeft, ArrowUpRight, BookOpen, Boxes, LayoutDashboard, Printer, Users, type LucideIcon } from 'lucide-react'
+import { useTrade } from '@/lib/modules'
+import { ArrowDownLeft, ArrowUpRight, Archive, BookOpen, Boxes, LayoutDashboard, Printer, Users, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NavLink, useNavigate } from 'react-router-dom'
@@ -46,12 +47,15 @@ const TABS: [string, string, LucideIcon, boolean][] = [
   // ADR-167: the sheets to print, which sat unseen at the foot of the summary
   ['/stock/sheets', 'sth.tab.sheets', Printer, false],
 ]
+// ADR-168: what was entered as old stock (units only — a shop without phones or laptops has none)
+const OLD: [string, string, LucideIcon, boolean] = ['/stock/old', 'ostk.tab', Archive, false]
 
 export function StockTabs() {
   const { pick, ur, cls } = useLang()
+  const units = useTrade().devices
   return (
     <nav className="flex flex-wrap gap-1.5 pb-1" aria-label={pick('stock.title')} data-testid="stock-tabs">
-      {TABS.map(([to, label, Icon, end]) => (
+      {(units ? [...TABS, OLD] : TABS).map(([to, label, Icon, end]) => (
         <NavLink key={to} to={to} end={end} className={({ isActive }) => `tap inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-2xl px-3.5 font-bold ${isActive ? 'bg-ink text-ground' : 'border border-line bg-surface text-ink'} ${ur ? cls('sm') : 'text-sm'}`} data-testid={`stock-tab-${to.split('/').pop()}`}>
           <Icon size={16} />{pick(label)}
         </NavLink>
