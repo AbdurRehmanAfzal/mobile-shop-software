@@ -12,7 +12,7 @@ from app.core.permissions import Cap
 from app.db.base import ZERO, utcnow
 from app.modules.audit.service import record_audit
 from app.modules.auth.models import Shop, User
-from app.modules.expenses.models import DayClose, Expense, ExpenseCategory
+from app.modules.expenses.models import DayClose, Expense, ExpenseCategory, Partner
 from app.modules.expenses.schemas import CategoryCreate, DayCloseIn, ExpenseCreate
 from app.modules.files.service import belongs
 from app.modules.ledger import accounts as acc
@@ -128,6 +128,10 @@ def create_expense(
         (u := db.get(User, data.staff_user_id)) is None or u.organisation_id != shop.organisation_id
     ):
         raise NotFound(code="user_not_found")
+    if data.partner_id and (
+        (pt := db.get(Partner, data.partner_id)) is None or pt.shop_id != shop_id
+    ):
+        raise NotFound(code="partner_not_found")
     if not belongs(shop_id, data.receipt_path):
         raise ValidationFailed(code="file_not_found")
     amount = money(data.amount)
@@ -141,6 +145,7 @@ def create_expense(
         date=data.date or shop_today(),
         party_id=data.party_id,
         staff_user_id=data.staff_user_id,
+        partner_id=data.partner_id,
         description=data.description,
         receipt_path=data.receipt_path,
         notes=data.notes,
@@ -180,7 +185,7 @@ def get_expense(db: Session, shop_id: uuid.UUID, expense_id: uuid.UUID) -> Expen
 
 
 def list_expenses(
-    db: Session, shop_id: uuid.UUID, *, date_from, date_to, category_id, limit
+    db: Session, shop_id: uuid.UUID, *, date_from, date_to, category_id, limit, partner_id=None
 ) -> list[Expense]:
     stmt = select(Expense).where(Expense.shop_id == shop_id)
     if date_from:
@@ -189,6 +194,8 @@ def list_expenses(
         stmt = stmt.where(Expense.date <= date_to)
     if category_id:
         stmt = stmt.where(Expense.category_id == category_id)
+    if partner_id:
+        stmt = stmt.where(Expense.partner_id == partner_id)
     return list(
         db.scalars(stmt.order_by(Expense.date.desc(), Expense.created_at.desc()).limit(limit)).all()
     )
@@ -198,11 +205,13 @@ def to_out(db: Session, e: Expense) -> dict:
     cat = db.get(ExpenseCategory, e.category_id)
     party = db.get(Party, e.party_id) if e.party_id else None
     staff = db.get(User, e.staff_user_id) if e.staff_user_id else None
+    partner = db.get(Partner, e.partner_id) if e.partner_id else None
     return {
         **{c.name: getattr(e, c.name) for c in Expense.__table__.columns},
         "category_name": cat.name if cat else None,
         "party_name": party.name if party else None,
         "staff_name": staff.name if staff else None,
+        "partner_name": partner.name if partner else None,
     }
 
 

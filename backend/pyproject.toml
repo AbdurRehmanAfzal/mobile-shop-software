@@ -5,6 +5,10 @@ description = "Mobile Shop SaaS backend (FastAPI)"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "fastapi>=0.115,<1",
+    # 2026-12-05: opentelemetry-api 1.46.0 made get_logger's arguments keyword-only and FastAPI
+    # (which needs it) still calls it by position — every request failed in CI. Lift this cap once
+    # a FastAPI release works with 1.46.
+    "opentelemetry-api<1.46",
     "uvicorn[standard]>=0.30",
     "sqlalchemy>=2.0.30,<3",
     "alembic>=1.13",

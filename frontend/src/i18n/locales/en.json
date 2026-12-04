@@ -5982,6 +5982,10 @@
       "oldStockEntries": {
         "t": "Old stock entries",
         "d": "What was entered as old stock (no bill): where each unit is now, its cost and corrections."
+      },
+      "partners": {
+        "t": "Partners",
+        "d": "What each partner spent for the shop and what he took for himself, with a ledger per partner."
       }
     }
   },
@@ -7680,6 +7684,60 @@
       "hint": "The cost typed when this was entered as old stock was wrong. The correction stays in its history; nothing is erased.",
       "more": "Stock value goes up by {{n}}. No cash moves and no one's khata changes.",
       "less": "Stock value goes down by {{n}}. No cash moves and no one's khata changes."
+    }
+  },
+  "ptn": {
+    "title": "Partners",
+    "open": "Partners: who spent, who took",
+    "hint": "Mark each expense with the partner whose it is. Here you see what each partner spent for the shop and what he took for himself.",
+    "add": "Add partner",
+    "editTitle": "Change partner",
+    "name": "Partner's name",
+    "shareField": "Share in the business % (if agreed)",
+    "shareHelp": "Leave empty if no share is fixed. When all partners' shares make 100%, the screen says who took more or less than his share.",
+    "share": "Share",
+    "noShare": "No share fixed",
+    "past": "no longer a partner",
+    "pastTitle": "Earlier partners",
+    "spent": "Spent for the shop",
+    "took": "Took for himself",
+    "total": "Total",
+    "allSpent": "Partners spent for the shop",
+    "allTook": "Partners took",
+    "unmarked": "Not marked",
+    "unmarkedHint": "\"Not marked\" are expenses saved without choosing a partner. Open an expense and Edit it to mark it.",
+    "sharesHint": "Set every partner's share (together 100%) to see who took more or less than his share.",
+    "tookMore": "Took {{n}} more than his share ({{fair}})",
+    "tookLess": "Took {{n}} less than his share ({{fair}})",
+    "ledger": "Open ledger",
+    "ledgerHint": "Every expense marked with this partner, oldest first, with what he has spent and taken up to each line.",
+    "remove": "Remove partner",
+    "removeKept": "His expenses and his ledger stay; he only leaves the list to pick from.",
+    "removeGone": "No expense is marked with him, so he is removed completely.",
+    "none": "No partners yet. Add the partners of this shop, then mark each expense with whose it is.",
+    "noneStaff": "No partners have been added for this shop.",
+    "noLines": "Nothing marked with this partner in these dates",
+    "whose": "Which partner's expense?",
+    "whoTook": "Which partner took it?",
+    "nobody": "Not marked",
+    "everyone": "Everyone",
+    "span": {
+      "label": "Period",
+      "month": "This month",
+      "last": "Last month",
+      "year": "This year",
+      "all": "All time"
+    },
+    "kind": {
+      "spent": "For the shop",
+      "took": "Took"
+    },
+    "col": {
+      "what": "What",
+      "details": "Details",
+      "amount": "Amount",
+      "spentSoFar": "Spent so far",
+      "tookSoFar": "Taken so far"
     }
   }
 }

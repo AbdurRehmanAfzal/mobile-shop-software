@@ -7,9 +7,11 @@ from decimal import Decimal
 from sqlalchemy import (
     Boolean,
     Date,
+    DateTime,
     ForeignKey,
     Index,
     Integer,
+    Numeric,
     String,
     Text,
     UniqueConstraint,
@@ -18,7 +20,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.db.base import ZERO, Base, ShopScoped, Timestamped, UUIDPk
+from app.db.base import ZERO, Base, ShopScoped, Timestamped, UUIDPk, utcnow
 
 
 class ExpenseCategory(UUIDPk, Base):
@@ -67,6 +69,11 @@ class Expense(UUIDPk, ShopScoped, Timestamped, Base):
     staff_user_id: Mapped[uuid.UUID | None] = mapped_column(
         Uuid, ForeignKey("users.id", ondelete="SET NULL")
     )  # salary / advance
+    # ADR-169: the partner whose expense this is — who spent it for the shop, or (owner's drawing)
+    # who took it. A mark on the document only: the posting is the same with or without it.
+    partner_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("partners.id", ondelete="SET NULL"), index=True
+    )
     description: Mapped[str | None] = mapped_column(String(200))
     receipt_path: Mapped[str | None] = mapped_column(String(300))
     notes: Mapped[str | None] = mapped_column(Text)
@@ -78,6 +85,21 @@ class Expense(UUIDPk, ShopScoped, Timestamped, Base):
         Uuid, ForeignKey("users.id", ondelete="SET NULL")
     )
     void_reason: Mapped[str | None] = mapped_column(Text)
+
+
+class Partner(UUIDPk, ShopScoped, Base):
+    """A partner of the shop (ADR-169). A shop without partners has no rows and runs as before."""
+
+    __tablename__ = "partners"
+
+    name: Mapped[str] = mapped_column(String(80), nullable=False)
+    phone: Mapped[str | None] = mapped_column(String(20))
+    # his share of the business, when the partners agreed one (0-100); never used for a posting
+    share_pct: Mapped[Decimal | None] = mapped_column(Numeric(5, 2))
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    created_at: Mapped[dt.datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, nullable=False
+    )
 
 
 class DayClose(UUIDPk, ShopScoped, Base):

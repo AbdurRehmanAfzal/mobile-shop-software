@@ -386,6 +386,15 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 | [ ] | In that private window send the request form | the request in the control room says "Came from: test1"; the card shows 1 request for `test1` |
 | [ ] | Every link you post ends with `?utm_source=facebook` / `tiktok` / `youtube` / `whatsapp` / `instagram` / `google_ad` | each channel gets its own row |
 
+### Partners: who spent, who took (ADR-169, 2026-12-04)
+- [ ] Server: nothing by hand — the release runs the migration `6d9f1b3e5a7c` (a new `partners` table, one new empty column on expenses).
+- [ ] Expenses → "Partners: who spent, who took" → Add partner twice (a name, and a share % if agreed, e.g. 60 and 40).
+- [ ] Expenses → New expense: "Which partner's expense?" is now asked; on "Owner drawing" it asks "Which partner took it?".
+- [ ] Partners: each partner's card shows Spent for the shop, Took for himself, Total; with shares of 100% it says who took more or less than his share.
+- [ ] Open ledger on a partner: his lines oldest first with spent-so-far and taken-so-far; the download gives PDF / Excel.
+- [ ] Expenses list: the partner's name on each row; the chips above the list narrow it to one partner.
+- [ ] A shop where no partner was added: the expense form and the list look exactly as before.
+
 ### Old stock: the list and a corrected cost (ADR-168, 2026-12-04)
 - [ ] Stock → the **Old stock** tab: the units entered as old stock are listed with the figures on top (entries, in the shop, sold, cost).
 - [ ] On a unit entered with a wrong cost: **Correct cost** → type the right cost and a reason → the unit's page and the list show the new cost, with the old one struck through.

@@ -1,6 +1,7 @@
 import DownloadButton from '@/components/DownloadButton'
-import { Lock, Pencil, Plus, Trash2, Wallet } from 'lucide-react'
+import { Lock, Pencil, Plus, Trash2, Users, Wallet } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { BiButton, BiInput, BiLabel, useLang } from '@/components/Bilingual'
 import Help from '@/components/Help'
 import RemoveSheet from '@/components/RemoveSheet'
@@ -12,13 +13,18 @@ import { useDocMutation, useGet, useInvalidate } from '@/lib/queries'
 import {withCur } from '@/lib/format'
 
 interface Category { id: string; key: string; name: string; name_ur: string | null; is_global: boolean }
-interface Expense { id: string; no: string; category_id: string; cash_account_id: string; party_id: string | null; staff_user_id: string | null; notes: string | null; category_name: string | null; category_key: string; amount: string; date: string; description: string | null; staff_name: string | null; party_name: string | null; status: string }
+interface Expense { id: string; no: string; category_id: string; cash_account_id: string; party_id: string | null; staff_user_id: string | null; partner_id: string | null; partner_name: string | null; notes: string | null; category_name: string | null; category_key: string; amount: string; date: string; description: string | null; staff_name: string | null; party_name: string | null; status: string }
+interface Partner { id: string; name: string }
 interface Preview { opening: string; cash_in: string; cash_out: string; expected: string; closed: boolean }
 
 export default function ExpensesPage() {
   const { pick, ur } = useLang()
   const { data: cats } = useGet<Category[]>(['exp-cats'], '/api/v1/expenses/categories')
-  const { data, isLoading } = useGet<Expense[]>(['expenses'], '/api/v1/expenses')
+  // ADR-169: a shop with partners marks whose expense it is; a shop without sees none of this
+  const { data: partners } = useGet<Partner[]>(['partners', 'list'], '/api/v1/partners')
+  const [partnerId, setPartnerId] = useState('')
+  const [only, setOnly] = useState('')
+  const { data, isLoading } = useGet<Expense[]>(['expenses', only], `/api/v1/expenses${only ? `?partner_id=${only}` : ''}`)
   const { data: preview } = useGet<Preview>(['day-preview'], '/api/v1/expenses/day-close/preview')
   const [adding, setAdding] = useState(false)
   const [closing, setClosing] = useState(false)
@@ -38,6 +44,7 @@ export default function ExpensesPage() {
     setCatId(x.category_id)
     setAmount(String(Number(x.amount)))
     setDesc(x.description ?? '')
+    setPartnerId(x.partner_id ?? '')
     setEditingId(x.id)
     setCurrent(null)
     setAdding(true)
@@ -84,6 +91,18 @@ export default function ExpensesPage() {
           ))}
         </div>
       ) : null}
+      {canVoid ? (
+        <Link to="/partners" className="tap flex min-h-12 items-center gap-2 rounded-2xl border border-line bg-surface px-3 text-sm font-bold" data-testid="exp-partners">
+          <Users size={18} />{pick('ptn.open')}
+        </Link>
+      ) : null}
+      {partners?.length ? (
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label={pick('ptn.whose')} data-testid="exp-by-partner">
+          {[{ id: '', name: pick('ptn.everyone') }, ...partners].map((p) => (
+            <button key={p.id || 'all'} type="button" aria-pressed={only === p.id} onClick={() => setOnly(p.id)} className={`tap rounded-full border px-3 py-1.5 text-sm font-bold ${only === p.id ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-muted'}`}>{p.name}</button>
+          ))}
+        </div>
+      ) : null}
       {isLoading ? <Loading /> : !data?.length ? (
         <div className="flex flex-col items-center gap-2 py-10 text-muted">
           <span className="well h-14 w-14 rounded-2xl bg-expense text-expense-icon"><Wallet size={26} /></span>
@@ -96,7 +115,7 @@ export default function ExpensesPage() {
             <div className="min-w-0 flex-1">
             <Row
               title={<span className={e.status === 'voided' ? 'line-through opacity-60' : ''}>{(cats?.find((c) => c.key === e.category_key) && catName(cats.find((c) => c.key === e.category_key)!)) || e.category_name}</span>}
-              sub={<span><span dir="ltr">{fmtDate(e.date)}</span>{e.description ? ` · ${e.description}` : ''}{e.staff_name ? ` · ${e.staff_name}` : ''}{e.party_name ? ` · ${e.party_name}` : ''}</span>}
+              sub={<span><span dir="ltr">{fmtDate(e.date)}</span>{e.description ? ` · ${e.description}` : ''}{e.staff_name ? ` · ${e.staff_name}` : ''}{e.party_name ? ` · ${e.party_name}` : ''}{e.partner_name ? ` · ${e.partner_name}` : ''}</span>}
               right={<MoneyText value={-Number(e.amount)} />}
               onClick={e.status === 'voided' ? undefined : () => setCurrent(e)}
             />
@@ -121,6 +140,16 @@ export default function ExpensesPage() {
               </button>
             ))}
           </div>
+          {partners?.length ? (
+            <div className="flex flex-col gap-1.5" data-testid="exp-partner">
+              <BiLabel text={cats?.find((c) => c.id === catId)?.key === 'owner_drawing' ? 'ptn.whoTook' : 'ptn.whose'} size="md" tone="text-muted" />
+              <div className="flex flex-wrap gap-1.5">
+                {[{ id: '', name: pick('ptn.nobody') }, ...partners].map((p) => (
+                  <button key={p.id || 'none'} type="button" aria-pressed={partnerId === p.id} onClick={() => setPartnerId(p.id)} className={`tap rounded-full border px-3 py-1.5 text-sm font-bold ${partnerId === p.id ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-muted'}`}>{p.name}</button>
+                ))}
+              </div>
+            </div>
+          ) : null}
           <BiInput label="expense.amount" help={<Help term="common.amount" size="sm" />} type="number" inputMode="decimal" min={1} value={amount} onChange={(e) => setAmount(e.target.value)} />
           <BiInput label="expense.description" help={<Help term="expense.description" size="sm" />} value={desc} onChange={(e) => setDesc(e.target.value)} />
           <ErrorText error={editingId ? edit.error : create.error} />
@@ -130,7 +159,7 @@ export default function ExpensesPage() {
             loading={create.isPending || edit.isPending}
             disabled={!catId || !amount}
             onClick={async () => {
-              const body = { category_id: catId, amount: Number(amount), description: desc || undefined }
+              const body = { category_id: catId, amount: Number(amount), description: desc || undefined, partner_id: partnerId || null }
               const old = data?.find((x) => x.id === editingId)
               // edit = the old expense is cancelled and a corrected one is posted; keep its account, date and links
               if (old) await edit.mutateAsync({ ...body, id: old.id, cash_account_id: old.cash_account_id, date: old.date, party_id: old.party_id, staff_user_id: old.staff_user_id, notes: old.notes })
@@ -139,6 +168,7 @@ export default function ExpensesPage() {
               setEditingId(null)
               setAmount('')
               setDesc('')
+              setPartnerId('')
             }}
           />
         </div>
