@@ -3070,3 +3070,11 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 - Verified: `node build_workflow.mjs` tries every code step on the real calendar (a stranger ignored, OK / NO / help, Drive link, picture / video / carousel, approved without a file, a platform that failed, an empty week, numbers not given) and each file parses.
 - **Not verified:** no workflow was imported or run on an n8n server; the Meta and LinkedIn steps of `03-publish` and the numbers of `05` were never run against the platforms. The README says what to check first and to start with 0, 1 and 2.
 - Owner side: the logins (Google, Claude key as Header Auth, Telegram bot, Meta Page token, LinkedIn), the chat ids, the Page and Instagram ids, a public folder for the media files.
+
+## 2026-12-05 — the provider freezes a customer until it gets in touch (ADR-170)
+
+- Owner: accounts were made for shopkeepers who are not using them; a button in the control room to freeze such an account until the shopkeeper contacts him.
+- Found: the only switch was the bin (ADR-054), which removes the customer from the lists and figures. A lighter state was added rather than reusing it.
+- Done: `organisations.frozen_*` (migration `7e0a2c4f6b8d`), `admin/freeze.py`, `POST /admin/shops/{id}/freeze` and `/unfreeze`, the refusal in `assert_org_open` (`shop_frozen`), `frozen_at` / `frozen_reason` on the admin row; `ShopFreezeCard.tsx`, the Frozen chip and filter in `AdminPage.tsx`, texts `admin.freeze.*` in three languages.
+- Verified: `tests/test_admin_freeze.py` (3: open logins of owner and staff stop, a new login refused, another customer untouched, still in the list, the provider can enter, opened again; the frozen days given back; who may freeze and what) with `test_migrations.py`, `test_shop_bin.py`, `test_admin.py` — 8 passed; `ruff check app tests` clean; `alembic upgrade head` locally; `tsc` clean; vitest 76; `e2e/admin-freeze.spec.ts` passed (the shopkeeper's own browser shows the message; after opening he logs in). The full pytest suite was not run here.
+- Not done, said to the owner: no automatic freeze after N idle days, no message to the shopkeeper, fee reminders of a frozen shop not paused.

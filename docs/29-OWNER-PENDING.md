@@ -386,6 +386,13 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 | [ ] | In that private window send the request form | the request in the control room says "Came from: test1"; the card shows 1 request for `test1` |
 | [ ] | Every link you post ends with `?utm_source=facebook` / `tiktok` / `youtube` / `whatsapp` / `instagram` / `google_ad` | each channel gets its own row |
 
+### Freezing a customer (ADR-170, 2026-12-05)
+- [ ] Server: nothing by hand — the release runs the migration `7e0a2c4f6b8d` (three empty columns on organisations).
+- [ ] Control room → a shop that is not using its account → **Freeze this account** → a reason → Freeze: the sheet says "This account is frozen" with the date and the reason.
+- [ ] That shop's owner tries to log in: "This account is paused. Please contact the software provider to open it again."
+- [ ] The shop list: a "Frozen" chip on the row; the **Frozen** filter shows only frozen shops.
+- [ ] **Open the account again** (tick "give back the days" for a shop with an end date): the owner logs in as before, and the plan's end date moved by the frozen time.
+
 ### Partners: who spent, who took (ADR-169, 2026-12-04)
 - [ ] Server: nothing by hand — the release runs the migration `6d9f1b3e5a7c` (a new `partners` table, one new empty column on expenses).
 - [ ] Expenses → "Partners: who spent, who took" → Add partner twice (a name, and a share % if agreed, e.g. 60 and 40).

@@ -1606,7 +1606,20 @@
       "done": "Login number badal gaya. Password wohi hai."
     },
     "modsUnsaved": "Abhi mehfooz nahi. Dukaan ki app Save ke baad hi badlegi.",
-    "accOnlySaved": "Mehfooz: yeh dukaan sirf accessories ki hai. App dobara kholne par us mein phone ki koi cheez nazar nahi aayegi."
+    "accOnlySaved": "Mehfooz: yeh dukaan sirf accessories ki hai. App dobara kholne par us mein phone ki koi cheez nazar nahi aayegi.",
+    "freeze": {
+      "button": "Yeh account freeze karein",
+      "warn": "Jab tak aap dobara na kholein, is dukaan ka koi shakhs login nahi kar sakega. Dukaan aap ki list mein rehti hai aur us ka sara record mehfooz rehta hai.",
+      "reason": "Wajah (sirf aap dekhte hain)",
+      "confirm": "Freeze karein",
+      "filter": "Frozen",
+      "chip": "Frozen",
+      "isFrozen": "Yeh account frozen hai",
+      "since": "Freeze hua",
+      "frozenHint": "Dukaandar ko dikhta hai: \"Yeh account rok diya gaya hai. Software provider se rabta karein.\"",
+      "giveBack": "Jitne din frozen raha woh wapas dein (plan ki aakhri tareekh aage karein)",
+      "open": "Account dobara kholein"
+    }
   },
   "field": {
     "badMobile": "3 se shuru hone wala 10 hindson ka mobile number likhein, maslan 300 1234567",

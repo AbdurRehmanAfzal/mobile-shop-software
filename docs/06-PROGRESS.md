@@ -533,6 +533,8 @@ Plan, research, assumptions `docs/34-REPAIR-LABS-PLAN.md`, ADR-044.
 - [x] 2026-12-04 — partners (ADR-169): partners of a shop, each expense marked with whose it is, per-partner figures (spent for the shop / took / share), a ledger per partner with a download; migration `6d9f1b3e5a7c`
 - [x] 2026-12-05 — CI: `opentelemetry-api` capped below 1.46 (it broke every request with FastAPI on a fresh install)
 
+- [x] 2026-12-05 — the provider freezes a customer until it gets in touch (ADR-170): freeze / open again in the control room, a Frozen chip and filter, the frozen days given back on opening; migration `7e0a2c4f6b8d`
+
 ## Owner side (open)
 Server env variables, server commands, manual testing and decisions: `docs/29-OWNER-PENDING.md` — none done yet (2026-11-01).
 

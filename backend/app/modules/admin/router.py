@@ -64,12 +64,22 @@ class AdminShopOut(BaseModel):
     fee_deal: dict | None = None  # this shop's special price (ADR-098)
     deleted_at: datetime | None = None  # in the bin (ADR-054)
     deleted_reason: str | None = None
+    frozen_at: datetime | None = None  # ADR-170
+    frozen_reason: str | None = None
     signup_source: str | None = None  # ADR-157: opened by its owner, from this channel
 
 
 class DeleteIn(BaseModel):
     confirm_name: str = Field(min_length=1, max_length=200)  # the shop's name, typed again
     reason: str | None = Field(default=None, max_length=200)
+
+
+class FreezeIn(BaseModel):
+    reason: str | None = Field(default=None, max_length=200)
+
+
+class UnfreezeIn(BaseModel):
+    give_back_days: bool = False  # add the time it stood frozen to the plan's end date
 
 
 class ModulesIn(BaseModel):
@@ -313,6 +323,8 @@ def _rows(db, shops: list[Shop]) -> list[AdminShopOut]:
                 fee_deal=org.fee_deal,
                 deleted_at=org.deleted_at,
                 deleted_reason=org.deleted_reason,
+                frozen_at=org.frozen_at,
+                frozen_reason=org.frozen_reason,
             )
         )
     return out
@@ -665,6 +677,29 @@ def delete_customer(shop_id: uuid.UUID, data: DeleteIn, current: Super, db: DB):
 
     shop = _shop(db, shop_id)
     bin_.delete(db, current.user, shop, confirm_name=data.confirm_name, reason=data.reason)
+    db.refresh(shop)
+    return _rows(db, [shop])[0]
+
+
+@router.post("/shops/{shop_id}/freeze", response_model=AdminShopOut)
+def freeze_customer(shop_id: uuid.UUID, data: FreezeIn, current: Super, db: DB):
+    """ADR-170: nobody of this customer can sign in until the provider opens it again; it stays in
+    the lists and every row stays"""
+    from app.modules.admin import freeze as fz
+
+    shop = _shop(db, shop_id)
+    fz.freeze(db, current.user, shop, reason=data.reason)
+    db.refresh(shop)
+    return _rows(db, [shop])[0]
+
+
+@router.post("/shops/{shop_id}/unfreeze", response_model=AdminShopOut)
+def unfreeze_customer(shop_id: uuid.UUID, data: UnfreezeIn, current: Super, db: DB):
+    """open a frozen customer again, exactly as it was"""
+    from app.modules.admin import freeze as fz
+
+    shop = _shop(db, shop_id)
+    fz.unfreeze(db, current.user, shop, give_back_days=data.give_back_days)
     db.refresh(shop)
     return _rows(db, [shop])[0]
 
