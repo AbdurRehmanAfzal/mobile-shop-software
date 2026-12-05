@@ -49,6 +49,11 @@ class Organisation(UUIDPk, Timestamped, Base):
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     deleted_by: Mapped[uuid.UUID | None] = mapped_column(Uuid)
     deleted_reason: Mapped[str | None] = mapped_column(String(200))
+    # owner 2026-12-05 (ADR-170): the provider froze this customer until it gets in touch — nobody
+    # of theirs can sign in; unlike the bin it stays in the lists. None = not frozen
+    frozen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    frozen_by: Mapped[uuid.UUID | None] = mapped_column(Uuid)
+    frozen_reason: Mapped[str | None] = mapped_column(String(200))
     # provider console (docs/28): cloud or one-PC install, last use of the app, the one-PC
     # install's heartbeat and version, and (on a one-PC install) the SaaS organisation its keys are for
     deployment: Mapped[str] = mapped_column(

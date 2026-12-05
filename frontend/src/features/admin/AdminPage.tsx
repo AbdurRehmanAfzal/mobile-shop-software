@@ -18,15 +18,16 @@ import AdminDealCard from './AdminDealCard'
 import FeeReceipt from '@/components/FeeReceipt'
 import FeeCreditCard from './FeeCreditCard'
 import ShopBinCard from './ShopBinCard'
+import ShopFreezeCard from './ShopFreezeCard'
 import AdminCredentials from './AdminCredentials'
 import AdminPricing from './AdminPricing'
 import { normalisePhone } from '@/lib/format'
 import { waNumber } from '@/lib/phone'
 import { useDocMutation, useGet, useInvalidate } from '@/lib/queries'
 
-interface AdminShop { id: string; organisation_id: string; name: string; city: string | null; owner_name: string | null; owner_phone: string | null; users: number; branches: number; created_at: string; plan: string; plan_expires_at: string | null; days_left: number | null; monthly_fee: string; signup_source?: string | null; fee_note: string | null; plan_status: 'unlimited' | 'ok' | 'due_soon' | 'expired' | 'locked'; modules: string[]; modules_custom: boolean; grace_days?: number | null; fee_due?: string; fee_deal?: { plan: string; price: string; months: number | null; months_left: number | null; note: string | null } | null; deleted_at?: string | null; deleted_reason?: string | null }
+interface AdminShop { id: string; organisation_id: string; name: string; city: string | null; owner_name: string | null; owner_phone: string | null; users: number; branches: number; created_at: string; plan: string; plan_expires_at: string | null; days_left: number | null; monthly_fee: string; signup_source?: string | null; fee_note: string | null; plan_status: 'unlimited' | 'ok' | 'due_soon' | 'expired' | 'locked'; modules: string[]; modules_custom: boolean; grace_days?: number | null; fee_due?: string; fee_deal?: { plan: string; price: string; months: number | null; months_left: number | null; note: string | null } | null; deleted_at?: string | null; deleted_reason?: string | null; frozen_at?: string | null; frozen_reason?: string | null }
 interface BillingOut { bank: { bank_name: string; account_title: string; account_number: string; iban: string; branch: string }; support: { phone: string; whatsapp: string }; schedule: { info_days: number; warn_days: number; urgent_days: number; grace_days: number; snooze_hours: number }; note: { en: string; ur: string; roman: string }; qr_path: string | null; placeholders: boolean }
-type DueFilter = 'all' | 'due' | 'locked' | 'unpaid' | 'bin'
+type DueFilter = 'all' | 'due' | 'locked' | 'unpaid' | 'frozen' | 'bin'
 interface Account { label: string; account_name: string; number: string; note: string | null }
 interface FeeRow { id: string; shop_id: string; shop_name: string; plan: string; amount: string; method: string; reference: string | null; proof_path: string | null; months: number; note: string | null; status: string; decision_note: string | null; created_at: string; paid_on?: string | null; receipt_no?: string | null; to_dues?: string; fee_due?: string; order?: { plan: string; months: number; years: number; discount_pct: number; total: string; extras: string[] } | null }
 interface ShopReq { id: string; name: string; shop_name: string; city: string | null; phone: string; plan: string; note: string | null; source?: string | null; landing?: string | null; created_at: string }
@@ -194,7 +195,8 @@ export default function AdminPage() {
   // what is ticked now against what the shop has saved (null = follow the plan)
   const modsDirty = !!sel && JSON.stringify(mods ? [...mods].sort() : null) !== JSON.stringify(sel.modules_custom ? [...sel.modules].sort() : null)
   const owes = (s: AdminShop) => Number(s.fee_due ?? 0) > 0
-  const shown = due === 'bin' ? binned ?? [] : (data ?? []).filter((s) => due === 'all' || (due === 'unpaid' ? owes(s) : due === 'due' ? s.plan_status === 'due_soon' || s.plan_status === 'expired' : s.plan_status === 'locked'))
+  const shown = due === 'bin' ? binned ?? [] : (data ?? []).filter((s) => due === 'all' || (due === 'unpaid' ? owes(s) : due === 'due' ? s.plan_status === 'due_soon' || s.plan_status === 'expired' : due === 'frozen' ? !!s.frozen_at : s.plan_status === 'locked'))
+  const frozenCount = (data ?? []).filter((s) => !!s.frozen_at).length
   const unpaidCount = (data ?? []).filter(owes).length
   const dueCount = (data ?? []).filter((s) => s.plan_status === 'due_soon' || s.plan_status === 'expired').length
   const lockedCount = (data ?? []).filter((s) => s.plan_status === 'locked').length
@@ -372,7 +374,7 @@ export default function AdminPage() {
       ) : null}
       <SearchBox value={q} onChange={setQ} placeholder="common.search" />
       <div className="flex flex-wrap gap-1.5">
-        {([['all', pick('common.all'), data?.length ?? 0], ['due', pick('admin.feesDue'), dueCount], ['locked', pick('admin.locked'), lockedCount], ['unpaid', pick('admin.credit.filter'), unpaidCount], ['bin', pick('admin.bin.filter'), binned?.length ?? 0]] as const).map(([k, label, n]) => (
+        {([['all', pick('common.all'), data?.length ?? 0], ['due', pick('admin.feesDue'), dueCount], ['locked', pick('admin.locked'), lockedCount], ['unpaid', pick('admin.credit.filter'), unpaidCount], ['frozen', pick('admin.freeze.filter'), frozenCount], ['bin', pick('admin.bin.filter'), binned?.length ?? 0]] as const).map(([k, label, n]) => (
           <button key={k} type="button" aria-pressed={due === k} onClick={() => setDue(k)} className={`tap h-10 rounded-full border-2 px-3.5 font-bold ${due === k ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'} ${ur ? cls('sm') : 'text-[13px]'}`}>
             {label} <span className="num">{n}</span>
           </button>
@@ -391,6 +393,7 @@ export default function AdminPage() {
               </span>
               <span className="flex flex-col items-end gap-1">
                 <PlanChip s={s} />
+                {s.frozen_at ? <span className="rounded-full bg-[#2563EB]/15 px-2 py-0.5 text-xs font-bold text-[#1D4ED8]" data-testid="frozen-chip">{pick('admin.freeze.chip')}</span> : null}
                 {Number(s.fee_due ?? 0) > 0 ? <span className="rounded-full bg-payable-tint px-2 py-0.5 text-xs font-bold text-payable" data-testid="fee-due-chip">{pick('admin.credit.chip')} <span className="num" dir="ltr">{withCur(Number(s.fee_due).toLocaleString('en-US'))}</span></span> : null}
                 <span className="text-xs text-muted">{Number(s.monthly_fee) ? <span className="num" dir="ltr">{withCur(Number(s.monthly_fee).toLocaleString('en-US'))}/{pick('admin.month')}</span> : pick('admin.noFee')}</span>
               </span>
@@ -407,6 +410,8 @@ export default function AdminPage() {
               <span className="flex items-center gap-2"><PlanChip s={sel} />{sel.plan_expires_at ? <span className="text-sm text-muted">{pick('admin.expires')} {fmtDate(sel.plan_expires_at)}</span> : null}<Help term="admin.planStatus" size="sm" /></span>
             </div>
             {sel.deleted_at ? <ShopBinCard shop={sel} onSaved={setSel} /> : <>
+            {/* ADR-170: frozen until the shopkeeper gets in touch — first thing the provider sees */}
+            <ShopFreezeCard shop={sel} onSaved={setSel} />
             <div className="flex items-center gap-1">
               <div className="flex-1"><BiButton text="admin.openShop" icon={<LogIn size={20} />} full onClick={() => openAsAdmin(sel)} /></div>
               <Help term="admin.openShop" size="sm" />

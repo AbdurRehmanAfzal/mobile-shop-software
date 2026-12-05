@@ -177,6 +177,13 @@ def assert_org_open(db: Session, user: User) -> None:
             message_en="This shop has been closed. Please contact support.",
             message_ur="یہ دکان بند کر دی گئی ہے۔ سپورٹ سے رابطہ کریں۔",
         )
+    # ADR-170: frozen by the provider until the shop gets in touch
+    if org is not None and org.frozen_at is not None:
+        raise Unauthorized(
+            code="shop_frozen",
+            message_en="This account is paused. Please contact the software provider to open it again.",
+            message_ur="یہ اکاؤنٹ روک دیا گیا ہے۔ دوبارہ کھلوانے کے لیے سافٹ ویئر فراہم کنندہ سے رابطہ کریں۔",
+        )
 
 
 def set_own_pin(db: Session, user: User, password: str, pin: str | None) -> None:

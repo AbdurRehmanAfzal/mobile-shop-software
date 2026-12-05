@@ -362,6 +362,21 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-170 · 2026-12-05 · Accepted · The provider freezes a customer until it gets in touch
+
+**Context.** The provider made accounts for some shopkeepers who are not using them. He wants a button to stop such an account until the shopkeeper contacts him. The bin (ADR-054) is too much for this: it takes the customer out of the lists, the figures and the night jobs, and asks for the shop's name to be typed.
+
+**Decision.**
+- `organisations.frozen_at / frozen_by / frozen_reason` (nullable; NULL = not frozen). `admin/freeze.py`: `freeze` (`POST /admin/shops/{id}/freeze`, a reason is optional) and `unfreeze` (`POST …/unfreeze`), super admin only, written to the audit log.
+- One gate: `auth.service.assert_org_open` — already asked at login, at token refresh and on every request — refuses a frozen customer with `shop_frozen` ("This account is paused. Please contact the software provider to open it again."). Open logins of the owner and his staff stop at once; nothing is deleted or changed.
+- A frozen customer **stays** in the shop lists, the provider's figures and the night jobs; the provider can still open the shop to look inside. Its own shop is never frozen; a customer in the bin is restored first.
+- Opening again can give the frozen time back: with "give back the days", `plan_expires_at` moves by the time it stood frozen (only when the plan has an end date).
+- The control room: a freeze card at the top of a customer's sheet (`ShopFreezeCard.tsx`), a "Frozen" chip on the row and a "Frozen" filter with its count.
+
+**Not done.** No automatic freeze after N days without use, and no message sent to the shopkeeper — the provider decides and tells him. Fee reminders of a frozen shop are not paused.
+
+**Consequences.** `tests/test_admin_freeze.py`, `e2e/admin-freeze.spec.ts`. Additive migration `7e0a2c4f6b8d`.
+
 ## ADR-169 · 2026-12-04 · Accepted · Partners: who spent, who took
 
 **Context.** A shop run by two partners wants each partner's expenses kept apart: who spent what for the shop, who took what for himself, a ledger for each and the figures side by side.
