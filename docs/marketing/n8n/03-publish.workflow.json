@@ -1,0 +1,445 @@
+{
+  "name": "Mobile Shop — 3 Publish and TikTok hand-over",
+  "nodes": [
+    {
+      "name": "10:30 am and 9:30 pm",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "30 10,21 * * *"
+            }
+          ]
+        }
+      },
+      "id": "0-0-10-30-am-and-9-30-pm",
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "name": "Read the calendar",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "PASTE-THE-GOOGLE-SHEET-ADDRESS-HERE"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "calendar"
+        },
+        "options": {}
+      },
+      "id": "0-1-read-the-calendar",
+      "position": [
+        220,
+        200
+      ]
+    },
+    {
+      "name": "Pick the approved post",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// n8n Code node \"Pick the approved post\" (Run once for all items) — workflow 3.\n// Today's row, approved, with its media: decides picture / video / carousel and writes what each\n// platform is sent. Put the two ids here once (README, step \"The two ids\").\nconst PAGE_ID = 'PASTE-FACEBOOK-PAGE-ID'\nconst IG_ID = 'PASTE-INSTAGRAM-ACCOUNT-ID'\nconst G = 'https://graph.facebook.com'\nconst today = $now.setZone('Asia/Karachi').toFormat('yyyy-MM-dd')\nconst row = $input.all().map((i) => i.json)\n  .find((r) => String(r.post_date || '').slice(0, 10) === today && String(r.status || '').toLowerCase() === 'approved')\nif (!row) return []\nconst urls = String(row.media_url || '').split(/[\\s,]+/).filter((u) => /^https?:\\/\\//.test(u))\nif (!urls.length) throw new Error(`Day ${row.day} is approved but has no media address`)\nfor (const k of ['caption_facebook', 'caption_instagram', 'caption_tiktok']) if (!String(row[k] || '').trim()) throw new Error(`Day ${row.day} has no ${k}`)\nconst kind = urls.length > 1 ? 'carousel' : /\\.(mp4|mov|m4v)(\\?|$)/i.test(urls[0]) ? 'video' : 'image'\nconst out = { day: row.day, title: row.title, kind, urls, linkedin_day: ['Mon', 'Wed', 'Sat'].includes(row.weekday) && !!String(row.caption_linkedin || '').trim(),\n  caption_tiktok: row.caption_tiktok, caption_linkedin: row.caption_linkedin || '', caption_facebook: row.caption_facebook, caption_instagram: row.caption_instagram }\nif (kind === 'image') {\n  out.fb_url = `${G}/${PAGE_ID}/photos`; out.fb_body = { url: urls[0], caption: row.caption_facebook }\n  out.ig_body = { image_url: urls[0], caption: row.caption_instagram }\n} else if (kind === 'video') {\n  out.fb_url = `${G}/${PAGE_ID}/videos`; out.fb_body = { file_url: urls[0], description: row.caption_facebook }\n  out.ig_body = { media_type: 'REELS', video_url: urls[0], caption: row.caption_instagram }\n}\nout.ig_media_url = `${G}/${IG_ID}/media`\nout.ig_publish_url = `${G}/${IG_ID}/media_publish`\nreturn [{ json: out }]\n"
+      },
+      "id": "0-2-pick-the-approved-post",
+      "position": [
+        440,
+        200
+      ]
+    },
+    {
+      "name": "One picture or one video?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "leftValue": "={{ $json.kind }}",
+              "rightValue": "carousel",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ]
+        }
+      },
+      "id": "0-3-one-picture-or-one-video-",
+      "position": [
+        660,
+        200
+      ]
+    },
+    {
+      "name": "Post on Facebook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.fb_url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "facebookGraphApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.fb_body) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "0-4-post-on-facebook",
+      "position": [
+        880,
+        200
+      ]
+    },
+    {
+      "name": "Make the Instagram post",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Pick the approved post').first().json.ig_media_url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "facebookGraphApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Pick the approved post').first().json.ig_body) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "0-5-make-the-instagram-post",
+      "position": [
+        1100,
+        200
+      ]
+    },
+    {
+      "name": "Wait for Instagram",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "parameters": {
+        "amount": 90,
+        "unit": "seconds"
+      },
+      "id": "0-6-wait-for-instagram",
+      "position": [
+        1320,
+        200
+      ]
+    },
+    {
+      "name": "Publish on Instagram",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Pick the approved post').first().json.ig_publish_url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "facebookGraphApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ creation_id: $('Make the Instagram post').first().json.id }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "0-7-publish-on-instagram",
+      "position": [
+        1540,
+        200
+      ]
+    },
+    {
+      "name": "A LinkedIn day?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "leftValue": "={{ $('Pick the approved post').first().json.linkedin_day }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        }
+      },
+      "id": "0-8-a-linkedin-day-",
+      "position": [
+        1760,
+        200
+      ]
+    },
+    {
+      "name": "Post on LinkedIn",
+      "type": "n8n-nodes-base.linkedIn",
+      "typeVersion": 1,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "resource": "post",
+        "operation": "create",
+        "postAs": "person",
+        "person": "PASTE-YOUR-LINKEDIN-PERSON",
+        "text": "={{ $('Pick the approved post').first().json.caption_linkedin }}",
+        "additionalFields": {}
+      },
+      "id": "0-9-post-on-linkedin",
+      "position": [
+        1980,
+        200
+      ]
+    },
+    {
+      "name": "What was posted",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// n8n Code node \"What was posted\" (Run once for all items) — workflow 3.\n// Collects the ids and writes the message for the person, with the TikTok hand-over (workflow 4).\nconst p = $(\"Pick the approved post\").first().json\nconst got = (name) => { try { return $(name).first().json || {} } catch { return {} } }\nconst byHand = p.kind === 'carousel'\nconst fb = byHand ? {} : got('Post on Facebook')\nconst ig = byHand ? {} : got('Publish on Instagram')\nconst li = p.linkedin_day ? got('Post on LinkedIn') : {}\nconst fbId = String(fb.post_id || fb.id || ''), igId = String(ig.id || ''), liId = String(li.urn || li.id || '')\nconst lines = [`Day ${p.day} — ${p.title}`]\nif (byHand) {\n  lines.push('', 'Yeh carousel hai: Facebook aur Instagram par bhi haath se post karein.', '', '— FACEBOOK —', p.caption_facebook, '', '— INSTAGRAM —', p.caption_instagram)\n} else {\n  lines.push(`Facebook: ${fbId ? 'post ho gaya' : 'NAHI hua'}`, `Instagram: ${igId ? 'post ho gaya' : 'NAHI hua'}`)\n  if (p.linkedin_day) lines.push(`LinkedIn: ${liId ? 'post ho gaya' : 'NAHI hua'}`)\n}\nlines.push('', '— TIKTOK (app mein upload karein) —', p.caption_tiktok, '', 'File:', ...p.urls)\nconst ok = byHand || (fbId && igId)\nreturn [{ json: { day: p.day, status: byHand ? 'by hand' : ok ? 'posted' : 'failed', fb_post_id: fbId, ig_post_id: igId, li_post_id: liId, message: lines.join('\\n').slice(0, 4000) } }]\n"
+      },
+      "id": "0-10-what-was-posted",
+      "position": [
+        2200,
+        200
+      ]
+    },
+    {
+      "name": "Save the result",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "PASTE-THE-GOOGLE-SHEET-ADDRESS-HERE"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "calendar"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "day"
+          ],
+          "value": {
+            "day": "={{ $json.day }}",
+            "status": "={{ $json.status }}",
+            "fb_post_id": "={{ $json.fb_post_id }}",
+            "ig_post_id": "={{ $json.ig_post_id }}",
+            "li_post_id": "={{ $json.li_post_id }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "0-11-save-the-result",
+      "position": [
+        2420,
+        200
+      ]
+    },
+    {
+      "name": "Tell the person",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "parameters": {
+        "chatId": "PASTE-THE-TELEGRAM-CHAT-ID-HERE",
+        "text": "={{ $('What was posted').first().json.message }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "0-12-tell-the-person",
+      "position": [
+        2640,
+        200
+      ]
+    }
+  ],
+  "connections": {
+    "10:30 am and 9:30 pm": {
+      "main": [
+        [
+          {
+            "node": "Read the calendar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the calendar": {
+      "main": [
+        [
+          {
+            "node": "Pick the approved post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick the approved post": {
+      "main": [
+        [
+          {
+            "node": "One picture or one video?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One picture or one video?": {
+      "main": [
+        [
+          {
+            "node": "Post on Facebook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "What was posted",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post on Facebook": {
+      "main": [
+        [
+          {
+            "node": "Make the Instagram post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Make the Instagram post": {
+      "main": [
+        [
+          {
+            "node": "Wait for Instagram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for Instagram": {
+      "main": [
+        [
+          {
+            "node": "Publish on Instagram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Publish on Instagram": {
+      "main": [
+        [
+          {
+            "node": "A LinkedIn day?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "A LinkedIn day?": {
+      "main": [
+        [
+          {
+            "node": "Post on LinkedIn",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "What was posted",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post on LinkedIn": {
+      "main": [
+        [
+          {
+            "node": "What was posted",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "What was posted": {
+      "main": [
+        [
+          {
+            "node": "Save the result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save the result": {
+      "main": [
+        [
+          {
+            "node": "Tell the person",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "timezone": "Asia/Karachi",
+    "executionOrder": "v1"
+  }
+}

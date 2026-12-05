@@ -1,0 +1,284 @@
+{
+  "name": "Mobile Shop — 2 Approve",
+  "nodes": [
+    {
+      "name": "The person writes",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.1,
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "id": "0-0-the-person-writes",
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "name": "Read the reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// n8n Code node \"Read the reply\" (Run once for all items) — workflow 2.\n// The person answers the bot:  OK 3 https://…/day03.jpg   (several addresses = a carousel)\n// or  NO 3 the reason.  Anything else gets a short how-to back.\nconst msg = $input.first().json.message || {}\n// only the person who posts may approve: anyone can write to a bot\nconst ALLOWED_CHAT = 'PASTE-THE-TELEGRAM-CHAT-ID-HERE'\nif (String(msg.chat?.id ?? '') !== ALLOWED_CHAT) return []\nconst text = String(msg.text || msg.caption || '').trim()\nconst who = [msg.from?.first_name, msg.from?.last_name].filter(Boolean).join(' ') || String(msg.from?.id || '')\nconst chat = msg.chat?.id\nconst m = text.match(/^(ok|no)\\s+(\\d{1,2})\\b\\s*([\\s\\S]*)$/i)\nconst help = 'Likhein:  OK 3 https://…/day03.jpg   (ya video ka address; carousel ke liye sab addresses)\\nYa:  NO 3 wajah'\nif (!m) return [{ json: { chat, action: 'help', reply: help } }]\nconst day = String(Number(m[2]))\nif (m[1].toLowerCase() === 'no') {\n  return [{ json: { chat, action: 'save', day, status: 'draft', media_url: '', approved_by: '', notes: ('Sent back by ' + who + ': ' + m[3].trim()).slice(0, 300), reply: `Day ${day} wapas draft mein. Kal subah dobara likha jayega.` } }]\n}\n// a Google Drive share link is not a file: turn it into the file's own address\nconst direct = (u) => { const d = u.match(/drive\\.google\\.com\\/file\\/d\\/([\\w-]+)/) || u.match(/drive\\.google\\.com\\/open\\?id=([\\w-]+)/); return d ? `https://drive.google.com/uc?export=download&id=${d[1]}` : u }\nconst urls = (m[3].match(/https?:\\/\\/\\S+/g) || []).map(direct)\nif (!urls.length) return [{ json: { chat, action: 'help', reply: 'Tasveer ya video ka address nahi mila.\\n' + help } }]\nreturn [{ json: { chat, action: 'save', day, status: 'approved', media_url: urls.join('\\n'), approved_by: who, notes: '', reply: `Day ${day} manzoor (${urls.length} file). Apne waqt par post ho jayega.` } }]\n"
+      },
+      "id": "0-1-read-the-reply",
+      "position": [
+        220,
+        200
+      ]
+    },
+    {
+      "name": "Something to save?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "leftValue": "={{ $json.action }}",
+              "rightValue": "save",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        }
+      },
+      "id": "0-2-something-to-save-",
+      "position": [
+        440,
+        200
+      ]
+    },
+    {
+      "name": "Save the answer",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "PASTE-THE-GOOGLE-SHEET-ADDRESS-HERE"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "calendar"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "day"
+          ],
+          "value": {
+            "day": "={{ $json.day }}",
+            "status": "={{ $json.status }}",
+            "media_url": "={{ $json.media_url }}",
+            "approved_by": "={{ $json.approved_by }}",
+            "notes": "={{ $json.notes }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "0-3-save-the-answer",
+      "position": [
+        660,
+        200
+      ]
+    },
+    {
+      "name": "Answer the person",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "parameters": {
+        "chatId": "={{ $('Read the reply').first().json.chat }}",
+        "text": "={{ $('Read the reply').first().json.reply }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "0-4-answer-the-person",
+      "position": [
+        880,
+        200
+      ]
+    },
+    {
+      "name": "Every day 9 pm",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 21 * * *"
+            }
+          ]
+        }
+      },
+      "id": "1-0-every-day-9-pm",
+      "position": [
+        0,
+        420
+      ]
+    },
+    {
+      "name": "Read the calendar",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "PASTE-THE-GOOGLE-SHEET-ADDRESS-HERE"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "calendar"
+        },
+        "options": {}
+      },
+      "id": "1-1-read-the-calendar",
+      "position": [
+        220,
+        420
+      ]
+    },
+    {
+      "name": "Still waiting?",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// n8n Code node \"Still waiting?\" (Run once for all items) — workflow 2, 9 pm.\n// Today's post was drafted in the morning and nobody approved it: one reminder, nothing is posted.\nconst today = $now.setZone('Asia/Karachi').toFormat('yyyy-MM-dd')\nconst row = $input.all().map((i) => i.json)\n  .find((r) => String(r.post_date || '').slice(0, 10) === today && String(r.status || '').toLowerCase() === 'drafted')\nif (!row) return []\nreturn [{ json: { message: `Day ${row.day} — ${row.title}: abhi manzoor nahi hua, is liye post nahi hua.\\nManzoori ke liye likhein:  OK ${row.day} https://…file ka address` } }]\n"
+      },
+      "id": "1-2-still-waiting-",
+      "position": [
+        440,
+        420
+      ]
+    },
+    {
+      "name": "Remind the person",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "parameters": {
+        "chatId": "PASTE-THE-TELEGRAM-CHAT-ID-HERE",
+        "text": "={{ $json.message }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "1-3-remind-the-person",
+      "position": [
+        660,
+        420
+      ]
+    }
+  ],
+  "connections": {
+    "The person writes": {
+      "main": [
+        [
+          {
+            "node": "Read the reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the reply": {
+      "main": [
+        [
+          {
+            "node": "Something to save?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Something to save?": {
+      "main": [
+        [
+          {
+            "node": "Save the answer",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Answer the person",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save the answer": {
+      "main": [
+        [
+          {
+            "node": "Answer the person",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every day 9 pm": {
+      "main": [
+        [
+          {
+            "node": "Read the calendar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the calendar": {
+      "main": [
+        [
+          {
+            "node": "Still waiting?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Still waiting?": {
+      "main": [
+        [
+          {
+            "node": "Remind the person",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "timezone": "Asia/Karachi",
+    "executionOrder": "v1"
+  }
+}

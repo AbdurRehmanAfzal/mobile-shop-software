@@ -99,10 +99,10 @@ T["tools"] = table(["Tool", "Job", "Not for"], [
 ])
 T["flows"] = table(["#", "Workflow", "Trigger", "Steps"], [
     ["1", "<b>Draft</b>", "Every day 8:00 am", "Read the sheet row where post_date = today → Claude writes four captions (fb, ig, tiktok, linkedin) from the row → save them to the row → send the person a message: title, captions, \"What to show\"."],
-    ["2", "<b>Approve</b>", "The person's reply", "The person uploads the picture / video to a Drive folder and replies OK (or edits). n8n writes media_url and status = approved. No reply by 9 pm: remind once, do not post."],
-    ["3", "<b>Publish</b>", "Status = approved, at the set time", "Facebook Page post → Instagram (create container, then publish) → LinkedIn (on LinkedIn days) → save each post id → status = posted. On an error: status = failed and a message to the person."],
-    ["4", "<b>TikTok hand-over</b>", "After Publish", "Send the person the video, the caption and hashtags to upload in the TikTok app. Later, with an audited TikTok app, this becomes a direct post."],
-    ["5", "<b>Monday report</b>", "Monday 9:00 am", "Read last week's post ids → fetch reach, saves, comments where the API gives them → Claude writes five lines: best post, worst, what to repeat → send to the owner."],
+    ["2", "<b>Approve</b>", "The person's reply", "The person puts the picture / video at a public address and answers the bot: OK 3 https://…file (NO 3 reason sends it back). n8n writes media_url and status = approved. No answer by 9 pm: one reminder, nothing is posted."],
+    ["3", "<b>Publish</b>", "Status = approved, at the set time", "One picture or one video: Facebook Page post → Instagram (create container, wait, publish) → LinkedIn (Mon / Wed / Sat) → save each post id → status = posted, or failed with what did not go. A carousel is handed to the person to post by hand."],
+    ["4", "<b>TikTok hand-over</b>", "The last step of Publish", "The person gets the file, the caption and hashtags to upload in the TikTok app. Later, with an audited TikTok app, this becomes a direct post."],
+    ["5", "<b>Monday report</b>", "Monday 9:00 am", "Read last week's posts → fetch likes and comments where the API gives them → Claude writes a few lines: posted / missed, best post, weakest, what to repeat → send to the owner. A number that is not given is said to be missing, never guessed."],
 ])
 T["needs"] = table(["Platform", "Needs", "Good to know"], [
     ["Facebook Page", "A Meta developer app, the Page connected, a long-lived Page access token with page-posting permission", "Tokens expire or get reset; workflow 3 must message you when a post fails."],

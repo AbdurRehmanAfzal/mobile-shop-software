@@ -2,6 +2,9 @@
 // The person answers the bot:  OK 3 https://…/day03.jpg   (several addresses = a carousel)
 // or  NO 3 the reason.  Anything else gets a short how-to back.
 const msg = $input.first().json.message || {}
+// only the person who posts may approve: anyone can write to a bot
+const ALLOWED_CHAT = 'PASTE-THE-TELEGRAM-CHAT-ID-HERE'
+if (String(msg.chat?.id ?? '') !== ALLOWED_CHAT) return []
 const text = String(msg.text || msg.caption || '').trim()
 const who = [msg.from?.first_name, msg.from?.last_name].filter(Boolean).join(' ') || String(msg.from?.id || '')
 const chat = msg.chat?.id
