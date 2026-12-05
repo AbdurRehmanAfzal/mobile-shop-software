@@ -1,0 +1,51 @@
+{
+  "name": "Mobile Shop — 0 Errors",
+  "nodes": [
+    {
+      "name": "A workflow failed",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "id": "0-0-a-workflow-failed",
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "name": "Tell the person",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "parameters": {
+        "chatId": "PASTE-THE-TELEGRAM-CHAT-ID-HERE",
+        "text": "={{ 'n8n: \"' + $json.workflow.name + '\" ruk gaya — qadam \"' + ($json.execution.lastNodeExecuted || '?') + '\": ' + ($json.execution.error.message || '') }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "0-1-tell-the-person",
+      "position": [
+        220,
+        200
+      ]
+    }
+  ],
+  "connections": {
+    "A workflow failed": {
+      "main": [
+        [
+          {
+            "node": "Tell the person",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "timezone": "Asia/Karachi",
+    "executionOrder": "v1"
+  }
+}

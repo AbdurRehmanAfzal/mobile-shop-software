@@ -1,0 +1,274 @@
+{
+  "name": "Mobile Shop — 5 Monday report",
+  "nodes": [
+    {
+      "name": "Monday 9 am",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * 1"
+            }
+          ]
+        }
+      },
+      "id": "0-0-monday-9-am",
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "name": "Read the calendar",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "PASTE-THE-GOOGLE-SHEET-ADDRESS-HERE"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "calendar"
+        },
+        "options": {}
+      },
+      "id": "0-1-read-the-calendar",
+      "position": [
+        220,
+        200
+      ]
+    },
+    {
+      "name": "Last week's posts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// n8n Code node \"Last week's posts\" (Run once for all items) — workflow 5, Monday morning.\n// One item per post of the last 7 days that was published by the workflow, with the addresses\n// its numbers are read from. A week with none still gives one item, so the report is sent.\nconst G = 'https://graph.facebook.com'\nconst end = $now.setZone('Asia/Karachi').startOf('day')\nconst from = end.minus({ days: 7 }).toFormat('yyyy-MM-dd')\nconst to = end.minus({ days: 1 }).toFormat('yyyy-MM-dd')\nconst week = $input.all().map((i) => i.json).filter((r) => { const d = String(r.post_date || '').slice(0, 10); return d >= from && d <= to })\nconst brief = week.map((r) => ({ day: r.day, date: String(r.post_date).slice(0, 10), title: r.title, pillar: r.pillar, format: r.format, status: String(r.status || 'draft').toLowerCase() }))\nconst posted = week.filter((r) => String(r.status).toLowerCase() === 'posted')\nconst base = { from, to, week: brief }\nif (!posted.length) return [{ json: { ...base, day: null, fb_url: `${G}/0`, ig_url: `${G}/0` } }]\nreturn posted.map((r) => ({ json: { ...base, day: r.day,\n  fb_url: `${G}/${r.fb_post_id || 0}?fields=likes.summary(true),comments.summary(true),shares`,\n  ig_url: `${G}/${r.ig_post_id || 0}?fields=like_count,comments_count` } }))\n"
+      },
+      "id": "0-2-last-week-s-posts",
+      "position": [
+        440,
+        200
+      ]
+    },
+    {
+      "name": "Facebook numbers",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.fb_url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "facebookGraphApi",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "0-3-facebook-numbers",
+      "position": [
+        660,
+        200
+      ]
+    },
+    {
+      "name": "Instagram numbers",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $(\"Last week's posts\").item.json.ig_url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "facebookGraphApi",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "0-4-instagram-numbers",
+      "position": [
+        880,
+        200
+      ]
+    },
+    {
+      "name": "Write the brief",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// n8n Code node \"Write the brief\" (Run once for all items) — workflow 5.\n// Puts the week's posts and whatever numbers the platforms gave into one request for Claude.\nconst rows = $(\"Last week's posts\").all().map((i) => i.json)\nconst fb = $('Facebook numbers').all().map((i) => i.json)\nconst ig = $input.all().map((i) => i.json)\nconst n = (v) => (typeof v === 'number' ? v : null)\nconst numbers = rows.filter((r) => r.day != null).map((r, i) => ({\n  day: r.day,\n  facebook: { likes: n(fb[i]?.likes?.summary?.total_count), comments: n(fb[i]?.comments?.summary?.total_count), shares: n(fb[i]?.shares?.count) },\n  instagram: { likes: n(ig[i]?.like_count), comments: n(ig[i]?.comments_count) },\n}))\nconst { from, to, week } = rows[0]\nconst system = [\n  'You write the Monday report on last week\\'s social posts for the owner of \"Mobile Shop\" software (OOP Solutions, Pakistan).',\n  'Write in Roman Urdu, plain and short: at most 12 lines, no emoji, no headings.',\n  'Say: how many posts were planned, posted, done by hand, failed or missed; the best post and the weakest by the numbers given;',\n  'one thing to repeat and one thing to change next week.',\n  'Use ONLY the data given. A number that is null was not available: say it was not available, never guess it.',\n].join('\\n')\nconst user = JSON.stringify({ from, to, posts: week, numbers }, null, 1)\nreturn [{ json: { from, to, body: { model: 'claude-opus-5-5', max_tokens: 1200, system, messages: [{ role: 'user', content: user }] } } }]\n"
+      },
+      "id": "0-5-write-the-brief",
+      "position": [
+        1100,
+        200
+      ]
+    },
+    {
+      "name": "Ask Claude",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "0-6-ask-claude",
+      "position": [
+        1320,
+        200
+      ]
+    },
+    {
+      "name": "Read the report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// n8n Code node \"Read the report\" (Run once for all items) — workflow 5.\nconst w = $('Write the brief').first().json\nconst text = ($input.first().json.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('').trim()\nif (!text) throw new Error('Claude sent no report')\nreturn [{ json: { message: `Hafta ${w.from} se ${w.to}\\n\\n${text}`.slice(0, 4000) } }]\n"
+      },
+      "id": "0-7-read-the-report",
+      "position": [
+        1540,
+        200
+      ]
+    },
+    {
+      "name": "Send to the owner",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "parameters": {
+        "chatId": "PASTE-THE-OWNER-TELEGRAM-CHAT-ID-HERE",
+        "text": "={{ $json.message }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "0-8-send-to-the-owner",
+      "position": [
+        1760,
+        200
+      ]
+    }
+  ],
+  "connections": {
+    "Monday 9 am": {
+      "main": [
+        [
+          {
+            "node": "Read the calendar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the calendar": {
+      "main": [
+        [
+          {
+            "node": "Last week's posts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Last week's posts": {
+      "main": [
+        [
+          {
+            "node": "Facebook numbers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Facebook numbers": {
+      "main": [
+        [
+          {
+            "node": "Instagram numbers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Instagram numbers": {
+      "main": [
+        [
+          {
+            "node": "Write the brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write the brief": {
+      "main": [
+        [
+          {
+            "node": "Ask Claude",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask Claude": {
+      "main": [
+        [
+          {
+            "node": "Read the report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the report": {
+      "main": [
+        [
+          {
+            "node": "Send to the owner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "timezone": "Asia/Karachi",
+    "executionOrder": "v1"
+  }
+}

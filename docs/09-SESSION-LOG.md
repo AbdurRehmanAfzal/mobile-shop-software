@@ -3062,3 +3062,11 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 - CI on PR #195 failed in every test's setup: `get_logger() takes 1 positional argument…`. Cause: `opentelemetry-api` 1.46.0 (released after the last green run) made `get_logger`'s arguments keyword-only, and FastAPI — which depends on it — still calls it by position. Not from this branch's code. Fix: `opentelemetry-api<1.46` in `pyproject.toml`; checked in a fresh virtualenv installed like CI (fastapi 0.165.1 + opentelemetry-api 1.45.3): 14 tests passed. Lift the cap when a FastAPI release works with 1.46.
 - Not built, said to the owner: a partner paying from his own pocket, capital put in, profit split, a login per partner (each needs a posting or a decision).
 - Not pushed: the CI fix and the partners commit wait for the owner's "push". Parked: n8n workflows 2–5.
+
+## 2026-12-05 — n8n workflows 0, 2, 3 (+4) and 5 of the posting plan
+
+- After #196's Deploy (first attempt failed at "Prepare SSH" — the runner could not reach the VPS; the re-run of the failed job succeeded; build `0c6ec4f6d0db`, old stock and partners live).
+- Done in `docs/marketing/n8n/`: `00-errors`, `02-approve` (Telegram reply `OK <day> <address>` / `NO <day> reason`, only from the allowed chat; a 9 pm reminder), `03-publish` (Facebook Page, Instagram, LinkedIn on Mon / Wed / Sat; a failing platform does not stop the others and is reported; a carousel is handed over; the TikTok hand-over is the last message) and `05-monday-report`; all five files are built by `build_workflow.mjs` from the `.js` code files; README rewritten; the PDF's workflow table follows.
+- Verified: `node build_workflow.mjs` tries every code step on the real calendar (a stranger ignored, OK / NO / help, Drive link, picture / video / carousel, approved without a file, a platform that failed, an empty week, numbers not given) and each file parses.
+- **Not verified:** no workflow was imported or run on an n8n server; the Meta and LinkedIn steps of `03-publish` and the numbers of `05` were never run against the platforms. The README says what to check first and to start with 0, 1 and 2.
+- Owner side: the logins (Google, Claude key as Header Auth, Telegram bot, Meta Page token, LinkedIn), the chat ids, the Page and Instagram ids, a public folder for the media files.
