@@ -2078,6 +2078,11 @@
       "title": "Shops by city",
       "body": "How many of your shops are in each city, and a tap shows only that city's shops. A city is counted once whatever its capitals and spaces. Shops in Deleted are not counted.",
       "example": "Lahore 12 → tap it to see the 12 shops of Lahore."
+    },
+    "backups": {
+      "title": "Backup of the whole software",
+      "body": "One file with the whole database: every shop, its bills, stock, khata and logins. The server makes one every night with the photos beside it, keeps 14 days and sends a locked copy off the server. Here you see when the last one was made, download any of them, and take a fresh database backup now. If the page says there was no backup in the last day, the nightly job did not run. Putting a backup back is done on the server by a developer, not from this page.",
+      "example": "Before the server's rent ends: Back up now and download → keep the file on your computer and one more place."
     }
   },
   "provider": {

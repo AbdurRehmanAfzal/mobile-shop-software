@@ -2078,6 +2078,11 @@
       "title": "Sheher ke hisaab se dukaanein",
       "body": "Har sheher mein aap ki kitni dukaanein hain, aur dabane par sirf usi sheher ki dukaanein nazar aati hain. Sheher ek hi dafa gina jata hai chahe us ke huroof chhote bare hon. Deleted wali dukaanein nahi gini jatin.",
       "example": "Lahore 12 → dabayein to Lahore ki 12 dukaanein nazar ayengi."
+    },
+    "backups": {
+      "title": "Poore software ka backup",
+      "body": "Ek file jis mein poora database hai: har dukaan, us ke bill, stock, khata aur login. Server har raat ek banata hai aur sath tasveeron ki file, 14 din rakhta hai aur ek locked copy server se bahar bhejta hai. Yahan aap dekhte hain ke aakhri kab bana, koi bhi download karte hain, aur abhi database ka taza backup lete hain. Agar page kahe ke pichhle din mein koi backup nahi bana to raat wala kaam nahi chala. Backup wapas dalna server par developer karta hai, is page se nahi.",
+      "example": "Server ka kiraya khatam hone se pehle: Abhi backup lein aur download karein → file apne computer aur ek aur jagah rakhein."
     }
   },
   "provider": {

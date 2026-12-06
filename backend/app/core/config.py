@@ -17,6 +17,8 @@ class Settings(BaseSettings):
     webauthn_rp_id: str = "localhost"
     webauthn_origins: str = "http://localhost:5173,https://localhost:5174"
     upload_dir: str = "./uploads"
+    # ADR-172: where the server's nightly backup files lie, mounted read-only; empty = not shown
+    backups_dir: str = ""
     default_locale: str = "ur"
     timezone: str = "Asia/Karachi"
     # Owner (2026-10-26): only the product owner creates shops. Public signup stays off in

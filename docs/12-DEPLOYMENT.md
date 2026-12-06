@@ -82,6 +82,8 @@ link the shopkeeper taps. To send by itself:
    rclone ls gdrive-safe: | tail   # the files are in Drive (encrypted names there)
    ```
 
+**In the control room (ADR-172):** "Backup of the whole software" lists these files (the folder is mounted read-only into the backend as `/data/backups`), warns when no database backup is newer than a day, downloads one, and "Back up now" writes a fresh `db-…-now.dump` into the uploads volume (`_provider/backups/`, newest 3 kept). Keep a copy of `/opt/mobileshop/.env` with the backups: a restore on another server needs the same `SECRET_KEY`.
+
 Restore:
 ```
 cd /opt/mobileshop

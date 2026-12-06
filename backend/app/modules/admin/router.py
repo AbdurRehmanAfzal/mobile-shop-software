@@ -10,14 +10,14 @@ from decimal import Decimal
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Query
-from fastapi.responses import HTMLResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 
 from app.core.errors import Forbidden, NotFound
 from app.core.permissions import Role
 from app.core.tenancy import DB, CurrentUser, get_current_user
-from app.modules.admin import access, fees, modules, plans, shopdata
+from app.modules.admin import access, backups, fees, modules, plans, shopdata
 from app.modules.admin.fees_router import DuesAdminOut
 from app.modules.audit.service import record_audit
 from app.modules.auth import service
@@ -108,6 +108,24 @@ class ShopDataOut(BaseModel):
     in_bin: bool
     can_clear: bool
     can_erase: bool
+
+
+class BackupFileOut(BaseModel):
+    name: str
+    kind: str  # db | uploads
+    source: str  # nightly | manual
+    size: int
+    at: datetime
+
+
+class BackupsOut(BaseModel):
+    files: list[BackupFileOut]
+    last_db_at: datetime | None
+    hours_since: int | None
+    stale: bool
+    nightly_seen: bool
+    nightly_last_at: datetime | None
+    can_make: bool
 
 
 class CityOut(BaseModel):
@@ -824,6 +842,26 @@ def erase_customer(shop_id: uuid.UUID, data: WipeIn, current: Super, db: DB):
             db, current.user, _shop(db, shop_id), confirm_name=data.confirm_name, reason=data.reason
         )
     )
+
+
+@router.get("/backups", response_model=BackupsOut)
+def software_backups(_: Super):
+    """ADR-172: the backups of the whole software — the server's nightly files and the ones
+    taken from here — and whether the last one is older than a day"""
+    return backups.listing()
+
+
+@router.post("/backups", response_model=BackupsOut)
+def software_backup_now(current: Super, db: DB):
+    """ADR-172: a backup of the whole database, now (every shop)"""
+    return backups.make(db, current.user)
+
+
+@router.get("/backups/{name}")
+def software_backup_file(name: str, current: Super, db: DB):
+    """one backup file; only a name the list gave"""
+    path = backups.file_of(db, current.user, name)
+    return FileResponse(path, media_type="application/octet-stream", filename=name)
 
 
 @router.get("/wipes", response_model=list[WipeOut])

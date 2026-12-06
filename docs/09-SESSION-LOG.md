@@ -3099,3 +3099,13 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 - The two cards borrow the existing Stock and Expenses screenshots; there is no picture of the Old stock list or the Partners page yet.
 - Verified: `tsc` clean; vitest 76 (with `seo.test.ts`); `e2e/landing.spec.ts` 2 passed.
 - Not pushed: waits for the owner's "push".
+
+## 2026-12-06 — the whole software's backup in the control room (ADR-172)
+
+- Owner: a complete backup of the software (all shops) on the admin side, daily, so the whole database is in hand if something goes wrong or the VPS's rent ends.
+- Found: the daily backup exists (`deploy/backup.sh`, cron, 14 days, encrypted Google Drive copy set up 2026-11-17) but the app showed nothing of it. Built the view, the download and "Back up now" on top of it instead of a second backup format.
+- Done: `admin/backups.py`, `GET / POST /admin/backups`, `GET /admin/backups/{name}`; `settings.backups_dir`; the backend image installs `postgresql-client-16` (a failed install does not stop the build); compose mounts the nightly folder read-only and sets `BACKUPS_DIR`; `BackupsCard.tsx` on the admin page; texts `admin.backups.*` and a help term in three languages; docs/12.
+- Verified: `tests/test_admin_backups.py` (3: nightly files listed, downloaded, other names refused, stale after 26 hours, a shop owner refused; "now" on SQLite gives a database that opens and holds the row; on PostgreSQL the `pg_dump` call is checked with a stand-in — the password only in the environment, a failure leaves no file and says nothing of its cause); `ruff check app tests` clean; `tsc` clean; `e2e/admin-backups.spec.ts` passed (a 58.8 MB SQLite backup taken and downloaded).
+- **Not verified:** no Docker here — the image's `pg_dump` install, the real `pg_dump` run against PostgreSQL and the mounted nightly folder were never run. CI's stack job builds the image; the card on the live server after the release is the first real check. The full pytest suite was not run here.
+- Owner side: look at the card after the release; keep a copy of the server's `.env` with the backups; practise one restore.
+- PR #200 (landing) was merged by the owner; its Deploy is noted in the next entry. This work is not pushed: it waits for the owner's "push".
