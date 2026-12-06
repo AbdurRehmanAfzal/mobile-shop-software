@@ -3090,3 +3090,12 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 - Seen while testing: a clear took more than 5 seconds on the dev database (4,000+ shops). 84 link columns have no index, so the database scans those tables for each deleted row; a large customer on a large database may take long. Said to the owner; no index was added.
 - Not built, said to the owner: loading a copy back, automatic clean-up of copies, clearing one branch only, uploaded files inside the downloaded zip.
 - Not pushed: waits for the owner's "push".
+
+## 2026-12-06 — landing page: old stock and partners
+
+- After #199's Deploy (success; build `a95c2ab42a8d`; `/admin/cities` answers on the live site). Clear / delete for ever have still never run on the live PostgreSQL — the owner was told to try them on a test shop first.
+- Owner: add old stock (ADR-168) and partners (ADR-169) to the landing page.
+- Done (ADR-115's list): two cards at the top of "New" (`oldstock`, `partners`; `LATEST` 10 → 12 so the December cards stay in view), two FAQ entries (`oldStock`, `partners`) in three languages, `index.html` (`featureList`, `FAQPage`, the noscript list), `llms.txt`.
+- The two cards borrow the existing Stock and Expenses screenshots; there is no picture of the Old stock list or the Partners page yet.
+- Verified: `tsc` clean; vitest 76 (with `seo.test.ts`); `e2e/landing.spec.ts` 2 passed.
+- Not pushed: waits for the owner's "push".
