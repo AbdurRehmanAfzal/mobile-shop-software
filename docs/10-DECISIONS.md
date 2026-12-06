@@ -362,6 +362,24 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-171 · 2026-12-06 · Accepted · A customer's data in the provider's hands: full backup, clear, delete for ever; shops by city
+
+**Context.** The owner wants, in the control room, for each shop: a download of its complete database backup, and to truncate / clear / delete its data; and to see how many shops there are in each city, with a filter. Until now a customer could only be moved to the bin (ADR-054: "never really deleted") or frozen (ADR-170), and the only backup was the shop's own readable CSV set (`/plan/backup`). The usual cases: a shopkeeper tried the software with test bills and wants a clean start; a test or dead account should go altogether.
+
+**Decision.**
+- `admin/shopdata.py`, super admin only, never the provider's own shop.
+- **Full backup** — `GET /admin/shops/{id}/backup`: one zip with every row of the customer (all its branches), table by table, as `json/<table>.json` (exactly as stored; money as text) and `excel/<table>.csv`, plus `manifest.json` (shops, rows per table, database revision) and a README. Read-only, audited (`provider_backup`). Left out on purpose: password / PIN / code hashes, sign-in keys and sessions, idempotency keys, the FBR token. Uploaded files are not in the zip (their `_path` columns say where they lie).
+- **Clear the entries** — `POST /admin/shops/{id}/clear`: "truncate" and "clear" are this one action. Bills, stock, people, khata, money entries, repairs, loans, messages go; the organisation, shops, users and their sign-in, staff switches, privacy PIN, cash accounts, expense categories, partners, the shop's own brands / models / colours / storages, the fee record (dues, payments, keys, codes), AI usage, job runs and the audit log stay (`KEPT`). The bill counters start at 1 again.
+- **Delete for ever** — `POST /admin/shops/{id}/erase`: only for a customer already in the bin. Every row goes, the shops and logins too (the mobile numbers are free again). Its approved fee payments go with it and leave the provider's income figures — the preview says how many and how much.
+- Both ask for the shop's name typed again, a written reason and (in the app) a tick, and show first what would go (`GET /admin/shops/{id}/data`, read-only).
+- **Nothing is removed before a copy lies on the server.** The same full backup is written to `<UPLOAD_DIR>/_provider/wipes/<id>.zip` (the uploads volume; no shop's file address can reach it) and its size checked; then the rows are deleted in one transaction together with a `data_wipes` row (who, when, why, rows per table, the copy). A failure rolls everything back and removes the copy. The customer's uploaded files are moved beside the copy, never deleted (a clear leaves the logos and the fee proofs). `GET /admin/wipes` lists these acts and `GET /admin/wipes/{id}/copy` downloads the copy — in the app under the "Deleted" filter.
+- Which rows are a customer's is worked out from the tables themselves (`organisation_id`, `shop_id`, or the row a child hangs on by a cascading link). Every table is in `KEPT`, in `GLOBAL`, or is an entry; `tests/test_admin_shopdata.py` fails when a new table is undecided or when a kept table points at an entry through a pointer that cannot be emptied.
+- **Shops by city** — `GET /admin/cities`: shops, customers and frozen ones per city (the bin is not counted); a city is one whatever its capitals and spaces (`city_key`, also on each admin shop row). The shop list has a row of city chips with these counts; a tap shows that city's shops.
+
+**Consequences.** ADR-054's "a customer is never really deleted" now holds for the bin only: the provider has a deliberate way to remove data, behind a copy, a name, a reason and the bin. The ledger stays append-only for a shop; this is the provider removing a tenant's rows, not a correction of books. Migration `8f1b3d5a7c9e` adds the `data_wipes` table only.
+
+**Not done.** No button loads a copy back (a developer can, table by table). The copies on the server are never cleaned up automatically. The backup is built in memory, so a very large customer makes a large answer. No clearing of one branch of a customer with several (all its branches go together, as with the bin and the freeze).
+
 ## ADR-170 · 2026-12-05 · Accepted · The provider freezes a customer until it gets in touch
 
 **Context.** The provider made accounts for some shopkeepers who are not using them. He wants a button to stop such an account until the shopkeeper contacts him. The bin (ADR-054) is too much for this: it takes the customer out of the lists, the figures and the night jobs, and asks for the shop's name to be typed.

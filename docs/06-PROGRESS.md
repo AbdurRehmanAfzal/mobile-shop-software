@@ -534,6 +534,7 @@ Plan, research, assumptions `docs/34-REPAIR-LABS-PLAN.md`, ADR-044.
 - [x] 2026-12-05 — CI: `opentelemetry-api` capped below 1.46 (it broke every request with FastAPI on a fresh install)
 
 - [x] 2026-12-05 — the provider freezes a customer until it gets in touch (ADR-170): freeze / open again in the control room, a Frozen chip and filter, the frozen days given back on opening; migration `7e0a2c4f6b8d`
+- [x] 2026-12-06 — a customer's data in the control room (ADR-171): the full backup as a zip, clear the entries, delete a customer in the bin for ever — each behind a full copy kept on the server; the list of what was cleared / deleted with its copy; shops by city (counts and a filter); migration `8f1b3d5a7c9e`
 
 ## Owner side (open)
 Server env variables, server commands, manual testing and decisions: `docs/29-OWNER-PENDING.md` — none done yet (2026-11-01).

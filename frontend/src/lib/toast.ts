@@ -36,6 +36,7 @@ const SILENT = new RegExp(
 const RULES: [RegExp, string, string?][] = [
   [/\/(?:void|cancel|undo|reverse|cancel-opening)$/, 'toast.undone'],
   [/\/replace$/, 'toast.corrected'],
+  [new RegExp(`^/api/v1/admin/shops/${ID}/(?:clear|erase)$`), 'toast.deleted', 'POST'],
   [/^\/api\/v1\/sales$/, 'toast.sale', 'POST'],
   [/^\/api\/v1\/purchases$/, 'toast.purchase', 'POST'],
   [/^\/api\/v1\/devices\/opening-stock$/, 'toast.stock', 'POST'],

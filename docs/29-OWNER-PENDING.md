@@ -386,6 +386,16 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 | [ ] | In that private window send the request form | the request in the control room says "Came from: test1"; the card shows 1 request for `test1` |
 | [ ] | Every link you post ends with `?utm_source=facebook` / `tiktok` / `youtube` / `whatsapp` / `instagram` / `google_ad` | each channel gets its own row |
 
+### A customer's data: backup, clear, delete for ever, shops by city (ADR-171, 2026-12-06)
+- [ ] Server: nothing by hand — the release runs the migration `8f1b3d5a7c9e` (a new `data_wipes` table). The copies are written into the uploads volume (`/data/uploads/_provider/wipes/`); keep that volume in the server's own backup.
+- [ ] **Try these on a test shop first, not on a real customer.**
+- [ ] Control room → a shop → "This customer's data" → **Download the full backup**: a zip arrives; `excel/` opens in Excel, `manifest.json` lists the rows per table.
+- [ ] **Clear the entries…** → the shop's name, a reason, the tick → Clear: "Done: N rows removed". That shop's owner logs in as before and finds an empty shop; his settings and staff are still there.
+- [ ] A shop in **Deleted** → **Delete for ever…** → name, reason, tick: the shop is gone from Deleted and its owner's number can be used for a new shop.
+- [ ] The **Deleted** filter → "Cleared and deleted for ever": both acts are listed; **Download that copy** gives the full copy taken before each.
+- [ ] The shop list: the **City** row shows each city with its number of shops; a tap shows only that city. Shops with no city are under "No city" — write their city (a branch's city is asked when it is added).
+- [ ] Decide (not built): a button to load a copy back; automatic clean-up of old copies; clearing one branch only.
+
 ### Freezing a customer (ADR-170, 2026-12-05)
 - [ ] Server: nothing by hand — the release runs the migration `7e0a2c4f6b8d` (three empty columns on organisations).
 - [ ] Control room → a shop that is not using its account → **Freeze this account** → a reason → Freeze: the sheet says "This account is frozen" with the date and the reason.

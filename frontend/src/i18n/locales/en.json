@@ -1619,6 +1619,41 @@
       "frozenHint": "The shopkeeper sees: \"This account is paused. Please contact the software provider.\"",
       "giveBack": "Give back the days it stood frozen (move the plan's end date)",
       "open": "Open the account again"
+    },
+    "data": {
+      "title": "This customer's data",
+      "holds": "Entries: {{e}} rows · everything: {{a}} rows",
+      "backup": "Download the full backup",
+      "backupHint": "Every row of this customer in one zip file (JSON, and CSV for Excel). Passwords, PINs and the FBR token are not in it.",
+      "saved": "Saved to Downloads",
+      "savedDocs": "Saved to Documents › MobileShop",
+      "clear": "Clear the entries…",
+      "clearWarn": "Every bill, all stock, the people, the khata and the money entries of this customer are removed for good. The shop, its logins, settings, lists of brands and models, cash accounts and fee record stay. The server keeps a full copy first.",
+      "erase": "Delete for ever…",
+      "eraseWarn": "This customer is removed completely: every entry, the shop itself and its logins. It cannot be brought back from the app. The server keeps a full copy first.",
+      "eraseFees": "{{n}} approved fee payments ({{rs}}) go too and leave your income figures.",
+      "rows": "rows",
+      "details": "What goes, table by table",
+      "typeName": "Type the shop's name",
+      "reason": "Why? (must be written)",
+      "tick": "I understand this cannot be undone from the app",
+      "confirmClear": "Clear the entries",
+      "confirmErase": "Delete for ever",
+      "done": "Done: {{n}} rows removed. The full copy taken first is kept on the server.",
+      "copy": "Download that copy",
+      "ownShop": "Your own shop's data cannot be cleared or deleted here.",
+      "binFirst": "To delete a customer for ever, move it to Deleted first.",
+      "history": "Cleared and deleted for ever",
+      "historyHint": "Each line keeps the full copy the server took before it.",
+      "cleared": "Entries cleared",
+      "erased": "Deleted for ever"
+    },
+    "city": {
+      "label": "City",
+      "all": "All cities",
+      "none": "No city",
+      "more": "More cities",
+      "less": "Fewer"
     }
   },
   "field": {

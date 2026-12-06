@@ -18,6 +18,7 @@ import AdminDealCard from './AdminDealCard'
 import FeeReceipt from '@/components/FeeReceipt'
 import FeeCreditCard from './FeeCreditCard'
 import ShopBinCard from './ShopBinCard'
+import ShopDataCard, { DataWipes } from './ShopDataCard'
 import ShopFreezeCard from './ShopFreezeCard'
 import AdminCredentials from './AdminCredentials'
 import AdminPricing from './AdminPricing'
@@ -25,7 +26,8 @@ import { normalisePhone } from '@/lib/format'
 import { waNumber } from '@/lib/phone'
 import { useDocMutation, useGet, useInvalidate } from '@/lib/queries'
 
-interface AdminShop { id: string; organisation_id: string; name: string; city: string | null; owner_name: string | null; owner_phone: string | null; users: number; branches: number; created_at: string; plan: string; plan_expires_at: string | null; days_left: number | null; monthly_fee: string; signup_source?: string | null; fee_note: string | null; plan_status: 'unlimited' | 'ok' | 'due_soon' | 'expired' | 'locked'; modules: string[]; modules_custom: boolean; grace_days?: number | null; fee_due?: string; fee_deal?: { plan: string; price: string; months: number | null; months_left: number | null; note: string | null } | null; deleted_at?: string | null; deleted_reason?: string | null; frozen_at?: string | null; frozen_reason?: string | null }
+interface CityRow { key: string; city: string | null; shops: number; customers: number; frozen: number }
+interface AdminShop { id: string; organisation_id: string; name: string; city: string | null; city_key?: string; owner_name: string | null; owner_phone: string | null; users: number; branches: number; created_at: string; plan: string; plan_expires_at: string | null; days_left: number | null; monthly_fee: string; signup_source?: string | null; fee_note: string | null; plan_status: 'unlimited' | 'ok' | 'due_soon' | 'expired' | 'locked'; modules: string[]; modules_custom: boolean; grace_days?: number | null; fee_due?: string; fee_deal?: { plan: string; price: string; months: number | null; months_left: number | null; note: string | null } | null; deleted_at?: string | null; deleted_reason?: string | null; frozen_at?: string | null; frozen_reason?: string | null }
 interface BillingOut { bank: { bank_name: string; account_title: string; account_number: string; iban: string; branch: string }; support: { phone: string; whatsapp: string }; schedule: { info_days: number; warn_days: number; urgent_days: number; grace_days: number; snooze_hours: number }; note: { en: string; ur: string; roman: string }; qr_path: string | null; placeholders: boolean }
 type DueFilter = 'all' | 'due' | 'locked' | 'unpaid' | 'frozen' | 'bin'
 interface Account { label: string; account_name: string; number: string; note: string | null }
@@ -127,6 +129,9 @@ export default function AdminPage() {
   const [f, setF] = useState(EMPTY)
   const [made, setMade] = useState<{ shop: AdminShop; password: string } | null>(null)
   const [due, setDue] = useState<DueFilter>('all')
+  // ADR-171: one city's shops; null = every city. The counts are the server's
+  const [city, setCity] = useState<string | null>(null)
+  const [allCities, setAllCities] = useState(false)
   const [sel, setSel] = useState<AdminShop | null>(null)
   const [plan, setPlan] = useState({ plan: 'basic', monthly_fee: '', expires_on: '', note: '' })
   const [branch, setBranch] = useState({ name: '', city: '' })
@@ -195,7 +200,9 @@ export default function AdminPage() {
   // what is ticked now against what the shop has saved (null = follow the plan)
   const modsDirty = !!sel && JSON.stringify(mods ? [...mods].sort() : null) !== JSON.stringify(sel.modules_custom ? [...sel.modules].sort() : null)
   const owes = (s: AdminShop) => Number(s.fee_due ?? 0) > 0
-  const shown = due === 'bin' ? binned ?? [] : (data ?? []).filter((s) => due === 'all' || (due === 'unpaid' ? owes(s) : due === 'due' ? s.plan_status === 'due_soon' || s.plan_status === 'expired' : due === 'frozen' ? !!s.frozen_at : s.plan_status === 'locked'))
+  const { data: cities } = useGet<CityRow[]>(['admin-cities'], isSuper ? '/api/v1/admin/cities' : null)
+  const inCity = (s: AdminShop) => city === null || (s.city_key ?? '') === city
+  const shown = (due === 'bin' ? binned ?? [] : (data ?? []).filter((s) => due === 'all' || (due === 'unpaid' ? owes(s) : due === 'due' ? s.plan_status === 'due_soon' || s.plan_status === 'expired' : due === 'frozen' ? !!s.frozen_at : s.plan_status === 'locked'))).filter(inCity)
   const frozenCount = (data ?? []).filter((s) => !!s.frozen_at).length
   const unpaidCount = (data ?? []).filter(owes).length
   const dueCount = (data ?? []).filter((s) => s.plan_status === 'due_soon' || s.plan_status === 'expired').length
@@ -381,6 +388,21 @@ export default function AdminPage() {
         ))}
         <Help term="admin.filter" size="sm" />
       </div>
+      {cities && cities.length > 1 ? (
+        <div className="flex flex-wrap items-center gap-1.5" data-testid="city-filter">
+          <span className={`font-bold text-muted ${ur ? cls('sm') : 'text-[13px]'}`}>{pick('admin.city.label')}</span>
+          <button type="button" aria-pressed={city === null} onClick={() => setCity(null)} className={`tap h-9 rounded-full border-2 px-3 font-bold ${city === null ? 'border-emerald bg-emerald-tint text-emerald-deep' : 'border-line bg-surface text-ink'} ${ur ? cls('sm') : 'text-[13px]'}`} data-testid="city-all">
+            {pick('admin.city.all')} <span className="num">{cities.reduce((a, c) => a + c.shops, 0)}</span>
+          </button>
+          {(allCities ? cities : cities.slice(0, 8)).map((c) => (
+            <button key={c.key} type="button" aria-pressed={city === c.key} onClick={() => setCity(city === c.key ? null : c.key)} className={`tap h-9 rounded-full border-2 px-3 font-bold ${city === c.key ? 'border-emerald bg-emerald-tint text-emerald-deep' : 'border-line bg-surface text-ink'} ${ur ? cls('sm') : 'text-[13px]'}`} data-testid={`city-${c.key || 'none'}`}>
+              {c.city ?? pick('admin.city.none')} <span className="num">{c.shops}</span>
+            </button>
+          ))}
+          {cities.length > 8 ? <button type="button" onClick={() => setAllCities(!allCities)} className={`tap h-9 px-2 font-bold text-emerald-deep underline ${ur ? cls('sm') : 'text-[13px]'}`} data-testid="city-more">{pick(allCities ? 'admin.city.less' : 'admin.city.more')}</button> : null}
+          <Help term="admin.cityFilter" size="sm" />
+        </div>
+      ) : null}
       <span className="flex items-center gap-1"><BiLabel text="admin.shops" size="md" bold /><Help term="admin.shops" size="sm" /></span>
       {(due === 'bin' ? binLoading : isLoading) ? <Loading /> : !shown.length ? <Empty text="admin.none" /> : (
         <div className="card divide-y divide-line p-0">
@@ -402,6 +424,8 @@ export default function AdminPage() {
         </div>
       )}
 
+      {due === 'bin' ? <DataWipes /> : null}
+
       <Sheet open={!!sel} onClose={() => setSel(null)} title={sel ? { en: sel.name, ur: sel.name, roman: sel.name } : 'admin.shops'}>
         {sel ? (
           <div className="flex flex-col gap-3">
@@ -409,7 +433,7 @@ export default function AdminPage() {
               <span className="text-sm text-muted">{sel.owner_name} · {sel.owner_phone} · {sel.users} {pick('admin.users')}</span>
               <span className="flex items-center gap-2"><PlanChip s={sel} />{sel.plan_expires_at ? <span className="text-sm text-muted">{pick('admin.expires')} {fmtDate(sel.plan_expires_at)}</span> : null}<Help term="admin.planStatus" size="sm" /></span>
             </div>
-            {sel.deleted_at ? <ShopBinCard shop={sel} onSaved={setSel} /> : <>
+            {sel.deleted_at ? <><ShopBinCard shop={sel} onSaved={setSel} /><ShopDataCard key={sel.id} shop={sel} onErased={() => setSel(null)} /></> : <>
             {/* ADR-170: frozen until the shopkeeper gets in touch — first thing the provider sees */}
             <ShopFreezeCard shop={sel} onSaved={setSel} />
             <div className="flex items-center gap-1">
@@ -551,6 +575,7 @@ export default function AdminPage() {
             <BiInput label="auth.city" help={<Help term="admin.city" size="sm" />} value={branch.city} onChange={(e) => setBranch({ ...branch, city: e.target.value })} />
             <ErrorText error={addBranch.error} />
             <BiButton text="admin.addBranch" icon={<GitBranch size={20} />} variant="secondary" full loading={addBranch.isPending} disabled={branch.name.trim().length < 2} onClick={async () => { const r = await addBranch.mutateAsync(branch); setSel(r); setBranch({ name: '', city: '' }) }} />
+            <ShopDataCard key={sel.id} shop={sel} onErased={() => setSel(null)} />
             <ShopBinCard shop={sel} onSaved={setSel} />
             </>}
           </div>
