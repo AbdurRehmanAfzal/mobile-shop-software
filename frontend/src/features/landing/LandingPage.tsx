@@ -34,6 +34,9 @@ const NEW: { key: string; Icon: LucideIcon; shot?: string }[] = [
   // owner 2026-12-03: what was added from 1 to 3 December — the Return screen for both kinds, the two
   // return lists, the return slip, goods instead of money, delete with everything attached, the eye on
   // the screen, the khata statement's columns, the stock sheets tab, accessories-only shops, fee receipts
+  // owner 2026-12-06: old stock's own list with a corrected cost (ADR-168), partners (ADR-169)
+  { key: 'oldstock', Icon: Boxes, shot: 'stock' },
+  { key: 'partners', Icon: HandCoins, shot: 'expenses' },
   { key: 'returnhub', Icon: Undo2 },
   { key: 'returnlists', Icon: FileSpreadsheet },
   { key: 'returnslip', Icon: Receipt },
@@ -96,10 +99,10 @@ const NEW: { key: string; Icon: LucideIcon; shot?: string }[] = [
   { key: 'installments', Icon: HandCoins }, { key: 'hazri', Icon: CalendarCheck }, { key: 'otp', Icon: KeyRound }, { key: 'windows', Icon: Monitor },
 ]
 /** the newest round shown open; the rounds before fold under "earlier" */
-const LATEST = 10
+const LATEST = 12
 /** who it is for; a kind of shop with its own page (topics.ts) links to it */
 const FOR: { key: string; topic?: Topic }[] = [{ key: 'used', topic: 'used' }, { key: 'new' }, { key: 'repair' }, { key: 'accessories', topic: 'accessories' }, { key: 'laptops', topic: 'laptops' }, { key: 'dealers' }]
-const FAQ = ['android', 'appUpdate', 'offline', 'verify', 'consent', 'hide', 'screenEye', 'returns', 'goodsPay', 'deleteAll', 'designs', 'accessoriesOnly', 'variants', 'laptops', 'reports', 'oldBalance', 'many', 'foreign', 'printers', 'priceCode', 'yearly', 'data', 'phone', 'scanner', 'staff', 'fbr', 'branches', 'cancel'] as const
+const FAQ = ['android', 'appUpdate', 'offline', 'verify', 'consent', 'hide', 'screenEye', 'returns', 'goodsPay', 'deleteAll', 'oldStock', 'partners', 'designs', 'accessoriesOnly', 'variants', 'laptops', 'reports', 'oldBalance', 'many', 'foreign', 'printers', 'priceCode', 'yearly', 'data', 'phone', 'scanner', 'staff', 'fbr', 'branches', 'cancel'] as const
 /** in every plan, no extra charge (owner 2026-11-16) */
 const INCLUDED = ['app', 'users', 'langs', 'offline', 'whatsapp', 'backup', 'updates', 'support', 'contract'] as const
 const EXTRAS: { key: string; Icon: LucideIcon }[] = [{ key: 'offline', Icon: CloudOff }, { key: 'fingerprint', Icon: Fingerprint }, { key: 'cnic', Icon: ShieldCheck }, { key: 'whatsapp', Icon: MessageCircle }]

@@ -2608,6 +2608,14 @@
       "screenEye": {
         "q": "A customer can see my screen. Can I hide cost and profit quickly?",
         "a": "Yes. The eye at the top of the screen hides cost and profit, the khata, dealers' balances or asking prices in every module with one tap, and shows them again with another. It is a quick cover, not a lock: to keep them from someone using your login, set the security PIN."
+      },
+      "oldStock": {
+        "q": "Stock I had before the software was entered with a wrong cost. Can I see and correct it?",
+        "a": "Yes. Stock → Old stock lists everything entered as old stock, with totals, filters and a download. A wrong cost is corrected on the phone's page with a reason; the old figure stays in its history, and an entry made by mistake can be removed while the phone is still in the shop."
+      },
+      "partners": {
+        "q": "Two partners run the shop. Can we see who spent what and who took what?",
+        "a": "Yes. The owner adds the partners once; each expense is then marked with the partner whose it is. Expenses → Partners shows, for each one, what he spent for the shop and what he took for himself, with his own ledger and a download. It is a mark on the expense only: the shop's books stay the same."
       }
     },
     "footer": "Made in Pakistan for Pakistani mobile shops.",
@@ -2975,6 +2983,14 @@
       "feereceipt": {
         "t": "A receipt for your software fee",
         "d": "Every approved fee payment has its receipt under More → Software fees, on an A4 page or the 80 mm printer."
+      },
+      "oldstock": {
+        "t": "Old stock on its own list",
+        "d": "See everything you entered as old stock, with totals, filters and a download. A wrong cost is corrected on the phone with a reason; nothing is erased."
+      },
+      "partners": {
+        "t": "Partners: who spent, who took",
+        "d": "Mark each expense with the partner whose it is. See what each one spent for the shop and took for himself, with a ledger for each."
       }
     },
     "float": {

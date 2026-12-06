@@ -2608,6 +2608,14 @@
       "screenEye": {
         "q": "Gahak meri screen dekh sakta hai. Kya khareed qeemat aur munafa foran chhup sakte hain?",
         "a": "Ji haan. Screen ke upar aankh ek tap se har module mein khareed qeemat aur munafa, khata, dealers ka baqaya ya maangi hui qeematein chhupa deti hai, aur doosri tap se wapas dikhati hai. Yeh fori parda hai, taala nahi: aap ka login istemal karne wale se chhupane ke liye security PIN lagayein."
+      },
+      "oldStock": {
+        "q": "Software se pehle ka stock ghalat cost ke sath dal diya. Kya use dekh kar theek kar sakta hun?",
+        "a": "Ji haan. Stock → Purana stock mein purane stock ki har entry nazar aati hai: total, filter aur download ke sath. Ghalat cost phone ke page par wajah likh kar theek hoti hai; purani raqam us ki history mein rehti hai, aur ghalti se dali gayi entry tab tak hatayi ja sakti hai jab tak phone dukaan mein hai."
+      },
+      "partners": {
+        "q": "Dukaan do partner chalate hain. Kya dekh sakte hain ke kis ne kya kharch kiya aur kis ne kya liya?",
+        "a": "Ji haan. Malik ek dafa partner shamil karta hai; phir har kharche par likha jata hai ke ye kis partner ka hai. Expenses → Partners mein har ek ke liye nazar aata hai ke us ne dukaan ke liye kitna kharch kiya aur apne liye kitna liya, us ke apne khate aur download ke sath. Ye kharche par sirf ek nishan hai: dukaan ka hisaab wohi rehta hai."
       }
     },
     "footer": "Pakistan mein, Pakistani mobile shops ke liye banaya gaya.",
@@ -2975,6 +2983,14 @@
       "feereceipt": {
         "t": "Software fee ki raseed",
         "d": "Har manzoor shuda fee ki raseed More → Software fees mein milti hai, A4 page ya 80 mm printer par."
+      },
+      "oldstock": {
+        "t": "Purana stock apni alag list mein",
+        "d": "Jo kuch purane stock mein dala tha wo sab dekhein: total, filter aur download ke sath. Ghalat cost phone ke page par wajah likh kar theek hoti hai; kuch mit-ta nahi."
+      },
+      "partners": {
+        "t": "Partner: kis ne kharch kiya, kis ne liya",
+        "d": "Har kharche par likhein ke ye kis partner ka hai. Dekhein har ek ne dukaan ke liye kitna kharch kiya aur apne liye kitna liya, har ek ke apne khate ke sath."
       }
     },
     "float": {
