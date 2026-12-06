@@ -2068,6 +2068,16 @@
       "title": "Change the login number",
       "body": "When a shop was opened with a wrong mobile number, write the right one here. Only the number changes: the password, the PIN, the shop and all its data stay as they are. A number another login already uses is refused. To change one staff member's number, pick that person from a password request first.",
       "example": "The shop was opened with 0300-1234576 instead of 0300-1234567 → write 03001234567 and save; the owner logs in with it and his old password."
+    },
+    "data": {
+      "title": "This customer's data",
+      "body": "Three things only you can do. Download the full backup: every row of this customer in one zip file, nothing changes. Clear the entries: the bills, stock, people, khata and money entries go and the shop starts empty, with the same logins and settings. Delete for ever: only for a customer already in Deleted; the shop and its logins go too. Before a clear or a delete the server keeps its own full copy, which you can download afterwards under Deleted. There is no button that loads a copy back.",
+      "example": "A shop tried the software with test bills and now wants a clean start → Clear the entries, type its name, reason \"test entries\"."
+    },
+    "cityFilter": {
+      "title": "Shops by city",
+      "body": "How many of your shops are in each city, and a tap shows only that city's shops. A city is counted once whatever its capitals and spaces. Shops in Deleted are not counted.",
+      "example": "Lahore 12 → tap it to see the 12 shops of Lahore."
     }
   },
   "provider": {

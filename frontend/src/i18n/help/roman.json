@@ -2068,6 +2068,16 @@
       "title": "Login number badlein",
       "body": "Jab dukaan ghalat mobile number se khul gayi ho to sahi number yahan likhein. Sirf number badalta hai: password, PIN, dukaan aur us ka sara data waisa hi rehta hai. Jo number pehle kisi aur login ka ho woh qabool nahi hota. Kisi mulazim ka number badalne ke liye pehle password ki darkhwast se us shakhs ko chunein.",
       "example": "Dukaan 0300-1234567 ki jagah 0300-1234576 se khul gayi → 03001234567 likh kar save karein; malik isi number aur purane password se login karega."
+    },
+    "data": {
+      "title": "Is customer ka data",
+      "body": "Teen kaam jo sirf aap kar sakte hain. Poora backup download: is customer ki har row ek zip file mein, kuch nahi badalta. Entries saaf karein: bill, stock, log, khata aur raqam ki entries hat jati hain aur dukaan khali shuru hoti hai, wohi login aur settings rehti hain. Hamesha ke liye delete: sirf us customer ke liye jo pehle hi Deleted mein ho; dukaan aur us ke login bhi hat jate hain. Saaf ya delete karne se pehle server apni poori copy rakh leta hai jo baad mein Deleted ke neeche se download ho sakti hai. Copy ko wapas load karne ka koi button nahi hai.",
+      "example": "Ek dukaan ne test bills se software chalaya aur ab saaf shuruaat chahti hai → Entries saaf karein, naam likhein, wajah \"test entries\"."
+    },
+    "cityFilter": {
+      "title": "Sheher ke hisaab se dukaanein",
+      "body": "Har sheher mein aap ki kitni dukaanein hain, aur dabane par sirf usi sheher ki dukaanein nazar aati hain. Sheher ek hi dafa gina jata hai chahe us ke huroof chhote bare hon. Deleted wali dukaanein nahi gini jatin.",
+      "example": "Lahore 12 → dabayein to Lahore ki 12 dukaanein nazar ayengi."
     }
   },
   "provider": {

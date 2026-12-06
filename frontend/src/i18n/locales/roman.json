@@ -1619,6 +1619,41 @@
       "frozenHint": "Dukaandar ko dikhta hai: \"Yeh account rok diya gaya hai. Software provider se rabta karein.\"",
       "giveBack": "Jitne din frozen raha woh wapas dein (plan ki aakhri tareekh aage karein)",
       "open": "Account dobara kholein"
+    },
+    "data": {
+      "title": "Is customer ka data",
+      "holds": "Entries: {{e}} rows · kul: {{a}} rows",
+      "backup": "Poora backup download karein",
+      "backupHint": "Is customer ki har row ek zip file mein (JSON, aur Excel ke liye CSV). Password, PIN aur FBR token is mein nahi hote.",
+      "saved": "Downloads mein save ho gayi",
+      "savedDocs": "Documents › MobileShop mein save ho gayi",
+      "clear": "Entries saaf karein…",
+      "clearWarn": "Is customer ke tamam bill, sara stock, log, khata aur raqam ki entries hamesha ke liye hat jayengi. Dukaan, us ke login, settings, brand aur model ki lists, cash accounts aur fee ka record rahenge. Server pehle poori copy rakh leta hai.",
+      "erase": "Hamesha ke liye delete karein…",
+      "eraseWarn": "Ye customer mukammal hat jayega: har entry, khud dukaan aur us ke login. App se ise wapas nahi laya ja sakta. Server pehle poori copy rakh leta hai.",
+      "eraseFees": "Fee ki {{n}} manzoor shuda payments ({{rs}}) bhi hat jayengi aur aap ki aamdani ke figures se nikal jayengi.",
+      "rows": "rows",
+      "details": "Kya kya hatega, table ke hisaab se",
+      "typeName": "Dukaan ka naam likhein",
+      "reason": "Kyun? (likhna zaroori hai)",
+      "tick": "Main samajhta hun ke ye app se wapas nahi ho sakta",
+      "confirmClear": "Entries saaf karein",
+      "confirmErase": "Hamesha ke liye delete",
+      "done": "Ho gaya: {{n}} rows hata di gayin. Pehle li gayi poori copy server par mehfooz hai.",
+      "copy": "Wo copy download karein",
+      "ownShop": "Aap ki apni dukaan ka data yahan se saaf ya delete nahi ho sakta.",
+      "binFirst": "Kisi customer ko hamesha ke liye delete karne ke liye pehle use Deleted mein dalein.",
+      "history": "Saaf kiye gaye aur hamesha ke liye delete shuda",
+      "historyHint": "Har line ke sath wo poori copy hai jo server ne pehle li thi.",
+      "cleared": "Entries saaf ki gayin",
+      "erased": "Hamesha ke liye delete"
+    },
+    "city": {
+      "label": "Sheher",
+      "all": "Tamam sheher",
+      "none": "Sheher nahi likha",
+      "more": "Aur sheher",
+      "less": "Kam"
     }
   },
   "field": {

@@ -10,14 +10,14 @@ from decimal import Decimal
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Query
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 
 from app.core.errors import Forbidden, NotFound
 from app.core.permissions import Role
 from app.core.tenancy import DB, CurrentUser, get_current_user
-from app.modules.admin import access, fees, modules, plans
+from app.modules.admin import access, fees, modules, plans, shopdata
 from app.modules.admin.fees_router import DuesAdminOut
 from app.modules.audit.service import record_audit
 from app.modules.auth import service
@@ -47,6 +47,7 @@ class AdminShopOut(BaseModel):
     organisation_id: str
     name: str
     city: str | None
+    city_key: str = ""  # ADR-171: one city whatever its spelling
     owner_name: str | None
     owner_phone: str | None
     users: int
@@ -72,6 +73,49 @@ class AdminShopOut(BaseModel):
 class DeleteIn(BaseModel):
     confirm_name: str = Field(min_length=1, max_length=200)  # the shop's name, typed again
     reason: str | None = Field(default=None, max_length=200)
+
+
+class WipeIn(BaseModel):
+    confirm_name: str = Field(min_length=1, max_length=200)  # the shop's name, typed again
+    reason: str = Field(min_length=1, max_length=200)
+
+
+class WipeOut(BaseModel):
+    id: str
+    kind: str  # cleared | erased
+    name: str
+    shops: list[dict]
+    owner_name: str | None
+    owner_phone: str | None
+    reason: str
+    done_by_name: str | None
+    done_at: datetime
+    rows: dict[str, int]
+    total_rows: int
+    copy_bytes: int
+    files_moved: int
+
+
+class ShopDataOut(BaseModel):
+    customer: str
+    shops: list[dict]
+    entries: dict[str, int]
+    entries_total: int
+    everything: dict[str, int]
+    everything_total: int
+    fee_payments: int
+    fee_paid: Decimal
+    in_bin: bool
+    can_clear: bool
+    can_erase: bool
+
+
+class CityOut(BaseModel):
+    key: str
+    city: str | None
+    shops: int
+    customers: int
+    frozen: int
 
 
 class FreezeIn(BaseModel):
@@ -305,6 +349,7 @@ def _rows(db, shops: list[Shop]) -> list[AdminShopOut]:
                 organisation_id=str(s.organisation_id),
                 name=s.name,
                 city=s.city,
+                city_key=shopdata.city_key(s.city),
                 owner_name=owner.name if owner else None,
                 owner_phone=owner.phone if owner else None,
                 users=users.get(s.organisation_id, 0) or 0,
@@ -702,6 +747,96 @@ def unfreeze_customer(shop_id: uuid.UUID, data: UnfreezeIn, current: Super, db: 
     fz.unfreeze(db, current.user, shop, give_back_days=data.give_back_days)
     db.refresh(shop)
     return _rows(db, [shop])[0]
+
+
+def _wipe_out(w: shopdata.DataWipe) -> WipeOut:
+    return WipeOut(
+        id=str(w.id),
+        kind=w.kind,
+        name=w.name,
+        shops=w.shops or [],
+        owner_name=w.owner_name,
+        owner_phone=w.owner_phone,
+        reason=w.reason,
+        done_by_name=w.done_by_name,
+        done_at=w.done_at,
+        rows=w.rows or {},
+        total_rows=w.total_rows,
+        copy_bytes=w.copy_bytes,
+        files_moved=w.files_moved,
+    )
+
+
+def _zip(blob: bytes, name: str) -> Response:
+    return Response(
+        content=blob,
+        media_type="application/zip",
+        headers={"Content-Disposition": f'attachment; filename="{name}"'},
+    )
+
+
+@router.get("/cities", response_model=list[CityOut])
+def shops_by_city(_: Super, db: DB):
+    """ADR-171: how many shops and customers there are in each city (the bin is not counted)"""
+    return shopdata.cities(db)
+
+
+@router.get("/shops/{shop_id}/data", response_model=ShopDataOut)
+def shop_data(shop_id: uuid.UUID, current: Super, db: DB):
+    """ADR-171: what this customer holds and what a clear / a removal for ever would take away"""
+    return shopdata.preview(db, current.user, _shop(db, shop_id))
+
+
+@router.get("/shops/{shop_id}/backup")
+def shop_backup(shop_id: uuid.UUID, current: Super, db: DB):
+    """ADR-171: every row of this customer as one zip (JSON + CSV); sign-in secrets are left out"""
+    shop = _shop(db, shop_id)
+    blob, counts = shopdata.backup_zip(db, shop.organisation)
+    record_audit(
+        db,
+        shop_id=shop.id,
+        user_id=current.id,
+        entity="organisation",
+        entity_id=shop.organisation_id,
+        action="provider_backup",
+        after={"rows": sum(counts.values())},
+    )
+    db.commit()
+    return _zip(blob, f"mobileshop-full-backup-{date.today().isoformat()}.zip")
+
+
+@router.post("/shops/{shop_id}/clear", response_model=WipeOut)
+def clear_customer(shop_id: uuid.UUID, data: WipeIn, current: Super, db: DB):
+    """ADR-171: the customer's entries go, the shop / logins / settings stay; a full copy is saved
+    on the server first"""
+    return _wipe_out(
+        shopdata.clear(
+            db, current.user, _shop(db, shop_id), confirm_name=data.confirm_name, reason=data.reason
+        )
+    )
+
+
+@router.post("/shops/{shop_id}/erase", response_model=WipeOut)
+def erase_customer(shop_id: uuid.UUID, data: WipeIn, current: Super, db: DB):
+    """ADR-171: a customer in the bin is removed for ever; a full copy is saved on the server first"""
+    return _wipe_out(
+        shopdata.erase(
+            db, current.user, _shop(db, shop_id), confirm_name=data.confirm_name, reason=data.reason
+        )
+    )
+
+
+@router.get("/wipes", response_model=list[WipeOut])
+def data_wipes(_: Super, db: DB):
+    """ADR-171: what was cleared or removed for ever, newest first"""
+    return [_wipe_out(w) for w in shopdata.wipes(db)]
+
+
+@router.get("/wipes/{wipe_id}/copy")
+def wipe_copy(wipe_id: uuid.UUID, _: Super, db: DB):
+    """the full copy the server took before that clear / removal"""
+    row, path = shopdata.copy_file(db, wipe_id)
+    return _zip(path.read_bytes(), f"mobileshop-copy-{row.done_at:%Y-%m-%d}-{row.kind}.zip")
 
 
 @router.post("/shops/{shop_id}/restore", response_model=AdminShopOut)
