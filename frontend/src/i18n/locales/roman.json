@@ -1654,6 +1654,24 @@
       "none": "Sheher nahi likha",
       "more": "Aur sheher",
       "less": "Kam"
+    },
+    "backups": {
+      "title": "Poore software ka backup",
+      "hint": "Har dukaan ka data ek file mein. Server har raat ek banata hai; aap abhi bhi le sakte hain.",
+      "last": "Database ka aakhri backup:",
+      "hoursAgo": "ghante pehle",
+      "stale": "Pichhle ek din mein koi backup nahi bana. Raat ka backup nahi chala; abhi ek le lein aur server check karwayein.",
+      "none": "Abhi tak koi backup nahi hai. Abhi ek le lein aur server ka raat wala backup check karwayein.",
+      "noNightly": "Server ka raat wale backup ka folder yahan se jura nahi, is liye sirf isi page se liye gaye backup nazar aate hain.",
+      "now": "Abhi backup lein aur download karein",
+      "cannot": "Ye server yahan se backup nahi le sakta. Raat ka backup phir bhi chalta hai.",
+      "db": "Database (tamam dukaanein)",
+      "files": "Tasveerein aur files",
+      "nightly": "raat wala",
+      "manual": "yahan se liya gaya",
+      "download": "Download",
+      "all": "Tamam {{n}} dikhayein",
+      "safe": "Ye files mehfooz aur private jagah rakhein: in mein har dukaan ka data hai. \"Abhi backup\" sirf database ka hai; tasveerein raat wali file mein hain."
     }
   },
   "field": {

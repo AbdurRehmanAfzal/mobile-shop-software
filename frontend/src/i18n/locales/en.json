@@ -1654,6 +1654,24 @@
       "none": "No city",
       "more": "More cities",
       "less": "Fewer"
+    },
+    "backups": {
+      "title": "Backup of the whole software",
+      "hint": "Every shop's data in one file. The server makes one every night; you can also take one now.",
+      "last": "Last database backup:",
+      "hoursAgo": "hours ago",
+      "stale": "No backup in the last day. The nightly backup did not run; take one now and have the server checked.",
+      "none": "There is no backup yet. Take one now and have the server's nightly backup checked.",
+      "noNightly": "The server's nightly backup folder is not connected here, so only backups taken from this page are shown.",
+      "now": "Back up now and download",
+      "cannot": "This server cannot take a backup from here. The nightly backup still runs.",
+      "db": "Database (all shops)",
+      "files": "Photos and files",
+      "nightly": "nightly",
+      "manual": "taken here",
+      "download": "Download",
+      "all": "Show all {{n}}",
+      "safe": "Keep these files somewhere safe and private: they hold every shop's data. \"Back up now\" is the database only; photos are in the nightly file."
     }
   },
   "field": {

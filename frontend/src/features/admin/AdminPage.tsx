@@ -17,6 +17,7 @@ import AppLinkCard, { APP_LINK, SITE } from './AppLinkCard'
 import AdminDealCard from './AdminDealCard'
 import FeeReceipt from '@/components/FeeReceipt'
 import FeeCreditCard from './FeeCreditCard'
+import BackupsCard from './BackupsCard'
 import ShopBinCard from './ShopBinCard'
 import ShopDataCard, { DataWipes } from './ShopDataCard'
 import ShopFreezeCard from './ShopFreezeCard'
@@ -241,6 +242,7 @@ export default function AdminPage() {
         <Help term="admin.business" size="sm" />
       </div>
       <AppLinkCard />
+      <BackupsCard />
       <section className="card flex flex-col gap-2">
         <div className="flex items-center gap-3">
           <span className="well h-10 w-10 shrink-0 bg-emerald-tint text-emerald-deep"><CreditCard size={20} /></span>

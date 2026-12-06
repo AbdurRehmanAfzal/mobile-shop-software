@@ -7,6 +7,19 @@ ENV PYTHONUNBUFFERED=1 \
 
 WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
+# ADR-172: pg_dump for "Back up now" in the control room. It must not be older than the database
+# (postgres:16), so it comes from PostgreSQL's own package source. If that source cannot be
+# reached the image is still built: the app then says the button is not available here.
+RUN (apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates \
+    && install -d /usr/share/postgresql-common/pgdg \
+    && curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc \
+    && echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(. /etc/os-release && echo $VERSION_CODENAME)-pgdg main" > /etc/apt/sources.list.d/pgdg.list \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends postgresql-client-16 \
+    && pg_dump --version) \
+    || (rm -f /etc/apt/sources.list.d/pgdg.list; echo "pg_dump not installed: Back up now will be off"); \
+    rm -rf /var/lib/apt/lists/*
 
 COPY pyproject.toml ./
 COPY app ./app

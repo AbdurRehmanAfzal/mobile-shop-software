@@ -38,6 +38,8 @@ services:
       SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in .env}
       CORS_ORIGINS: '["https://${APP_DOMAIN}", "https://localhost", "capacitor://localhost"]'
       UPLOAD_DIR: /data/uploads
+      # ADR-172: the nightly backup's folder (backup.sh), read-only, for the control room's list
+      BACKUPS_DIR: /data/backups
       WEB_WORKERS: ${WEB_WORKERS:-2}
       PUBLIC_SIGNUP: ${PUBLIC_SIGNUP:-false}
       # ADR-157: a shopkeeper opens his own shop with a free trial (its days: control room → Pricing)
@@ -73,6 +75,7 @@ services:
       RENEWAL_PUBLIC_KEY: ${RENEWAL_PUBLIC_KEY:-En5rRS7S_HhTvmEyAz1-5pS0AOsOJQIXiXmENyoa95o}
     volumes:
       - uploads:/data/uploads
+      - ${BACKUP_DIR:-/opt/mobileshop-backups}:/data/backups:ro
     networks:
       internal:
         # a unique name: web also sits on the shared Traefik network, where "backend" may be another app

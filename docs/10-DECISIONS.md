@@ -362,6 +362,20 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-172 · 2026-12-06 · Accepted · The whole software's backup in the control room
+
+**Context.** The owner wants a complete backup of the software — all shops — on the admin side, taken daily, so that if something goes wrong or the VPS's rent ends he has the whole database. A nightly backup already exists on the server (`deploy/backup.sh`, cron 02:30: `pg_dump` of the whole database and the uploaded files, 14 days kept, an encrypted copy on Google Drive since 2026-11-17), but nothing in the app showed that it ran, and a file could only be fetched over SSH.
+
+**Decision.**
+- The nightly job stays the backup. No second format: an app-made copy of the tables would need its own restore and would be unproven; `pg_dump`'s file has a documented restore (docs/12).
+- `admin/backups.py`, super admin only: `GET /admin/backups` lists the backup files with date and size, the time since the last database backup and `stale` (none newer than 26 hours — the nightly job did not run); `GET /admin/backups/{name}` sends one file (only a name the list gave; audited); `POST /admin/backups` takes a database backup now.
+- The nightly folder is mounted read-only into the backend (`${BACKUP_DIR:-/opt/mobileshop-backups}:/data/backups:ro`, `BACKUPS_DIR`). The app never writes there.
+- "Back up now" runs `pg_dump --format=custom` (the same format as the nightly file) into `<UPLOAD_DIR>/_provider/backups/`, keeps the newest 3, and on SQLite (dev, a one-PC install) copies the database with SQLite's own backup. The password goes to `pg_dump` in its environment, never on the command line; a failure is a plain message and its cause stays in the server's log.
+- The backend image installs `postgresql-client-16` from PostgreSQL's package source (the database is postgres:16 and `pg_dump` must not be older). If that source cannot be reached the image is still built and the app says the button is not available on this server.
+- The control room: a "Backup of the whole software" card (`BackupsCard.tsx`) under the links card.
+
+**Not done.** No restore from the app (docs/12: `pg_restore` on the server). "Back up now" is the database only — photos are in the nightly `uploads-*.tgz`. Whether the off-server copy succeeded cannot be seen from the app. A file is downloaded through the browser's memory, so a very large photos file is better fetched from Google Drive or over SSH. `pg_dump` in the image and the mounted folder were never run here (no Docker on the development PC): CI builds the image, and the first look at the card on the live server is the check.
+
 ## ADR-171 · 2026-12-06 · Accepted · A customer's data in the provider's hands: full backup, clear, delete for ever; shops by city
 
 **Context.** The owner wants, in the control room, for each shop: a download of its complete database backup, and to truncate / clear / delete its data; and to see how many shops there are in each city, with a filter. Until now a customer could only be moved to the bin (ADR-054: "never really deleted") or frozen (ADR-170), and the only backup was the shop's own readable CSV set (`/plan/backup`). The usual cases: a shopkeeper tried the software with test bills and wants a clean start; a test or dead account should go altogether.

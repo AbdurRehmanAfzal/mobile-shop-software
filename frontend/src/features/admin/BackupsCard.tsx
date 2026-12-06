@@ -1,0 +1,79 @@
+/** Control room (owner 2026-12-06, ADR-172): the backup of the whole software — every shop. The
+ *  server's nightly job makes the files; this card shows when the last one was made, warns when
+ *  none is newer than a day, downloads a file and takes a database backup now. Every figure and
+ *  the "too old" verdict are the server's (`/admin/backups`). */
+
+import { DatabaseBackup, Download, HardDriveDownload } from 'lucide-react'
+import { useState } from 'react'
+import { BiAlert, BiButton, BiLabel, useLang } from '@/components/Bilingual'
+import Help from '@/components/Help'
+import { ErrorText, fmtDateTime } from '@/components/ui'
+import { useDocMutation, useGet, useInvalidate } from '@/lib/queries'
+import { fetchFile, saveFile } from '@/lib/share'
+
+interface BackupFile { name: string; kind: 'db' | 'uploads'; source: 'nightly' | 'manual'; size: number; at: string }
+interface BackupsOut { files: BackupFile[]; last_db_at: string | null; hours_since: number | null; stale: boolean; nightly_seen: boolean; nightly_last_at: string | null; can_make: boolean }
+
+const size = (b: number) => (b >= 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`)
+
+export default function BackupsCard() {
+  const { pick } = useLang()
+  const inv = useInvalidate()
+  const { data } = useGet<BackupsOut>(['admin-backups'], '/api/v1/admin/backups')
+  const make = useDocMutation<Record<string, never>, BackupsOut>('POST', () => '/api/v1/admin/backups')
+  const [all, setAll] = useState(false)
+  const [busyName, setBusyName] = useState<string | null>(null)
+  const [saved, setSaved] = useState<{ name: string; where: 'downloads' | 'documents' } | null>(null)
+  const [error, setError] = useState<unknown>(null)
+  if (!data) return null
+
+  const download = async (name: string) => {
+    setBusyName(name); setError(null)
+    try { setSaved({ name, where: await saveFile(await fetchFile(`/api/v1/admin/backups/${encodeURIComponent(name)}`, name)) }) } catch (e) { setError(e) }
+    setBusyName(null)
+  }
+  const now = async () => {
+    setError(null)
+    const r = await make.mutateAsync({})
+    inv('admin-backups')
+    if (r.files[0]) await download(r.files[0].name)
+  }
+  const shown = all ? data.files : data.files.slice(0, 4)
+
+  return (
+    <section className="card flex flex-col gap-3" data-testid="backups-card">
+      <span className="flex items-center gap-2">
+        <span className="well h-11 w-11 shrink-0 bg-emerald-tint text-emerald-deep"><HardDriveDownload size={20} /></span>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="flex items-center gap-1"><BiLabel text="admin.backups.title" size="md" bold /><Help term="admin.backups" size="sm" /></span>
+          <BiLabel text="admin.backups.hint" size="sm" tone="text-muted" />
+        </span>
+      </span>
+      {data.last_db_at ? (
+        <span className="text-sm" data-testid="backups-last">{pick('admin.backups.last')} <span className="num font-bold" dir="ltr">{fmtDateTime(data.last_db_at)}</span> · <span className="num" dir="ltr">{data.hours_since}</span> {pick('admin.backups.hoursAgo')}</span>
+      ) : null}
+      {data.stale ? <span data-testid="backups-stale"><BiAlert text={data.last_db_at ? 'admin.backups.stale' : 'admin.backups.none'} kind="error" /></span> : null}
+      {!data.nightly_seen ? <BiLabel text="admin.backups.noNightly" size="sm" tone="text-muted" /> : null}
+      {data.can_make
+        ? <BiButton text="admin.backups.now" icon={<DatabaseBackup size={20} />} full loading={make.isPending} onClick={now} data-testid="backup-now" />
+        : <BiLabel text="admin.backups.cannot" size="sm" tone="text-muted" />}
+      <ErrorText error={make.error ?? error} />
+      {shown.length ? (
+        <div className="divide-y divide-line rounded-2xl border border-line">
+          {shown.map((f) => (
+            <div key={f.name} className="flex items-center gap-3 px-3 py-2" data-testid="backup-row">
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="text-sm font-bold">{pick(f.kind === 'db' ? 'admin.backups.db' : 'admin.backups.files')} · {pick(f.source === 'nightly' ? 'admin.backups.nightly' : 'admin.backups.manual')}</span>
+                <span className="num text-xs text-muted" dir="ltr">{fmtDateTime(f.at)} · {size(f.size)}</span>
+                {saved?.name === f.name ? <span className="text-xs font-semibold text-emerald-deep" data-testid="backup-saved">{pick(saved.where === 'downloads' ? 'admin.data.saved' : 'admin.data.savedDocs')}</span> : null}
+              </span>
+              <BiButton text="admin.backups.download" icon={<Download size={16} />} variant="secondary" size="sm" loading={busyName === f.name} disabled={!!busyName} onClick={() => download(f.name)} data-testid="backup-download" />
+            </div>
+          ))}
+        </div>
+      ) : null}
+      {data.files.length > 4 ? <button type="button" onClick={() => setAll(!all)} className="tap self-start text-sm font-bold text-emerald-deep underline">{pick(all ? 'admin.city.less' : 'admin.backups.all').replace('{{n}}', String(data.files.length))}</button> : null}
+      <BiLabel text="admin.backups.safe" size="sm" tone="text-muted" />
+    </section>
+  )
+}

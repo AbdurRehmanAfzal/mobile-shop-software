@@ -386,6 +386,15 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 | [ ] | In that private window send the request form | the request in the control room says "Came from: test1"; the card shows 1 request for `test1` |
 | [ ] | Every link you post ends with `?utm_source=facebook` / `tiktok` / `youtube` / `whatsapp` / `instagram` / `google_ad` | each channel gets its own row |
 
+### The whole software's backup in the control room (ADR-172, 2026-12-06)
+- [ ] Server: nothing by hand — the release brings the new compose file (the nightly folder `/opt/mobileshop-backups` is mounted read-only into the app) and an image with `pg_dump`. If `BACKUP_DIR` is set in `/opt/mobileshop/.env`, that folder is the one mounted.
+- [ ] Control room → "Backup of the whole software": the list shows last night's `Database (all shops) · nightly` and `Photos and files · nightly`. **If it says "No backup in the last day", the nightly job is not running** — on the server: `crontab -l` must show the `backup.sh` line, and `tail /var/log/mobileshop-backup.log` its last run.
+- [ ] If it says the nightly folder is not connected: the mount did not take — say so.
+- [ ] **Back up now and download**: a `db-…-now.dump` file arrives. If it says "This server cannot take a backup from here", `pg_dump` did not get into the image — say so.
+- [ ] Keep with the backup, in a private place, a copy of `/opt/mobileshop/.env` (`SECRET_KEY`, `RENEWAL_PRIVATE_KEY`, the database password) and the two rclone crypt passwords: without `SECRET_KEY` the shops' FBR tokens cannot be read after a restore, and without the crypt passwords the Google Drive copies cannot be opened.
+- [ ] Before the VPS's rent ends: download the newest database file and the newest photos file (or take them from Google Drive), plus the `.env`.
+- [ ] Still open from 2026-11-17: practise one restore (`docs/12-DEPLOYMENT.md` → Backups → Restore) on a test server.
+
 ### A customer's data: backup, clear, delete for ever, shops by city (ADR-171, 2026-12-06)
 - [ ] Server: nothing by hand — the release runs the migration `8f1b3d5a7c9e` (a new `data_wipes` table). The copies are written into the uploads volume (`/data/uploads/_provider/wipes/`); keep that volume in the server's own backup.
 - [ ] **Try these on a test shop first, not on a real customer.**
