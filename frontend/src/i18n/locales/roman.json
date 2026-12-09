@@ -6068,6 +6068,10 @@
       "partners": {
         "t": "Partners",
         "d": "Har partner ne dukaan ke liye kya kharch kiya aur apne liye kya liya, har ek ke khate ke saath."
+      },
+      "expenseStats": {
+        "t": "Expenses ke figures",
+        "d": "Kisi muddat mein kitna kharch hua: category ke hisaab se, din ba din aur partner ke hisaab se, sab se mehnge din aur sab se bare kharchon ke sath."
       }
     }
   },
@@ -7820,6 +7824,59 @@
       "amount": "Raqam",
       "spentSoFar": "Ab tak kharch",
       "tookSoFar": "Ab tak liya"
+    }
+  },
+  "exst": {
+    "title": "Expenses ke figures",
+    "open": "Figures: paisa kahan gaya",
+    "cats": "Expense ki categories",
+    "filters": "Dikhayein",
+    "period": {
+      "label": "Muddat",
+      "all": "Sab",
+      "today": "Aaj",
+      "yesterday": "Kal",
+      "week": "Is hafte",
+      "month": "Is mahine",
+      "last": "Pichhle mahine",
+      "custom": "Tareekhein chunein"
+    },
+    "quick": {
+      "today": "Aaj",
+      "yesterday": "Kal",
+      "this_week": "Is hafte",
+      "this_month": "Is mahine",
+      "last_month": "Pichhle mahine"
+    },
+    "allCats": "Tamam categories",
+    "nobody": "Kisi partner ka nahi likha",
+    "spent": "Dukaan ke liye kharch",
+    "took": "Partners ne liya",
+    "tookHint": "Jo partners ne apne liye liya wo alag dikhaya gaya hai; kharch mein shamil nahi.",
+    "entries": "Entries",
+    "perDay": "Rozana ausat",
+    "topCat": "Sab se zyada kharch",
+    "topDay": "Sab se mehnga din",
+    "topPartner": "Sab se zyada kharch karne wala",
+    "byCategory": "Category ke hisaab se",
+    "byPartner": "Partner ke hisaab se",
+    "byDay": "Din ba din",
+    "byMonth": "Mahina ba mahina",
+    "biggest": "Sab se bare kharche",
+    "partOf": "us ka hissa, kul",
+    "seeEntries": "Ye entries dekhein",
+    "none": "Is muddat mein koi kharcha nahi",
+    "addCat": "Nayi category ka naam",
+    "addCatBtn": "Category shamil karein",
+    "split": {
+      "many": "Partners mein taqseem karein",
+      "equal": "Barabar hisse",
+      "byShare": "Un ke hisson ke mutabiq",
+      "left": "Abhi taqseem hona baqi:",
+      "over": "Itna zyada hai:",
+      "ok": "Hisse poore hain",
+      "needAmount": "Pehle raqam likhein",
+      "hint": "Poori raqam phir bhi dukaan ke cash se ada hoti hai. Ye sirf ye likhta hai ke kis ka hissa kitna hai."
     }
   }
 }

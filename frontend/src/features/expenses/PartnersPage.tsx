@@ -20,7 +20,7 @@ interface Cat { key: string; name: string; name_ur: string | null; amount: M; co
 interface Figures { spent: M; took: M; total: M; count: number; last_date: string | null; by_category: Cat[] }
 interface PartnerRow extends Figures { id: string; name: string; share_pct: M | null; is_active: boolean; fair_took: M | null; took_over: M | null }
 interface Summary { partners: PartnerRow[]; shares_agreed: boolean; unmarked: Figures; totals: Figures }
-interface Line { id: string; no: string; date: string; kind: 'spent' | 'took'; category: string; category_ur: string | null; description: string | null; account: string | null; entered_by: string | null; amount: M; spent_so_far: M; took_so_far: M }
+interface Line { id: string; no: string; date: string; kind: 'spent' | 'took'; category: string; category_ur: string | null; description: string | null; account: string | null; entered_by: string | null; amount: M; whole?: M | null; spent_so_far: M; took_so_far: M }
 interface Ledger { partner: { id: string; name: string; share_pct: M | null }; rows: Line[]; spent: M; took: M; total: M; by_category: Cat[] }
 
 type Span = 'month' | 'last' | 'year' | 'all'
@@ -236,7 +236,7 @@ export function PartnerLedgerPage() {
                         <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-bold ${r.kind === 'took' ? 'bg-payable-tint text-payable' : 'bg-emerald-tint text-emerald-deep'}`}>{pick(`ptn.kind.${r.kind}`)}</span>
                         <div className="font-semibold">{ur && r.category_ur ? r.category_ur : r.category}</div>
                       </td>
-                      <td className="px-3 py-2 text-muted">{[r.description, r.account, r.entered_by].filter(Boolean).join(' · ') || '—'}</td>
+                      <td className="px-3 py-2 text-muted">{[r.description, r.whole ? `${pick('exst.partOf')} ${Number(r.whole).toLocaleString('en-US')}` : null, r.account, r.entered_by].filter(Boolean).join(' · ') || '—'}</td>
                       <td className="num px-3 py-2 text-end font-bold" dir="ltr">{Number(r.amount).toLocaleString('en-US')}</td>
                       <td className="num px-3 py-2 text-end text-muted" dir="ltr">{Number(r.spent_so_far).toLocaleString('en-US')}</td>
                       <td className="num px-3 py-2 text-end text-muted" dir="ltr">{Number(r.took_so_far).toLocaleString('en-US')}</td>

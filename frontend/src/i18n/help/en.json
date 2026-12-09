@@ -2933,6 +2933,16 @@
       "title": "Details",
       "body": "A few words on what exactly it was, so you remember later.",
       "example": "June electricity bill; Eid bonus for Ali."
+    },
+    "stats": {
+      "title": "Expense figures",
+      "body": "How much the shop spent in the period you pick, and where it went: by category, day by day, and by partner if the shop has partners. The five boxes on top are today, yesterday, this week, this month and last month; tap one to make it the period. Pick a category or a partner to see only that. Cancelled expenses are not counted. What a partner took for himself is shown apart from the spending.",
+      "example": "This month: Rs. 54,500 spent, most on Shop rent (50,000), the costliest day the 9th."
+    },
+    "split": {
+      "title": "An expense divided between partners",
+      "body": "When one expense belongs to more than one partner, write each partner's part. The parts must add up to the amount. \"Equal parts\" and \"By their shares\" fill them in for you. The whole amount is still paid from the shop's cash account; this only notes whose part is how much, and each partner's figures and ledger show his part.",
+      "example": "Shop rent 50,000 → Divide between partners → Ali 30,000, Bilal 20,000."
     }
   },
   "party": {

@@ -84,6 +84,7 @@ class LineOut(BaseModel):
     account: str | None
     entered_by: str | None
     amount: Decimal
+    whole: Decimal | None = None  # ADR-173: his part of a divided expense of this amount
     spent_so_far: Decimal
     took_so_far: Decimal
 
@@ -105,9 +106,7 @@ def list_partners(ctx: Exp, db: DB, everyone: bool = False):
 @router.post("", response_model=PartnerOut, status_code=201)
 def create_partner(data: PartnerIn, ctx: Exp, db: DB):
     return partners.out(
-        partners.create(
-            db, ctx.shop_id, ctx, name=data.name, phone=None, share_pct=data.share_pct
-        )
+        partners.create(db, ctx.shop_id, ctx, name=data.name, phone=None, share_pct=data.share_pct)
     )
 
 

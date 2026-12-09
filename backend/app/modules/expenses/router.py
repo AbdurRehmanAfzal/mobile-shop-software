@@ -8,7 +8,7 @@ from app.core.idempotency import IdemKey
 from app.core.idempotency import run as idempotent
 from app.core.permissions import Cap
 from app.core.tenancy import DB, Ctx, require_cap
-from app.modules.expenses import service
+from app.modules.expenses import service, shares, stats
 from app.modules.expenses.schemas import (
     CategoryCreate,
     CategoryOut,
@@ -18,11 +18,13 @@ from app.modules.expenses.schemas import (
     DayPreviewOut,
     ExpenseCreate,
     ExpenseOut,
+    StatsOut,
     VoidIn,
 )
 
 router = APIRouter(prefix="/api/v1/expenses", tags=["expenses"])
 Exp = Annotated[Ctx, Depends(require_cap(Cap.EXPENSES))]
+Reports = Annotated[Ctx, Depends(require_cap(Cap.REPORTS_ALL))]
 
 
 @router.get("/categories", response_model=list[CategoryOut])
@@ -45,18 +47,17 @@ def list_expenses(
     partner_id: uuid.UUID | None = None,
     limit: int = Query(default=100, le=500),
 ):
-    return [
-        service.to_out(db, e)
-        for e in service.list_expenses(
-            db,
-            ctx.shop_id,
-            date_from=date_from,
-            date_to=date_to,
-            category_id=category_id,
-            partner_id=partner_id,
-            limit=limit,
-        )
-    ]
+    rows = service.list_expenses(
+        db,
+        ctx.shop_id,
+        date_from=date_from,
+        date_to=date_to,
+        category_id=category_id,
+        partner_id=partner_id,
+        limit=limit,
+    )
+    held = shares.by_expense(db, ctx.shop_id, [e.id for e in rows])
+    return [service.to_out(db, e, held) for e in rows]
 
 
 @router.post("", response_model=ExpenseOut, status_code=201)
@@ -67,6 +68,28 @@ def create_expense(data: ExpenseCreate, ctx: Exp, db: DB, idem: IdemKey = None):
         idem,
         "expenses",
         lambda: service.to_out(db, service.create_expense(db, ctx.shop_id, ctx.id, data)),
+    )
+
+
+@router.get("/stats", response_model=StatsOut)
+def expense_stats(
+    ctx: Reports,
+    db: DB,
+    date_from: dt.date | None = None,
+    date_to: dt.date | None = None,
+    category_id: uuid.UUID | None = None,
+    partner_id: uuid.UUID | None = None,
+    unmarked: bool = False,
+):
+    """ADR-173: what was spent in a period, by category, by day and by partner. Read-only."""
+    return stats.stats(
+        db,
+        ctx.shop_id,
+        date_from=date_from,
+        date_to=date_to,
+        category_id=category_id,
+        partner_id=partner_id,
+        unmarked=unmarked,
     )
 
 

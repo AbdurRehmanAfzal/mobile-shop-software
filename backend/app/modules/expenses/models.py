@@ -87,6 +87,26 @@ class Expense(UUIDPk, ShopScoped, Timestamped, Base):
     void_reason: Mapped[str | None] = mapped_column(Text)
 
 
+class ExpenseShare(UUIDPk, ShopScoped, Base):
+    """A partner's part of one expense (ADR-173): rent 50,000 — 30,000 is A's, 20,000 is B's.
+    A mark like `expenses.partner_id`, never a posting; the parts add up to the expense's amount."""
+
+    __tablename__ = "expense_shares"
+    __table_args__ = (UniqueConstraint("expense_id", "partner_id", name="uq_expense_share"),)
+
+    expense_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("expenses.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    partner_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("partners.id", ondelete="RESTRICT"), nullable=False, index=True
+    )
+    amount: Mapped[Decimal] = mapped_column(default=ZERO, nullable=False)
+    seq: Mapped[int] = mapped_column(Integer, default=0, nullable=False)  # the order written
+    created_at: Mapped[dt.datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, nullable=False
+    )
+
+
 class Partner(UUIDPk, ShopScoped, Base):
     """A partner of the shop (ADR-169). A shop without partners has no rows and runs as before."""
 

@@ -1,36 +1,54 @@
 import DownloadButton from '@/components/DownloadButton'
-import { Lock, Pencil, Plus, Trash2, Users, Wallet } from 'lucide-react'
+import { BarChart3, Lock, Pencil, Plus, Tags, Trash2, Users, Wallet } from 'lucide-react'
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { BiButton, BiInput, BiLabel, useLang } from '@/components/Bilingual'
 import Help from '@/components/Help'
 import RemoveSheet from '@/components/RemoveSheet'
 import BillActions from '@/features/more/BillActions'
-import { useAuth } from '@/lib/auth'
+import { useAuth, useCan } from '@/lib/auth'
 import { BtnText, Chip, ErrorText, fmtDate, KV, List, Loading, MoneyText, PageHeader, Row, Sheet } from '@/components/ui'
 import { api, post } from '@/lib/api'
 import { useDocMutation, useGet, useInvalidate } from '@/lib/queries'
-import {withCur } from '@/lib/format'
+import { isoDay, withCur } from '@/lib/format'
+import { PeriodPicker, type PeriodKey } from './period'
+import SharePicker, { NOBODY, whoseBody, whoseOk, type Whose } from './SharePicker'
 
 interface Category { id: string; key: string; name: string; name_ur: string | null; is_global: boolean }
-interface Expense { id: string; no: string; category_id: string; cash_account_id: string; party_id: string | null; staff_user_id: string | null; partner_id: string | null; partner_name: string | null; notes: string | null; category_name: string | null; category_key: string; amount: string; date: string; description: string | null; staff_name: string | null; party_name: string | null; status: string }
-interface Partner { id: string; name: string }
+interface Share { partner_id: string; partner_name: string | null; amount: string }
+interface Expense { id: string; no: string; category_id: string; cash_account_id: string; party_id: string | null; staff_user_id: string | null; partner_id: string | null; partner_name: string | null; shares?: Share[]; notes: string | null; category_name: string | null; category_key: string; amount: string; date: string; description: string | null; staff_name: string | null; party_name: string | null; status: string }
+interface Partner { id: string; name: string; share_pct?: string | null }
 interface Preview { opening: string; cash_in: string; cash_out: string; expected: string; closed: boolean }
+
+const PERIODS: PeriodKey[] = ['all', 'today', 'yesterday', 'month', 'last', 'custom']
 
 export default function ExpensesPage() {
   const { pick, ur } = useLang()
   const { data: cats } = useGet<Category[]>(['exp-cats'], '/api/v1/expenses/categories')
   // ADR-169: a shop with partners marks whose expense it is; a shop without sees none of this
   const { data: partners } = useGet<Partner[]>(['partners', 'list'], '/api/v1/partners')
-  const [partnerId, setPartnerId] = useState('')
-  const [only, setOnly] = useState('')
-  const { data, isLoading } = useGet<Expense[]>(['expenses', only], `/api/v1/expenses${only ? `?partner_id=${only}` : ''}`)
+  const [whose, setWhose] = useState<Whose>(NOBODY)
+  // ADR-173: the list is filtered by the server — period, category, partner (kept in the address
+  // so the figures page can open exactly these entries)
+  const [params, setParams] = useSearchParams()
+  const from = params.get('from') ?? ''
+  const to = params.get('to') ?? ''
+  const cat = params.get('cat') ?? ''
+  const only = params.get('partner') ?? ''
+  const setFilter = (next: Record<string, string>) => {
+    const p = new URLSearchParams(params)
+    for (const [k, v] of Object.entries(next)) { if (v) p.set(k, v); else p.delete(k) }
+    setParams(p, { replace: true })
+  }
+  const query = [from ? `date_from=${from}` : '', to ? `date_to=${to}` : '', cat ? `category_id=${cat}` : '', only ? `partner_id=${only}` : '', from || to || cat ? 'limit=500' : ''].filter(Boolean).join('&')
+  const { data, isLoading } = useGet<Expense[]>(['expenses', query], `/api/v1/expenses${query ? `?${query}` : ''}`)
   const { data: preview } = useGet<Preview>(['day-preview'], '/api/v1/expenses/day-close/preview')
   const [adding, setAdding] = useState(false)
   const [closing, setClosing] = useState(false)
   const [catId, setCatId] = useState('')
   const [amount, setAmount] = useState('')
   const [desc, setDesc] = useState('')
+  const [date, setDate] = useState(isoDay(0))
   const [counted, setCounted] = useState('')
   const create = useDocMutation<Record<string, unknown>, Expense>('POST', () => '/api/v1/expenses', undefined, { kind: 'expense', label: (b) => `${pick('more.expenses')} · ${withCur(Number((b as { amount?: number }).amount ?? 0).toLocaleString('en-US'))}` })
   const edit = useDocMutation<Record<string, unknown> & { id: string }, Expense>('PUT', (i) => `/api/v1/expenses/${i.id}`, ({ id: _id, ...body }) => body)
@@ -40,11 +58,21 @@ export default function ExpensesPage() {
   // ADR-090: the owner / manager edit and delete (the server checks it too)
   const role = useAuth((s) => s.me?.user.role)
   const canVoid = role === 'owner' || role === 'manager'
+  const seeReports = useCan('reports_all') // ADR-146: the figures are a report
+  function reset() {
+    setAdding(false)
+    setEditingId(null)
+    setAmount('')
+    setDesc('')
+    setWhose(NOBODY)
+    setDate(isoDay(0))
+  }
   function startEdit(x: Expense) {
     setCatId(x.category_id)
     setAmount(String(Number(x.amount)))
     setDesc(x.description ?? '')
-    setPartnerId(x.partner_id ?? '')
+    setDate(x.date)
+    setWhose(x.shares?.length ? { mode: 'many', partnerId: '', parts: Object.fromEntries(x.shares.map((s) => [s.partner_id, String(Number(s.amount))])) } : { mode: 'one', partnerId: x.partner_id ?? '', parts: {} })
     setEditingId(x.id)
     setCurrent(null)
     setAdding(true)
@@ -53,22 +81,26 @@ export default function ExpensesPage() {
   const [catEdit, setCatEdit] = useState<Category | null>(null)
   const [catRemove, setCatRemove] = useState<Category | null>(null)
   const [newCatName, setNewCatName] = useState('')
+  const [addCatName, setAddCatName] = useState('')
   const renameCat = useDocMutation<{ id: string; name: string }, Category>('PATCH', (i) => `/api/v1/expenses/categories/${i.id}`, (i) => ({ name: i.name }))
+  const addCat = useDocMutation<{ name: string }, Category>('POST', () => '/api/v1/expenses/categories')
   const inv = useInvalidate()
   const close = useDocMutation<Record<string, unknown>, unknown>('POST', () => '/api/v1/expenses/day-close')
   const catName = (c: Category) => (ur && c.name_ur ? c.name_ur : c.name)
   const diff = Number(counted || 0) - Number(preview?.expected ?? 0)
+  const whoLine = (e: Expense) => (e.shares?.length ? e.shares.map((s) => `${s.partner_name ?? ''} ${Number(s.amount).toLocaleString('en-US')}`).join(' + ') : e.partner_name ?? '')
+  const tile = 'tap flex min-h-12 items-center gap-2 rounded-2xl border border-line bg-surface px-3 text-sm font-bold'
 
   return (
     <div className="flex flex-col gap-3">
       <PageHeader
         title="expense.title"
         help={<Help term="expense.page" />}
-        right={<DownloadButton path="/api/v1/exports/expenses" name="expenses" />}
+        right={<DownloadButton path={`/api/v1/exports/expenses${from && to ? `?date_from=${from}&date_to=${to}` : ''}`} name="expenses" />}
       />
       {/* the two things done here, as big buttons in the page (not crowded into the header) */}
       <div className="grid grid-cols-2 gap-2.5">
-        <button type="button" onClick={() => setAdding(true)} className="tap flex min-h-[72px] items-center gap-3 rounded-3xl bg-expense px-3 text-start text-expense-fg">
+        <button type="button" onClick={() => setAdding(true)} className="tap flex min-h-[72px] items-center gap-3 rounded-3xl bg-expense px-3 text-start text-expense-fg" data-testid="exp-new">
           <span className="well h-11 w-11 shrink-0 bg-surface text-expense-icon"><Plus size={22} /></span>
           <BiLabel text="expense.new" size="md" bold tone="text-current" />
         </button>
@@ -91,31 +123,47 @@ export default function ExpensesPage() {
           ))}
         </div>
       ) : null}
-      {canVoid ? (
-        <Link to="/partners" className="tap flex min-h-12 items-center gap-2 rounded-2xl border border-line bg-surface px-3 text-sm font-bold" data-testid="exp-partners">
-          <Users size={18} />{pick('ptn.open')}
-        </Link>
-      ) : null}
+      {/* ADR-173: the figures, the shop's own categories, the partners — each one tap away */}
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+        {seeReports ? (
+          <Link to={`/expenses/stats${from && to ? `?from=${from}&to=${to}` : ''}`} className={tile} data-testid="exp-stats">
+            <BarChart3 size={18} />{pick('exst.open')}
+          </Link>
+        ) : null}
+        <button type="button" onClick={() => setManaging(true)} className={tile} data-testid="exp-categories">
+          <Tags size={18} />{pick('exst.cats')}
+        </button>
+        {canVoid ? (
+          <Link to="/partners" className={tile} data-testid="exp-partners">
+            <Users size={18} />{pick('ptn.open')}
+          </Link>
+        ) : null}
+      </div>
+      <PeriodPicker keys={PERIODS} from={from} to={to} onChange={(r) => setFilter({ from: r.from, to: r.to })} />
+      <select value={cat} onChange={(e) => setFilter({ cat: e.target.value })} className="h-12 rounded-2xl border border-line bg-surface px-3 font-semibold" aria-label={pick('expense.category')} data-testid="exp-cat-filter">
+        <option value="">{pick('exst.allCats')}</option>
+        {cats?.map((c) => <option key={c.id} value={c.id}>{catName(c)}</option>)}
+      </select>
       {partners?.length ? (
         <div className="flex flex-wrap gap-1.5" role="group" aria-label={pick('ptn.whose')} data-testid="exp-by-partner">
           {[{ id: '', name: pick('ptn.everyone') }, ...partners].map((p) => (
-            <button key={p.id || 'all'} type="button" aria-pressed={only === p.id} onClick={() => setOnly(p.id)} className={`tap rounded-full border px-3 py-1.5 text-sm font-bold ${only === p.id ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-muted'}`}>{p.name}</button>
+            <button key={p.id || 'all'} type="button" aria-pressed={only === p.id} onClick={() => setFilter({ partner: p.id })} className={`tap rounded-full border px-3 py-1.5 text-sm font-bold ${only === p.id ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-muted'}`}>{p.name}</button>
           ))}
         </div>
       ) : null}
       {isLoading ? <Loading /> : !data?.length ? (
         <div className="flex flex-col items-center gap-2 py-10 text-muted">
           <span className="well h-14 w-14 rounded-2xl bg-expense text-expense-icon"><Wallet size={26} /></span>
-          <BiLabel text="expense.none" size="md" align="center" tone="text-muted" />
+          <BiLabel text={query ? 'exst.none' : 'expense.none'} size="md" align="center" tone="text-muted" />
         </div>
       ) : (
         <List>
           {data.map((e) => (
-            <div key={e.id} className="flex items-center">
+            <div key={e.id} className="flex items-center" data-testid="exp-row">
             <div className="min-w-0 flex-1">
             <Row
               title={<span className={e.status === 'voided' ? 'line-through opacity-60' : ''}>{(cats?.find((c) => c.key === e.category_key) && catName(cats.find((c) => c.key === e.category_key)!)) || e.category_name}</span>}
-              sub={<span><span dir="ltr">{fmtDate(e.date)}</span>{e.description ? ` · ${e.description}` : ''}{e.staff_name ? ` · ${e.staff_name}` : ''}{e.party_name ? ` · ${e.party_name}` : ''}{e.partner_name ? ` · ${e.partner_name}` : ''}</span>}
+              sub={<span><span dir="ltr">{fmtDate(e.date)}</span>{e.description ? ` · ${e.description}` : ''}{e.staff_name ? ` · ${e.staff_name}` : ''}{e.party_name ? ` · ${e.party_name}` : ''}{whoLine(e) ? ` · ${whoLine(e)}` : ''}</span>}
               right={<MoneyText value={-Number(e.amount)} />}
               onClick={e.status === 'voided' ? undefined : () => setCurrent(e)}
             />
@@ -127,7 +175,7 @@ export default function ExpensesPage() {
         </List>
       )}
 
-      <Sheet open={adding} onClose={() => { setAdding(false); setEditingId(null) }} title={editingId ? 'crud.editExpense' : 'expense.new'}>
+      <Sheet open={adding} onClose={reset} title={editingId ? 'crud.editExpense' : 'expense.new'}>
         <div className="flex flex-col gap-3">
           <div className="flex items-center justify-between">
             <span className="flex items-center gap-1"><BiLabel text="expense.category" size="md" tone="text-muted" /><Help term="expense.category" size="sm" /></span>
@@ -140,35 +188,24 @@ export default function ExpensesPage() {
               </button>
             ))}
           </div>
-          {partners?.length ? (
-            <div className="flex flex-col gap-1.5" data-testid="exp-partner">
-              <BiLabel text={cats?.find((c) => c.id === catId)?.key === 'owner_drawing' ? 'ptn.whoTook' : 'ptn.whose'} size="md" tone="text-muted" />
-              <div className="flex flex-wrap gap-1.5">
-                {[{ id: '', name: pick('ptn.nobody') }, ...partners].map((p) => (
-                  <button key={p.id || 'none'} type="button" aria-pressed={partnerId === p.id} onClick={() => setPartnerId(p.id)} className={`tap rounded-full border px-3 py-1.5 text-sm font-bold ${partnerId === p.id ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-muted'}`}>{p.name}</button>
-                ))}
-              </div>
-            </div>
-          ) : null}
-          <BiInput label="expense.amount" help={<Help term="common.amount" size="sm" />} type="number" inputMode="decimal" min={1} value={amount} onChange={(e) => setAmount(e.target.value)} />
+          <BiInput label="expense.amount" help={<Help term="common.amount" size="sm" />} type="number" inputMode="decimal" min={1} value={amount} onChange={(e) => setAmount(e.target.value)} data-testid="exp-amount" />
+          {partners?.length ? <SharePicker partners={partners} value={whose} onChange={setWhose} amount={amount} drawing={cats?.find((c) => c.id === catId)?.key === 'owner_drawing'} /> : null}
+          <BiInput label="common.date" help={<Help term="common.date" size="sm" />} type="date" value={date} max={isoDay(0)} onChange={(e) => setDate(e.target.value)} dir="ltr" data-testid="exp-date" />
           <BiInput label="expense.description" help={<Help term="expense.description" size="sm" />} value={desc} onChange={(e) => setDesc(e.target.value)} />
           <ErrorText error={editingId ? edit.error : create.error} />
           <BiButton
             text="common.save"
             full
             loading={create.isPending || edit.isPending}
-            disabled={!catId || !amount}
+            disabled={!catId || !amount || !date || !whoseOk(whose, amount)}
+            data-testid="exp-save"
             onClick={async () => {
-              const body = { category_id: catId, amount: Number(amount), description: desc || undefined, partner_id: partnerId || null }
+              const body = { category_id: catId, amount: Number(amount), description: desc || undefined, date, ...whoseBody(whose) }
               const old = data?.find((x) => x.id === editingId)
-              // edit = the old expense is cancelled and a corrected one is posted; keep its account, date and links
-              if (old) await edit.mutateAsync({ ...body, id: old.id, cash_account_id: old.cash_account_id, date: old.date, party_id: old.party_id, staff_user_id: old.staff_user_id, notes: old.notes })
+              // edit = the old expense is cancelled and a corrected one is posted; keep its account and links
+              if (old) await edit.mutateAsync({ ...body, id: old.id, cash_account_id: old.cash_account_id, party_id: old.party_id, staff_user_id: old.staff_user_id, notes: old.notes })
               else await create.mutateAsync(body)
-              setAdding(false)
-              setEditingId(null)
-              setAmount('')
-              setDesc('')
-              setPartnerId('')
+              reset()
             }}
           />
         </div>
@@ -181,15 +218,18 @@ export default function ExpensesPage() {
               <KV k="expense.amount" help="common.amount" v={<MoneyText value={current.amount} tone="ink" />} />
               <KV k="common.date" help="common.date" v={<span dir="ltr">{fmtDate(current.date)}</span>} />
               {current.description ? <KV k="expense.description" help="expense.description" v={current.description} /> : null}
+              {whoLine(current) ? <KV k="ptn.whose" v={whoLine(current)} /> : null}
             </div>
-            <div className="grid grid-cols-2 gap-2">
-              <button type="button" onClick={() => startEdit(current)} className="tap flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-line bg-surface text-sm font-bold">
-                <Pencil size={16} /> {pick('common.edit')}
-              </button>
-              <button type="button" onClick={() => { setCancelling(current); setCurrent(null) }} className="tap flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-line bg-surface text-sm font-bold text-payable">
-                <Trash2 size={16} /> {pick('crud.cancelExpense')}
-              </button>
-            </div>
+            {canVoid ? (
+              <div className="grid grid-cols-2 gap-2">
+                <button type="button" onClick={() => startEdit(current)} className="tap flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-line bg-surface text-sm font-bold">
+                  <Pencil size={16} /> {pick('common.edit')}
+                </button>
+                <button type="button" onClick={() => { setCancelling(current); setCurrent(null) }} className="tap flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-line bg-surface text-sm font-bold text-payable">
+                  <Trash2 size={16} /> {pick('crud.cancelExpense')}
+                </button>
+              </div>
+            ) : null}
           </div>
         ) : null}
       </Sheet>
@@ -207,11 +247,17 @@ export default function ExpensesPage() {
         }}
       />
 
-      <Sheet open={managing} onClose={() => setManaging(false)} title="crud.categories">
+      <Sheet open={managing} onClose={() => { setManaging(false); addCat.reset() }} title="crud.categories">
         <div className="mb-2 flex justify-end"><Help term="expense.categories" size="sm" /></div>
+        {/* ADR-173: a category of the shop's own — the built-in ones stay as they are */}
+        <div className="mb-3 flex flex-col gap-2 rounded-2xl border border-line bg-ground p-3">
+          <BiInput label="exst.addCat" value={addCatName} onChange={(e) => setAddCatName(e.target.value)} maxLength={100} data-testid="exp-cat-name" />
+          <ErrorText error={addCat.error} />
+          <BiButton text="exst.addCatBtn" icon={<Plus size={18} />} full loading={addCat.isPending} disabled={!addCatName.trim()} onClick={async () => { await addCat.mutateAsync({ name: addCatName.trim() }); setAddCatName(''); await inv() }} data-testid="exp-cat-add" />
+        </div>
         <List>
           {cats?.map((c) => (
-            <div key={c.id} className="flex items-center gap-2 px-3 py-2.5">
+            <div key={c.id} className="flex items-center gap-2 px-3 py-2.5" data-testid="exp-cat-row">
               <span className="min-w-0 flex-1 truncate font-semibold" dir="auto">{catName(c)}</span>
               {c.is_global ? <Chip text="catalogue.builtin" /> : (
                 <>
@@ -242,6 +288,7 @@ export default function ExpensesPage() {
         onConfirm={async () => {
           await api('DELETE', `/api/v1/expenses/categories/${catRemove!.id}`)
           if (catId === catRemove!.id) setCatId('')
+          if (cat === catRemove!.id) setFilter({ cat: '' })
           await inv()
         }}
       />

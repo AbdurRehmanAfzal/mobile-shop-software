@@ -20,6 +20,17 @@ class CategoryCreate(BaseModel):
     name_ur: str | None = Field(default=None, max_length=100)
 
 
+class ShareIn(BaseModel):
+    partner_id: uuid.UUID
+    amount: Decimal = Field(gt=0)
+
+
+class ShareOut(BaseModel):
+    partner_id: uuid.UUID
+    partner_name: str | None = None
+    amount: Decimal
+
+
 class ExpenseCreate(BaseModel):
     category_id: uuid.UUID
     amount: Decimal = Field(gt=0)
@@ -28,6 +39,8 @@ class ExpenseCreate(BaseModel):
     party_id: uuid.UUID | None = None
     staff_user_id: uuid.UUID | None = None
     partner_id: uuid.UUID | None = None  # ADR-169
+    # ADR-173: the expense divided between partners; the parts add up to the amount
+    shares: list[ShareIn] | None = Field(default=None, max_length=20)
     description: str | None = Field(default=None, max_length=200)
     receipt_path: str | None = None
     notes: str | None = None
@@ -50,6 +63,7 @@ class ExpenseOut(BaseModel):
     staff_name: str | None = None
     partner_id: uuid.UUID | None = None
     partner_name: str | None = None
+    shares: list[ShareOut] = []
     description: str | None
     receipt_path: str | None
     notes: str | None
@@ -100,3 +114,82 @@ class DayPreviewOut(BaseModel):
 
 class CategoryUpdate(BaseModel):
     name: str = Field(min_length=1, max_length=100)
+
+
+# ---- the figures (ADR-173) ----------------------------------------------------------------
+
+
+class SumOut(BaseModel):
+    spent: Decimal
+    took: Decimal
+    count: int
+
+
+class QuickOut(BaseModel):
+    today: SumOut
+    yesterday: SumOut
+    this_week: SumOut
+    this_month: SumOut
+    last_month: SumOut
+
+
+class StatCatOut(BaseModel):
+    category_id: uuid.UUID
+    key: str
+    name: str
+    name_ur: str | None
+    amount: Decimal
+    count: int
+    pct: Decimal
+
+
+class StatPartnerOut(BaseModel):
+    partner_id: uuid.UUID | None
+    name: str | None
+    spent: Decimal
+    took: Decimal
+    count: int
+    pct: Decimal
+
+
+class StatDayOut(BaseModel):
+    date: dt.date
+    amount: Decimal
+    count: int
+
+
+class StatMonthOut(BaseModel):
+    month: str
+    amount: Decimal
+    count: int
+
+
+class StatBigOut(BaseModel):
+    id: uuid.UUID
+    no: str
+    date: dt.date
+    category: str
+    category_ur: str | None
+    description: str | None
+    amount: Decimal
+    divided: bool
+    whole: Decimal
+
+
+class StatsOut(BaseModel):
+    date_from: dt.date
+    date_to: dt.date
+    days: int
+    today: dt.date
+    spent: Decimal
+    took: Decimal
+    count: int
+    per_day: Decimal
+    quick: QuickOut
+    by_category: list[StatCatOut]
+    by_partner: list[StatPartnerOut]
+    has_partners: bool
+    by_day: list[StatDayOut]
+    by_month: list[StatMonthOut]
+    top_day: StatDayOut | None
+    biggest: list[StatBigOut]

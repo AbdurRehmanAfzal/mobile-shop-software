@@ -2933,6 +2933,16 @@
       "title": "Tafseel",
       "body": "Chand alfaaz ke yeh kya tha, taake baad mein yaad rahe.",
       "example": "June ka bijli ka bill; Ali ka Eid bonus."
+    },
+    "stats": {
+      "title": "Expenses ke figures",
+      "body": "Aap ki chuni hui muddat mein dukaan ne kitna kharch kiya aur kahan: category ke hisaab se, din ba din, aur agar dukaan ke partner hain to partner ke hisaab se. Upar ke paanch khane aaj, kal, is hafte, is mahine aur pichhle mahine ke hain; kisi ko dabayein to wohi muddat ban jati hai. Sirf ek category ya ek partner dekhne ke liye use chunein. Cancel kiye gaye kharche nahi gine jate. Jo kisi partner ne apne liye liya wo kharch se alag dikhaya jata hai.",
+      "example": "Is mahine: Rs. 54,500 kharch, sab se zyada dukaan ke kiraye par (50,000), sab se mehnga din 9 tareekh."
+    },
+    "split": {
+      "title": "Ek kharcha partners mein taqseem",
+      "body": "Jab ek kharcha ek se zyada partners ka ho to har partner ka hissa likhein. Hisson ka majmua raqam ke barabar hona chahiye. \"Barabar hisse\" aur \"Un ke hisson ke mutabiq\" khud bhar dete hain. Poori raqam phir bhi dukaan ke cash account se ada hoti hai; ye sirf ye likhta hai ke kis ka hissa kitna hai, aur har partner ke figures aur khate mein us ka hissa aata hai.",
+      "example": "Dukaan ka kiraya 50,000 → Partners mein taqseem karein → Ali 30,000, Bilal 20,000."
     }
   },
   "party": {

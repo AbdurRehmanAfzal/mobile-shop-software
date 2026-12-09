@@ -6068,6 +6068,10 @@
       "partners": {
         "t": "Partners",
         "d": "What each partner spent for the shop and what he took for himself, with a ledger per partner."
+      },
+      "expenseStats": {
+        "t": "Expense figures",
+        "d": "What was spent in a period: by category, day by day and by partner, with the costliest day and the biggest expenses."
       }
     }
   },
@@ -7820,6 +7824,59 @@
       "amount": "Amount",
       "spentSoFar": "Spent so far",
       "tookSoFar": "Taken so far"
+    }
+  },
+  "exst": {
+    "title": "Expense figures",
+    "open": "Figures: where the money went",
+    "cats": "Expense categories",
+    "filters": "Show",
+    "period": {
+      "label": "Period",
+      "all": "All",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "week": "This week",
+      "month": "This month",
+      "last": "Last month",
+      "custom": "Pick dates"
+    },
+    "quick": {
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "this_week": "This week",
+      "this_month": "This month",
+      "last_month": "Last month"
+    },
+    "allCats": "All categories",
+    "nobody": "No partner marked",
+    "spent": "Spent for the shop",
+    "took": "Taken by partners",
+    "tookHint": "What partners took for themselves is shown apart; it is not in the spending.",
+    "entries": "Entries",
+    "perDay": "Average per day",
+    "topCat": "Most spent on",
+    "topDay": "Costliest day",
+    "topPartner": "Spent the most",
+    "byCategory": "By category",
+    "byPartner": "By partner",
+    "byDay": "Day by day",
+    "byMonth": "Month by month",
+    "biggest": "Biggest expenses",
+    "partOf": "his part of",
+    "seeEntries": "See these entries",
+    "none": "No expense in this period",
+    "addCat": "New category name",
+    "addCatBtn": "Add category",
+    "split": {
+      "many": "Divide between partners",
+      "equal": "Equal parts",
+      "byShare": "By their shares",
+      "left": "Still to divide:",
+      "over": "Too much by:",
+      "ok": "The parts add up",
+      "needAmount": "Write the amount first",
+      "hint": "The whole amount is still paid from the shop's cash. This only notes whose part is how much."
     }
   }
 }

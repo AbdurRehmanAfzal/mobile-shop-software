@@ -42,6 +42,8 @@ export const REPORTS: Report[] = [
   { id: 'cash', group: 'daily', to: at('/more/cash'), managers: true },
   // ADR-169: who spent what for the shop and who took what, per partner
   { id: 'partners', group: 'money', to: at('/partners'), module: 'expenses', managers: true },
+  // ADR-173: what was spent in a period — by category, by day, by partner
+  { id: 'expenseStats', group: 'money', to: (p) => `/expenses/stats?from=${p.from}&to=${p.to}`, module: 'expenses', managers: true },
   { id: 'expenses', group: 'daily', to: at('/expenses'), module: 'expenses', managers: true, download: { path: (p) => `/api/v1/exports/expenses?${dates(p)}`, name: 'expenses' } },
   { id: 'returns', group: 'daily', to: at('/returns') },
   // ADR-160: the two return lists, each with its filters and its file
