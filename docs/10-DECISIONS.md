@@ -362,6 +362,21 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-173 · 2026-12-09 · Accepted · Expenses: the shop's own categories, an expense divided between partners, the figures page
+
+**Context.** Shopkeepers asked for: their own expense categories; a figures screen with filters (today, yesterday, month, dates; by category; by partner; which category and which partner is the highest); edit and delete on every entry; and one expense shared by partners in any ratio or amounts — rent 50,000, of which 30,000 is partner A's and 20,000 partner B's.
+
+**Found.** The server already created, renamed and removed a shop's own category, and corrected (`PUT`, undo + re-entry) and cancelled an expense. The screen had rename and delete of a category but **no way to add one**, hid the category list inside the new-expense form, and a correction could not change the date. There was no figures page, no filter by date or category, and an expense carried one partner only (ADR-169).
+
+**Decision.**
+- **Categories:** "Expense categories" is a button on the expenses page; the sheet adds a category by name (the existing `POST /expenses/categories`), beside rename and delete. Built-in categories stay unchangeable; a used category is put away, not erased.
+- **Divided between partners:** table `expense_shares` (expense, partner, amount, order; migration `9a2c4e6b8d0f`). `ExpenseCreate.shares` — the parts must be above zero, a partner once, of this shop, and add up to exactly the amount (`shares_total`); one part for the whole amount is stored as that one partner. It is the same **mark** as ADR-169, never a posting: the expense is still Dr its account, Cr the cash account for the whole amount, and every account stands where it stood (pinned by the test). `expenses/shares.py` (`parts_of`, `has_partner`) is the one place a partner's part is read: the partners' summary and ledger, the list's partner filter, the figures and the partner's delete-or-archive rule all go through it. The form offers "Equal parts" and "By their shares" (the partners' `share_pct`) as fill-ins; the server only checks the total.
+- **The figures:** `GET /expenses/stats` (`expenses/stats.py`, needs REPORTS_ALL, typed answer): for a period (default this month) with an optional category and partner (or "nobody marked") — spent for the shop, what partners took (owner's drawing, shown apart as on the partners' page), entries, average per day, by category with shares, by partner, day by day (up to 62 days), month by month, the costliest day, the five biggest, and today / yesterday / this week / this month / last month at a glance. Read from the expense documents; cancelled ones never counted. `ExpenseStatsPage.tsx` at `/expenses/stats` draws only what the server gave; "See these entries" opens the list with the same filters. An entry in the reports list (`expenseStats`).
+- **The list:** period chips, a category filter and the partner filter ask the server (`date_from`, `date_to`, `category_id`, `partner_id`); the filters live in the address.
+- **Correcting an entry:** the form now carries the date and the partners' parts, so a correction (still undo + re-entry, the old one kept struck out) can change any of them.
+
+**Not done.** A partner paying an expense from his own pocket (money that did not leave the shop's cash) is still not built — it needs a posting to that partner's capital or a payable (ADR-169 said so); the division only says whose part is how much. No percentage typed per expense (the two fill-in buttons and the amounts cover it). The expenses download does not list the parts. The paid-from account cannot be changed in a correction from this screen.
+
 ## ADR-172 · 2026-12-06 · Accepted · The whole software's backup in the control room
 
 **Context.** The owner wants a complete backup of the software — all shops — on the admin side, taken daily, so that if something goes wrong or the VPS's rent ends he has the whole database. A nightly backup already exists on the server (`deploy/backup.sh`, cron 02:30: `pg_dump` of the whole database and the uploaded files, 14 days kept, an encrypted copy on Google Drive since 2026-11-17), but nothing in the app showed that it ran, and a file could only be fetched over SSH.

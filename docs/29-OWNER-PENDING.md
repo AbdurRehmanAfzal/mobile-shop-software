@@ -386,6 +386,16 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 | [ ] | In that private window send the request form | the request in the control room says "Came from: test1"; the card shows 1 request for `test1` |
 | [ ] | Every link you post ends with `?utm_source=facebook` / `tiktok` / `youtube` / `whatsapp` / `instagram` / `google_ad` | each channel gets its own row |
 
+### Expenses: own categories, divided between partners, the figures (ADR-173, 2026-12-09)
+- [ ] Server: nothing by hand — the release runs the migration `9a2c4e6b8d0f` (a new `expense_shares` table).
+- [ ] Expenses → **Expense categories** → type a name → Add category: it appears in the list and in New expense. Rename and Delete work on your own categories; the built-in ones say "Built-in".
+- [ ] A shop with two partners: New expense → Shop rent → 50000 → **Divide between partners** → "By their shares" or type 30000 and 20000 → Save. The row says "Ali 30,000 + Bilal 20,000"; Save stays off while the parts do not add up.
+- [ ] Partners: each partner's "Spent for the shop" rose by his part; his ledger line says "his part of 50,000".
+- [ ] Expenses → tap an entry → Edit: change the amount, the date or the parts → Save. The old entry stays, struck out.
+- [ ] Expenses → the period chips (Today, Yesterday, This month, Last month, Pick dates) and the category box narrow the list.
+- [ ] Expenses → **Figures: where the money went**: today / yesterday / week / month boxes, the total, "Most spent on", by category, by partner, day by day, the biggest. Pick a category or a partner; "See these entries" opens the list with the same filters.
+- [ ] Decide (not built): a partner paying from his own pocket (money that did not leave the shop's cash) — it needs an entry in his capital.
+
 ### The whole software's backup in the control room (ADR-172, 2026-12-06)
 - [ ] Server: nothing by hand — the release brings the new compose file (the nightly folder `/opt/mobileshop-backups` is mounted read-only into the app) and an image with `pg_dump`. If `BACKUP_DIR` is set in `/opt/mobileshop/.env`, that folder is the one mounted.
 - [ ] Control room → "Backup of the whole software": the list shows last night's `Database (all shops) · nightly` and `Photos and files · nightly`. **If it says "No backup in the last day", the nightly job is not running** — on the server: `crontab -l` must show the `backup.sh` line, and `tail /var/log/mobileshop-backup.log` its last run.

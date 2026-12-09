@@ -3109,3 +3109,15 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 - **Not verified:** no Docker here — the image's `pg_dump` install, the real `pg_dump` run against PostgreSQL and the mounted nightly folder were never run. CI's stack job builds the image; the card on the live server after the release is the first real check. The full pytest suite was not run here.
 - Owner side: look at the card after the release; keep a copy of the server's `.env` with the backups; practise one restore.
 - PR #200 (landing) was merged by the owner; its Deploy is noted in the next entry. This work is not pushed: it waits for the owner's "push".
+
+## 2026-12-09 — expenses: own categories, an expense divided between partners, the figures (ADR-173)
+
+- After #200 and #201: both Deploys succeeded (build `2bfdcd0f64a0`); the build log shows `postgresql-client-16` 16.16 installed in the image. Whether "Back up now" and the nightly folder work on the live server is still the owner's look at the card.
+- Shopkeepers: their own expense categories, a figures screen with filters, edit / delete on every entry, and one expense shared between partners (rent 50,000: 30,000 A, 20,000 B).
+- Found: the server already had category create / rename / delete and expense correct / cancel; the screen had no "add category", no filters, no figures, and a correction could not change the date.
+- Done: `expense_shares` (migration `9a2c4e6b8d0f`), `expenses/shares.py`, `ExpenseCreate.shares` / `ExpenseOut.shares`, the partners' summary / ledger / delete rule and the list's partner filter read parts; `expenses/stats.py` + `GET /expenses/stats`; `ExpenseStatsPage.tsx` (`/expenses/stats`), `SharePicker.tsx`, `period.tsx`, `ExpensesPage.tsx` (categories button and add, period / category filters in the address, date in the form); the partner's ledger says "his part of …"; reports list entry `expenseStats`; texts `exst.*`, help `expense.stats` / `expense.split` in three languages.
+- Found by the test and fixed: deleting a partner who only had a part of a divided expense failed with a database error — the delete-or-archive rule now counts parts.
+- Verified: `tests/test_expense_stats.py` (3: a divided expense leaves every account where the undivided one did, wrong parts refused, each partner's figures and ledger, a correction, archive; the figures by category / partner / day / month with a cancelled entry and another shop left out, the filters, a salesman refused; a shop's own category made, renamed, put away) with `test_partners.py`, `test_expenses.py`, `test_migrations.py`, `test_admin_shopdata.py` — 17 passed; `ruff check app tests` clean; `alembic upgrade head` on the local database; `tsc` clean; vitest 76; `e2e/expense-stats.spec.ts` with `partners` and `edit-undo` — 5 passed.
+- Not verified: the full pytest suite was not run here (CI runs it).
+- Not built, said to the owner: a partner paying from his own pocket; the parts in the expenses download; changing the paid-from account in a correction. Noticed: the landing texts say "45 reports" while the list holds 53.
+- Not pushed: waits for the owner's "push".

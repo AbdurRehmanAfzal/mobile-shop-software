@@ -22,6 +22,7 @@ from app.core.permissions import Cap
 from app.db.base import ZERO
 from app.modules.audit.service import record_audit
 from app.modules.auth.models import User
+from app.modules.expenses import shares as sharing
 from app.modules.expenses.models import Expense, ExpenseCategory, Partner
 from app.modules.ledger.models import CashAccount
 from app.modules.ledger.service import money
@@ -114,7 +115,7 @@ def remove(db: Session, shop_id: uuid.UUID, ctx, partner_id: uuid.UUID) -> str:
     if not ctx.can(Cap.MANAGE_SETTINGS):
         raise Forbidden()
     p = _own(db, shop_id, partner_id)
-    used = db.scalar(select(func.count()).select_from(Expense).where(Expense.partner_id == p.id))
+    used = db.scalar(select(func.count()).select_from(Expense).where(sharing.has_partner(p.id)))
     result = "archive" if used else "delete"
     if used:
         p.is_active = False
@@ -143,6 +144,16 @@ def out(p: Partner) -> dict:
     }
 
 
+class _Line:
+    """an expense as one partner sees it: the document's own fields, his part as the amount"""
+
+    def __init__(self, e: Expense, partner_id, amount: Decimal, divided: bool):
+        self.id, self.no, self.date = e.id, e.no, e.date
+        self.category_key, self.description = e.category_key, e.description
+        self.partner_id, self.amount = partner_id, amount
+        self.whole = e.amount if divided else None
+
+
 def _rows(db: Session, shop_id: uuid.UUID, date_from, date_to, partner_id=None):
     stmt = (
         select(Expense, ExpenseCategory.name, ExpenseCategory.name_ur, CashAccount.name, User.name)
@@ -156,8 +167,19 @@ def _rows(db: Session, shop_id: uuid.UUID, date_from, date_to, partner_id=None):
     if date_to:
         stmt = stmt.where(Expense.date <= date_to)
     if partner_id:
-        stmt = stmt.where(Expense.partner_id == partner_id)
-    return db.execute(stmt.order_by(Expense.date, Expense.created_at)).all()
+        stmt = stmt.where(sharing.has_partner(partner_id))
+    found = db.execute(stmt.order_by(Expense.date, Expense.created_at)).all()
+    # ADR-173: a divided expense is one line per partner, each with his own part
+    held = sharing.by_expense(db, shop_id, [r[0].id for r in found])
+    out = []
+    for e, name, name_ur, account, user in found:
+        mine = held.get(e.id)
+        for pid, amount in (
+            [(s.partner_id, s.amount) for s in mine] if mine else [(e.partner_id, e.amount)]
+        ):
+            if partner_id is None or pid == partner_id:
+                out.append((_Line(e, pid, amount, bool(mine)), name, name_ur, account, user))
+    return out
 
 
 def _cats(rows) -> list[dict]:
@@ -254,6 +276,7 @@ def ledger(
                 "account": account,
                 "entered_by": user,
                 "amount": money(e.amount),
+                "whole": money(e.whole) if e.whole is not None else None,
                 "spent_so_far": money(spent),
                 "took_so_far": money(took),
             }
@@ -279,7 +302,8 @@ def sheet(data: dict) -> tuple[list[str], list[list]]:
             r["no"],
             WORDS[r["kind"]],
             r["category"],
-            r["description"] or "",
+            (r["description"] or "")
+            + (f" (his part of {r['whole']})" if r.get("whole") is not None else ""),
             r["account"] or "",
             r["amount"],
             r["entered_by"] or "",

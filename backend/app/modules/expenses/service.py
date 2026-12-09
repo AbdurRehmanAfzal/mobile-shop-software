@@ -12,6 +12,7 @@ from app.core.permissions import Cap
 from app.db.base import ZERO, utcnow
 from app.modules.audit.service import record_audit
 from app.modules.auth.models import Shop, User
+from app.modules.expenses import shares as sharing
 from app.modules.expenses.models import DayClose, Expense, ExpenseCategory, Partner
 from app.modules.expenses.schemas import CategoryCreate, DayCloseIn, ExpenseCreate
 from app.modules.files.service import belongs
@@ -135,6 +136,13 @@ def create_expense(
     if not belongs(shop_id, data.receipt_path):
         raise ValidationFailed(code="file_not_found")
     amount = money(data.amount)
+    # ADR-173: divided between partners; one part for the whole amount is just that partner
+    parts = sharing.clean(db, shop_id, amount, data.shares)
+    one_partner = data.partner_id
+    if len(parts) == 1:
+        one_partner, parts = parts[0][0], []
+    elif parts:
+        one_partner = None
     exp = Expense(
         shop_id=shop_id,
         no=next_number(db, shop, "EXP", "next_expense_no"),
@@ -145,7 +153,7 @@ def create_expense(
         date=data.date or shop_today(),
         party_id=data.party_id,
         staff_user_id=data.staff_user_id,
-        partner_id=data.partner_id,
+        partner_id=one_partner,
         description=data.description,
         receipt_path=data.receipt_path,
         notes=data.notes,
@@ -153,6 +161,7 @@ def create_expense(
     )
     db.add(exp)
     db.flush()
+    sharing.save(db, exp, parts)
     posting = Posting(
         document_type="expense",
         document_id=exp.id,
@@ -195,13 +204,14 @@ def list_expenses(
     if category_id:
         stmt = stmt.where(Expense.category_id == category_id)
     if partner_id:
-        stmt = stmt.where(Expense.partner_id == partner_id)
+        stmt = stmt.where(sharing.has_partner(partner_id))
     return list(
         db.scalars(stmt.order_by(Expense.date.desc(), Expense.created_at.desc()).limit(limit)).all()
     )
 
 
-def to_out(db: Session, e: Expense) -> dict:
+def to_out(db: Session, e: Expense, held: dict | None = None) -> dict:
+    mine = (held if held is not None else sharing.by_expense(db, e.shop_id, [e.id])).get(e.id, [])
     cat = db.get(ExpenseCategory, e.category_id)
     party = db.get(Party, e.party_id) if e.party_id else None
     staff = db.get(User, e.staff_user_id) if e.staff_user_id else None
@@ -212,6 +222,14 @@ def to_out(db: Session, e: Expense) -> dict:
         "party_name": party.name if party else None,
         "staff_name": staff.name if staff else None,
         "partner_name": partner.name if partner else None,
+        "shares": [
+            {
+                "partner_id": s.partner_id,
+                "partner_name": (p.name if (p := db.get(Partner, s.partner_id)) else None),
+                "amount": s.amount,
+            }
+            for s in mine
+        ],
     }
 
 
