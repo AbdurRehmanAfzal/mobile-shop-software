@@ -824,13 +824,15 @@ def change_cost(
             message_en="This phone did not come from a purchase bill",
             message_ur="یہ موبائل خریداری کے بل سے نہیں آیا",
         )
-    if d.status not in _HELD or any(
-        e.seq > last.seq and e.type == EventType.SOLD for e in d.events
-    ):
+    # ADR-175: while the shop holds it, or while it is out on a sale that still stands — that
+    # sale's profit is corrected with it
+    from app.modules.sales import costfix
+
+    if d.status not in _HELD and costfix.sale_of(db, shop_id, d) is None:
         raise Conflict(
             code="cost_after_sale",
-            message_en="This phone was sold or has left the shop; its purchase price can no longer be changed",
-            message_ur="یہ موبائل بک چکا ہے یا دکان سے جا چکا ہے؛ اب اس کی قیمتِ خرید نہیں بدل سکتی",
+            message_en="This phone has left the shop another way (returned to its seller or sent to a branch); its purchase price can no longer be changed",
+            message_ur="یہ موبائل کسی اور طرح دکان سے جا چکا ہے (بیچنے والے کو واپس یا برانچ کو بھیجا گیا)؛ اب اس کی قیمتِ خرید نہیں بدل سکتی",
         )
     p = get_purchase(db, shop_id, last.document_id)
     if p.status == PurchaseStatus.VOIDED:
@@ -909,6 +911,7 @@ def change_cost(
                 acc.party_account(p.party_id), -diff
             )
     post(db, shop_id, ctx.id, posting)
+    sale = costfix.apply(db, shop_id, ctx.id, d, diff, reason)
     if cash is not None:
         p.paid = money(p.paid + diff)
         if p.cash_account_id is None:
@@ -939,6 +942,7 @@ def change_cost(
             "purchase_no": p.no,
             "party": party.name if party else None,
             "mode": mode,
+            **({"sale_no": sale.no} if sale is not None else {}),
         },
     )
     d.cost_price = money((d.cost_price or ZERO) + diff)

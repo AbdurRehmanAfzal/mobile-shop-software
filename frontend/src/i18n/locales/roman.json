@@ -7769,7 +7769,8 @@
       "title": "Cost theek karein (purana stock)",
       "hint": "Purane stock mein dalte waqt cost ghalat likhi gayi thi. Durusti is ki history mein rehti hai; kuch mit-ta nahi.",
       "more": "Stock ki maliyat {{n}} barhegi. Naqdi nahi hilti aur kisi ka khata nahi badalta.",
-      "less": "Stock ki maliyat {{n}} kam hogi. Naqdi nahi hilti aur kisi ka khata nahi badalta."
+      "less": "Stock ki maliyat {{n}} kam hogi. Naqdi nahi hilti aur kisi ka khata nahi badalta.",
+      "sold": "Ye phone bik chuka hai. Us sale ka munafa cost ke sath badal jayega; customer ke paas jo bill hai wo bilkul waisa hi rahega."
     },
     "hits": {
       "title": "Purana stock (bill nahi)",

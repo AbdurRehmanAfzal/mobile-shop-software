@@ -150,6 +150,11 @@ def _undone(events) -> set[int]:
     return gone
 
 
+def is_cost_fix(e) -> bool:
+    """a correction of the unit's cost (ADR-063 / ADR-168 / ADR-175): the unit stayed where it was"""
+    return e.type == EventType.CORRECTED and (e.data or {}).get("field") == "cost"
+
+
 def moved_since(events, seq: int) -> list:
     """the events after `seq` that really changed where the phone or its money is"""
     gone = _undone(events)

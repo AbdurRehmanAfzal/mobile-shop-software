@@ -362,6 +362,26 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-175 · 2026-12-10 · Accepted · A unit's cost is corrected also after it was sold
+
+**Context.** Owner: "a mistake can happen at any time" — the cost (and the asking price) of a phone must be correctable after the phone was sold too. Until now both cost corrections (a purchase's, ADR-063; old stock's, ADR-168) were refused once the unit was sold, because the sale had already taken the old cost into profit.
+
+**Decision.**
+- A cost correction is allowed while the shop holds the unit **or while it is out on a sale that still stands**. A unit that left another way (returned to its seller, sent to a branch, its old-stock entry removed) is still refused.
+- The correction then has two halves, in one transaction:
+  1. where the unit came in — unchanged: the purchase's `change_cost` (stock against the seller's khata, or cash for a typing mistake) or old stock's (stock against the owner's capital), dated like the entry;
+  2. the sale — `sales/costfix.py`: the same difference moves from stock to the cost of goods sold in a group `sale_cost_change`, dated like the sale; the bill line's `cost` and the bill's `cost_total` follow. So that sale's profit is right in the ledger and on the bill, and the stock holds nothing of a phone that is gone.
+- Nothing the customer was charged changes: price, tax, paid and khata of the bill are untouched. The unit's history says from what to what and on which bill.
+- **Deleting that sale afterwards** takes its cost corrections back (`costfix.undo` in `void_invoice`), so the phone returns at its corrected cost. A cost correction is not a "move" for the sale's delete or its delete-check (`state.is_cost_fix`; both rules changed together).
+- **A return afterwards** needs nothing new: a return reads the cost on the bill line (ADR-101), which is now the corrected one.
+- A unit sold, returned and back in the shop is corrected like any held unit (the old refusal "it was sold once" is gone: the return put it back at the bill line's cost, and the correction moves from there).
+- The asking price could already be changed on a sold unit (it is only the unit's label); the test now pins it.
+- The app offers the correction on a sold phone (the old stock list, the phone's page, "Edit all details") with a note that the sale's profit follows and the bill does not change.
+
+**Consequences.** A past period's profit changes when a cost of that period is corrected later — the correction groups are dated like the entry and the sale, as the earlier corrections are. `InvoiceLine.cost` is corrected in place like `PurchaseLine.unit_cost` already was (ADR-063): it is the shop's own figure, never shown to the customer.
+
+**Not done.** Accessories (items sold by quantity from batches) have no such correction. A phone sold and then returned by the customer keeps the old cost on the returned bill's line (its margin was undone at that cost; nothing is left to correct there). A sale closed in a day-close is corrected the same way — cash is not touched.
+
 ## ADR-174 · 2026-12-10 · Accepted · Old stock: found among the bills' searches, and its cost reachable from "Edit all details"
 
 **Context.** Shopkeepers: (1) a cost typed wrongly on old stock "cannot be edited"; (2) an old-stock phone's IMEI "is not found in any search, only in the old stock list".
@@ -374,7 +394,7 @@ by sheet remain a later step (docs/18 §1).
 - `OldStockHits.tsx`: wherever bills are searched, the units entered as old stock that match the same words are shown apart ("Old stock (no bill)"), each opening its own page. The matches are the server's existing list (`GET /devices/opening-stock/entries?q=`); no cost is shown, and nothing is counted into the bills' figures — old stock is still not a bill and not a purchase. On the invoices page (all views) and in the by-model search.
 - The "Edit details" sheet of a unit starts with its cost and a "Correct cost" button that opens the existing correction (a reason, a dated correction group) — for an old-stock unit and for a purchased one alike, when the correction is allowed. The cost is still not a field of the form: it moves the books and needs a reason.
 
-**Not done.** Old stock is not listed as rows of the invoices page or counted in the purchases by model. A unit already sold cannot have its old-stock cost changed (the sale took that cost to profit) — the page says so only by not offering the button.
+**Not done.** Old stock is not listed as rows of the invoices page or counted in the purchases by model. (Superseded the same day by ADR-175: a sold unit's cost is corrected too.)
 
 ## ADR-173 · 2026-12-09 · Accepted · Expenses: the shop's own categories, an expense divided between partners, the figures page
 

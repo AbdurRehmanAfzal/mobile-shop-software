@@ -7769,7 +7769,8 @@
       "title": "Correct the cost (old stock)",
       "hint": "The cost typed when this was entered as old stock was wrong. The correction stays in its history; nothing is erased.",
       "more": "Stock value goes up by {{n}}. No cash moves and no one's khata changes.",
-      "less": "Stock value goes down by {{n}}. No cash moves and no one's khata changes."
+      "less": "Stock value goes down by {{n}}. No cash moves and no one's khata changes.",
+      "sold": "This phone is already sold. The profit of that sale changes with the cost; the bill the customer has stays exactly as it is."
     },
     "hits": {
       "title": "Old stock (no bill)",

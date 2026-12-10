@@ -18,7 +18,13 @@ from app.modules.auth.models import Shop
 from app.modules.catalogue.models import Brand, Model
 from app.modules.devices.models import Device, DeviceAccessoryItem
 from app.modules.devices.service import apply_event, get_device
-from app.modules.devices.state import DeviceStatus, EventType, VerificationStatus, moved_since
+from app.modules.devices.state import (
+    DeviceStatus,
+    EventType,
+    VerificationStatus,
+    is_cost_fix,
+    moved_since,
+)
 from app.modules.devices.types import cpid_label
 from app.modules.ledger import accounts as acc
 from app.modules.ledger.models import CashAccount
@@ -763,7 +769,8 @@ def void_invoice(
                 not sold
                 or d.status != DeviceStatus.SOLD
                 # ADR-099: a note, a PTA check or a price correction after the sale is not a move
-                or moved_since(d.events, sold[0].seq)
+                # ADR-175: a cost corrected after the sale did not move the phone
+                or moved_since([e for e in d.events if not is_cost_fix(e)], sold[0].seq)
             ):
                 raise Conflict(
                     code="device_changed",
@@ -772,6 +779,10 @@ def void_invoice(
                 )
     if inv.ledger_group_id:
         reverse(db, shop_id, ctx.id, inv.ledger_group_id, f"Void {inv.no}: {reason}")
+    # ADR-175: cost corrections made after the sale go back with it
+    from app.modules.sales import costfix
+
+    costfix.undo(db, shop_id, ctx.id, inv, f"Void {inv.no}: {reason}")
     for ln in inv.lines:
         if ln.device_id:
             d = db.get(Device, ln.device_id)

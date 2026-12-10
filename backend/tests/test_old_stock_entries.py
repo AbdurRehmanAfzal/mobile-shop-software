@@ -82,7 +82,8 @@ def test_the_list_and_a_corrected_cost(owner, cat, client):
     assert row["cost_entered"] == "175000.00" and row["cost_now"] == "18000.00" and row["corrected"]
     assert e["totals"]["cost"] == "19300.00" and e["totals"]["corrected"] == 1
 
-    # sold: counted as sold, its cost can no longer be changed, and it cannot be removed
+    # sold: counted as sold; it cannot be removed (its cost can still be corrected: ADR-175,
+    # tests/test_cost_after_sale.py)
     assert (
         owner.post(
             "/api/v1/sales",
@@ -90,8 +91,6 @@ def test_the_list_and_a_corrected_cost(owner, cat, client):
         ).status_code
         == 201
     )
-    r = owner.post(f"/api/v1/devices/{d2['id']}/opening-cost", json={"cost": 900, "reason": "late"})
-    assert r.status_code == 409 and r.json()["error"]["code"] == "cost_after_sale"
     # removed: kept in the list as removed, out of the totals
     assert (
         owner.post(
@@ -103,7 +102,7 @@ def test_the_list_and_a_corrected_cost(owner, cat, client):
     by = {r["device_id"]: r for r in e["rows"]}
     assert (
         by[d2["id"]]["state"] == "sold"
-        and not by[d2["id"]]["can_fix_cost"]
+        and by[d2["id"]]["can_fix_cost"]
         and not by[d2["id"]]["can_remove"]
     )
     assert by[d3["id"]]["state"] == "removed" and not by[d3["id"]]["can_fix_cost"]

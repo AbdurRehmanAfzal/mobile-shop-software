@@ -80,11 +80,12 @@ def entered_cost(device: Device, entry: DeviceEvent) -> Decimal:
 
 
 def can_fix_cost(device: Device, entry: DeviceEvent | None) -> bool:
+    """while the shop holds the unit — or, ADR-175, while it is out on a sale (that sale's
+    profit is corrected with it)"""
     return (
         entry is not None
-        and device.status in HELD
         and not removed(device, entry)
-        and not any(e.seq > entry.seq and e.type == EventType.SOLD for e in device.events)
+        and (device.status in HELD or device.status == DeviceStatus.SOLD)
     )
 
 
@@ -119,8 +120,17 @@ def change_cost(
     if not can_fix_cost(d, entry):
         raise Conflict(
             code="cost_after_sale",
-            message_en="This unit was sold or has left the shop; its cost can no longer be changed",
-            message_ur="یہ بک چکا ہے یا دکان سے جا چکا ہے؛ اب اس کی قیمتِ خرید نہیں بدل سکتی",
+            message_en="This unit has left the shop another way (sent to a branch, or its entry removed); its cost can no longer be changed here",
+            message_ur="یہ کسی اور طرح دکان سے جا چکا ہے (برانچ کو بھیجا گیا، یا اندراج ہٹا دیا گیا)؛ یہاں اس کی قیمتِ خرید نہیں بدل سکتی",
+        )
+    # ADR-175: out on a sale — that sale must still stand, and its profit follows
+    from app.modules.sales import costfix
+
+    if d.status == DeviceStatus.SOLD and costfix.sale_of(db, shop_id, d) is None:
+        raise Conflict(
+            code="cost_sale_gone",
+            message_en="The sale of this unit could not be found, so its cost cannot be changed",
+            message_ur="اس کی فروخت نہیں ملی، اس لیے اس کی قیمتِ خرید نہیں بدل سکتی",
         )
     old, new = entered_cost(d, entry), money(cost)
     diff = new - old
@@ -145,6 +155,7 @@ def change_cost(
             acc.SysAccount.INVENTORY, -diff, device_id=d.id
         )
     group = post(db, shop_id, ctx.id, posting)
+    sale = costfix.apply(db, shop_id, ctx.id, d, diff, reason)
     from app.modules.devices.service import apply_event
 
     apply_event(
@@ -157,7 +168,13 @@ def change_cost(
         ledger_group_id=group.id,
         document_type=DOC,
         document_id=d.id,
-        data={"field": "cost", "from": str(old), "to": str(new), "reason": reason},
+        data={
+            "field": "cost",
+            "from": str(old),
+            "to": str(new),
+            "reason": reason,
+            **({"sale_no": sale.no} if sale is not None else {}),
+        },
     )
     # money spent on the unit after it came in (ADR-140) stays on top of the corrected cost
     d.cost_price = money((d.cost_price or ZERO) + diff)

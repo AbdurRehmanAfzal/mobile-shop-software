@@ -389,7 +389,9 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 ### Old stock: searches and the cost (ADR-174, 2026-12-10)
 - [ ] Invoices → type the IMEI of a phone entered as old stock: under the search an "Old stock (no bill)" card shows it; a tap opens the phone.
 - [ ] That phone → **Edit all details**: the form starts with "Cost price" and **Correct cost** → new cost, a reason → Save. The phone's page shows the new cost; its history keeps the old one.
-- [ ] If a shopkeeper still cannot correct a cost, ask which phone: a phone already sold, or one given out, keeps the cost it was sold at (no button is offered).
+- [ ] A phone already **sold** (ADR-175): open it → Edit all details → Correct cost → new cost, a reason. A note says the sale's profit changes and the customer's bill does not. Then the sale's page shows the new profit.
+- [ ] The same on a phone bought from a dealer and already sold: the dealer's khata moves by the difference, and the sale's profit too.
+- [ ] A phone that was returned to its seller or sent to a branch is not corrected (no button).
 
 ### Expenses: own categories, divided between partners, the figures (ADR-173, 2026-12-09)
 - [ ] Server: nothing by hand — the release runs the migration `9a2c4e6b8d0f` (a new `expense_shares` table).

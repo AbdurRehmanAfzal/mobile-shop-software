@@ -120,7 +120,7 @@ export default function DeviceDetailPage() {
   const oldEv = cameEv?.document_type === 'opening_stock' ? cameEv : undefined
   const oldFix = (history ?? []).filter((e) => oldEv && e.seq > oldEv.seq && e.type === 'corrected' && e.document_type === 'opening_stock' && (e.data as { field?: string } | null)?.field === 'cost').pop()
   const oldCost = oldFix ? Number((oldFix.data as { to?: string }).to ?? 0) : oldEv ? Number(oldEv.amount ?? 0) : null
-  const oldGone = !!oldEv && (history ?? []).some((e) => e.seq > oldEv.seq && (e.type === 'sold' || e.document_type === 'opening_stock_void'))
+  const oldGone = !!oldEv && (history ?? []).some((e) => e.seq > oldEv.seq && e.document_type === 'opening_stock_void')
   const costAsked = useRef(new URLSearchParams(window.location.search).get('cost') === '1')
   const [style, setStyle] = useState<DeviceStyle>(loadStyle)
   // ADR-090: the stock list's 🗑 opens this page with ?delete=1 — offer the delete that fits the phone
@@ -153,7 +153,10 @@ export default function DeviceDetailPage() {
   const heldNow = ['in_stock', 'faulty', 'in_repair', 'with_customer_for_approval', 'on_loan'].includes(d.status)
   const oldMode = !!oldEv && !oldGone // the cost of an old-stock unit: no seller, no cash — stock against capital
   const costBase = oldMode ? oldCost : boughtFor
-  const canCost = canSeeCost && heldNow && (oldMode ? oldCost != null : !!boughtOn && boughtFor != null && !soldSince)
+  // ADR-175: a mistake is noticed at any time — also while the unit is out on a sale (the server
+  // corrects that sale's profit with it, and refuses a unit that left another way)
+  const soldNow = d.status === 'sold'
+  const canCost = canSeeCost && (heldNow || soldNow) && (oldMode ? oldCost != null : !!boughtOn && boughtFor != null)
   const openCost = () => { setNewCost({ cost: String(costBase ?? ''), reason: '', mode: oldMode ? 'khata' : '' }); setCostErr(null); setSheet('cost') }
   const costDiff = newCost.cost !== '' && costBase != null ? Number(newCost.cost) - costBase : 0
   if (costAsked.current && history) { costAsked.current = false; if (canCost) setTimeout(openCost, 0) }
@@ -339,6 +342,7 @@ export default function DeviceDetailPage() {
             <BiLabel text="purchase.costFix.now" size="sm" tone="text-muted" />
             <MoneyText value={costBase ?? 0} tone="ink" />
           </div>
+          {soldNow ? <span data-testid="cost-sold-note"><BiAlert text="ostk.fix.sold" kind="info" /></span> : null}
           <BiInput label="purchase.costFix.new" help={<Help term="purchase.costFix" size="sm" />} type="number" inputMode="decimal" min={0} value={newCost.cost} onChange={(e) => setNewCost({ ...newCost, cost: e.target.value })} className="num" autoFocus data-testid="cost-new" />
           {oldMode && costDiff !== 0 ? (
             <div className={`rounded-2xl px-4 py-3 text-sm font-bold ${costDiff > 0 ? 'bg-payable-tint text-payable' : 'bg-emerald-tint text-emerald-deep'}`} data-testid="cost-effect">

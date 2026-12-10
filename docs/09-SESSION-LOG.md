@@ -3131,3 +3131,12 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 - Verified: `tsc` clean; vitest 76; `e2e/old-stock-search.spec.ts` (new) with `old-stock`, `invoices-hub`, `audit-trade-units` — 4 passed.
 - Not known: which phone the shopkeeper could not correct. If it was already sold or given out, the correction is refused by design (ADR-168); asked the owner to send the phone if it still fails.
 - Not pushed: waits for the owner's "push".
+
+## 2026-12-10 — a cost corrected also after the sale (ADR-175)
+
+- Owner, after ADR-174: a mistake can happen at any time — the cost and the asking price must be correctable after the phone was sold too.
+- Done: `sales/costfix.py` (`sale_of`, `apply`, `undo`); `opening.change_cost` / `can_fix_cost` and `purchases.change_cost` allow a unit out on a standing sale and post the sale's half; `void_invoice` takes the corrections back; `state.is_cost_fix` — the sale's delete and its delete-check no longer read a cost correction as a move; the app offers the correction on a sold phone with a note (`ostk.fix.sold`). The asking price needed no change.
+- Verified: `tests/test_cost_after_sale.py` (3: old stock sold then corrected down and up — bill profit, P&L, stock at zero, cash untouched; the sale deleted afterwards — stock at the corrected cost, no profit left, sold again; a dealer's phone sold then corrected — khata and profit; the customer's return — stock back at the corrected cost; a removed entry still refused) with `test_old_stock_entries.py`, `test_purchase_cost_change.py` (their old "refused after sale" lines now expect the correction), `test_returns_audit.py`, `test_delete_check.py`, `test_force_delete.py`, `test_sales.py` — 40 passed; `ruff check app tests` clean; `tsc` clean; vitest 76; `e2e/cost-after-sale.spec.ts` (new) with `old-stock`, `old-stock-search`, `edit-undo`, `delete-everywhere` — passed (one test of `edit-undo` showed a blank page in the batch and passed when run alone).
+- Not verified: the full pytest suite was not run here (CI runs it).
+- Not built: the same for accessories sold from batches.
+- Not pushed: this and ADR-174 wait for the owner's "push".
