@@ -3121,3 +3121,13 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 - Not verified: the full pytest suite was not run here (CI runs it).
 - Not built, said to the owner: a partner paying from his own pocket; the parts in the expenses download; changing the paid-from account in a correction. Noticed: the landing texts say "45 reports" while the list holds 53.
 - Not pushed: waits for the owner's "push".
+
+## 2026-12-10 — old stock: found among the bills' searches, cost from "Edit all details" (ADR-174)
+
+- #202 (expenses, ADR-173) merged by the owner; live build `20655249f09c` and `/expenses/stats` answers on the live site. The Deploy run itself could not be read (GitHub was not reachable from this PC for a while).
+- Shopkeepers: old stock's cost cannot be edited; an old-stock IMEI is not found in searches.
+- Tried in a browser on a fresh shop before changing anything: the home, stock and sale searches find it; the invoices page and the by-model search do not (no bill); the cost correction works but is not in the form "Edit all details" opens.
+- Done: `OldStockHits.tsx` on the invoices page and in `TradeUnits.tsx`; a cost row with "Correct cost" at the top of the unit's edit sheet (`DeviceDetailPage.tsx`); texts `ostk.hits.*`, `ostk.editCost` in three languages. No server change.
+- Verified: `tsc` clean; vitest 76; `e2e/old-stock-search.spec.ts` (new) with `old-stock`, `invoices-hub`, `audit-trade-units` — 4 passed.
+- Not known: which phone the shopkeeper could not correct. If it was already sold or given out, the correction is refused by design (ADR-168); asked the owner to send the phone if it still fails.
+- Not pushed: waits for the owner's "push".

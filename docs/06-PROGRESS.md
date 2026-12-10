@@ -538,6 +538,7 @@ Plan, research, assumptions `docs/34-REPAIR-LABS-PLAN.md`, ADR-044.
 - [x] 2026-12-06 — the landing page mentions old stock and partners (cards, FAQ, `index.html`, `llms.txt`)
 - [x] 2026-12-06 — the whole software's backup in the control room (ADR-172): the nightly files listed with a warning when none is newer than a day, download, "Back up now" (`pg_dump`); the nightly folder mounted read-only
 - [x] 2026-12-09 — expenses (ADR-173): add a category of the shop's own from the page, one expense divided between partners (parts add up to the amount; a mark, the books unchanged), a figures page with period / category / partner filters, the list filtered by the server, the date in a correction; migration `9a2c4e6b8d0f`
+- [x] 2026-12-10 — old stock (ADR-174): an old-stock phone is shown apart in the invoices search and the by-model search (it has no bill); "Edit all details" starts with the cost and its correction
 
 ## Owner side (open)
 Server env variables, server commands, manual testing and decisions: `docs/29-OWNER-PENDING.md` — none done yet (2026-11-01).

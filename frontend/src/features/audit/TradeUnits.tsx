@@ -11,6 +11,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { BiLabel, useLang } from '@/components/Bilingual'
 import { Chip, Empty, fmtDate, Pending } from '@/components/ui'
+import OldStockHits from '@/features/stock/OldStockHits'
 import { withCur } from '@/lib/format'
 import { useGet } from '@/lib/queries'
 
@@ -44,6 +45,8 @@ export default function TradeUnits({ tab, query }: { tab: 'sales' | 'purchases';
     <div className="flex flex-col gap-3" data-testid="trade-units">
       <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={pick(tab === 'sales' ? 'autr.searchSales' : 'autr.searchPurchases')} aria-label={pick('common.search')} className={`h-11 rounded-2xl border border-line bg-surface px-3 text-ink ${ur ? 'ur' : 'text-sm'}`} data-testid="trade-units-q" />
       {live.data.truncated ? <span className={`font-bold text-receivable ${tiny}`}>{live.data.notes.join(' ')}</span> : null}
+      {/* ADR-174: old stock is not a purchase, so it is not among the models below */}
+      <OldStockHits q={q} />
       {!shown.length ? <Empty text="common.nothingFound" /> : tab === 'sales'
         ? (shown as SoldModel[]).map((m) => <SoldCard key={m.key} m={m} />)
         : (shown as BoughtModel[]).map((m) => <BoughtCard key={m.key} m={m} />)}

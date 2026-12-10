@@ -278,6 +278,14 @@ export default function DeviceDetailPage() {
       </Sheet>
 
       <Sheet open={sheet === 'edit'} onClose={() => setSheet(null)} title="crud.editDetails">
+        {/* ADR-174: the cost is not a detail of the form (it moves the books) — but this is where
+            a shopkeeper looks for it, so the form says what it is and opens its correction */}
+        {sheet === 'edit' && canCost ? (
+          <button type="button" onClick={openCost} className="tap mb-3 flex min-h-14 w-full items-center gap-3 rounded-2xl border-2 border-emerald/40 bg-emerald-tint px-3 text-start" data-testid="edit-cost">
+            <span className="flex min-w-0 flex-1 flex-col"><BiLabel text="ostk.editCost" size="sm" tone="text-muted" /><MoneyText value={costBase ?? 0} tone="ink" /></span>
+            <span className="shrink-0 rounded-xl bg-ink px-3 py-2 text-sm font-bold text-ground">{pick('ostk.act.cost')}</span>
+          </button>
+        ) : null}
         {sheet === 'edit' ? (
           <DeviceLineSheet
             edit

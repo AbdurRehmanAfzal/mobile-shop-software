@@ -131,6 +131,7 @@ Owner / product decision-maker: **Abdur Rehman Afzal**.
 
 ## Old stock: its own list and a corrected cost (shopkeepers 2026-12-04, ADR-168)
 - Read ADR-168 before touching `devices/opening.py`, `service.cancel_opening_stock`, `OldStockPage.tsx` or the cost sheet of `DeviceDetailPage.tsx`.
+- ADR-174: a screen that searches bills shows `OldStockHits` (the old-stock units matching the same words, apart, opening the unit's page) — a new bill search gets it too; the unit's "Edit details" sheet starts with the cost and its "Correct cost" button, and the cost never becomes a plain field of that form.
 - Rules: old stock is never a bill and never counted in purchases (stock against the owner's capital); a wrong cost is a dated correction group plus a `corrected` event, never an edit of the entry, and only while the shop holds the unit; removing an entry reverses its corrections too; the list's figures and filters are the server's (`/devices/opening-stock/entries`) and a row only hands over to the unit's page; cost only with VIEW_COST; `tests/test_old_stock_entries.py` pins the books.
 
 ## The eye on the screen (owner 2026-12-03, ADR-167)

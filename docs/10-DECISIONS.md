@@ -362,6 +362,20 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-174 · 2026-12-10 · Accepted · Old stock: found among the bills' searches, and its cost reachable from "Edit all details"
+
+**Context.** Shopkeepers: (1) a cost typed wrongly on old stock "cannot be edited"; (2) an old-stock phone's IMEI "is not found in any search, only in the old stock list".
+
+**Found (tried in a browser on a fresh shop).**
+- The cost correction of ADR-168 works, but its only ways in were the "Correct cost" button of the old stock list and a small "Correct" button far down the phone's page. The big "Edit all details" button opens a form with no cost in it — that is where a shopkeeper looks, and concludes it cannot be changed.
+- The home search, the stock list and the sale's search all find an old-stock phone (by the whole IMEI and by its last digits). The **invoices page** ("Bill no, name, phone or IMEI") and **sales & purchases by brand and model** do not: old stock has no bill and is never a purchase (ADR-168).
+
+**Decision.**
+- `OldStockHits.tsx`: wherever bills are searched, the units entered as old stock that match the same words are shown apart ("Old stock (no bill)"), each opening its own page. The matches are the server's existing list (`GET /devices/opening-stock/entries?q=`); no cost is shown, and nothing is counted into the bills' figures — old stock is still not a bill and not a purchase. On the invoices page (all views) and in the by-model search.
+- The "Edit details" sheet of a unit starts with its cost and a "Correct cost" button that opens the existing correction (a reason, a dated correction group) — for an old-stock unit and for a purchased one alike, when the correction is allowed. The cost is still not a field of the form: it moves the books and needs a reason.
+
+**Not done.** Old stock is not listed as rows of the invoices page or counted in the purchases by model. A unit already sold cannot have its old-stock cost changed (the sale took that cost to profit) — the page says so only by not offering the button.
+
 ## ADR-173 · 2026-12-09 · Accepted · Expenses: the shop's own categories, an expense divided between partners, the figures page
 
 **Context.** Shopkeepers asked for: their own expense categories; a figures screen with filters (today, yesterday, month, dates; by category; by partner; which category and which partner is the highest); edit and delete on every entry; and one expense shared by partners in any ratio or amounts — rent 50,000, of which 30,000 is partner A's and 20,000 partner B's.

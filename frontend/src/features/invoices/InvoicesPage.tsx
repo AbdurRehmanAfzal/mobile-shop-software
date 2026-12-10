@@ -22,6 +22,7 @@ import PeriodPicker, { periodOf, periodQuery, type Period } from '@/features/cou
 import { useAuth, useCan } from '@/lib/auth'
 import { formatMoney } from '@/lib/format'
 import { useModules, useTrade } from '@/lib/modules'
+import OldStockHits from '@/features/stock/OldStockHits'
 import { useGet } from '@/lib/queries'
 import { BillCard, BillSheet, CreateSheet, DeleteSheet, FixSheet, Groups, LedgerTable, ReportSheet, SettleSheet, kindKey, useShare, type Act, type BillRow, type HubData } from './InvoiceHub'
 
@@ -164,6 +165,9 @@ export default function InvoicesPage() {
         ))}
       </div>
       {data && data.total_rows > data.rows.length ? <span className={`font-bold text-receivable ${tiny}`}>{t('ihub.partial', { n: data.rows.length, t: data.total_rows })}</span> : null}
+
+      {/* ADR-174: old stock has no bill — what matches the search is shown apart, never counted above */}
+      {trade.devices ? <OldStockHits q={q} /> : null}
 
       {isLoading || !data ? (
         <Loading />
