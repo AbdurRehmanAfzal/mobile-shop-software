@@ -386,6 +386,13 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 | [ ] | In that private window send the request form | the request in the control room says "Came from: test1"; the card shows 1 request for `test1` |
 | [ ] | Every link you post ends with `?utm_source=facebook` / `tiktok` / `youtube` / `whatsapp` / `instagram` / `google_ad` | each channel gets its own row |
 
+### Old stock: searches and the cost (ADR-174, 2026-12-10)
+- [ ] Invoices → type the IMEI of a phone entered as old stock: under the search an "Old stock (no bill)" card shows it; a tap opens the phone.
+- [ ] That phone → **Edit all details**: the form starts with "Cost price" and **Correct cost** → new cost, a reason → Save. The phone's page shows the new cost; its history keeps the old one.
+- [ ] A phone already **sold** (ADR-175): open it → Edit all details → Correct cost → new cost, a reason. A note says the sale's profit changes and the customer's bill does not. Then the sale's page shows the new profit.
+- [ ] The same on a phone bought from a dealer and already sold: the dealer's khata moves by the difference, and the sale's profit too.
+- [ ] A phone that was returned to its seller or sent to a branch is not corrected (no button).
+
 ### Expenses: own categories, divided between partners, the figures (ADR-173, 2026-12-09)
 - [ ] Server: nothing by hand — the release runs the migration `9a2c4e6b8d0f` (a new `expense_shares` table).
 - [ ] Expenses → **Expense categories** → type a name → Add category: it appears in the list and in New expense. Rename and Delete work on your own categories; the built-in ones say "Built-in".

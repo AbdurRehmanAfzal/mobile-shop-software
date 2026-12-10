@@ -55,7 +55,7 @@ def test_purchase_price_put_right(client, owner, cat):
     s = login(client, "03451112233")
     assert s.post(url, json={"device_id": dev, "cost": 5000, "reason": "x1"}).status_code == 403
 
-    # once sold, refused (the sale already took the cost into profit)
+    # once sold, still corrected: that sale's profit follows (ADR-175)
     p2 = _buy(owner, cat, sup, imei=IMEI_B, cost=1000)
     dev2 = p2["lines"][0]["device_id"]
     sale = owner.post(
@@ -63,7 +63,8 @@ def test_purchase_price_put_right(client, owner, cat):
     )
     assert sale.status_code == 201, sale.text
     r = owner.post(url, json={"device_id": dev2, "cost": 900, "reason": "x1"})
-    assert r.status_code == 409 and r.json()["error"]["code"] == "cost_after_sale"
+    assert r.status_code == 200, r.text
+    assert owner.get(f"/api/v1/sales/{sale.json()['id']}").json()["profit"] == "600.00"
 
 
 def test_price_typed_wrong_and_paid_right_moves_cash_not_khata(owner, cat):

@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 from app.db.base import ZERO
 from app.modules.catalogue.models import Brand, Model
 from app.modules.devices.models import Device
-from app.modules.devices.state import DeviceStatus, EventType, moved_since
+from app.modules.devices.state import DeviceStatus, EventType, is_cost_fix, moved_since
 from app.modules.parties.models import Party
 
 S = DeviceStatus
@@ -185,7 +185,12 @@ def _sale(db: Session, shop_id: uuid.UUID, doc_id: uuid.UUID) -> list[dict]:
             continue
         d = db.get(Device, ln.device_id)
         sold = [e for e in d.events if e.document_id == inv.id and e.type == EventType.SOLD]
-        if not sold or d.status != S.SOLD or moved_since(d.events, sold[0].seq):
+        # ADR-175: the sale's own rule — a cost corrected after the sale is not a move
+        if (
+            not sold
+            or d.status != S.SOLD
+            or moved_since([e for e in d.events if not is_cost_fix(e)], sold[0].seq)
+        ):
             out.append({"code": "moved_after_sale", "phone": _name(db, d), "to": f"/stock/{d.id}"})
     return out
 
