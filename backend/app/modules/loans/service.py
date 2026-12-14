@@ -106,6 +106,43 @@ def return_loan(
     return loan
 
 
+def update_loan(db: Session, shop_id: uuid.UUID, ctx, loan_id: uuid.UUID, changes: dict) -> Loan:
+    """ADR-177: the return date or the note of a loan still out was typed wrongly. Nothing moves
+    (a loan posts no money); the audit log keeps the old values."""
+    loan = get_loan(db, shop_id, loan_id)
+    if loan.status != LoanStatus.OUT:
+        raise Conflict(
+            code="loan_not_open",
+            message_en="Only a loan still out can be changed",
+            message_ur="صرف باہر گئی امانت بدلی جا سکتی ہے",
+        )
+    before = {
+        "expected_back_at": loan.expected_back_at.isoformat() if loan.expected_back_at else None,
+        "notes": loan.notes,
+    }
+    if "expected_back_at" in changes:
+        loan.expected_back_at = changes["expected_back_at"]
+    if "notes" in changes:
+        loan.notes = (changes["notes"] or "").strip() or None
+    record_audit(
+        db,
+        shop_id=shop_id,
+        user_id=ctx.id,
+        entity="loan",
+        entity_id=loan.id,
+        action="update",
+        before=before,
+        after={
+            "expected_back_at": loan.expected_back_at.isoformat()
+            if loan.expected_back_at
+            else None,
+            "notes": loan.notes,
+        },
+    )
+    db.commit()
+    return loan
+
+
 def cancel_loan(db: Session, shop_id: uuid.UUID, ctx, loan_id: uuid.UUID, reason: str) -> Loan:
     """A loan (amanat) entered by mistake (owner 2026-11-16, ADR-090): the phone is back in stock and
     the loan shows Cancelled. No money moved on a loan, so nothing else changes. Only while it is

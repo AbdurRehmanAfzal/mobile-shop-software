@@ -386,6 +386,12 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 | [ ] | In that private window send the request form | the request in the control room says "Came from: test1"; the card shows 1 request for `test1` |
 | [ ] | Every link you post ends with `?utm_source=facebook` / `tiktok` / `youtube` / `whatsapp` / `instagram` / `google_ad` | each channel gets its own row |
 
+### A closed day and an amanat put right (ADR-177, 2026-12-14)
+- [ ] Expenses → Close the day → close it with a count. Open the sheet again: "Days closed" lists it with expected, counted and the difference.
+- [ ] **Count again** → the right count → Save: the difference changes. **Open this day again** → a reason: the day is open and can be closed again.
+- [ ] Amanat → a phone still out → **Change date / note** → a new return date, a note → Save: the row shows the new date.
+- [ ] Decide (not built): a shop cancelling its own fee payment sent by mistake; deleting a staff login for good (today it is switched off and its history stays).
+
 ### The sale finds accessories (ADR-176, 2026-12-14)
 - [ ] Sell → type an accessory's name (two letters or more): it appears under "Accessories" below the phones; a tap puts it on the bill at its price.
 - [ ] Sell → the **Accessories** pill: every sellable accessory is listed; the search narrows it.

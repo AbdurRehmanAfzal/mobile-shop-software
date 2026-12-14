@@ -12,6 +12,7 @@ import { api, post } from '@/lib/api'
 import { useDocMutation, useGet, useInvalidate } from '@/lib/queries'
 import { isoDay, withCur } from '@/lib/format'
 import { PeriodPicker, type PeriodKey } from './period'
+import DayCloses from './DayCloses'
 import SharePicker, { NOBODY, whoseBody, whoseOk, type Whose } from './SharePicker'
 
 interface Category { id: string; key: string; name: string; name_ur: string | null; is_global: boolean }
@@ -307,9 +308,11 @@ export default function ExpensesPage() {
                 <BiInput label="expense.counted" help={<Help term="expense.counted" size="sm" />} type="number" inputMode="decimal" min={0} value={counted} onChange={(e) => setCounted(e.target.value)} autoFocus />
                 {counted !== '' ? <KV k="expense.difference" help="expense.difference" v={<MoneyText value={diff} />} /> : null}
                 <ErrorText error={close.error} />
-                <BiButton text="expense.dayClose" full loading={close.isPending} disabled={counted === ''} onClick={async () => { await close.mutateAsync({ counted: Number(counted) }); setClosing(false) }} />
+                <BiButton text="expense.dayClose" full loading={close.isPending} disabled={counted === ''} onClick={async () => { await close.mutateAsync({ counted: Number(counted) }); setCounted(''); setClosing(false) }} />
               </>
             )}
+            {/* ADR-177: the closed days — seen again, counted again, opened again */}
+            <DayCloses canChange={canVoid} />
           </div>
         ) : <Loading />}
       </Sheet>

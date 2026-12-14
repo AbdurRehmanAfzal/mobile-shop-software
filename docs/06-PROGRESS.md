@@ -541,6 +541,7 @@ Plan, research, assumptions `docs/34-REPAIR-LABS-PLAN.md`, ADR-044.
 - [x] 2026-12-10 — old stock (ADR-174): an old-stock phone is shown apart in the invoices search and the by-model search (it has no bill); "Edit all details" starts with the cost and its correction
 - [x] 2026-12-10 — a unit's cost is corrected also after it was sold (ADR-175): the sale's profit follows in the ledger and on the bill, the customer's bill does not change, a deleted sale takes the correction back, a return re-enters at the corrected cost; for a purchase and for old stock
 - [x] 2026-12-14 — the sale's search finds accessories by name and "Accessories" is a pill of its own beside Mobile / Tablet / Smart watch (ADR-176)
+- [x] 2026-12-14 — CRUD audit (ADR-177): a closed day is listed, counted again and opened again; an amanat still out has its return date and note corrected; everything else was found complete
 
 ## Owner side (open)
 Server env variables, server commands, manual testing and decisions: `docs/29-OWNER-PENDING.md` — none done yet (2026-11-01).

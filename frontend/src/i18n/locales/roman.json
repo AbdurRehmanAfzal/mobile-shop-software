@@ -681,7 +681,10 @@
     "backIn": "Wapsi",
     "days": "{{n}} din",
     "noDate": "Tareekh nahi",
-    "giveHint": "Wapas aane ya rakh lene tak ye phone stock mein \"amanat par\" dikhe ga."
+    "giveHint": "Wapas aane ya rakh lene tak ye phone stock mein \"amanat par\" dikhe ga.",
+    "edit": "Tareekh / note badlein",
+    "editHint": "Wapsi ki tareekh ya note ghalat likha gaya tha. Phone ya dukaan ghalat ho to ye amanat delete kar ke dobara dein.",
+    "backByDate": "Wapsi ki tareekh"
   },
   "notif": {
     "title": "Paighaam settings",
@@ -7885,5 +7888,11 @@
       "needAmount": "Pehle raqam likhein",
       "hint": "Poori raqam phir bhi dukaan ke cash se ada hoti hai. Ye sirf ye likhta hai ke kis ka hissa kitna hai."
     }
+  },
+  "dayc": {
+    "title": "Band kiye gaye din",
+    "recount": "Dobara ginein",
+    "reopen": "Ye din dobara kholein",
+    "recountHint": "Cash ghalat gina gaya tha? Sahi ginti likhein. Din ke figures khaton se dobara parhe jate hain; koi raqam nahi hilti."
   }
 }

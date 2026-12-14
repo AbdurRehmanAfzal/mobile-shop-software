@@ -362,6 +362,20 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-177 · 2026-12-14 · Accepted · Where an entry could be made but not put right: a closed day, an amanat still out
+
+**Context.** Owner: find where create / see / change / delete is missing and add it wherever it is needed.
+
+**How it was looked at.** Every write route of the server was listed by module (about 150) and set against the app's source: each one is called by a screen. Then each kind of entry was checked for a way to see it again, to correct it and to take it back.
+
+**Found complete** (make, see, correct, take back — by an edit, or by undo + re-entry where money moved): sales, purchases, returns, payments and len-den, expenses and their categories, partners, people, old balances, cash accounts and transfers, phones (details, cost, IMEI, old stock), money spent on a phone, accessories and their variants and stock movements, reservations, held sales, repairs with their parts and lab trips, exchanges (delete, enter again), branch transfers (undo), brands / models / colours / storages, staff (changed and switched off — never deleted, their history stays), attendance.
+
+**Found missing, and built.**
+- **A closed day.** `POST /expenses/day-close` made it; after that the app showed only "Already closed". The list existed on the server and no screen read it; a wrong count could not be corrected and a day closed by mistake could not be opened. Now: the day-close sheet lists the days closed (`DayCloses.tsx`); the owner / manager **counts again** (`PATCH /expenses/day-close/{id}` — the day's figures are read again from the books, the count and note are corrected) or **opens the day again** (`POST …/reopen`, a reason). A close is a note of the count, never a posting: neither moves the books (pinned by the test); the audit log keeps the old count and what a reopened close said.
+- **An amanat (loan) still out.** It could only be cancelled. Now its return date and note are corrected (`PATCH /loans/{id}`), while it is out; a wrong phone or shop is still cancel + give again, because that is a different phone's history.
+
+**Left as it is, said to the owner.** Staff are switched off, not deleted. A phone is deleted through its bill or its old-stock entry. A shop's own fee payment sent by mistake is rejected by the provider, not cancelled by the shop. An exchange is deleted and entered again. Whether cancelling the payment of an instalment that was collected re-opens that instalment was not checked.
+
 ## ADR-176 · 2026-12-14 · Accepted · The sale's search finds accessories, and "Accessories" is a pill of its own
 
 **Context.** Shopkeepers: in the sale window an accessory typed by name is not found, and accessories have no pill of their own — they sit behind the "Accessory / watch" button under the phone list.

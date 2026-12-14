@@ -681,7 +681,10 @@
     "backIn": "Back in",
     "days": "{{n}} days",
     "noDate": "No date",
-    "giveHint": "The phone shows in stock as \"on amanat\" until it comes back or they keep it."
+    "giveHint": "The phone shows in stock as \"on amanat\" until it comes back or they keep it.",
+    "edit": "Change date / note",
+    "editHint": "The return date or the note was typed wrongly. For a wrong phone or a wrong shop, delete this amanat and give it again.",
+    "backByDate": "Back by (date)"
   },
   "notif": {
     "title": "Notifications",
@@ -7885,5 +7888,11 @@
       "needAmount": "Write the amount first",
       "hint": "The whole amount is still paid from the shop's cash. This only notes whose part is how much."
     }
+  },
+  "dayc": {
+    "title": "Days closed",
+    "recount": "Count again",
+    "reopen": "Open this day again",
+    "recountHint": "The cash was counted wrongly? Write the right count. The day's figures are read again from the books; no money moves."
   }
 }
