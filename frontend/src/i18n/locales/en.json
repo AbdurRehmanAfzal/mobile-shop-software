@@ -622,7 +622,8 @@
     "multi": "Pick several",
     "addPicked": "Add {{n}} to the bill",
     "priceEach": "Price each",
-    "setAll": "Set for all {{n}}"
+    "setAll": "Set for all {{n}}",
+    "searchAll": "IMEI, model, name, phone or accessory"
   },
   "pay": {
     "title": "Payment",

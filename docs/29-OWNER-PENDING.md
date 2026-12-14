@@ -386,6 +386,11 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 | [ ] | In that private window send the request form | the request in the control room says "Came from: test1"; the card shows 1 request for `test1` |
 | [ ] | Every link you post ends with `?utm_source=facebook` / `tiktok` / `youtube` / `whatsapp` / `instagram` / `google_ad` | each channel gets its own row |
 
+### The sale finds accessories (ADR-176, 2026-12-14)
+- [ ] Sell → type an accessory's name (two letters or more): it appears under "Accessories" below the phones; a tap puts it on the bill at its price.
+- [ ] Sell → the **Accessories** pill: every sellable accessory is listed; the search narrows it.
+- [ ] The "Accessory / watch" button still opens the old picker with its kinds.
+
 ### Old stock: searches and the cost (ADR-174, 2026-12-10)
 - [ ] Invoices → type the IMEI of a phone entered as old stock: under the search an "Old stock (no bill)" card shows it; a tap opens the phone.
 - [ ] That phone → **Edit all details**: the form starts with "Cost price" and **Correct cost** → new cost, a reason → Save. The phone's page shows the new cost; its history keeps the old one.
