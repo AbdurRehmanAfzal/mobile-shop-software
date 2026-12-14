@@ -46,7 +46,7 @@ test('an old-stock phone is found in every search, and its cost is corrected fro
 
   // the sale's own search
   await page.goto('/sale/new')
-  await page.getByPlaceholder('IMEI, model, brand, name or phone').first().fill(IMEI)
+  await page.getByPlaceholder(/^IMEI, model/).first().fill(IMEI)
   await expect(page.getByText(IMEI).first()).toBeVisible()
 
   // among the bills it has none — it is shown apart, and opens its own page

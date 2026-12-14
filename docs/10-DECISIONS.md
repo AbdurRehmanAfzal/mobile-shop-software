@@ -362,6 +362,22 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-176 · 2026-12-14 · Accepted · The sale's search finds accessories, and "Accessories" is a pill of its own
+
+**Context.** Shopkeepers: in the sale window an accessory typed by name is not found, and accessories have no pill of their own — they sit behind the "Accessory / watch" button under the phone list.
+
+**Found.** In a shop that trades phones, the sale's search box asked only for units (`/devices`); items were reachable only through the "Accessory / watch" button, which opens a second sheet with its own search. The pills were All / Mobile / Tablet / Smart watch (/ Laptop).
+
+**Decision.**
+- The pills gain **Accessories** (a shop with the accessories module). On it the list is the shop's sellable items (`GET /accessories?sale_only=true`, the picker's own source), narrowed by the same search box; the phone-only controls ("Pick several", "Tap the phone…") are not shown there.
+- Under **All**, two or more letters typed also show the matching accessories below the phones, under an "Accessories" heading. With nothing typed the list is the phones, as before.
+- A tap on an item does what the picker does (`addItem`: the price for this customer, its stock, one line on the bill). No new way of selling, no server change.
+- The search box says "IMEI, model, name, phone or accessory" in a shop with accessories.
+- The "Accessory / watch" button and its sheet (with the kinds as chips) stay.
+- An accessories-only shop (ADR-162) is unchanged: it has no phone search to begin with.
+
+**Not done.** The exchange and the loan screens search phones only. Accessories are not part of "Pick several".
+
 ## ADR-175 · 2026-12-10 · Accepted · A unit's cost is corrected also after it was sold
 
 **Context.** Owner: "a mistake can happen at any time" — the cost (and the asking price) of a phone must be correctable after the phone was sold too. Until now both cost corrections (a purchase's, ADR-063; old stock's, ADR-168) were refused once the unit was sold, because the sale had already taken the old cost into profit.

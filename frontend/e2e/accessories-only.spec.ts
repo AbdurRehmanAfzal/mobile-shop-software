@@ -40,7 +40,9 @@ test('an accessories-only shop sees nothing about phones', async ({ page, reques
     await page.waitForLoadState('networkidle').catch(() => undefined)
     await page.waitForTimeout(300)
     const text = await page.evaluate(() => document.body.innerText)
-    const hits = [...new Set((text.match(WORDS) ?? []).map((x) => x.trim().slice(0, 100)))]
+    // "Phone & internet" is the shop's own telephone bill (an expense category, in the list's
+    // category filter since ADR-173) — not a word about phones as stock
+    const hits = [...new Set((text.match(WORDS) ?? []).map((x) => x.trim().slice(0, 100)))].filter((x) => x !== 'Phone & internet')
     if (hits.length) leaks[s] = hits
   }
   expect(leaks).toEqual({})

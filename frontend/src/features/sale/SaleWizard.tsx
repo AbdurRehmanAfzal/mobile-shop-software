@@ -13,7 +13,8 @@ import PartyPicker from '@/components/PartyPicker'
 import { CnicInput, PhoneInput } from '@/components/FieldInputs'
 import GoodsInstead from '@/components/GoodsInstead'
 import PayPicker, { PartPay, billPayReady, billPayment, newPay, payInfo, remitPkr, type PayState } from '@/components/PayPicker'
-import StockItemPicker from '@/components/StockItemPicker'
+import StockItemPicker, { type StockItem } from '@/components/StockItemPicker'
+import SaleItemHits from './SaleItemHits'
 import type { PriceFor } from '@/features/accessories/types'
 import { AccessoryPicker, type AccValue } from '@/components/AccessoryPicker'
 import { BtnText, Chip, ErrorText, IconChip, List, PageHeader, SearchBox, Sheet, Stepper } from '@/components/ui'
@@ -138,14 +139,19 @@ export default function SaleWizard() {
   const rateShown = taxRate !== '' ? taxRate : String(Number(shopSet?.tax_rate) || 18)
   const [result, setResult] = useState<Invoice | null>(null)
   const [confirming, setConfirming] = useState(false)
-  const [devCat, setDevCat] = useState<'' | 'phone' | 'tablet' | 'watch' | 'laptop'>('')
+  // 'items' (ADR-176): the shop's accessories, in the same list and the same search as the phones
+  const [devCat, setDevCat] = useState<'' | 'phone' | 'tablet' | 'watch' | 'laptop' | 'items'>('')
   // owner 2026-11-19 (ADR-110): several phones of one model in one go — tick them in the list, then one price for all
   const [multi, setMulti] = useState(false)
   const [picked, setPicked] = useState<string[]>([])
   const [groupPrice, setGroupPrice] = useState<Record<string, string>>({})
   const groupOf = (x: Device) => [x.brand_name, x.model_name, x.storage_name].filter(Boolean).join(' ')
   // owner 2026-11-12 (ADR-066): a faulty phone can be sold as it is
-  const { data: stock } = useDevices({ status: 'in_stock', with_faulty: true, q: q || undefined, category: devCat || undefined })
+  const { data: stock } = useDevices({ status: 'in_stock', with_faulty: true, q: q || undefined, category: devCat && devCat !== 'items' ? devCat : undefined })
+  // the accessories that match what was typed (under "All"), or all the sellable ones (their own pill)
+  const itemsOn = has('accessories') && trade.devices && (devCat === 'items' || (devCat === '' && q.trim().length >= 2))
+  const { data: itemHits } = useGet<StockItem[]>(['stock-items', 'sale', q.trim()], itemsOn ? `/api/v1/accessories?sale_only=true${q.trim() ? `&q=${encodeURIComponent(q.trim())}` : ''}` : null)
+  const shownItems = itemsOn ? itemHits ?? [] : []
   const m = useDocMutation<Record<string, unknown>, Invoice>('POST', () => '/api/v1/sales', undefined, { kind: 'sale', label: (b) => `${pick('counter.sell')} · ${withCur(Number((b as { paid?: number }).paid ?? 0).toLocaleString('en-US'))}` })
   // POS hold (owner 2026-10-28): park this bill, serve the next customer, resume it later
   const { data: held } = useHeldSales<Cart>()
@@ -387,17 +393,18 @@ export default function SaleWizard() {
           {has('held_sales') ? <HeldButton count={held?.length ?? 0} onClick={() => setHeldOpen(true)} /> : null}
           {trade.devices ? (<>
           <div className="flex items-center gap-1">
-            <div className="min-w-0 flex-1"><SearchBox value={q} onChange={setQ} placeholder="stock.searchPlaceholder" scan /></div>
+            <div className="min-w-0 flex-1"><SearchBox value={q} onChange={setQ} placeholder={has('accessories') ? 'sale.searchAll' : 'stock.searchPlaceholder'} scan /></div>
             <Help term="sale.search" size="sm" />
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
-            {(['', ...(trade.mobiles ? (['phone', 'tablet', 'watch'] as const) : []), ...(has('laptops') ? (['laptop'] as const) : [])] as const).map((c) => (
-              <button key={c || 'all'} type="button" aria-pressed={devCat === c} onClick={() => setDevCat(c)} className={`tap h-10 rounded-full border-2 px-3.5 font-bold ${devCat === c ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'} ${ur ? cls('sm') : 'text-[13px]'}`}>
-                {pick(c ? `devcat.${c}` : 'common.all')}
+            {(['', ...(trade.mobiles ? (['phone', 'tablet', 'watch'] as const) : []), ...(has('laptops') ? (['laptop'] as const) : []), ...(has('accessories') ? (['items'] as const) : [])] as const).map((c) => (
+              <button key={c || 'all'} type="button" aria-pressed={devCat === c} onClick={() => setDevCat(c)} data-testid={`sale-cat-${c || 'all'}`} className={`tap h-10 rounded-full border-2 px-3.5 font-bold ${devCat === c ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'} ${ur ? cls('sm') : 'text-[13px]'}`}>
+                {pick(c === 'items' ? 'stock.accessories' : c ? `devcat.${c}` : 'common.all')}
               </button>
             ))}
             <Help term="sale.devCat" size="sm" />
           </div>
+          {devCat === 'items' ? null : (<>
           <div className="flex items-center gap-1">
             <button type="button" role="switch" aria-checked={multi} onClick={() => { setMulti(!multi); setPicked([]) }} className={`tap inline-flex h-10 items-center gap-2 rounded-full border-2 px-3.5 font-bold ${multi ? 'border-emerald bg-emerald-tint text-emerald-deep' : 'border-line bg-surface text-ink'} ${ur ? cls('sm') : 'text-[13px]'}`} data-testid="sale-multi">
               <span className={`flex h-4 w-4 items-center justify-center rounded border ${multi ? 'border-emerald bg-emerald text-white' : 'border-line'}`}>{multi ? <Check size={11} strokeWidth={3} /> : null}</span>{pick('sale.multi')}
@@ -405,7 +412,8 @@ export default function SaleWizard() {
             <Help term="sale.multiPick" size="sm" />
           </div>
           <span className="flex items-center gap-1"><BiLabel text="counter.tapPhone" size="sm" tone="text-muted" /><Help term="sale.pickPhone" size="sm" /></span>
-          {stock?.length ? (
+          </>)}
+          {devCat !== 'items' && stock?.length ? (
             <List>
               {stock.map((d) => multi ? (
                 <div key={d.id} className={`flex items-center ${picked.includes(d.id) ? 'bg-emerald-tint/50' : ''}`} data-testid="sale-pick-row">
@@ -414,9 +422,10 @@ export default function SaleWizard() {
                 </div>
               ) : <DeviceRow key={d.id} d={d} onClick={() => pickDevice(d)} />)}
             </List>
-          ) : (
-            <BiLabel text="counter.noStock" size="md" tone="text-muted" align="center" className="py-6" />
+          ) : shownItems.length ? null : (
+            <BiLabel text={devCat === 'items' ? 'items.noneSell' : 'counter.noStock'} size="md" tone="text-muted" align="center" className="py-6" />
           )}
+          <SaleItemHits items={shownItems} heading={devCat !== 'items'} onPick={async (it) => { await addItem(it); setStep(1) }} />
           {multi && picked.length ? <BiButton text={{ en: pick('sale.addPicked').replace('{{n}}', String(picked.length)), ur: pick('sale.addPicked').replace('{{n}}', String(picked.length)), roman: pick('sale.addPicked').replace('{{n}}', String(picked.length)) }} icon={<Check size={22} />} full onClick={() => pickMany((stock ?? []).filter((x) => picked.includes(x.id)))} data-testid="sale-add-picked" /> : null}
           </>) : <BiLabel text="goods.tapItem" size="md" tone="text-muted" />}
           {has('accessories') ? <BiButton text={trade.devices ? 'items.sellButton' : 'goods.sellItem'} icon={<Watch size={22} />} variant={trade.devices ? 'secondary' : 'primary'} full onClick={() => setPickingItem(true)} data-testid="sell-item" /> : null}

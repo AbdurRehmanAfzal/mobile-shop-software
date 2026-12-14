@@ -3140,3 +3140,12 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 - Not verified: the full pytest suite was not run here (CI runs it).
 - Not built: the same for accessories sold from batches.
 - Not pushed: this and ADR-174 wait for the owner's "push".
+
+## 2026-12-14 — the sale's search finds accessories; an Accessories pill (ADR-176)
+
+- #203 (ADR-174, ADR-175) merged by the owner on 2026-12-10; the live build changed to `24005e3cf97b`. The Deploy run's own result was not read.
+- Shopkeepers: an accessory typed in the sale's search is not found; accessories should have a pill of their own.
+- Done: `SaleItemHits.tsx`; in `SaleWizard.tsx` an "Accessories" pill, matching accessories under "All" once two letters are typed, the search box's words (`sale.searchAll`, three languages), the phone-only controls hidden under the Accessories pill. No server change.
+- Found while testing, from ADR-173: `e2e/accessories-only.spec.ts` failed on `/expenses` — the new category filter puts the built-in category "Phone & internet" (the telephone bill) into the page's text. The test now leaves that one name out, with the reason written beside it. CI does not run the browser tests, so this was not seen on #202.
+- Verified: `tsc` clean; vitest 76; `e2e/sale-search-items.spec.ts` (new) with `accessories-only`, `sale-customer`, `reserve`, `old-stock-search`, `saletax` — passed.
+- Not pushed: waits for the owner's "push".

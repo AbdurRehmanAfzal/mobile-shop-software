@@ -622,7 +622,8 @@
     "multi": "Kai chunein",
     "addPicked": "{{n}} bill mein daalein",
     "priceEach": "Fi piece qeemat",
-    "setAll": "Sab {{n}} par lagayein"
+    "setAll": "Sab {{n}} par lagayein",
+    "searchAll": "IMEI, model, naam, phone ya accessory"
   },
   "pay": {
     "title": "Paise",
