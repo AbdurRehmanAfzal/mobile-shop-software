@@ -38,6 +38,7 @@ import { Tag as TagIcon } from 'lucide-react'
 import PriceHint from '@/components/PriceHint'
 import { HeldButton, HeldSalesSheet, useHeldSales, type HeldSale } from './HeldSales'
 import {withCur } from '@/lib/format'
+import WaShare from '@/components/WaShare'
 
 interface Line {
   device: Device
@@ -702,6 +703,7 @@ export default function SaleWizard() {
           <DocLangPicker />
           <BiButton text="sale.printThermal" icon={<Printer size={22} />} full onClick={() => openPrintable(`/api/v1/sales/${result.id}/receipt?format=thermal`)} />
           <BiButton text="sale.printA4" icon={<FileText size={22} />} full variant="secondary" onClick={() => openPrintable(`/api/v1/sales/${result.id}/receipt?format=a4`)} />
+          <WaShare kind="sale" id={result.id} />
           <DocActions path={`/api/v1/sales/${result.id}/receipt?format=a4`} name={`invoice-${result.no}`} title={result.no} picker={false} />
           <BiButton text="counter.newSale" icon={<Plus size={22} />} full variant="ghost" onClick={() => { resetCart(); setResult(null); setHoldMsg(null); setStep(0); m.reset() }} />
           <BiButton text="sale.viewSale" icon={<Receipt size={22} />} full variant="ghost" onClick={() => nav(`/sales/${result.id}`)} />

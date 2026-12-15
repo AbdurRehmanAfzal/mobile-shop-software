@@ -51,6 +51,7 @@ from app.modules.reserve.router import router as reserve_router
 from app.modules.returns.router import router as returns_router
 from app.modules.sales.router import router as sales_router
 from app.modules.security.router import router as security_router
+from app.modules.share.router import router as share_router
 from app.modules.shopaudit.router import router as shopaudit_router
 from app.modules.staffaccess.router import router as staffaccess_router
 from app.modules.stockhub.router import router as stockhub_router
@@ -232,6 +233,7 @@ def create_app() -> FastAPI:
     app.include_router(privacy_router)
     app.include_router(security_router)
     app.include_router(credentials_router)
+    app.include_router(share_router)
     if settings.web_dir:
         _mount_web(app, settings.web_dir)
     return app

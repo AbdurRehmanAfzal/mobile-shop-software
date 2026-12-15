@@ -272,18 +272,18 @@ export async function saveFile(f: DocFile): Promise<'downloads' | 'documents'> {
 /** Open the phone's share sheet with the file. 'saved' when this browser cannot share files
  *  (most computers): it is downloaded instead. Throws NotAllowedError when the browser wants a
  *  fresh tap (the file took a while to make); the caller then shows a "Share now" button. */
-export async function shareFile(f: DocFile, title: string): Promise<'shared' | 'saved'> {
+export async function shareFile(f: DocFile, title: string, text?: string): Promise<'shared' | 'saved'> {
   if (Capacitor.isNativePlatform()) {
     const { Directory, Filesystem } = await import('@capacitor/filesystem')
     const { Share } = await import('@capacitor/share')
     const { uri } = await Filesystem.writeFile({ path: f.name, data: await base64(f.blob), directory: Directory.Cache })
-    await Share.share({ title, files: [uri], dialogTitle: title })
+    await Share.share({ title, text, files: [uri], dialogTitle: title })
     return 'shared'
   }
   const file = new File([f.blob], f.name, { type: f.blob.type || 'application/octet-stream' })
   if (navigator.canShare?.({ files: [file] })) {
     try {
-      await navigator.share({ files: [file], title })
+      await navigator.share({ files: [file], title, ...(text ? { text } : {}) })
     } catch (e) {
       if ((e as Error).name === 'AbortError') return 'shared' // closed the sheet
       throw e

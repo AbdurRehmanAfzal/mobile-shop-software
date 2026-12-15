@@ -12,13 +12,11 @@ import { useNavigate } from 'react-router-dom'
 import { BiButton, BiLabel, useLang } from '@/components/Bilingual'
 import { Chip, Empty, Loading, Sheet, fmtDate } from '@/components/ui'
 import PaymentForm from '@/features/payments/PaymentForm'
-import { activeShop, useAuth } from '@/lib/auth'
 import { downloadFile, openPrintable } from '@/lib/files'
 import { withCur } from '@/lib/format'
 import { useModules } from '@/lib/modules'
-import { waNumber } from '@/lib/phone'
 import { useInvalidate, useParty } from '@/lib/queries'
-import { openExternal } from '@/lib/open'
+import { openWa, type WaDoc } from '@/lib/wa'
 
 type M = string
 export type Kind = 'sale' | 'purchase' | 'sale_return' | 'purchase_return' | 'repair'
@@ -56,13 +54,10 @@ const canSettle = (r: BillRow) => num(r.due) > 0 && r.state !== 'void' && (r.kin
 
 export interface Act { view: (r: BillRow) => void; settle: (r: BillRow) => void; fix: (r: BillRow) => void; del: (r: BillRow) => void; share: (r: BillRow) => void }
 
+const WA_KIND: Record<Kind, WaDoc> = { sale: 'sale', purchase: 'purchase', sale_return: 'return', purchase_return: 'return', repair: 'repair' }
+/** the bill's ready WhatsApp message (ADR-180) */
 export function useShare() {
-  const { pick } = useLang()
-  const shop = useAuth(activeShop)
-  return (r: BillRow) => {
-    const msg = [`*${shop?.name ?? ''}*`, `${pick(KIND[r.kind].label)}: ${r.no}`, `${pick('ihub.dateL')}: ${fmtDate(r.date)}`, r.party_name ? `${pick('ihub.partyL')}: ${r.party_name}` : '', ...r.lines.map((l) => `${l.label ?? ''}${l.code ? ` (${l.code})` : ''}`), `${pick('ihub.total')}: ${rs(r.total)}`, `${pick('ihub.paid')}: ${rs(r.paid)}`, `${pick('ihub.remaining')}: ${rs(r.due)}`].filter(Boolean).join('\n')
-    openExternal(`https://wa.me/${waNumber(r.party_phone)}?text=${encodeURIComponent(msg)}`)
-  }
+  return (r: BillRow) => openWa({ kind: WA_KIND[r.kind], id: r.id })
 }
 
 function ChangeLine({ c }: { c: Change }) {

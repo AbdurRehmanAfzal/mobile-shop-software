@@ -386,6 +386,13 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 | [ ] | In that private window send the request form | the request in the control room says "Came from: test1"; the card shows 1 request for `test1` |
 | [ ] | Every link you post ends with `?utm_source=facebook` / `tiktok` / `youtube` / `whatsapp` / `instagram` / `google_ad` | each channel gets its own row |
 
+### WhatsApp everywhere (ADR-180, 2026-12-15)
+- [ ] Open a bill → **Send on WhatsApp**: the message names the phone, IMEI, paid and remaining. Change the language, then open WhatsApp: the customer's own chat opens with the text.
+- [ ] **On an Android phone**: **Send with PDF** → choose WhatsApp → a person: the PDF goes and the text is under it (if the text is missing, paste it: it is copied).
+- [ ] Udhaar khata: the round WhatsApp button beside a person writes his reminder with the open bills.
+- [ ] Hisaab → **WhatsApp**: the day's figures; cost and profit only after the tick.
+- [ ] Print **Udhaar khata** or **Stock worth**: the total at the foot is now said once (it was doubled on the printed page before).
+
 ### PTA tax, salary names, staff's own pocket (ADR-179, 2026-12-15)
 - [ ] Server: nothing by hand — the release runs the migration `0b3d5f7a9c1e` (three empty columns, one new table).
 - [ ] A Non-PTA phone → **PTA tax** line → Add → the amount → Save: the cost goes up by it, the line says "Tax paid", the status says PTA approved. Delete the expense: all three go back.

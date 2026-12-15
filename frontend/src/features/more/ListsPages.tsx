@@ -16,6 +16,7 @@ import { useDocMutation, usePayments, usePurchase, usePurchases } from '@/lib/qu
 import type { Party, Purchase } from '@/lib/types'
 import PartyPicker from '@/components/PartyPicker'
 import PaidFixSheet from '@/features/purchase/PaidFix'
+import WaShare from '@/components/WaShare'
 
 export function PurchasesPage() {
   const nav = useNavigate()
@@ -86,6 +87,7 @@ export function PurchaseDetailPage() {
           <MoneyText value={p.balance_due} tone="ink" size="lg" />
         </div>
       </div>
+      <WaShare kind="purchase" id={p.id} />
       {p.status === 'posted' ? (
         <div className="grid grid-cols-2 gap-2">
           <BiButton text="pret.button" size="md" variant="secondary" onClick={() => setReturning(true)} data-testid="purchase-return" />
@@ -140,6 +142,7 @@ export function PaymentsPage() {
             <Row title={p.party_name} sub={<span className="flex items-center gap-1.5"><span dir="ltr">{p.no}</span> · <span dir="ltr">{fmtDate(p.date)}</span> · {pick(`pay.${p.method}`)}{p.status === 'voided' ? <Chip text="sale.status.void" tone="muted" /> : null}</span>} right={<MoneyText value={p.direction === 'in' ? p.amount : -Number(p.amount)} />} onClick={() => nav(`/parties/${p.party_id}`)} />
             </div>
             {/* ADR-087 / ADR-090: the owner / manager edit (amount, date, note) or delete it from the row */}
+            {p.status !== 'voided' ? <WaShare kind="payment" id={p.id} look="row" className="me-1.5" /> : null}
             {p.status !== 'voided' ? <BillActions kind={p.purpose === 'lending' ? 'lending' : 'payment'} id={p.id} no={p.no} canDelete={payManage} editTo={`/parties/${p.party_id}`} onEdit={payManage ? () => setEditing(p) : undefined} /> : null}
             </div>
           ))}

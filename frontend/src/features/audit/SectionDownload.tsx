@@ -6,6 +6,8 @@ import { useState } from 'react'
 import { useLang } from '@/components/Bilingual'
 import Help from '@/components/Help'
 import { downloadFile, openPrintable } from '@/lib/files'
+import { openWa } from '@/lib/wa'
+import { WaTap } from '@/components/WaShare'
 import { useAuditPeriod } from './period'
 
 export default function SectionDownload({ sections, name }: { sections: string[]; name: string }) {
@@ -32,6 +34,8 @@ export default function SectionDownload({ sections, name }: { sections: string[]
       >
         <FileSpreadsheet size={18} />
       </button>
+      {/* ADR-180: this screen's report on WhatsApp */}
+      <WaTap look="icon" onClick={() => openWa({ path: `/api/v1/shop-audit/report?${query}&sections=${sections.join(',')}&mode=detail`, name, formats: ['pdf', 'xlsx'] })} />
       <Help term="common.download" size="sm" />
     </span>
   )

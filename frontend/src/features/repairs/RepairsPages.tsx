@@ -24,6 +24,7 @@ import type { Party } from '@/lib/types'
 import { JobLabs, type Trip } from './RepairLabs'
 import RepairSticker from './RepairSticker'
 import { StatusLinkButton } from './RepairStatus'
+import WaShare from '@/components/WaShare'
 
 interface Fault { code: string; en: string; ur: string }
 interface Part { description: string; accessory_id?: string | null; qty: number; unit_cost?: string; unit_price: string | number }
@@ -349,6 +350,7 @@ export function RepairDetailPage() {
       <RepairSticker ids={[j.id]} open={sticker} onClose={() => setSticker(false)} />
       {j.party_id ? <StatusLinkButton token={j.status_token} phone={j.party_phone} name={j.party_name} device={j.device_desc} no={j.no} /> : null}
       <BiButton text="counter.printSlip" icon={<Printer size={20} />} size="md" variant="ghost" onClick={() => openPrintable(`/api/v1/repairs/${j.id}/job-sheet`)} />
+      <WaShare kind="repair" id={j.id} />
       <DocActions path={`/api/v1/repairs/${j.id}/job-sheet`} name={`repair-${j.no}`} title={j.no} picker={false} />
 
       <Section title="stock.history" help="repair.history">

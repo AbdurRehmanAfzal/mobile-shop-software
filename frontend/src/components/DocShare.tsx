@@ -16,7 +16,7 @@ type Done = 'downloads' | 'documents' | 'savedInstead' | null
 
 /** Make a file, then save or share it. A file that took long to make may need one more tap to
  *  share (browsers want a fresh tap): `ready` then holds it for the "Share now" button. */
-export function useDocFile(title: string) {
+export function useDocFile(title: string, text?: string) {
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState<unknown>(null)
   const [done, setDone] = useState<Done>(null)
@@ -24,7 +24,7 @@ export function useDocFile(title: string) {
 
   async function share(f: DocFile) {
     try {
-      const r = await shareFile(f, title)
+      const r = await shareFile(f, title, text)
       setReady(null)
       if (r === 'saved') setDone('savedInstead')
     } catch (e) {

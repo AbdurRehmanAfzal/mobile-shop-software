@@ -8090,5 +8090,23 @@
     "ptaPaidPill": "PTA tax paid",
     "ptaPaidHint": "Only a mark: the tax was already paid when you bought it. If you pay it yourself later, open the phone and add it as an expense, so it goes into the cost.",
     "openExpenses": "Open expenses"
+  },
+  "was": {
+    "send": "Send on WhatsApp",
+    "button": "WhatsApp",
+    "title": "Send on WhatsApp",
+    "lang": "Language of the message",
+    "to": "Send to",
+    "choose": "Choose in WhatsApp",
+    "chooseHint": "You will choose the chat in WhatsApp.",
+    "message": "Message",
+    "loading": "Writing the message…",
+    "cost": "Include cost and profit",
+    "sendMessage": "Open WhatsApp with this message",
+    "sendPdf": "Send with PDF",
+    "copy": "Copy message",
+    "copied": "Copied",
+    "pdfHint": "With the PDF, choose WhatsApp and then the person. The message is copied too: paste it if it is missing.",
+    "other": "Share as Excel or in another app"
   }
 }

@@ -15,6 +15,7 @@ import { useAuth } from '@/lib/auth'
 import { useDocMutation, useGet, useInvalidate } from '@/lib/queries'
 import { waNumber } from '@/lib/phone'
 import { openExternal } from '@/lib/open'
+import WaShare from '@/components/WaShare'
 
 interface Row {
   id: string; invoice_id: string; invoice_no: string; party_id: string; party_name: string; party_phone: string | null; item: string
@@ -126,6 +127,7 @@ export function InstallmentDetailPage() {
           <div className="flex items-center gap-1"><div className="min-w-0 flex-1"><BiButton text="inst.remind" icon={<BellRing size={20} />} variant="secondary" full onClick={async () => { const m = await api<{ status: string; link: string | null }>('POST', `/api/v1/installments/${id}/remind`); if (m.status !== 'sent' && m.link) openExternal(m.link); setRemindMsg(m.status === 'sent' ? 'inst.reminded' : 'inst.remindOpened'); inv('installment') }} /></div><Help term="inst.remind" size="sm" /></div>
         </div>
       ) : null}
+      <WaShare kind="plan" id={p.id} />
       {remindMsg ? <BiAlert text={remindMsg} kind="success" /> : null}
       {/* ADR-090: a plan made by mistake is cancelled; the balance stays as normal udhaar */}
       {p.status === 'active' && canVoid ? <span className="flex items-center justify-end gap-2"><span className={`font-bold text-payable ${small}`}>{pick('del.cancelPlan')}</span><RowActions warn="installment" reason title="del.cancelPlan" name={p.party_name ?? ''} canDelete onDelete={async (why) => { await api('POST', `/api/v1/installments/${id}/cancel`, { reason: why }); await inv() }} /></span> : null}

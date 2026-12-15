@@ -15,6 +15,7 @@ import PartyForm from '@/features/parties/PartyForm'
 import { isoDay, withCur } from '@/lib/format'
 import { useDocMutation, useGet, useInvalidate } from '@/lib/queries'
 import type { Party } from '@/lib/types'
+import WaShare from '@/components/WaShare'
 
 type M = string
 export interface Trip {
@@ -52,6 +53,7 @@ export function JobLabs({ jobId, open, trips, atLab }: { jobId: string; open: bo
               <span className="flex items-center gap-1"><BiLabel text="rlab.atLab" size="sm" tone="text-muted" /><Help term="rlab.atLab" size="sm" /></span>
               <Link to={`/repairs/labs/${atLab.lab_party_id}`} className="truncate text-base font-extrabold underline">{atLab.lab_name}</Link>
             </span>
+            <WaShare kind="lab" id={atLab.id} look="row" className="!h-11 !w-11" />
             {atLab.lab_phone ? <a href={`tel:${atLab.lab_phone}`} className="tap flex h-11 items-center gap-1.5 rounded-2xl bg-ground px-3 text-ink"><Phone size={18} /><span className={small}>{pick('counter.call')}</span></a> : null}
           </div>
           <span className={small}>

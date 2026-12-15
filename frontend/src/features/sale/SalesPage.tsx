@@ -16,6 +16,7 @@ import { openPrintable } from '@/lib/files'
 import { useDocMutation, useSale, useSales } from '@/lib/queries'
 import type { Invoice, Party, PaymentDetail, ReturnDoc } from '@/lib/types'
 import PartyPicker from '@/components/PartyPicker'
+import WaShare from '@/components/WaShare'
 
 const TONE: Record<Invoice['status'], 'ok' | 'warn' | 'bad' | 'muted' | 'ink'> = { paid: 'ok', partially_paid: 'warn', open: 'bad', returned: 'muted', void: 'muted' }
 
@@ -160,6 +161,7 @@ export function SaleDetailPage() {
         {/* ADR-090: an exchange's sale is deleted with its trade-in, as one */}
         {active && canManage ? (inv.exchange_id ? <span className="col-span-2 flex items-center gap-1"><BillActions kind="exchange" id={inv.exchange_id} no={inv.no} canDelete editTo={null} label="del.deleteExchange" /><Help term="void" /></span> : <span className="flex items-center gap-1"><BiButton text="common.void" size="md" variant="danger" onClick={() => setVoiding(true)} /><Help term="void" /></span>) : null}
       </div>
+      <WaShare kind="sale" id={inv.id} />
       <DocActions path={`/api/v1/sales/${inv.id}/receipt?format=a4`} name={`invoice-${inv.no}`} title={inv.no} picker={false} />
 
       <Sheet open={moving} onClose={() => setMoving(false)} title="sale.fix.title">

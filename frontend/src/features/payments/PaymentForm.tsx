@@ -12,6 +12,7 @@ import { useDocMutation } from '@/lib/queries'
 import { uid } from '@/lib/id'
 import type { Party, Payment } from '@/lib/types'
 import { isoDay, withCur } from '@/lib/format'
+import WaShare from '@/components/WaShare'
 
 /** owner 2026-10-30: a payment for one specific bill (one phone) — allocated to it, up to what is left */
 export interface Allocation { document_type: 'invoice' | 'purchase'; document_id: string; document_no: string; remaining: number }
@@ -93,6 +94,7 @@ export default function PaymentForm({ party, direction, onDone, allocation, allo
           <MoneyText value={result.party_balance_after} />
         </div>
         <BiButton text="unit.printReceipt" icon={<Printer size={20} />} variant="secondary" full onClick={() => openPrintable(`/api/v1/payments/${result.id}/receipt?format=thermal`)} />
+        <WaShare kind="payment" id={result.id} />
         <BiButton text="common.done" full onClick={() => onDone(result)} />
       </div>
     )

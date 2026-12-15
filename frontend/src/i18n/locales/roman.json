@@ -8090,5 +8090,23 @@
     "ptaPaidPill": "PTA tax ada hai",
     "ptaPaidHint": "Sirf nishan: khareedte waqt tax pehle se ada tha. Baad mein khud tax dein to phone khol kar usay kharche mein likhein, taake cost mein aa jaye.",
     "openExpenses": "Kharche kholein"
+  },
+  "was": {
+    "send": "WhatsApp par bhejein",
+    "button": "WhatsApp",
+    "title": "WhatsApp par bhejein",
+    "lang": "Message ki zaban",
+    "to": "Kis ko bhejein",
+    "choose": "WhatsApp mein chunein",
+    "chooseHint": "Chat aap WhatsApp mein chunein ge.",
+    "message": "Message",
+    "loading": "Message likha ja raha hai…",
+    "cost": "Cost aur munafa bhi likhein",
+    "sendMessage": "Ye message WhatsApp mein kholein",
+    "sendPdf": "PDF ke saath",
+    "copy": "Message copy karein",
+    "copied": "Copy ho gaya",
+    "pdfHint": "PDF ke saath WhatsApp aur phir banda chunein. Message copy bhi ho jata hai: nazar na aaye to paste kar dein.",
+    "other": "Excel ya kisi aur app mein share karein"
   }
 }

@@ -23,6 +23,7 @@ import {withCur } from '@/lib/format'
 import PayPicker, { newPay, payInfo, payReady, type PayState } from '@/components/PayPicker'
 import { uid } from '@/lib/id'
 import { Capacitor } from '@capacitor/core'
+import WaShare from '@/components/WaShare'
 
 interface ExchangeOut { no: string; invoice_id: string; invoice_no: string | null; previous_balance: string; trade_in_value: string; new_total: string; new_balance: string; original_invoice_id?: string | null; original_invoice_no?: string | null; refund?: string }
 const n = (v: number | string) => Number(v).toLocaleString('en-US', { maximumFractionDigits: 0 })
@@ -244,6 +245,7 @@ export default function ExchangeWizard() {
           <DocLangPicker />
           <BiButton text="sale.printThermal" icon={<Printer size={22} />} full onClick={() => openPrintable(`/api/v1/sales/${result.invoice_id}/receipt?format=thermal`)} />
           <BiButton text="sale.printA4" icon={<FileText size={22} />} full variant="secondary" onClick={() => openPrintable(`/api/v1/sales/${result.invoice_id}/receipt?format=a4`)} />
+          {result.invoice_id ? <WaShare kind="sale" id={result.invoice_id} /> : null}
           <DocActions path={`/api/v1/sales/${result.invoice_id}/receipt?format=a4`} name={`invoice-${result.invoice_no ?? result.no}`} title={result.no} picker={false} />
           <BiButton text="exchange.another" icon={<Plus size={22} />} full variant="ghost" onClick={reset} />
           <BiButton text="exchange.viewBill" icon={<Receipt size={22} />} full variant="ghost" onClick={() => nav(`/sales/${result.invoice_id}`)} />

@@ -24,6 +24,7 @@ import DeviceLineSheet, { draftToApi, emptyDraft } from '@/features/purchase/Dev
 import { post } from '@/lib/api'
 import { gradeLabel, unitLabel, type Batch, type Item, type TimelineRow } from './types'
 import {withCur } from '@/lib/format'
+import WaShare from '@/components/WaShare'
 
 export default function AccessoryDetailPage() {
   const { id } = useParams()
@@ -62,6 +63,7 @@ export default function AccessoryDetailPage() {
         help={<Help term="items.detail" />}
         right={
           <div className="flex gap-2">
+            <WaShare kind="item" id={it.id} look="head" />
             {canCost ? <button type="button" aria-label={pick('crud.delete')} onClick={() => setRemoving(true)} className="tap flex min-h-14 min-w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl border border-line bg-surface px-1.5 py-1 text-payable"><Trash2 size={18} /><BtnText k={'crud.delete'} /></button> : null}
             {canCost ? <button type="button" aria-label={pick('common.edit')} onClick={() => setEditing(true)} className="tap flex min-h-14 min-w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl border border-line bg-surface px-1.5 py-1"><Pencil size={18} /><BtnText k={'common.edit'} /></button> : null}
           </div>

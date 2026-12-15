@@ -14,6 +14,7 @@ import PaymentForm, { type Allocation } from '@/features/payments/PaymentForm'
 import { get } from '@/lib/api'
 import { useGet, useInvalidate } from '@/lib/queries'
 import type { Party } from '@/lib/types'
+import WaShare from '@/components/WaShare'
 
 type View = 'imei' | 'customer' | 'dealer' | 'technician'
 type Dir = '' | 'get' | 'give'
@@ -116,6 +117,7 @@ export default function BalancesPage() {
               <div className="rounded-2xl bg-khata px-3 py-2 text-khata-fg"><BiLabel text="bal.toGet" size="sm" tone="text-current" /><div className="num text-xl" dir="ltr">{n(open.get)}</div></div>
               <div className="rounded-2xl bg-expense px-3 py-2 text-expense-fg"><BiLabel text="bal.toGive" size="sm" tone="text-current" /><div className="num text-xl" dir="ltr">{n(open.give)}</div></div>
             </div>
+            {open.parties.length === 1 ? <WaShare kind="party" id={open.parties[0].id} /> : null}
             {open.key === 'unallocated' ? <BiLabel text="bal.unallocatedHint" size="sm" tone="text-muted" /> : null}
             {open.items.map((i, k) => (
               <div key={k} className="card flex flex-col gap-2" data-testid="bal-item">

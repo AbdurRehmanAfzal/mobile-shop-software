@@ -17,6 +17,7 @@ import { post } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
 import { useDevices, useDocMutation, useInvalidate, useLoans } from '@/lib/queries'
 import type { Device, Loan, Party } from '@/lib/types'
+import WaShare from '@/components/WaShare'
 
 type View = 'out' | 'returned' | 'sold'
 const VIEWS: View[] = ['out', 'returned', 'sold']
@@ -105,6 +106,7 @@ export default function LoansPage() {
                     {l.settled_at ? <> · <span dir="ltr">{fmtDate(l.settled_at)}</span></> : null}
                   </span>
                 </span>
+                {l.status !== 'cancelled' ? <WaShare kind="loan" id={l.id} look="row" /> : null}
                 <button type="button" onClick={() => nav(`/parties/${l.party_id}`)} className={`tap flex h-10 items-center gap-1.5 rounded-xl border border-line bg-surface px-3 font-bold ${small}`}><Phone size={15} />{pick('loan.shopPage')}</button>
               </div>
               {l.status === 'out' ? (
