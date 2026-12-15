@@ -97,6 +97,7 @@ class DeviceIdentity(BaseModel):
     colour_id: uuid.UUID | None = None
     condition: DeviceCondition = DeviceCondition.USED
     pta_status: PtaStatus = PtaStatus.UNKNOWN
+    pta_tax_paid: bool | None = None  # ADR-179
     sim_time_months: int | None = Field(default=None, ge=0, le=60)
     warranty_months: int = Field(default=0, ge=0, le=60)
     warranty_start: date | None = None
@@ -167,6 +168,7 @@ class DeviceIdentity(BaseModel):
             self.imei1 = None
             self.imei2 = None
             self.pta_status = PtaStatus.UNKNOWN
+            self.pta_tax_paid = None
             self.sim_time_months = None
             self.sim_type = None
             self.sim_lock = None
@@ -185,6 +187,7 @@ class DeviceIdentity(BaseModel):
             if not self.cellular:
                 # no SIM: no PTA, no SIM time
                 self.pta_status = PtaStatus.UNKNOWN
+                self.pta_tax_paid = None
                 self.sim_time_months = None
             if self.category == "watch":
                 self.storage_id = None
@@ -257,6 +260,7 @@ class DeviceUpdate(BaseModel):
     colour_id: uuid.UUID | None = None
     condition: DeviceCondition | None = None
     pta_status: PtaStatus | None = None
+    pta_tax_paid: bool | None = None
     sim_time_months: int | None = Field(default=None, ge=0, le=60)
     warranty_months: int | None = Field(default=None, ge=0, le=60)
     warranty_start: date | None = None
@@ -369,6 +373,7 @@ class DeviceOut(BaseModel):
     colour_name: str | None
     condition: DeviceCondition
     pta_status: PtaStatus
+    pta_tax_paid: bool | None = None
     sim_time_months: int | None
     warranty_months: int
     warranty_start: date | None

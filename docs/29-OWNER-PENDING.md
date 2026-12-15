@@ -386,6 +386,16 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 | [ ] | In that private window send the request form | the request in the control room says "Came from: test1"; the card shows 1 request for `test1` |
 | [ ] | Every link you post ends with `?utm_source=facebook` / `tiktok` / `youtube` / `whatsapp` / `instagram` / `google_ad` | each channel gets its own row |
 
+### PTA tax, salary names, staff's own pocket (ADR-179, 2026-12-15)
+- [ ] Server: nothing by hand — the release runs the migration `0b3d5f7a9c1e` (three empty columns, one new table).
+- [ ] A Non-PTA phone → **PTA tax** line → Add → the amount → Save: the cost goes up by it, the line says "Tax paid", the status says PTA approved. Delete the expense: all three go back.
+- [ ] Add expense → **New category** → a name: it is picked at once, and is also in Expenses → Expense categories.
+- [ ] Adding a phone to a purchase → the **PTA tax paid** pill (optional).
+- [ ] Expenses → New expense → Salary: the staff's names; **New person** adds a helper without a login.
+- [ ] New expense → Tea → **Staff paid from own pocket** → a name: the drawer does not change; "Money to give back to staff" shows him. Tap him and pay: it goes to zero.
+- [ ] Log in as a salesman → Home → **I spent for the shop** → write one. As the owner: Home says it waits → Accept / Refuse.
+- [ ] Decide (not built): a receipt photo on a staff expense; monthly salary with advances deducted.
+
 ### "Why minus?" on the home screen (ADR-178, 2026-12-15)
 - [ ] Home → a red figure → **Why minus?**: the steps add up to the figure on the card; switch to اردو / Roman and read it as a shopkeeper would.
 - [ ] Let two or three shopkeepers read it without help and note any word they do not understand.

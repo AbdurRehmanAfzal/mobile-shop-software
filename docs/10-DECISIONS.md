@@ -362,6 +362,23 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-179 · 2026-12-15 · Accepted · PTA tax on a phone; staff on expenses: whose salary, and what they paid from their own pocket
+
+**Context.** Owner: (1) the phone's "Add expense" needs a way to add a category, and PTA tax built in; (2) an optional "tax paid" status while buying a phone; (3) staff are often told "bring this, I will give you the money later" — they need to write that; (4) the salary category must show the staff's names, and let a missing one be added on the spot.
+
+**Decision.**
+- **Kinds of a phone's expense.** `pta_tax` is built in. Any category of the shop's own (`expense_categories`) is a kind too, by its key; "New category" in the form adds to that one list, so it also appears on the expenses page. The entry keeps the category's name as it was (`label`).
+- **PTA tax** raises the phone's cost like any expense on it, marks `devices.pta_tax_paid`, and — ticked by default on a phone that is not approved — sets PTA approved. What both facts were is kept in the event; undoing the expense puts them back (unless another PTA tax expense stands).
+- **"PTA tax paid" while buying** is an optional pill: a mark, no money. The tax was in the price. An amount there was considered and left out: the shop usually pays later, and money written in two places would be counted twice. The hint says where to write it.
+- **Who works here** (`expenses/staff.py`, `GET /expenses/staff`): the shop's staff logins and helpers without a login (a person with the new kind `staff`), each with salary + advance given this month. A salary / advance carries `staff`; it is optional.
+- **Paid from his own pocket** (`expenses.paid_by_party_id`): Dr the expense, Cr *his khata* — no cash account. The shop owes him like any person, and giving it back is an ordinary payment out, so profit is hit once. A login's khata is a person row linked by `parties.user_id`, made when first needed, or the row he already has by his number. The owner is refused here: his own money in the shop is capital, which is not built.
+- **A claim** (`staff_claims`): a staff member without the expenses right writes what he paid; nothing is posted until the owner / manager accepts (then it is the expense above, in the same transaction) or refuses with a reason. Staff cannot make the shop owe them by themselves. He may take it back while it waits. Salary, advance and owner drawing cannot be claimed.
+- Deleting a person with everything (`force.py`) takes his own-pocket expenses too.
+
+Migration `0b3d5f7a9c1e`: three nullable columns and one table; nothing existing changes.
+
+**Not done.** A photo of the receipt on a claim. Staff paying a *phone's* expense from their own pocket (write it on the expenses page or pay from cash). Monthly salary amounts, due salary and deducting an advance. The owner's or a partner's own pocket (needs capital postings).
+
 ## ADR-178 · 2026-12-15 · Accepted · "Why minus?": a figure below zero explained in plain words
 
 **Context.** Shopkeepers see "Profit −35,000", "In hand −90,000", "Cash & bank −15,959,700" on the home screen, do not know how a minus came about, and conclude that they are losing money. Most do not read accounts.

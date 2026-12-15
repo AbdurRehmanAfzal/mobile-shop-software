@@ -3167,3 +3167,12 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 - Verified: `tests/test_why_figures.py` (3: each figure's steps equal the card, a deleted purchase is no reason, a bill below cost named, opening money written moves both; a minus that is no loss; who may ask, the eye) with `test_accounts_reports.py`, `test_reports_simple.py`; `ruff check app tests` clean; `tsc` clean; vitest 76; `e2e/why-minus.spec.ts` (new) with `appearance`, `cash-bank`, `screen-hide` — passed.
 - Note for the next session: `vite.config.ts` proxies to localhost:8000 whatever `API_TARGET` says; a second backend needs its own config.
 - Not run: the full pytest suite (CI runs it). Not pushed: this and ADR-177 wait for the owner's "push".
+
+## 2026-12-15 — PTA tax, salary names, staff's own pocket (ADR-179)
+
+- #205 (ADR-177, ADR-178) merged; its Deploy succeeded (build `820a78f2b75d`). #204's own Deploy had failed at "Prepare SSH" on 2026-12-14 and was not noticed until now; its work went live with #205.
+- Owner: a category and PTA tax in the phone's Add expense; an optional "tax paid" at purchase; staff writing what they paid for the shop; the staff's names on a salary, with a new one added there.
+- Done: migration `0b3d5f7a9c1e`; `expenses/staff.py`, `staff_router.py`, `StaffClaim`, `Expense.paid_by_party_id`, `Party.user_id` and the kind `staff`, `Device.pta_tax_paid`; `pta_tax` and own categories in `devices/expenses.py`; `force.py`; `Staff.tsx`, `MyExpensesPage.tsx` (`/my-expenses`), the expense form, the phone's page and the device form; texts `stx.*` and five help terms in three languages.
+- Verified: `tests/test_staff_expenses.py` (7) with expenses, unit expenses, partners, expense stats, migrations, shop data, force delete and why — 36 passed; `ruff check app tests` clean; `alembic upgrade head` on the local SQLite; `tsc` clean; vitest 76; `e2e/staff-expenses.spec.ts` (new, 2) with `device-ledger`, `expense-stats`, `partners` — passed.
+- Not verified: the migration on PostgreSQL (CI's stack job starts it); the full pytest suite (CI).
+- Not pushed: waits for the owner's "push".

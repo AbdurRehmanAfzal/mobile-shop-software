@@ -36,7 +36,8 @@ def device_money(device_id: uuid.UUID, ctx: Ctx, db: DB):
 
 class ExpenseIn(BaseModel):
     amount: Decimal = Field(gt=0)
-    kind: str = Field(max_length=20)
+    kind: str = Field(max_length=40)  # one of the kinds, or the key of the shop's own category
+    pta_approved: bool = False  # with "pta_tax": the phone is PTA approved from now on
     note: str | None = Field(default=None, max_length=200)
     cash_account_id: uuid.UUID | None = None
 
@@ -63,6 +64,7 @@ def add_unit_expense(device_id: uuid.UUID, data: ExpenseIn, ctx: Ctx, db: DB):
             kind=data.kind,
             note=(data.note or "").strip() or None,
             cash_account_id=data.cash_account_id,
+            pta_approved=data.pta_approved,
         )
     )
 

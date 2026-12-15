@@ -461,6 +461,8 @@ function FixSheet({ row, canCost, docName, onClose }: { row: StatementRow | null
     if (canCost) acts.push({ key: 'void', label: 'pkh.fx.deleteOld', run: () => setUndo({ kind: 'old', id: row.group_id }), danger: true })
   } else if (row.document_type.startsWith('repair') && id) {
     acts.push({ key: 'open', label: 'pkh.fx.openJob', run: () => nav(`/repairs/${id}`) })
+  } else if (row.document_type === 'expense') {
+    acts.push({ key: 'open', label: 'stx.openExpenses', run: () => nav('/expenses') })
   } else if (row.document_type.includes('return')) {
     acts.push({ key: 'returns', label: 'pkh.e.openReturns', run: () => nav('/returns') })
   }

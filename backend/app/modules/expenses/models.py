@@ -74,6 +74,11 @@ class Expense(UUIDPk, ShopScoped, Timestamped, Base):
     partner_id: Mapped[uuid.UUID | None] = mapped_column(
         Uuid, ForeignKey("partners.id", ondelete="SET NULL"), index=True
     )
+    # ADR-179: a staff member paid it from his own pocket — the shop owes him and no cash moved
+    # (the cash account above then says nothing)
+    paid_by_party_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("parties.id", ondelete="RESTRICT"), index=True
+    )
     description: Mapped[str | None] = mapped_column(String(200))
     receipt_path: Mapped[str | None] = mapped_column(String(300))
     notes: Mapped[str | None] = mapped_column(Text)
@@ -117,6 +122,35 @@ class Partner(UUIDPk, ShopScoped, Base):
     # his share of the business, when the partners agreed one (0-100); never used for a posting
     share_pct: Mapped[Decimal | None] = mapped_column(Numeric(5, 2))
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    created_at: Mapped[dt.datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, nullable=False
+    )
+
+
+class StaffClaim(UUIDPk, ShopScoped, Base):
+    """What a staff member says he spent from his own pocket (ADR-179). It posts nothing; the
+    owner's yes makes the expense."""
+
+    __tablename__ = "staff_claims"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    category_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("expense_categories.id", ondelete="RESTRICT"), nullable=False
+    )
+    amount: Mapped[Decimal] = mapped_column(nullable=False)
+    date: Mapped[dt.date] = mapped_column(Date, nullable=False)
+    description: Mapped[str | None] = mapped_column(String(200))
+    status: Mapped[str] = mapped_column(String(10), default="pending", nullable=False)
+    reason: Mapped[str | None] = mapped_column(String(200))
+    expense_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("expenses.id", ondelete="SET NULL")
+    )
+    decided_by: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("users.id", ondelete="SET NULL")
+    )
+    decided_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[dt.datetime] = mapped_column(
         DateTime(timezone=True), default=utcnow, nullable=False
     )

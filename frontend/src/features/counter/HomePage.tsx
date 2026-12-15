@@ -90,6 +90,7 @@ export default function HomePage() {
   const glanceQuery = preset === 'custom' ? `preset=custom&date_from=${period.from}&date_to=${period.to}` : `preset=${preset}`
   const { data: glance } = useGet<Glance>(['home-glance', glanceQuery], audit ? `/api/v1/shop-audit/overview?${glanceQuery}` : null)
   const { data: tallyAcc } = useGet<TallyAccess>(['tally-access'], me?.user.role === 'owner' ? '/api/v1/staff-access/stock_tally' : null)
+  const { data: claims } = useGet<unknown[]>(['expense-claims'], manager && has('expenses') ? '/api/v1/expenses/claims' : null)
   const tallyAsks = (tallyAcc?.requests ?? []).filter((r) => r.status === 'pending').length
   // owner 2026-11-15 (ADR-080): a staff member's new phone waits for the owner
   const { data: sec } = useGet<SecurityState>(['security'], me?.user.role === 'owner' ? '/api/v1/security' : null)
@@ -187,6 +188,12 @@ export default function HomePage() {
             <ChevronRight size={16} className="ms-auto rtl:rotate-180" />
           </Link>
         ) : null}
+        {claims?.length ? (
+          <Link to="/expenses" data-testid="home-claims" className={`tap flex min-h-12 items-center gap-2 rounded-2xl bg-gold/15 px-3 font-bold text-gold-text ${ur ? cls('sm') : 'text-sm'}`}>
+            <Wallet size={18} /> {pick('stx.homeAsks').replace('{{n}}', String(claims.length))}
+            <ChevronRight size={16} className="ms-auto rtl:rotate-180" />
+          </Link>
+        ) : null}
         {/* owner 2026-11-14 (ADR-077): staff asked for the stock tally sheet */}
         {tallyAsks ? (
           <Link to="/stock/summary" data-testid="home-tally-asks" className={`tap flex min-h-12 items-center gap-2 rounded-2xl bg-gold/15 px-3 font-bold text-gold-text ${ur ? cls('sm') : 'text-sm'}`}>
@@ -211,6 +218,14 @@ export default function HomePage() {
       </section> : lockedDay ? <div><Masked label="home.glance" testid="home-glance-locked" /></div> : null}
 
       <HazriCard />
+      {/* ADR-179: staff write what they paid from their own pocket; the owner sees what waits */}
+      {!manager && has('expenses') ? (
+        <Link to="/my-expenses" className="card tap flex items-center gap-3" data-testid="home-my-expenses">
+          <span className="well h-11 w-11 shrink-0 rounded-2xl bg-expense text-expense-fg"><Wallet size={20} /></span>
+          <span className="flex min-w-0 flex-1 flex-col"><BiLabel text="stx.mine" size="md" bold /><BiLabel text="stx.mineShort" size="sm" tone="text-muted" /></span>
+          <ChevronRight size={18} className="shrink-0 text-muted rtl:rotate-180" />
+        </Link>
+      ) : null}
       {ai?.configured ? (
         <Link to="/assistant" className="card tap flex items-center gap-3">
           <span className="well h-11 w-11 shrink-0 rounded-2xl bg-hero text-hero-text"><Bot size={22} /></span>

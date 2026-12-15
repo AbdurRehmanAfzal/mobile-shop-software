@@ -22,12 +22,14 @@ from app.db.base import ZERO
 from app.modules.audit.service import record_audit
 from app.modules.devices.models import DeviceEvent
 from app.modules.devices.service import apply_event, get_device
-from app.modules.devices.state import EventType
+from app.modules.devices.state import EventType, PtaStatus
+from app.modules.expenses.models import ExpenseCategory
 from app.modules.ledger import accounts as acc
 from app.modules.ledger.models import CashAccount, LedgerEntry, LedgerGroup
 from app.modules.ledger.service import Posting, default_cash_account, money, post, reverse
 
-KINDS = ("parts", "screen_guard", "cleaning", "transport", "software", "other")
+PTA_TAX = "pta_tax"
+KINDS = ("parts", "screen_guard", "cleaning", "transport", "software", PTA_TAX, "other")
 # a unit is the shop's while it is in one of these; an expense is added or undone only then
 OWNED = ("in_stock", "faulty", "in_repair", "on_loan", "with_customer_for_approval")
 ADDED_DOCS = ("unit_expense", "repair_cost", "repair_lab")
@@ -42,6 +44,25 @@ def _owned(device) -> None:
         )
 
 
+def _label(db: Session, shop_id: uuid.UUID, kind: str) -> str | None:
+    """The words kept with the entry: a category of the shop's own (ADR-179 — the expenses' one
+    list, `expense_categories`) by its name, PTA tax, or None for a kind the app names itself."""
+    if kind == PTA_TAX:
+        return "PTA tax"
+    if kind in KINDS:
+        return None
+    name = db.scalar(
+        select(ExpenseCategory.name).where(
+            ExpenseCategory.shop_id == shop_id,
+            ExpenseCategory.key == kind,
+            ExpenseCategory.is_active.is_(True),
+        )
+    )
+    if name is None:
+        raise ValidationFailed(code="kind_invalid")
+    return name
+
+
 def add_expense(
     db: Session,
     shop_id: uuid.UUID,
@@ -52,6 +73,7 @@ def add_expense(
     kind: str,
     note: str | None = None,
     cash_account_id: uuid.UUID | None = None,
+    pta_approved: bool = False,
 ) -> dict:
     device = get_device(db, shop_id, device_id)
     _owned(device)
@@ -60,8 +82,7 @@ def add_expense(
         raise ValidationFailed(
             code="amount_required", message_en="Enter the amount", message_ur="رقم لکھیں"
         )
-    if kind not in KINDS:
-        raise ValidationFailed(code="kind_invalid")
+    label = _label(db, shop_id, kind)
     cash = (
         db.get(CashAccount, cash_account_id)
         if cash_account_id
@@ -69,7 +90,7 @@ def add_expense(
     )
     if cash is None or cash.shop_id != shop_id:
         raise NotFound(code="cash_account_not_found")
-    memo = f"{device.imei1}: {kind}" + (f" — {note}" if note else "")
+    memo = f"{device.imei1}: {label or kind}" + (f" — {note}" if note else "")
     posting = Posting(document_type="unit_expense", document_id=device.id, memo=memo)
     posting.debit(acc.SysAccount.INVENTORY, amount, device_id=device.id, memo=memo).credit(
         acc.cash_account(cash.id), amount, memo=memo
@@ -77,6 +98,19 @@ def add_expense(
     group = post(db, shop_id, user_id, posting)
     before = money(device.cost_price or ZERO)
     device.cost_price = money(before + amount)
+    data = {
+        "kind": kind,
+        "label": label,
+        "note": note,
+        "from": str(before),
+        "to": str(device.cost_price),
+    }
+    if kind == PTA_TAX:
+        # the phone's own facts follow the tax; what they were is kept, so an undo puts them back
+        data["was"] = {"pta_tax_paid": device.pta_tax_paid, "pta_status": device.pta_status}
+        device.pta_tax_paid = True
+        if pta_approved:
+            device.pta_status = PtaStatus.PTA_APPROVED
     apply_event(
         db,
         shop_id,
@@ -87,7 +121,7 @@ def add_expense(
         ledger_group_id=group.id,
         document_type="unit_expense",
         document_id=group.id,
-        data={"kind": kind, "note": note, "from": str(before), "to": str(device.cost_price)},
+        data=data,
     )
     record_audit(
         db,
@@ -132,6 +166,15 @@ def undo_expense(
         )
     )
     rev = reverse(db, shop_id, user_id, group.id, reason.strip())
+    added = next((e for e in device.events if e.ledger_group_id == group.id), None)
+    was = ((added.data if added else None) or {}).get("was")
+    still_paid = any(
+        c["kind"] == PTA_TAX and not c["undone"] and c["group_id"] != group.id
+        for c in unit_costs(db, shop_id, device.id)
+    )
+    if was is not None and not still_paid:
+        device.pta_tax_paid = was["pta_tax_paid"]
+        device.pta_status = was["pta_status"]
     before = money(device.cost_price or ZERO)
     device.cost_price = money(before - amount)
     apply_event(
@@ -187,6 +230,7 @@ def unit_costs(db: Session, shop_id: uuid.UUID, device_id: uuid.UUID) -> list[di
                 "source": g.document_type,  # unit_expense | repair_cost | repair_lab
                 "document_id": g.document_id,
                 "kind": data.get("kind"),
+                "label": data.get("label"),
                 "note": data.get("note") or (g.memo if g.document_type != "unit_expense" else None),
                 "amount": money(e.debit),
                 "undone": g.reversed_by_group_id is not None,

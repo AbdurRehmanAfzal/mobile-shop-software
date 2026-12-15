@@ -4,10 +4,11 @@
 service may write it; it is recomputed from `ledger_entries`, never edited by hand.
 """
 
+import uuid
 from decimal import Decimal
 from enum import StrEnum
 
-from sqlalchemy import JSON, Boolean, String, Text, UniqueConstraint
+from sqlalchemy import JSON, Boolean, ForeignKey, String, Text, UniqueConstraint, Uuid
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import ZERO, Base, ShopScoped, Timestamped, UUIDPk
@@ -18,6 +19,7 @@ class PartyKind(StrEnum):
     SUPPLIER = "supplier"
     SHOP = "shop"  # another mobile shop (loans, wholesale)
     TECHNICIAN = "technician"  # outside repair technician
+    STAFF = "staff"  # works in the shop (ADR-179): a helper, or the khata of a staff login
 
 
 class Party(UUIDPk, ShopScoped, Timestamped, Base):
@@ -37,6 +39,10 @@ class Party(UUIDPk, ShopScoped, Timestamped, Base):
     kinds: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
     notes: Mapped[str | None] = mapped_column(Text)
     balance: Mapped[Decimal] = mapped_column(default=ZERO, nullable=False)
+    # ADR-179: the staff login whose khata this is
+    user_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("users.id", ondelete="SET NULL"), index=True
+    )
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     # owner addendum 5: a dealer / wholesale customer gets the wholesale price of items
     wholesale: Mapped[bool] = mapped_column(

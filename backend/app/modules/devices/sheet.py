@@ -175,7 +175,8 @@ def sheet_html(
         if d.get("pta_status") == "cpid":
             pta = dtypes.cpid_label(shop)
         sim = _SIM_SHORT.get(d.get("sim_type") or "", d.get("sim_type"))
-        row("pta", e(" · ".join(x for x in (pta, sim, d.get("region_code")) if x)) or None)
+        tax = ("PTA tax paid", "پی ٹی اے ٹیکس ادا شدہ")[i] if d.get("pta_tax_paid") else None
+        row("pta", e(" · ".join(x for x in (pta, tax, sim, d.get("region_code")) if x)) or None)
     bat = " · ".join(
         x
         for x in (

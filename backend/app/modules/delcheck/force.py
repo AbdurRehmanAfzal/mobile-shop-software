@@ -276,6 +276,8 @@ class _Run:
     def party(self, party_id) -> None:
         """every entry of this person, newest first, then the person is archived"""
         from app.modules.exchanges.models import Exchange
+        from app.modules.expenses.models import Expense
+        from app.modules.expenses.service import void_expense
         from app.modules.ledger.service import (
             party_old_balances,
             refresh_party_balance,
@@ -308,6 +310,15 @@ class _Run:
         add(Purchase, "purchase", Purchase.status != PurchaseStatus.VOIDED)
         add(RepairJob, "repair", RepairJob.status != "cancelled")
         add(Loan, "loan", Loan.status == "out")
+        # ADR-179: what he spent from his own pocket stands on his khata
+        for x in self.db.scalars(
+            select(Expense).where(
+                Expense.shop_id == self.shop_id,
+                Expense.paid_by_party_id == party.id,
+                Expense.status != "voided",
+            )
+        ).all():
+            todo.append((x.created_at, "expense", x.id))
         for _at, kind, doc_id in sorted(todo, key=lambda x: x[0], reverse=True):
             if kind == "payment":
                 self.payment(doc_id)
@@ -324,6 +335,9 @@ class _Run:
                 self.purchase(doc_id)
             elif kind == "repair":
                 self.repair(doc_id)
+            elif kind == "expense":
+                x = void_expense(self.db, self.shop_id, self.ctx, doc_id, self.reason, commit=False)
+                self.done("expense", x.no, party.id, x.amount, x.date)
             elif kind == "loan":
                 loan = self.db.get(Loan, doc_id)
                 self._fresh(loan)

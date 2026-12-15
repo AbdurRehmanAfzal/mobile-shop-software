@@ -75,6 +75,7 @@ const ExpensesPage = page('ExpensesPage')
 const PartnersPage = page('PartnersPage')
 const PartnerLedgerPage = page('PartnerLedgerPage')
 const ExpenseStatsPage = page('ExpenseStatsPage')
+const MyExpensesPage = page('MyExpensesPage')
 const NewRepairPage = page('NewRepairPage')
 const RepairDetailPage = page('RepairDetailPage')
 const RepairsPage = page('RepairsPage')
@@ -214,6 +215,7 @@ export const router = createBrowserRouter([
           { path: '/parties', element: <PartiesPage /> },
           { path: '/parties/:id', element: <PartyDetailPage /> },
           { path: '/expenses', element: <ModuleGate module="expenses"><ExpensesPage /></ModuleGate> },
+          { path: '/my-expenses', element: <ModuleGate module="expenses"><MyExpensesPage /></ModuleGate> },
           { path: '/expenses/stats', element: <ModuleGate module="expenses"><ExpenseStatsPage /></ModuleGate> },
           { path: '/partners', element: <ModuleGate module="expenses"><PartnersPage /></ModuleGate> },
           { path: '/partners/:id', element: <ModuleGate module="expenses"><PartnerLedgerPage /></ModuleGate> },

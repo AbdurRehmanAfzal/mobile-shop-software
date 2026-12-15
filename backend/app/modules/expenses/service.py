@@ -110,7 +110,7 @@ def create_category(
 
 
 def create_expense(
-    db: Session, shop_id: uuid.UUID, user_id: uuid.UUID, data: ExpenseCreate
+    db: Session, shop_id: uuid.UUID, user_id: uuid.UUID, data: ExpenseCreate, *, commit: bool = True
 ) -> Expense:
     shop = db.get(Shop, shop_id)
     cat = db.get(ExpenseCategory, data.category_id)
@@ -129,6 +129,14 @@ def create_expense(
         (u := db.get(User, data.staff_user_id)) is None or u.organisation_id != shop.organisation_id
     ):
         raise NotFound(code="user_not_found")
+    # ADR-179: whose salary it is, and who paid it when it was not the shop's cash
+    from app.modules.expenses import staff as people
+
+    staff_user_id, party_id = data.staff_user_id, data.party_id
+    if data.staff:
+        u, p = people.resolve(db, shop_id, data.staff)
+        staff_user_id, party_id = (u.id, None) if u is not None else (None, p.id)
+    payer = people.payer(db, shop_id, data.paid_by) if data.paid_by else None
     if data.partner_id and (
         (pt := db.get(Partner, data.partner_id)) is None or pt.shop_id != shop_id
     ):
@@ -151,8 +159,9 @@ def create_expense(
         amount=amount,
         cash_account_id=cash.id,
         date=data.date or shop_today(),
-        party_id=data.party_id,
-        staff_user_id=data.staff_user_id,
+        party_id=party_id,
+        staff_user_id=staff_user_id,
+        paid_by_party_id=payer.id if payer is not None else None,
         partner_id=one_partner,
         description=data.description,
         receipt_path=data.receipt_path,
@@ -169,7 +178,9 @@ def create_expense(
     )
     posting.at = posting.at or at_for(exp.date)
     posting.debit(acc.expense_account(cat.key), amount, memo=data.description or cat.name).credit(
-        acc.cash_account(cash.id), amount, memo=cat.name
+        acc.party_account(payer.id) if payer is not None else acc.cash_account(cash.id),
+        amount,
+        memo=cat.name,
     )
     group = post(db, shop_id, user_id, posting)
     exp.ledger_group_id = group.id
@@ -182,7 +193,8 @@ def create_expense(
         action="create",
         after={"no": exp.no, "amount": str(amount), "category": cat.key},
     )
-    db.commit()
+    if commit:
+        db.commit()
     return exp
 
 
@@ -216,11 +228,23 @@ def to_out(db: Session, e: Expense, held: dict | None = None) -> dict:
     party = db.get(Party, e.party_id) if e.party_id else None
     staff = db.get(User, e.staff_user_id) if e.staff_user_id else None
     partner = db.get(Partner, e.partner_id) if e.partner_id else None
+    payer = db.get(Party, e.paid_by_party_id) if e.paid_by_party_id else None
+    whose = None  # ADR-179: the reference the form sends back
+    if staff:
+        whose = f"user:{staff.id}"
+    elif party and "staff" in (party.kinds or []):
+        whose = f"party:{party.id}"
+    paid_by = None
+    if payer:
+        paid_by = f"user:{payer.user_id}" if payer.user_id else f"party:{payer.id}"
     return {
         **{c.name: getattr(e, c.name) for c in Expense.__table__.columns},
         "category_name": cat.name if cat else None,
         "party_name": party.name if party else None,
         "staff_name": staff.name if staff else None,
+        "staff": whose,
+        "paid_by": paid_by,
+        "paid_by_name": payer.name if payer else None,
         "partner_name": partner.name if partner else None,
         "shares": [
             {
@@ -234,7 +258,7 @@ def to_out(db: Session, e: Expense, held: dict | None = None) -> dict:
 
 
 def void_expense(
-    db: Session, shop_id: uuid.UUID, ctx, expense_id: uuid.UUID, reason: str
+    db: Session, shop_id: uuid.UUID, ctx, expense_id: uuid.UUID, reason: str, *, commit: bool = True
 ) -> Expense:
     if not ctx.can(Cap.VOID):
         raise Forbidden()
@@ -255,7 +279,8 @@ def void_expense(
         action="void",
         after={"reason": reason},
     )
-    db.commit()
+    if commit:
+        db.commit()
     return e
 
 

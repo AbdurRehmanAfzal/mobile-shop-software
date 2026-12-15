@@ -543,6 +543,7 @@ Plan, research, assumptions `docs/34-REPAIR-LABS-PLAN.md`, ADR-044.
 - [x] 2026-12-14 — the sale's search finds accessories by name and "Accessories" is a pill of its own beside Mobile / Tablet / Smart watch (ADR-176)
 - [x] 2026-12-14 — CRUD audit (ADR-177): a closed day is listed, counted again and opened again; an amanat still out has its return date and note corrected; everything else was found complete
 - [x] 2026-12-15 — "Why minus?" on profit, in hand and cash & bank (ADR-178): is it a loss, how the figure was made, what the shop really has, what puts it right; three languages
+- [x] 2026-12-15 — PTA tax and own categories on a phone's expense, "PTA tax paid" at purchase, whose salary it is (a helper added on the spot), staff's own-pocket expenses owed on their khata, staff claims the owner accepts (ADR-179); migration `0b3d5f7a9c1e`
 
 ## Owner side (open)
 Server env variables, server commands, manual testing and decisions: `docs/29-OWNER-PENDING.md` — none done yet (2026-11-01).
