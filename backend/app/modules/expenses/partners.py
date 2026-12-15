@@ -26,6 +26,7 @@ from app.modules.expenses import shares as sharing
 from app.modules.expenses.models import Expense, ExpenseCategory, Partner
 from app.modules.ledger.models import CashAccount
 from app.modules.ledger.service import money
+from app.modules.parties.models import Party
 
 DRAWING = "owner_drawing"
 HUNDRED = Decimal(100)
@@ -156,9 +157,16 @@ class _Line:
 
 def _rows(db: Session, shop_id: uuid.UUID, date_from, date_to, partner_id=None):
     stmt = (
-        select(Expense, ExpenseCategory.name, ExpenseCategory.name_ur, CashAccount.name, User.name)
+        select(
+            Expense,
+            ExpenseCategory.name,
+            ExpenseCategory.name_ur,
+            func.coalesce(Party.name, CashAccount.name),  # ADR-179: from his own pocket
+            User.name,
+        )
         .join(ExpenseCategory, ExpenseCategory.id == Expense.category_id)
         .outerjoin(CashAccount, CashAccount.id == Expense.cash_account_id)
+        .outerjoin(Party, Party.id == Expense.paid_by_party_id)
         .outerjoin(User, User.id == Expense.created_by)
         .where(Expense.shop_id == shop_id, Expense.status != "voided")
     )

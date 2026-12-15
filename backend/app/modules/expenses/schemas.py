@@ -38,6 +38,9 @@ class ExpenseCreate(BaseModel):
     date: dt.date | None = None
     party_id: uuid.UUID | None = None
     staff_user_id: uuid.UUID | None = None
+    # ADR-179: "user:<id>" a staff login, "party:<id>" a helper without one
+    staff: str | None = Field(default=None, max_length=60)  # whose salary / advance it is
+    paid_by: str | None = Field(default=None, max_length=60)  # spent from his own pocket
     partner_id: uuid.UUID | None = None  # ADR-169
     # ADR-173: the expense divided between partners; the parts add up to the amount
     shares: list[ShareIn] | None = Field(default=None, max_length=20)
@@ -61,6 +64,10 @@ class ExpenseOut(BaseModel):
     party_name: str | None = None
     staff_user_id: uuid.UUID | None
     staff_name: str | None = None
+    staff: str | None = None
+    paid_by: str | None = None
+    paid_by_party_id: uuid.UUID | None = None
+    paid_by_name: str | None = None
     partner_id: uuid.UUID | None = None
     partner_name: str | None = None
     shares: list[ShareOut] = []

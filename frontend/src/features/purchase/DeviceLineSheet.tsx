@@ -22,7 +22,7 @@ import { toLatinDigits } from '@/lib/format'
 import { parseStorage, useBrands, useCatalogueEdit, useColours, useGet, useImeiLookup, useModels, useSerialLookup, useStorages } from '@/lib/queries'
 import { useNavigate } from 'react-router-dom'
 import { get } from '@/lib/api'
-import { ChevronDown, ChevronUp, X } from 'lucide-react'
+import { Check, ChevronDown, ChevronUp, X } from 'lucide-react'
 import { withCur } from '@/lib/format'
 import { LockChecksEditor, SpecsEditor, type LockChecks, type Specs } from '@/features/stock/DeviceSpecs'
 import type { AccessoryItem, Brand, Colour, DeviceCategory, DeviceCondition, Model, PtaStatus, Storage } from '@/lib/types'
@@ -51,6 +51,8 @@ export interface DeviceLineDraft {
   colour_id: string
   condition: DeviceCondition
   pta_status: PtaStatus
+  /** ADR-179: the PTA tax of this phone is already paid (optional, a mark only) */
+  pta_tax_paid?: boolean
   sim_time_months: string
   warranty_months: string
   patch_details: string
@@ -128,6 +130,7 @@ export function emptyDraft(imei = '', kind: 'supplier' | 'walk_in' | 'shop' | 't
     colour_id: '',
     condition: kind === 'supplier' ? 'box_pack' : 'used',
     pta_status: 'pta_approved',
+    pta_tax_paid: false,
     sim_time_months: '',
     warranty_months: kind === 'supplier' ? '12' : '0',
     patch_details: '',
@@ -159,6 +162,7 @@ export function draftToApi(d: DeviceLineDraft) {
       condition: d.condition,
       // PTA only for a phone, or a tablet / watch that takes a SIM
       pta_status: sim ? d.pta_status : 'unknown',
+      pta_tax_paid: sim && d.pta_tax_paid ? true : null,
       sim_time_months: d.sim_time_months ? Number(d.sim_time_months) : null,
       warranty_months: Number(d.warranty_months || 0),
       patch_details: d.patch_details || null,
@@ -504,6 +508,17 @@ export default function DeviceLineSheet({ initial, onSave, edit = false, again =
       {ptaSaid === 'blocked' ? <div className="rounded-2xl bg-payable-tint px-3 py-2 text-sm font-bold text-payable" data-testid="pta-blocked-warn">{pick('ptachk.blockedWarn')}</div> : null}
       <PtaCheckSheet imei={d.imei1} open={ptaOpen} onClose={() => setPtaOpen(false)} onResult={(r: PtaResult) => { setPtaSaid(r); if (r !== 'blocked') set('pta_status', r) }} />
       {showPta ? <BiSegmented<PtaStatus> value={d.pta_status} onChange={(v) => set('pta_status', v)} options={[{ value: 'pta_approved', text: 'stock.pta.pta_approved' }, { value: 'non_pta', text: 'stock.pta.non_pta' }, ...(phone ? [{ value: 'jv' as const, text: 'stock.pta.jv' }, { value: 'cpid' as const, text: 'stock.pta.cpid' }] : [])]} /> : null}
+      {showPta ? (
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center gap-1">
+            <button type="button" role="switch" aria-checked={!!d.pta_tax_paid} onClick={() => set('pta_tax_paid', !d.pta_tax_paid)} className={`tap inline-flex min-h-11 items-center gap-2 rounded-full border-2 px-3.5 text-sm font-bold ${d.pta_tax_paid ? 'border-emerald bg-emerald-tint text-emerald-deep' : 'border-line bg-surface text-ink'}`} data-testid="pta-tax-paid">
+              <span className={`flex h-5 w-5 items-center justify-center rounded-md border-2 ${d.pta_tax_paid ? 'border-emerald bg-emerald text-white' : 'border-line'}`}>{d.pta_tax_paid ? <Check size={13} strokeWidth={3} /> : null}</span>{pick('stx.ptaPaidPill')}
+            </button>
+            <Help term="device.ptaTax" size="sm" />
+          </div>
+          {d.pta_tax_paid && !edit ? <BiLabel text="stx.ptaPaidHint" size="sm" tone="text-muted" /> : null}
+        </div>
+      ) : null}
       {showPta ? <SimLockField value={d.sim_lock ?? ''} carrier={d.sim_lock_carrier ?? ''} onChange={(v, c) => setD((x) => ({ ...x, sim_lock: v, sim_lock_carrier: c }))} /> : null}
       {needsSim ? <BiInput label="stock.simTime" help={<Help term="device.simTime" size="sm" />} type="number" inputMode="numeric" min={0} max={60} value={d.sim_time_months} onChange={(e) => set('sim_time_months', e.target.value)} hint="stock.simTimeOptional" /> : null}
 

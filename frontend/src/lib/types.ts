@@ -3,7 +3,7 @@
 export type UUID = string
 export type Money = string
 
-export type PartyKind = 'customer' | 'supplier' | 'shop' | 'technician'
+export type PartyKind = 'customer' | 'supplier' | 'shop' | 'technician' | 'staff'
 export interface Party {
   id: UUID
   name: string
@@ -124,6 +124,7 @@ export interface Device {
   colour_name: string | null
   condition: DeviceCondition
   pta_status: PtaStatus
+  pta_tax_paid?: boolean | null
   sim_time_months: number | null
   warranty_months: number
   warranty_start: string | null

@@ -449,7 +449,7 @@ export default function PurchaseWizard() {
               ['devx.ram', d.ram_gb || null],
               ['stock.col.colour', colours?.find((c) => c.id === d.colour_id)?.name ?? null],
               ['stock.conditionShort', pick(`stock.condition.${d.condition}`)],
-              ['stock.ptaShort', (d.category ?? 'phone') === 'phone' || d.cellular ? pick(`stock.pta.${d.pta_status}`) : null],
+              ['stock.ptaShort', (d.category ?? 'phone') === 'phone' || d.cellular ? `${pick(`stock.pta.${d.pta_status}`)}${d.pta_tax_paid ? ` · ${pick('stx.ptaPaidPill')}` : ''}` : null],
               ['stock.simTime', d.sim_time_months || null],
               ['stock.col.battery', d.battery_health ? `${d.battery_health}%` : null],
               ['stock.col.cycles', d.battery_cycles || null],

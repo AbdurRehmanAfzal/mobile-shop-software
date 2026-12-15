@@ -94,6 +94,7 @@ const GROUPS: Group[] = [
       // owner 2026-11-18 (ADR-104): the money on one page, with a way into every accounts screen
       { key: 'acct.title', Icon: Landmark, to: '/accounts', roles: MANAGERS, tone: T.sell, help: 'acct.page' },
       { key: 'more.expenses', Icon: Wallet, to: '/expenses', roles: MANAGERS, tone: T.expense, help: 'more.tile.expenses' },
+      { key: 'stx.mine', Icon: Wallet, to: '/my-expenses', roles: ['salesman', 'technician'], tone: T.expense, help: 'expense.staffClaim' },
       { key: 'more.dayClose', Icon: Lock, to: '/expenses', roles: MANAGERS, tone: T.expense, help: 'more.tile.dayClose' },
       { key: 'more.cashAccounts', Icon: Landmark, to: '/more/cash', roles: MANAGERS, tone: T.sell, help: 'more.tile.cash' },
       { key: 'more.reports', Icon: FileText, to: '/reports', tone: T.plain, help: 'more.tile.reports' },

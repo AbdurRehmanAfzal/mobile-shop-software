@@ -9,7 +9,7 @@ import { useCreateParty, useGet, useUpdateParty } from '@/lib/queries'
 import { ApiError } from '@/lib/api'
 import type { Party, PartyKind } from '@/lib/types'
 
-const KINDS: PartyKind[] = ['customer', 'supplier', 'shop', 'technician']
+const KINDS: PartyKind[] = ['customer', 'supplier', 'shop', 'technician', 'staff']
 
 export default function PartyForm({ party, defaultKinds = ['customer'], onDone }: { party?: Party; defaultKinds?: PartyKind[]; onDone: (p: Party) => void }) {
   const { pick } = useLang()

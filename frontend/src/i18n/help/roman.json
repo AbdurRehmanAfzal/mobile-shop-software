@@ -2943,6 +2943,21 @@
       "title": "Ek kharcha partners mein taqseem",
       "body": "Jab ek kharcha ek se zyada partners ka ho to har partner ka hissa likhein. Hisson ka majmua raqam ke barabar hona chahiye. \"Barabar hisse\" aur \"Un ke hisson ke mutabiq\" khud bhar dete hain. Poori raqam phir bhi dukaan ke cash account se ada hoti hai; ye sirf ye likhta hai ke kis ka hissa kitna hai, aur har partner ke figures aur khate mein us ka hissa aata hai.",
       "example": "Dukaan ka kiraya 50,000 → Partners mein taqseem karein → Ali 30,000, Bilal 20,000."
+    },
+    "staffPay": {
+      "title": "Kis ki tankhwah",
+      "body": "Jis ki tankhwah ya advance hai us ke naam par dabayein. Neeche chhoti raqam batati hai ke is mahine us ko kitna diya. Naam na ho to Naya shakhs dabayein aur naam likhein: login ki zaroorat nahi.",
+      "example": "Tankhwah → Ali → Rs. 30,000. Agli dafa Ali ke neeche \"is mahine Rs. 30,000\" aayega."
+    },
+    "paidBy": {
+      "title": "Staff ne apni jeb se diye",
+      "body": "Kabhi aap staff ko kehte hain \"yeh le aao, paise baad mein dunga\". Kharcha dukaan ka hai lekin dukaan ka cash nahi nikla, is liye software likhta hai ke yeh raqam aap ne us ko deni hai. Wapas dete waqt us ke khate se payment karein: kharcha dobara nahi gina jata.",
+      "example": "Ali ne apni jeb se Rs. 500 ki chai li → aap ne Ali ko Rs. 500 dene hain → shaam ko de diye → 0."
+    },
+    "staffClaim": {
+      "title": "Staff ke kharche",
+      "body": "Staff woh likhta hai jo us ne dukaan ke liye apni jeb se diya. Jab tak malik ya manager manzoor na kare, kuch nahi gina jata. Manzoor hone par yeh dukaan ka kharcha hai aur dukaan ne us ko paise dene hain. Na-manzoor ho to us ko wajah nazar aati hai.",
+      "example": "Bilal ne likha \"rickshaw Rs. 350\" → malik ne Manzoor dabaya → dukaan ne Bilal ko Rs. 350 dene hain."
     }
   },
   "party": {
@@ -3577,6 +3592,16 @@
       "title": "SIM lock",
       "body": "Kya phone ek hi network (carrier) par lock hai, jaise America / Japan / UK ke kai phone? SIM lock nahi: har SIM chalegi; SIM lock hai: sirf usi network ki SIM chalegi jab tak khulwaya na jaye. iPhone aur Android dono mein hota hai. Network maloom ho to chunein. Yeh sirf maloomat hai: SIM lock phone bhi becha ja sakta hai. Check na kiya ho to khali chhor dein.",
       "example": "America ka iPhone 12 jo AT&T par lock hai: SIM lock hai, AT&T."
+    },
+    "expenseKind": {
+      "title": "Kis cheez par kharch hua",
+      "body": "Chunein ke paisa kis par laga. PTA tax us tax ke liye hai jo aap ne is phone par diya. Aap ki qism na ho to Nayi category dabayein; woh Expenses ke page ki list mein bhi aa jati hai.",
+      "example": "Rs. 65,000 ke phone par PTA tax Rs. 12,000 → ab us ki cost Rs. 77,000 hai."
+    },
+    "ptaTax": {
+      "title": "PTA tax ada hai",
+      "body": "Batata hai ke is phone ka PTA tax ada hai ya nahi. Khareedte waqt yeh optional hai aur sirf nishan hai: koi raqam nahi likhi jati. Tax khud dein to phone ke page par kharche mein likhein, taake phone ki cost mein aa jaye.",
+      "example": "Tax ada shuda phone khareeda → tick karein. Baad mein Rs. 12,000 khud diye → phone → PTA tax likhein."
     }
   },
   "purchase": {

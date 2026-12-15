@@ -96,7 +96,7 @@ def item_ledger(
             "date": c["at"].date(),
             "amount": c["amount"],
             "source": c["source"],
-            "note": c.get("note"),
+            "note": " · ".join(x for x in (c.get("label"), c.get("note")) if x) or None,
         }
         for c in (costs or [])
         if not c["undone"]

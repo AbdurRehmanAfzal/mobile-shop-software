@@ -48,6 +48,10 @@ Owner / product decision-maker: **Abdur Rehman Afzal**.
 - Read ADR-098 before touching `organisations.fee_deal`, `order.deal_for` / `sale_pct` / `set_deal`, or `AdminDealCard.tsx`.
 - Rules: the special price covers only the months it has left and is used up only by an approved payment; the shop always sees the list price beside its own; a sale never touches an agreed fee or a special price and is never stored as a shop's monthly fee; the provider's own payment goes through the same quote and `order.apply`.
 
+## PTA tax, staff on expenses, staff's own pocket (owner 2026-12-15, ADR-179)
+- Read ADR-179 before touching `expenses/staff.py`, `staff_claims`, `expenses.paid_by_party_id`, `parties.user_id`, `devices.pta_tax_paid`, `devices/expenses.py` kinds, `Staff.tsx` or `MyExpensesPage.tsx`.
+- Rules: an own-pocket expense never touches a cash account — it credits his khata, and giving it back is an ordinary payment (never a second expense); a claim posts nothing until the owner / manager accepts it, and staff never post one themselves; a staff member is named by a reference (`user:` / `party:`), resolved only by `staff.resolve`; the owner is never "staff"; a category has one list (`expense_categories`) for the shop and for a phone's expense; "PTA tax paid" at purchase is a mark without money, the tax the shop pays is the `pta_tax` expense on the phone and its undo restores the phone's facts; `tests/test_staff_expenses.py` pins the books.
+
 ## "Why minus?": a figure explained in plain words (shopkeepers 2026-12-15, ADR-178)
 - Read ADR-178 before touching `reports/why.py`, `features/why/WhyFigure.tsx` or the `why.*` texts.
 - Rules: the steps of a figure add up to exactly the card's figure (`tests/test_why_figures.py`) — a new way money moves gets its reason in `_reason`; the server sends facts, the sentences are the app's, in words a shopkeeper uses (no accounting terms), in three languages; only profit is ever called a loss; a fix opens the live screen and never changes anything itself, and never suggests typing an amount just to reach zero.

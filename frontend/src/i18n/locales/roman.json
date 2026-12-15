@@ -183,7 +183,8 @@
     "moreDetailsHint": "CNIC, shehar, pata, notes, wholesale rate",
     "phoneOpt": "Mobile number (agar ho)",
     "alreadySaved": "Yeh number pehle se is ke naam save hai:",
-    "useThis": "Yahi chunein"
+    "useThis": "Yahi chunein",
+    "staff": "Staff"
   },
   "stock": {
     "title": "Stock",
@@ -6822,7 +6823,8 @@
       "repair_advance": "Repair ka advance",
       "exchange_refund": "Tabadle ki wapsi",
       "loan": "Amanat",
-      "installment_plan": "Qist ka mansooba"
+      "installment_plan": "Qist ka mansooba",
+      "expense": "Dukaan ke liye kharch"
     },
     "x": {
       "waTitle": "WhatsApp khata",
@@ -7247,7 +7249,8 @@
         "cleaning": "Safai / service",
         "transport": "Courier / kiraya",
         "software": "Software / unlock",
-        "other": "Deegar"
+        "other": "Deegar",
+        "pta_tax": "PTA tax"
       },
       "src": {
         "repair_cost": "Repair (bahar ka mistri)",
@@ -8041,5 +8044,51 @@
     },
     "biggest": "Pehle yeh bari adaigiyan dekhein",
     "biggestHint": "Ghalat entry aksar bari raqam ki hoti hai. Kholne ke liye dabayein."
+  },
+  "stx": {
+    "given": "is mahine",
+    "newPerson": "Naya shakhs",
+    "phoneOpt": "Phone (agar ho)",
+    "noLogin": "Sirf naam, tankhwah aur khate ke liye. Login nahi banta; login Staff mein banta hai.",
+    "whoseSalary": "Kis ki tankhwah?",
+    "whoseAdvance": "Advance kis ne liya?",
+    "staffMember": "Staff",
+    "paidFrom": "Paise kahan se diye",
+    "shopCash": "Dukaan ke cash se",
+    "staffPocket": "Staff ne apni jeb se diye",
+    "whoPaid": "Kis ne diye?",
+    "pocketHint": "Dukaan ka cash abhi kam nahi hoga. Yeh raqam aap ne us ko deni hogi; baad mein us ke khate se wapas de dein.",
+    "pocketOf": "{{name}} ne apni jeb se diye",
+    "waiting": "Staff ne kharch kiya, aap ke jawab ka intezar",
+    "yes": "Manzoor",
+    "no": "Na-manzoor",
+    "noTitle": "Yeh kharcha na-manzoor karein",
+    "noWhy": "Kyun? (us ko nazar aayega)",
+    "giveBack": "Staff ko wapas dene hain",
+    "pay": "Dein",
+    "homeAsks": "{{n}} staff kharche aap ke jawab ke intezar mein",
+    "mine": "Maine dukaan ke liye kharch kiya",
+    "mineShort": "Apni jeb se diya? Yahan likhein",
+    "mineHint": "Jo aap ne apni jeb se diya woh likhein. Malik manzoor kare ga to dukaan ne aap ko utni raqam deni hogi.",
+    "owedToMe": "Dukaan se lene hain",
+    "waitingSum": "Malik ke jawab ka intezar",
+    "write": "Apna kharcha likhein",
+    "send": "Malik ko bhejein",
+    "none": "Abhi kuch nahi likha",
+    "st": {
+      "pending": "Intezar",
+      "accepted": "Manzoor",
+      "rejected": "Na-manzoor",
+      "deleted": "Delete ho gaya"
+    },
+    "newCat": "Nayi category",
+    "ptaTax": "PTA tax",
+    "ptaPaid": "Tax ada hai",
+    "ptaAdd": "PTA tax ka kharcha likhein",
+    "ptaHint": "Is phone par jo PTA tax aap ne diya. Yeh phone ki cost mein jurta hai, taake bechne par munafa sahi nikle.",
+    "ptaApproved": "Phone ab PTA approved hai",
+    "ptaPaidPill": "PTA tax ada hai",
+    "ptaPaidHint": "Sirf nishan: khareedte waqt tax pehle se ada tha. Baad mein khud tax dein to phone khol kar usay kharche mein likhein, taake cost mein aa jaye.",
+    "openExpenses": "Kharche kholein"
   }
 }

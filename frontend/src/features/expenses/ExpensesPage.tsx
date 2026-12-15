@@ -13,11 +13,12 @@ import { useDocMutation, useGet, useInvalidate } from '@/lib/queries'
 import { isoDay, withCur } from '@/lib/format'
 import { PeriodPicker, type PeriodKey } from './period'
 import DayCloses from './DayCloses'
+import { StaffMoney, StaffPicker } from './Staff'
 import SharePicker, { NOBODY, whoseBody, whoseOk, type Whose } from './SharePicker'
 
 interface Category { id: string; key: string; name: string; name_ur: string | null; is_global: boolean }
 interface Share { partner_id: string; partner_name: string | null; amount: string }
-interface Expense { id: string; no: string; category_id: string; cash_account_id: string; party_id: string | null; staff_user_id: string | null; partner_id: string | null; partner_name: string | null; shares?: Share[]; notes: string | null; category_name: string | null; category_key: string; amount: string; date: string; description: string | null; staff_name: string | null; party_name: string | null; status: string }
+interface Expense { id: string; no: string; category_id: string; cash_account_id: string; party_id: string | null; staff_user_id: string | null; partner_id: string | null; partner_name: string | null; shares?: Share[]; staff?: string | null; paid_by?: string | null; paid_by_name?: string | null; notes: string | null; category_name: string | null; category_key: string; amount: string; date: string; description: string | null; staff_name: string | null; party_name: string | null; status: string }
 interface Partner { id: string; name: string; share_pct?: string | null }
 interface Preview { opening: string; cash_in: string; cash_out: string; expected: string; closed: boolean }
 
@@ -60,8 +61,18 @@ export default function ExpensesPage() {
   const role = useAuth((s) => s.me?.user.role)
   const canVoid = role === 'owner' || role === 'manager'
   const seeReports = useCan('reports_all') // ADR-146: the figures are a report
+  // ADR-179: whose salary it is, and the staff member who paid from his own pocket ('' = the shop's cash)
+  const [staff, setStaff] = useState('')
+  const [pocket, setPocket] = useState(false)
+  const [paidBy, setPaidBy] = useState('')
+  const catKey = cats?.find((c) => c.id === catId)?.key ?? ''
+  const isPay = catKey === 'salary' || catKey === 'advance'
+  const canPocket = !!catId && !isPay && catKey !== 'owner_drawing'
   function reset() {
     setAdding(false)
+    setStaff('')
+    setPocket(false)
+    setPaidBy('')
     setEditingId(null)
     setAmount('')
     setDesc('')
@@ -73,6 +84,9 @@ export default function ExpensesPage() {
     setAmount(String(Number(x.amount)))
     setDesc(x.description ?? '')
     setDate(x.date)
+    setStaff(x.staff ?? '')
+    setPocket(!!x.paid_by)
+    setPaidBy(x.paid_by ?? '')
     setWhose(x.shares?.length ? { mode: 'many', partnerId: '', parts: Object.fromEntries(x.shares.map((s) => [s.partner_id, String(Number(s.amount))])) } : { mode: 'one', partnerId: x.partner_id ?? '', parts: {} })
     setEditingId(x.id)
     setCurrent(null)
@@ -140,6 +154,7 @@ export default function ExpensesPage() {
           </Link>
         ) : null}
       </div>
+      {canVoid ? <StaffMoney /> : null}
       <PeriodPicker keys={PERIODS} from={from} to={to} onChange={(r) => setFilter({ from: r.from, to: r.to })} />
       <select value={cat} onChange={(e) => setFilter({ cat: e.target.value })} className="h-12 rounded-2xl border border-line bg-surface px-3 font-semibold" aria-label={pick('expense.category')} data-testid="exp-cat-filter">
         <option value="">{pick('exst.allCats')}</option>
@@ -164,7 +179,7 @@ export default function ExpensesPage() {
             <div className="min-w-0 flex-1">
             <Row
               title={<span className={e.status === 'voided' ? 'line-through opacity-60' : ''}>{(cats?.find((c) => c.key === e.category_key) && catName(cats.find((c) => c.key === e.category_key)!)) || e.category_name}</span>}
-              sub={<span><span dir="ltr">{fmtDate(e.date)}</span>{e.description ? ` · ${e.description}` : ''}{e.staff_name ? ` · ${e.staff_name}` : ''}{e.party_name ? ` · ${e.party_name}` : ''}{whoLine(e) ? ` · ${whoLine(e)}` : ''}</span>}
+              sub={<span><span dir="ltr">{fmtDate(e.date)}</span>{e.description ? ` · ${e.description}` : ''}{e.staff_name ? ` · ${e.staff_name}` : ''}{e.party_name ? ` · ${e.party_name}` : ''}{whoLine(e) ? ` · ${whoLine(e)}` : ''}{e.paid_by_name ? ` · ${pick('stx.pocketOf').replace('{{name}}', e.paid_by_name)}` : ''}</span>}
               right={<MoneyText value={-Number(e.amount)} />}
               onClick={e.status === 'voided' ? undefined : () => setCurrent(e)}
             />
@@ -189,8 +204,18 @@ export default function ExpensesPage() {
               </button>
             ))}
           </div>
+          {isPay ? <StaffPicker value={staff} onChange={setStaff} label={catKey === 'salary' ? 'stx.whoseSalary' : 'stx.whoseAdvance'} help="expense.staffPay" given testid="exp-staff" /> : null}
           <BiInput label="expense.amount" help={<Help term="common.amount" size="sm" />} type="number" inputMode="decimal" min={1} value={amount} onChange={(e) => setAmount(e.target.value)} data-testid="exp-amount" />
           {partners?.length ? <SharePicker partners={partners} value={whose} onChange={setWhose} amount={amount} drawing={cats?.find((c) => c.id === catId)?.key === 'owner_drawing'} /> : null}
+          {canPocket ? (
+            <div className="flex flex-col gap-2">
+              <span className="flex items-center gap-1"><BiLabel text="stx.paidFrom" size="md" tone="text-muted" /><Help term="expense.paidBy" size="sm" /></span>
+              <div className="flex flex-wrap gap-1.5">
+                {([[false, 'stx.shopCash'], [true, 'stx.staffPocket']] as const).map(([v, k]) => <button key={k} type="button" aria-pressed={pocket === v} onClick={() => { setPocket(v); if (!v) setPaidBy('') }} className={`tap min-h-11 rounded-2xl border px-3.5 text-sm font-bold ${pocket === v ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'}`} data-testid={v ? 'exp-pocket' : 'exp-shop-cash'}>{pick(k)}</button>)}
+              </div>
+              {pocket ? <><StaffPicker value={paidBy} onChange={setPaidBy} label="stx.whoPaid" testid="exp-paid-by" /><BiLabel text="stx.pocketHint" size="sm" tone="text-muted" /></> : null}
+            </div>
+          ) : null}
           <BiInput label="common.date" help={<Help term="common.date" size="sm" />} type="date" value={date} max={isoDay(0)} onChange={(e) => setDate(e.target.value)} dir="ltr" data-testid="exp-date" />
           <BiInput label="expense.description" help={<Help term="expense.description" size="sm" />} value={desc} onChange={(e) => setDesc(e.target.value)} />
           <ErrorText error={editingId ? edit.error : create.error} />
@@ -198,13 +223,13 @@ export default function ExpensesPage() {
             text="common.save"
             full
             loading={create.isPending || edit.isPending}
-            disabled={!catId || !amount || !date || !whoseOk(whose, amount)}
+            disabled={!catId || !amount || !date || !whoseOk(whose, amount) || (canPocket && pocket && !paidBy)}
             data-testid="exp-save"
             onClick={async () => {
-              const body = { category_id: catId, amount: Number(amount), description: desc || undefined, date, ...whoseBody(whose) }
+              const body = { category_id: catId, amount: Number(amount), description: desc || undefined, date, ...whoseBody(whose), staff: isPay ? staff || null : null, paid_by: canPocket && pocket ? paidBy : null }
               const old = data?.find((x) => x.id === editingId)
               // edit = the old expense is cancelled and a corrected one is posted; keep its account and links
-              if (old) await edit.mutateAsync({ ...body, id: old.id, cash_account_id: old.cash_account_id, party_id: old.party_id, staff_user_id: old.staff_user_id, notes: old.notes })
+              if (old) await edit.mutateAsync({ ...body, id: old.id, cash_account_id: old.cash_account_id, ...(old.staff ? {} : { party_id: old.party_id, staff_user_id: old.staff_user_id }), notes: old.notes })
               else await create.mutateAsync(body)
               reset()
             }}
@@ -220,6 +245,8 @@ export default function ExpensesPage() {
               <KV k="common.date" help="common.date" v={<span dir="ltr">{fmtDate(current.date)}</span>} />
               {current.description ? <KV k="expense.description" help="expense.description" v={current.description} /> : null}
               {whoLine(current) ? <KV k="ptn.whose" v={whoLine(current)} /> : null}
+              {current.staff ? <KV k="stx.staffMember" v={current.staff_name ?? current.party_name ?? ''} /> : null}
+              {current.paid_by_name ? <KV k="stx.whoPaid" v={current.paid_by_name} /> : null}
             </div>
             {canVoid ? (
               <div className="grid grid-cols-2 gap-2">

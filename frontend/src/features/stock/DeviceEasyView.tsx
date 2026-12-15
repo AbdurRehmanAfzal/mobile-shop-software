@@ -76,7 +76,7 @@ export default function DeviceEasyView({ d, acts, canSeeCost, onPta, aside, extr
   const showId = d.verification_status !== 'not_required' || !!act('verify')
   const showBuyer = d.status === 'sold' || (!!d.current_party_name && d.status !== 'in_stock')
   // a job shown beside its line is not repeated in "More"; anything not shown there is
-  const used = new Set(['price', 'fixCost', 'expense', 'fixImei', 'edit', 'sticker', act('faulty') ? 'faulty' : 'faultEdit', ...(showLock ? ['lock'] : []), ...(showId ? ['verify', 'skipId'] : []), ...(d.source_party_name ? ['changeSeller'] : []), ...(showBuyer ? ['changeBuyer'] : [])])
+  const used = new Set(['price', 'fixCost', 'expense', 'ptaTax', 'fixImei', 'edit', 'sticker', act('faulty') ? 'faulty' : 'faultEdit', ...(showLock ? ['lock'] : []), ...(showId ? ['verify', 'skipId'] : []), ...(d.source_party_name ? ['changeSeller'] : []), ...(showBuyer ? ['changeBuyer'] : [])])
   const more = acts.filter((a) => !used.has(a.key) && !MAIN.includes(a.key))
   const lock = lockState(d.lock_checks)
   const days = Math.max(0, Math.floor((Date.now() - new Date(d.first_seen_at).getTime()) / 86_400_000))
@@ -140,6 +140,7 @@ export default function DeviceEasyView({ d, acts, canSeeCost, onPta, aside, extr
                 testid="dline-pta"
               />
             ) : null}
+            {hasPta(d) ? <Line icon={<ReceiptText size={17} />} label="stx.ptaTax" value={d.pta_tax_paid ? <span className="text-emerald-deep">{pick('stx.ptaPaid')}</span> : null} action={d.pta_tax_paid ? editAs() : act('ptaTax') ? { ...act('ptaTax')!, label: 'dview.add', testid: 'line-pta-tax' } : editAs()} help="device.ptaTax" testid="dline-pta-tax" /> : null}
             {hasPta(d) && d.sim_time_months ? <Line icon={<Cpu size={17} />} label="stock.simTime" value={String(d.sim_time_months)} action={editAs()} help="device.simTime" /> : null}
             {hasPta(d) ? <Line icon={<Lock size={17} />} label="simlock.label" value={d.sim_lock ? <span className={d.sim_lock === 'locked' ? 'text-gold-text' : 'text-emerald-deep'}>{[pick(`simlock.${d.sim_lock}`), d.sim_lock_carrier].filter(Boolean).join(' · ')}</span> : null} action={editAs()} help="device.simLock" testid="dline-simlock" /> : null}
             {showLock ? <Line icon={<Lock size={17} />} label="devx.lock.title" value={<span className={lock === 'bad' ? 'text-payable' : lock === 'ok' ? 'text-emerald-deep' : 'text-gold-text'}>{pick(lock === 'ok' ? 'devx.lock.ok' : lock === 'bad' ? 'devx.lock.bad' : 'devx.lock.none')}</span>} action={act('lock')} help="device.lock" testid="dline-lock" /> : null}

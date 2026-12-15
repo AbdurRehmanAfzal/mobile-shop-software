@@ -13,6 +13,7 @@ import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { BiAlert, BiButton, BiInput, BiLabel, useLang } from '@/components/Bilingual'
+import Help from '@/components/Help'
 import { Sheet, fmtDate } from '@/components/ui'
 import { api, ApiError } from '@/lib/api'
 import { activeShop, useAuth } from '@/lib/auth'
@@ -26,12 +27,15 @@ import type { UnitMoneyData } from './UnitMoney'
 
 export interface LedgerRow { upfront?: string | null; kind: string; at: string | null; date: string | null; no: string | null; doc_no: string | null; party_name: string | null; method: string | null; note: string | null; out: string | null; in: string | null; cash: string | null; net_after: string }
 export interface Ledger { rows: LedgerRow[]; out: string; in: string; net: string; paid: string; received: string; cost: string | null; added?: string | null; net_cost?: string | null; sold_for: string | null; profit: string | null; expected: string | null }
-export interface UnitCost { group_id: string; at: string; source: 'unit_expense' | 'repair_cost' | 'repair_lab'; document_id: string | null; kind: string | null; note: string | null; amount: string; undone: boolean }
+export interface UnitCost { group_id: string; at: string; source: 'unit_expense' | 'repair_cost' | 'repair_lab'; document_id: string | null; kind: string | null; label?: string | null; note: string | null; amount: string; undone: boolean }
 export type Money = Omit<UnitMoneyData, 'summary'> & { ledger?: Ledger | null; costs?: UnitCost[]; summary: UnitMoneyData['summary'] & { added?: string | null; net_cost?: string | null; true_margin?: string | null } }
 
 /** the statuses in which the unit is still the shop's (an expense can be added or deleted) */
 export const OWNED = ['in_stock', 'faulty', 'in_repair', 'on_loan', 'with_customer_for_approval']
-const EXPENSE_KINDS = ['parts', 'screen_guard', 'cleaning', 'transport', 'software', 'other'] as const
+const EXPENSE_KINDS = ['pta_tax', 'parts', 'screen_guard', 'cleaning', 'transport', 'software', 'other'] as const
+interface OwnCategory { id: string; key: string; name: string; is_global: boolean }
+/** the kind in words: the app's own, or the name of the shop's category kept with the entry (ADR-179) */
+export const kindName = (c: { kind: string | null; label?: string | null }, pick: (k: string) => string) => ((EXPENSE_KINDS as readonly string[]).includes(c.kind ?? 'other') ? pick(`dled.ex.k.${c.kind ?? 'other'}`) : c.label || pick('dled.ex.k.other'))
 const num = (v: string | number | null | undefined) => Number(v ?? 0)
 const rs = (v: string | number | null | undefined) => withCur(Math.round(Math.abs(num(v))).toLocaleString('en-US'))
 const signed = (v: string | number | null | undefined) => `${num(v) < 0 ? '−' : '+'}${rs(v)}`
@@ -43,21 +47,36 @@ export const useUnitMoney = (deviceId: string) => useGet<Money>(['unit-money', d
 /* ------------------------------------------------------------------ expenses on the unit */
 
 /** "+ Add expense": money spent on this unit, paid from a cash account, added to its cost */
-export function ExpenseSheet({ open, d, onClose }: { open: boolean; d: DeviceDetail; onClose: () => void }) {
+export function ExpenseSheet({ open, d, onClose, start = '' }: { open: boolean; d: DeviceDetail; onClose: () => void; start?: string }) {
   const { pick, ur, cls } = useLang()
   const inv = useInvalidate()
   const { data: accounts } = useCashAccounts()
   const [amount, setAmount] = useState('')
-  const [kind, setKind] = useState<(typeof EXPENSE_KINDS)[number]>('parts')
+  const [kind, setKind] = useState('parts')
+  const { data: cats } = useGet<OwnCategory[]>(['exp-cats'], open ? '/api/v1/expenses/categories' : null)
+  const own = (cats ?? []).filter((c) => !c.is_global)
+  const [newCat, setNewCat] = useState<string | null>(null)
+  const [catBusy, setCatBusy] = useState(false)
+  const hasPta = ((d.category ?? 'phone') === 'phone' || !!d.cellular) && d.category !== 'laptop'
+  const [approved, setApproved] = useState(true)
   const [note, setNote] = useState('')
   const [account, setAccount] = useState('')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
-  useEffect(() => { if (open) { setAmount(''); setNote(''); setErr('') } }, [open])
+  useEffect(() => { if (open) { setAmount(''); setNote(''); setErr(''); setNewCat(null); setApproved(true); setKind(start || 'parts') } }, [open, start])
+  // a category of the shop's own, added right here: it is the same list as on the expenses page
+  async function addCategory() {
+    setCatBusy(true); setErr('')
+    try {
+      const c = await api<OwnCategory>('POST', '/api/v1/expenses/categories', { name: (newCat ?? '').trim() })
+      await inv('exp-cats')
+      setKind(c.key); setNewCat(null)
+    } catch (e) { setErr(errText(e, ur)) } finally { setCatBusy(false) }
+  }
   async function save() {
     setBusy(true); setErr('')
     try {
-      await api('POST', `/api/v1/devices/${d.id}/expenses`, { amount: Number(amount), kind, note: note.trim() || undefined, cash_account_id: account || undefined })
+      await api('POST', `/api/v1/devices/${d.id}/expenses`, { amount: Number(amount), kind, note: note.trim() || undefined, cash_account_id: account || undefined, pta_approved: kind === 'pta_tax' && d.pta_status !== 'pta_approved' && approved })
       await inv(...KEEP)
       onClose()
     } catch (e) { setErr(errText(e, ur)) } finally { setBusy(false) }
@@ -69,10 +88,24 @@ export function ExpenseSheet({ open, d, onClose }: { open: boolean; d: DeviceDet
         <BiLabel text="dled.ex.sub" size="sm" tone="text-muted" />
         <BiInput label="dled.ex.amount" type="number" inputMode="numeric" min={1} value={amount} onChange={(e) => setAmount(e.target.value)} dir="ltr" data-testid="dled-expense-amount" />
         <div className="flex flex-col gap-1.5">
-          <BiLabel text="dled.ex.what" size="md" tone="text-muted" />
+          <span className="flex items-center gap-1"><BiLabel text="dled.ex.what" size="md" tone="text-muted" /><Help term="device.expenseKind" size="sm" /></span>
           <div className="flex flex-wrap gap-1.5">
-            {EXPENSE_KINDS.map((k) => <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)} className={`tap min-h-11 rounded-2xl px-3.5 font-bold ${kind === k ? 'bg-ink text-ground' : 'border border-line bg-surface text-ink'} ${small}`} data-testid={`dled-expense-${k}`}>{pick(`dled.ex.k.${k}`)}</button>)}
+            {EXPENSE_KINDS.filter((k) => k !== 'pta_tax' || hasPta).map((k) => <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)} className={`tap min-h-11 rounded-2xl px-3.5 font-bold ${kind === k ? 'bg-ink text-ground' : 'border border-line bg-surface text-ink'} ${small}`} data-testid={`dled-expense-${k}`}>{pick(`dled.ex.k.${k}`)}</button>)}
+            {own.map((c) => <button key={c.id} type="button" aria-pressed={kind === c.key} onClick={() => setKind(c.key)} className={`tap min-h-11 rounded-2xl px-3.5 font-bold ${kind === c.key ? 'bg-ink text-ground' : 'border border-line bg-surface text-ink'} ${small}`} dir="auto" data-testid="dled-expense-own">{c.name}</button>)}
+            {newCat === null ? <button type="button" onClick={() => setNewCat('')} className={`tap inline-flex min-h-11 items-center gap-1.5 rounded-2xl border border-dashed border-emerald px-3.5 font-bold text-emerald-deep ${small}`} data-testid="dled-expense-newcat"><Plus size={16} />{pick('stx.newCat')}</button> : null}
           </div>
+          {newCat !== null ? (
+            <div className="flex flex-col gap-2 rounded-2xl border border-line bg-ground p-3">
+              <BiInput label="exst.addCat" value={newCat} onChange={(e) => setNewCat(e.target.value)} maxLength={40} autoFocus data-testid="dled-expense-catname" />
+              <div className="grid grid-cols-2 gap-2"><BiButton text="common.cancel" variant="secondary" size="md" full onClick={() => setNewCat(null)} /><BiButton text="common.add" size="md" full loading={catBusy} disabled={!newCat.trim()} onClick={() => void addCategory()} data-testid="dled-expense-catadd" /></div>
+            </div>
+          ) : null}
+          {kind === 'pta_tax' ? (
+            <div className="flex flex-col gap-2 rounded-2xl bg-emerald-tint px-4 py-3" data-testid="dled-pta">
+              <BiLabel text="stx.ptaHint" size="sm" tone="text-ink" />
+              {d.pta_status !== 'pta_approved' ? <label className={`flex min-h-11 items-center gap-2 font-bold text-ink ${small}`}><input type="checkbox" className="h-5 w-5" checked={approved} onChange={(e) => setApproved(e.target.checked)} data-testid="dled-pta-approved" />{pick('stx.ptaApproved')}</label> : null}
+            </div>
+          ) : null}
         </div>
         <label className="flex flex-col gap-1.5">
           <BiLabel text="dled.ex.from" size="md" tone="text-muted" />
@@ -130,7 +163,7 @@ export function UnitCostsCard({ d, money, canAdd, onAdd }: { d: DeviceDetail; mo
           {costs.map((c) => (
             <div key={c.group_id} className="flex items-center gap-3 px-3 py-2.5" data-testid="dled-cost-row">
               <div className="min-w-0 flex-1">
-                <div className="text-sm font-bold text-ink">{c.source === 'unit_expense' ? pick(`dled.ex.k.${c.kind ?? 'other'}`) : pick(`dled.ex.src.${c.source}`)}</div>
+                <div className="text-sm font-bold text-ink">{c.source === 'unit_expense' ? kindName(c, pick) : pick(`dled.ex.src.${c.source}`)}</div>
                 <div className={`truncate text-muted ${tiny}`} dir="auto">{fmtDate(c.at)}{c.note ? ` · ${c.note}` : ''}</div>
               </div>
               <span className="num text-base text-receivable" dir="ltr">+{rs(c.amount)}</span>
@@ -142,7 +175,7 @@ export function UnitCostsCard({ d, money, canAdd, onAdd }: { d: DeviceDetail; mo
       <Sheet open={!!undo} onClose={() => setUndo(null)} title="dled.ex.undoTitle">
         <div className="flex flex-col gap-3" data-testid="dled-undo-sheet">
           <BiLabel text="dled.ex.undoSub" size="sm" tone="text-muted" />
-          {undo ? <div className="flex items-center justify-between rounded-2xl bg-surface px-3 py-2"><span className="text-sm font-bold text-ink">{pick(`dled.ex.k.${undo.kind ?? 'other'}`)}</span><span className="num text-base" dir="ltr">{rs(undo.amount)}</span></div> : null}
+          {undo ? <div className="flex items-center justify-between rounded-2xl bg-surface px-3 py-2"><span className="text-sm font-bold text-ink">{kindName(undo, pick)}</span><span className="num text-base" dir="ltr">{rs(undo.amount)}</span></div> : null}
           <BiInput label="common.reason" value={why} onChange={(e) => setWhy(e.target.value)} maxLength={200} data-testid="dled-undo-why" />
           {err ? <BiAlert text={{ en: err, ur: err }} /> : null}
           <BiButton text="crud.delete" variant="danger" full loading={busy} disabled={why.trim().length < 3} onClick={() => void go()} data-testid="dled-undo-yes" />

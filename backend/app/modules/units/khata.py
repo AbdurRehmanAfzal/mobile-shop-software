@@ -350,6 +350,7 @@ DOC = {
     "sale_return": ("Sale return", "فروخت کی واپسی"),
     "purchase_return": ("Return to seller", "خریداری کی واپسی"),
     "repair": ("Repair", "مرمت"),
+    "expense": ("Spent for the shop", "دکان کے لیے خرچ"),  # ADR-179: from his own pocket
 }
 
 

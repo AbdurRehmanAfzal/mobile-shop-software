@@ -2943,6 +2943,21 @@
       "title": "An expense divided between partners",
       "body": "When one expense belongs to more than one partner, write each partner's part. The parts must add up to the amount. \"Equal parts\" and \"By their shares\" fill them in for you. The whole amount is still paid from the shop's cash account; this only notes whose part is how much, and each partner's figures and ledger show his part.",
       "example": "Shop rent 50,000 → Divide between partners → Ali 30,000, Bilal 20,000."
+    },
+    "staffPay": {
+      "title": "Whose salary",
+      "body": "Tap the person this salary or advance is for. The small figure is what he was given this month. If he is not in the list, tap New person and write his name: he needs no login.",
+      "example": "Salary → Ali → Rs. 30,000. Next time Ali shows \"this month Rs. 30,000\"."
+    },
+    "paidBy": {
+      "title": "Staff paid from own pocket",
+      "body": "Sometimes you tell a staff member \"bring this, I will give you the money later\". The expense is the shop's, but the shop's cash did not go out, so the software writes that you have to give him the money. When you give it back, pay him from his khata: the expense is not counted twice.",
+      "example": "Ali bought tea for Rs. 500 from his own pocket → you have to give Ali Rs. 500 → you pay him in the evening → 0."
+    },
+    "staffClaim": {
+      "title": "Staff expenses",
+      "body": "A staff member writes what he paid for the shop from his own pocket. Nothing is counted until the owner or manager accepts it. After that it is the shop's expense and the shop owes him the money. If it is refused he sees why.",
+      "example": "Bilal writes \"rickshaw Rs. 350\" → the owner taps Accept → the shop owes Bilal Rs. 350."
     }
   },
   "party": {
@@ -3577,6 +3592,16 @@
       "title": "SIM lock",
       "body": "Is the phone locked to one network (carrier), as many US / Japan / UK phones are? Unlocked takes any SIM; SIM locked works only with that network's SIM unless unlocked. iPhone and Android both have it. Choose the network if you know it. It is for information: a SIM-locked phone can still be sold. Leave it empty if not checked.",
       "example": "An iPhone 12 from the US locked to AT&T: SIM locked, AT&T."
+    },
+    "expenseKind": {
+      "title": "What was it for",
+      "body": "Choose what the money was spent on. PTA tax is for the tax you paid on this phone. If your kind is not here, tap New category; it is also added to the list on the Expenses page.",
+      "example": "PTA tax Rs. 12,000 on a phone bought for Rs. 65,000 → its cost is now Rs. 77,000."
+    },
+    "ptaTax": {
+      "title": "PTA tax paid",
+      "body": "Says whether the PTA tax of this phone is paid. At purchase it is optional and only a mark: no money is written. If you pay the tax yourself, add it on the phone's page as an expense, so it goes into the phone's cost.",
+      "example": "Bought with tax already paid → tick it. You paid Rs. 12,000 later → the phone → Add PTA tax."
     }
   },
   "purchase": {

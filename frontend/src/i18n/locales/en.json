@@ -183,7 +183,8 @@
     "moreDetailsHint": "CNIC, city, address, notes, wholesale price",
     "phoneOpt": "Mobile number (optional)",
     "alreadySaved": "This number is already saved for:",
-    "useThis": "Use this person"
+    "useThis": "Use this person",
+    "staff": "Staff"
   },
   "stock": {
     "title": "Stock",
@@ -6822,7 +6823,8 @@
       "repair_advance": "Repair advance",
       "exchange_refund": "Exchange refund",
       "loan": "Amanat",
-      "installment_plan": "Qist plan"
+      "installment_plan": "Qist plan",
+      "expense": "Spent for the shop"
     },
     "x": {
       "waTitle": "WhatsApp khata statement",
@@ -7247,7 +7249,8 @@
         "cleaning": "Cleaning / service",
         "transport": "Courier / transport",
         "software": "Software / unlock",
-        "other": "Other"
+        "other": "Other",
+        "pta_tax": "PTA tax"
       },
       "src": {
         "repair_cost": "Repair (outside technician)",
@@ -8041,5 +8044,51 @@
     },
     "biggest": "Check these big payments first",
     "biggestHint": "A wrong entry is most often a big one. Tap one to open it."
+  },
+  "stx": {
+    "given": "this month",
+    "newPerson": "New person",
+    "phoneOpt": "Phone (if any)",
+    "noLogin": "Only a name for salary and khata. He gets no login; a login is made in Staff.",
+    "whoseSalary": "Whose salary?",
+    "whoseAdvance": "Who took the advance?",
+    "staffMember": "Staff member",
+    "paidFrom": "Paid from",
+    "shopCash": "Shop's cash",
+    "staffPocket": "Staff paid from own pocket",
+    "whoPaid": "Who paid?",
+    "pocketHint": "The shop's cash does not go down now. You will owe him this amount; give it back later from his khata.",
+    "pocketOf": "{{name}} paid from own pocket",
+    "waiting": "Staff spent, waiting for your answer",
+    "yes": "Accept",
+    "no": "Refuse",
+    "noTitle": "Refuse this expense",
+    "noWhy": "Why? (he will see it)",
+    "giveBack": "Money to give back to staff",
+    "pay": "Give",
+    "homeAsks": "{{n}} staff expenses wait for your answer",
+    "mine": "I spent for the shop",
+    "mineShort": "Paid from your own pocket? Write it here",
+    "mineHint": "Write what you paid from your own pocket. When the owner accepts it, the shop owes you that amount.",
+    "owedToMe": "The shop owes me",
+    "waitingSum": "Waiting for the owner",
+    "write": "Write what I spent",
+    "send": "Send to the owner",
+    "none": "Nothing written yet",
+    "st": {
+      "pending": "Waiting",
+      "accepted": "Accepted",
+      "rejected": "Refused",
+      "deleted": "Deleted"
+    },
+    "newCat": "New category",
+    "ptaTax": "PTA tax",
+    "ptaPaid": "Tax paid",
+    "ptaAdd": "Add PTA tax paid",
+    "ptaHint": "PTA tax you paid on this phone. It is added to the phone's cost, so the profit at sale is right.",
+    "ptaApproved": "The phone is now PTA approved",
+    "ptaPaidPill": "PTA tax paid",
+    "ptaPaidHint": "Only a mark: the tax was already paid when you bought it. If you pay it yourself later, open the phone and add it as an expense, so it goes into the cost.",
+    "openExpenses": "Open expenses"
   }
 }

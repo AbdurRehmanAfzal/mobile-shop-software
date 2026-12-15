@@ -27,6 +27,7 @@ from app.modules.devices.router import router as devices_router
 from app.modules.exchanges.router import router as exchanges_router
 from app.modules.expenses.partners_router import router as partners_router
 from app.modules.expenses.router import router as expenses_router
+from app.modules.expenses.staff_router import router as expense_staff_router
 from app.modules.exports.router import router as exports_router
 from app.modules.fbr.router import router as fbr_router
 from app.modules.files.router import router as files_router
@@ -200,6 +201,7 @@ def create_app() -> FastAPI:
     app.include_router(returns_router)
     app.include_router(delcheck_router)
     app.include_router(notifications_router)
+    app.include_router(expense_staff_router)  # before /expenses/{expense_id}
     app.include_router(expenses_router)
     app.include_router(partners_router)
     app.include_router(repairs_router)

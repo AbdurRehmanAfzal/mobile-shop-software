@@ -98,6 +98,8 @@ class Device(UUIDPk, ShopScoped, Timestamped, Base):
         Uuid, ForeignKey("colours.id", ondelete="SET NULL")
     )
     condition: Mapped[str] = mapped_column(String(20), nullable=False, default=DeviceCondition.USED)
+    # ADR-179: its PTA tax is paid (said at purchase, or by a "PTA tax" expense); NULL = not said
+    pta_tax_paid: Mapped[bool | None] = mapped_column(Boolean)
     pta_status: Mapped[str] = mapped_column(String(20), nullable=False, default=PtaStatus.UNKNOWN)
     sim_time_months: Mapped[int | None] = mapped_column(Integer)
     warranty_months: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
