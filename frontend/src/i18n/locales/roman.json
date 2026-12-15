@@ -7894,5 +7894,152 @@
     "recount": "Dobara ginein",
     "reopen": "Ye din dobara kholein",
     "recountHint": "Cash ghalat gina gaya tha? Sahi ginti likhein. Din ke figures khaton se dobara parhe jate hain; koi raqam nahi hilti."
+  },
+  "why": {
+    "askMinus": "Minus kyun?",
+    "ask": "Yeh kaise bana?",
+    "title": {
+      "profit": "Munafa",
+      "in_hand": "Haath mein",
+      "cash_bank": "Cash aur bank, abhi"
+    },
+    "verdict": {
+      "profit": {
+        "plus": {
+          "head": "Aap kama rahe hain",
+          "body": "Maal ki kharid aur kharche nikal kar {{amount}} munafa bacha hai."
+        },
+        "expenses": {
+          "head": "In dinon mein {{amount}} ka nuqsan",
+          "body": "Maal bech kar {{margin}} kamaye, lekin kharche {{expenses}} hue. Kharche kamai se zyada the, is liye raqam minus mein chali gayi."
+        },
+        "noMargin": {
+          "head": "In dinon mein {{amount}} ka nuqsan",
+          "body": "In dinon mein maal bech kar kuch nahi bacha, jab ke kharche {{expenses}} hue. Is liye raqam minus mein hai."
+        },
+        "soldLow": {
+          "head": "In dinon mein {{amount}} ka nuqsan",
+          "body": "Maal apni kharid se {{margin}} kam mein bika. Isi se raqam minus mein chali gayi, aur kharche is ke ilawa hain."
+        }
+      },
+      "in_hand": {
+        "minus": {
+          "head": "Yeh nuqsan nahi hai",
+          "body": "In dinon mein cash aur bank se {{amount}} zyada nikle, jitne aaye us se. Jo paisa maal par laga woh zaya nahi hua: woh ab dukaan mein phones ki shakal mein hai."
+        },
+        "plus": {
+          "head": "Jitna gaya us se zyada aaya",
+          "body": "In dinon mein cash aur bank mein {{amount}} zyada aaye. Yeh paisa hai, munafa nahi."
+        }
+      },
+      "cash_bank": {
+        "minus": {
+          "head": "Yeh nuqsan nahi hai",
+          "body": "Galle ka cash kabhi zero se kam nahi ho sakta. Entries ke hisaab se aane se {{amount}} zyada paisa nikla. Yaani ya to jo paisa aap ke paas asal mein tha woh likha nahi gaya, ya aisi adaigi likhi gayi jo aap ne ki hi nahi."
+        },
+        "plus": {
+          "head": "Itna paisa aap ke paas hona chahiye",
+          "body": "Entries ke hisaab se abhi galle, bank aur wallet mein {{amount}} hone chahiye. Gin lein: farq ho to koi entry reh gayi hai."
+        }
+      }
+    },
+    "how": "Yeh raqam kaise bani",
+    "total": "To raqam yeh bani",
+    "step": {
+      "opening": "Pehle din jo paisa aap ke paas tha",
+      "openingNone": "Likha hi nahi gaya. Aksar yahi wajah hoti hai.",
+      "sales": "Sale se aaya",
+      "received": "Logon se wasool hua (udhaar wapas)",
+      "lending_in": "Aap ne udhaar liya",
+      "repairs": "Repair",
+      "stock": "Maal kharidne mein diya",
+      "paid_people": "Dealer aur logon ko diya",
+      "expenses": "Kharche",
+      "lending_out": "Aap ne udhaar diya",
+      "returns": "Customer ko wapas kiya",
+      "transfer": "Apne hi accounts mein idhar udhar",
+      "other": "Baqi",
+      "net_sales": "Maal itne ka bika",
+      "cogs": "Woh maal aap ko itne ka para tha",
+      "repair_income": "Repair ki kamai",
+      "other_income": "Baqi kamai",
+      "shop_expenses": "Dukaan ke kharche"
+    },
+    "where": "Kaun sa account minus mein hai",
+    "expensesTitle": "Kharche kahan gaye",
+    "lossTitle": "Kharid se kam par bike: {{n}}, nuqsan {{amount}}",
+    "lossLine": "Kharid {{cost}}, bika {{sold}}",
+    "real": "To kya dukaan waqai nuqsan mein hai?",
+    "pos": {
+      "cash": "Cash aur bank",
+      "stock": "Dukaan ka maal, kharid ke hisaab se",
+      "to_get": "Logon se lene hain",
+      "to_give": "Aap ne dene hain",
+      "other": "Baqi",
+      "net": "Jo bacha woh aap ka hai"
+    },
+    "everProfit": "Pehli entry se aaj tak dukaan ne {{amount}} munafa kamaya hai.",
+    "everLoss": "Pehli entry se aaj tak dukaan {{amount}} nuqsan mein hai.",
+    "everZero": "Pehli entry se aaj tak na munafa hai na nuqsan.",
+    "posNote": "Agar pehle din ka paisa nahi likha tha to usay likhne se cash wali aur aakhri line dono utni hi barh jayengi.",
+    "fixCash": "Isay theek kaise karein",
+    "fixProfit": "Isay plus mein kaise layein",
+    "ruleCash": "Pehle galle ka cash ginein aur bank ka balance dekhein. Phir sirf woh likhein jo sach hai. Minus khatam karne ke liye andaze se raqam na likhein.",
+    "ruleInHand": "Agar aap ne pehle se rakhe paise se diya hai to sab theek hai, kuch karne ki zaroorat nahi. Agar aisa nahi to yeh dekhein.",
+    "ruleProfit": "Pehle dekhein ke koi entry ghalat to nahi likhi gayi. Sab theek ho to yeh in dinon ka asal nuqsan hai; kiraya ya tankhwah ek hi din likhne se aksar aisa hota hai, is liye poora mahina bhi dekhein.",
+    "fix": {
+      "opening": {
+        "head": "Pehle din ka paisa likhein",
+        "body": "Software shuru karte waqt galle aur bank mein kitna paisa tha? Jo account minus mein hai usay kholein aur shuru ki raqam (opening balance) mein likh dein.",
+        "go": "Cash aur bank kholein"
+      },
+      "udhaar": {
+        "head": "Maal udhaar liya magar 'paid' likh diya",
+        "body": "Maal ke liye {{amount}} diye hue likhe hain. Agar kisi dealer ko abhi paise nahi diye to us ka bill khol kar di hui raqam theek karein. Phir woh 'dene hain' mein nazar aayegi.",
+        "go": "Purchases kholein"
+      },
+      "received": {
+        "head": "Paise mil gaye magar likhe nahi",
+        "body": "Software mein logon se abhi {{amount}} lene hain. Agar kisi ne de diye hain to us ke khate mein likh dein.",
+        "go": "Udhaar kholein"
+      },
+      "moved": {
+        "head": "Apne accounts mein paisa idhar udhar kiya",
+        "body": "Ek account minus mein hai aur doosra plus mein. Agar cash bank mein jama karwaya ya bank se nikala to woh bhi likhein.",
+        "go": "Cash aur bank kholein"
+      },
+      "borrowed": {
+        "head": "Kisi se paisa liya tha",
+        "body": "Agar kisi dost, rishtedar ya partner se paise le kar maal kharida to us shakhs ke khate mein len-den 'liye' likhein.",
+        "go": "Khata kholein"
+      },
+      "twice": {
+        "head": "Kharcha do dafa ya zyada likha gaya",
+        "body": "Dekhein ke ek hi kharcha do dafa to nahi, ya ek zero zyada to nahi. Usay theek ya delete karein.",
+        "go": "Kharche kholein"
+      },
+      "homeExpense": {
+        "head": "Ghar ka kharcha dukaan ka kharcha nahi",
+        "body": "Ghar ke liye nikale paise \"Owner drawing\" mein likhein. Phir dukaan ka munafa us se kam nahi hoga.",
+        "go": "Kharche kholein"
+      },
+      "bigExpense": {
+        "head": "Bare kharche dekhein",
+        "body": "Koi do dafa to nahi likha, ya ek zero zyada to nahi? Mahine ka kiraya ya tankhwah ek hi din par aati hai, is liye woh din nuqsan ka lagta hai.",
+        "go": "Kharche kholein"
+      },
+      "wrongCost": {
+        "head": "Jo kharid se kam par bika us ki cost dekhein",
+        "body": "Agar cost ghalat likhi gayi thi to theek karein; us sale ka munafa bhi sath theek ho jayega.",
+        "go": "Pehla wala kholein"
+      },
+      "sellMore": {
+        "head": "{{amount}} aur kamayein",
+        "body": "Maal par itni aur kamai ho to raqam zero par aa jayegi. Behtar margin par bechein ya kharche kam karein.",
+        "go": "Stock kholein"
+      }
+    },
+    "biggest": "Pehle yeh bari adaigiyan dekhein",
+    "biggestHint": "Ghalat entry aksar bari raqam ki hoti hai. Kholne ke liye dabayein."
   }
 }

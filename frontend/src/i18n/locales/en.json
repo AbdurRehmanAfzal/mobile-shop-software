@@ -7894,5 +7894,152 @@
     "recount": "Count again",
     "reopen": "Open this day again",
     "recountHint": "The cash was counted wrongly? Write the right count. The day's figures are read again from the books; no money moves."
+  },
+  "why": {
+    "askMinus": "Why minus?",
+    "ask": "How was it made?",
+    "title": {
+      "profit": "Profit",
+      "in_hand": "In hand",
+      "cash_bank": "Cash & bank, now"
+    },
+    "verdict": {
+      "profit": {
+        "plus": {
+          "head": "You are earning",
+          "body": "After the goods' cost and the expenses, {{amount}} is left as profit."
+        },
+        "expenses": {
+          "head": "A loss of {{amount}} in these days",
+          "body": "Your goods did earn {{margin}}, but the expenses were {{expenses}}. The expenses were more than the earning, so the figure went below zero."
+        },
+        "noMargin": {
+          "head": "A loss of {{amount}} in these days",
+          "body": "Selling goods earned nothing in these days, while the expenses were {{expenses}}. That is why the figure is below zero."
+        },
+        "soldLow": {
+          "head": "A loss of {{amount}} in these days",
+          "body": "Goods were sold for {{margin}} less than they cost. That alone takes the figure below zero, and the expenses come on top."
+        }
+      },
+      "in_hand": {
+        "minus": {
+          "head": "This is not a loss",
+          "body": "In these days {{amount}} more went out of your cash and bank than came in. Money spent on stock is not lost: it is now phones in your shop."
+        },
+        "plus": {
+          "head": "More came in than went out",
+          "body": "In these days {{amount}} more came into your cash and bank than went out. This is money, not profit."
+        }
+      },
+      "cash_bank": {
+        "minus": {
+          "head": "This is not a loss",
+          "body": "Cash in a drawer can never be less than zero. By the entries, {{amount}} more went out than came in. So either money you really had was never written, or a payment was written that you did not make."
+        },
+        "plus": {
+          "head": "This much should be with you",
+          "body": "By the entries, {{amount}} should be in your drawer, bank and wallets now. Count it: if it differs, an entry is missing."
+        }
+      }
+    },
+    "how": "How this figure was made",
+    "total": "So the figure is",
+    "step": {
+      "opening": "Money you already had on the first day",
+      "openingNone": "Never written. This is the most common reason.",
+      "sales": "Money from sales",
+      "received": "Received from people (udhaar back)",
+      "lending_in": "Money you borrowed",
+      "repairs": "Repairs",
+      "stock": "Paid for stock",
+      "paid_people": "Paid to dealers and people",
+      "expenses": "Expenses",
+      "lending_out": "Money you lent",
+      "returns": "Returned to customers",
+      "transfer": "Moved between your own accounts",
+      "other": "Other",
+      "net_sales": "Goods sold for",
+      "cogs": "What those goods had cost you",
+      "repair_income": "Earned from repairs",
+      "other_income": "Other earnings",
+      "shop_expenses": "Shop expenses"
+    },
+    "where": "Which account is below zero",
+    "expensesTitle": "Where the expenses went",
+    "lossTitle": "Sold below cost: {{n}}, loss {{amount}}",
+    "lossLine": "Cost {{cost}}, sold for {{sold}}",
+    "real": "So is the shop really in loss?",
+    "pos": {
+      "cash": "Cash and bank",
+      "stock": "Stock in the shop, at cost",
+      "to_get": "People have to give you",
+      "to_give": "You have to give",
+      "other": "Other",
+      "net": "What is left is yours"
+    },
+    "everProfit": "From the first entry until today, the shop has earned a profit of {{amount}}.",
+    "everLoss": "From the first entry until today, the shop is at a loss of {{amount}}.",
+    "everZero": "From the first entry until today there is no profit and no loss.",
+    "posNote": "If the first day's money was never written, writing it raises the cash line and the last line by the same amount.",
+    "fixCash": "How to put it right",
+    "fixProfit": "How to bring it above zero",
+    "ruleCash": "First count the cash in the drawer and look at the bank balance. Then write only what is true. Do not type an amount just to make the minus go away.",
+    "ruleInHand": "If you paid from money you already had, nothing is wrong and there is nothing to do. If you did not, look at these.",
+    "ruleProfit": "First check that nothing was typed wrong. If everything is right, this is a real loss for these days; one day's rent or salary often does this, so look at the whole month too.",
+    "fix": {
+      "opening": {
+        "head": "Write the money you had on the first day",
+        "body": "How much was in the drawer and the bank when you started using the software? Open the account that is below zero and write it as the opening balance.",
+        "go": "Open Cash & bank"
+      },
+      "udhaar": {
+        "head": "Stock taken on udhaar but saved as paid",
+        "body": "{{amount}} is written as paid for stock. If you have not paid a dealer yet, open that bill and correct the amount paid. It will then show as money you have to give.",
+        "go": "Open purchases"
+      },
+      "received": {
+        "head": "Money received but not written",
+        "body": "People still owe you {{amount}} in the software. If someone has already paid, write it on their khata.",
+        "go": "Open udhaar"
+      },
+      "moved": {
+        "head": "Money moved between your accounts",
+        "body": "One account is below zero and another is above. If you took cash to the bank, or drew it out, write that move.",
+        "go": "Open Cash & bank"
+      },
+      "borrowed": {
+        "head": "Money borrowed from someone",
+        "body": "If you bought stock with money taken from a friend, a relative or a partner, write it on that person as len-den taken.",
+        "go": "Open khata"
+      },
+      "twice": {
+        "head": "An expense written twice or too big",
+        "body": "Look for the same expense twice, or one zero too many. Correct it or delete it.",
+        "go": "Open expenses"
+      },
+      "homeExpense": {
+        "head": "Home expenses are not shop expenses",
+        "body": "Money taken for the house should be under \"Owner drawing\". Then it does not cut the shop's profit.",
+        "go": "Open expenses"
+      },
+      "bigExpense": {
+        "head": "Check the big expenses",
+        "body": "Is one written twice, or with one zero too many? Monthly rent or salary falls on a single day, so that day looks like a loss.",
+        "go": "Open expenses"
+      },
+      "wrongCost": {
+        "head": "Check the cost of what sold below cost",
+        "body": "If the cost was typed wrong, correct it; the profit of that sale is corrected with it.",
+        "go": "Open the first one"
+      },
+      "sellMore": {
+        "head": "Earn {{amount}} more",
+        "body": "This much more earning on your goods brings the figure to zero. Sell with a better margin, or spend less.",
+        "go": "Open stock"
+      }
+    },
+    "biggest": "Check these big payments first",
+    "biggestHint": "A wrong entry is most often a big one. Tap one to open it."
   }
 }

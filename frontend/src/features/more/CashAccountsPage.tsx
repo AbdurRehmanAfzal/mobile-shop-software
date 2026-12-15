@@ -23,8 +23,9 @@ import { BtnText, Chip, Empty, ErrorText, fmtDate, MoneyText, PageHeader, Search
 import DownloadButton from '@/components/DownloadButton'
 import { api, ApiError, post } from '@/lib/api'
 import RowActions from '@/components/RowActions'
-import { useAuth } from '@/lib/auth'
+import { useAuth, useCan } from '@/lib/auth'
 import { withCur } from '@/lib/format'
+import WhyFigure from '@/features/why/WhyFigure'
 import { useCashAccounts, useDocMutation, useGet, useInvalidate } from '@/lib/queries'
 import type { CashAccount } from '@/lib/types'
 
@@ -306,12 +307,15 @@ export default function CashAccountsPage() {
 /** an account below zero: why, and the way to set its opening balance */
 function BelowZero({ a, name, owner, onEdit }: { a: CashAccount; name: string; owner: boolean; onEdit: () => void }) {
   const { pick, ur } = useLang()
+  const canWhy = [useCan('view_cost'), useCan('reports_all')].every(Boolean)
   return (
     <div className="flex items-start gap-3 rounded-2xl bg-payable-tint px-4 py-3 text-payable" data-testid="cash-below-zero" data-account={a.id}>
       <AlertTriangle size={20} className="mt-0.5 shrink-0" />
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <span className={ur ? 'text-sm leading-relaxed' : 'text-sm font-semibold'}>{pick('cash.belowZero').replace('{{name}}', name)}</span>
         {owner ? <BiButton text="cash.setOpening" size="md" variant="secondary" onClick={onEdit} /> : null}
+        {/* ADR-178: the whole story, step by step, and what else it can be */}
+        {canWhy ? <WhyFigure figure="cash_bank" minus /> : null}
       </div>
       <Help term="accounts.opening" size="sm" />
     </div>

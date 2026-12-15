@@ -386,6 +386,11 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 | [ ] | In that private window send the request form | the request in the control room says "Came from: test1"; the card shows 1 request for `test1` |
 | [ ] | Every link you post ends with `?utm_source=facebook` / `tiktok` / `youtube` / `whatsapp` / `instagram` / `google_ad` | each channel gets its own row |
 
+### "Why minus?" on the home screen (ADR-178, 2026-12-15)
+- [ ] Home → a red figure → **Why minus?**: the steps add up to the figure on the card; switch to اردو / Roman and read it as a shopkeeper would.
+- [ ] Let two or three shopkeepers read it without help and note any word they do not understand.
+- [ ] Cash & bank below zero → "Write the money you had on the first day" → Open Cash & bank → write the true opening money: the minus shrinks by it.
+
 ### A closed day and an amanat put right (ADR-177, 2026-12-14)
 - [ ] Expenses → Close the day → close it with a count. Open the sheet again: "Days closed" lists it with expected, counted and the difference.
 - [ ] **Count again** → the right count → Save: the difference changes. **Open this day again** → a reason: the day is open and can be closed again.

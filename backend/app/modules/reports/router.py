@@ -9,7 +9,8 @@ from app.core.clock import today as shop_today
 from app.core.errors import ValidationFailed
 from app.core.permissions import Cap
 from app.core.tenancy import DB, Ctx, require_cap
-from app.modules.reports import accounts, service
+from app.modules.reports import accounts, service, why
+from app.modules.reports.schemas import WhyOut
 
 router = APIRouter(prefix="/api/v1/reports", tags=["reports"])
 Reports = Annotated[Ctx, Depends(require_cap(Cap.REPORTS_ALL))]
@@ -116,6 +117,34 @@ def profit_loss(
     ctx: Reports, db: DB, date_from: dt.date | None = None, date_to: dt.date | None = None
 ):
     return _money(service.profit_and_loss(db, ctx.shop_id, *_range(date_from, date_to)))
+
+
+@router.get("/why", response_model=WhyOut)
+def why_figure(
+    ctx: Reports,
+    db: DB,
+    figure: Annotated[str, Query(pattern="^(profit|in_hand|cash_bank)$")],
+    date_from: dt.date | None = None,
+    date_to: dt.date | None = None,
+):
+    """ADR-178: how a figure of the home screen was made, in steps that add up to it — so a minus
+    is understood and put right. `cash_bank` is the balance now; the dates are for the others."""
+    ctx.require(Cap.VIEW_COST)
+    if figure == "profit":
+        ctx.require(Cap.VIEW_PROFIT)
+    today = shop_today()
+    d_from = date_from or today
+    d_to = date_to or d_from
+    _check_range(d_from, d_to)
+    return why.explain(
+        db,
+        ctx.shop_id,
+        figure,
+        d_from,
+        d_to,
+        can_profit=ctx.can(Cap.VIEW_PROFIT),
+        can_position=ctx.can(Cap.VIEW_LEDGER) and ctx.can(Cap.VIEW_DEALER_TOTALS),
+    )
 
 
 @router.get("/cash-flow")

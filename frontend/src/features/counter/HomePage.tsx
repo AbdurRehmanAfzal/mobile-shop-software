@@ -24,6 +24,7 @@ import type { TallyAccess } from '@/features/stock/TallySheetCard'
 import type { SecurityState } from '@/features/more/LoginSecurityPage'
 import { useAiStatus } from '@/lib/ai'
 import { Bot } from 'lucide-react'
+import WhyFigure, { type Figure } from '@/features/why/WhyFigure'
 import PeriodPicker, { periodOf, periodQuery, type Period } from './PeriodPicker'
 import { jobsFor, type Job } from './jobs'
 import { useModules, useTrade } from '@/lib/modules'
@@ -92,6 +93,10 @@ export default function HomePage() {
   const tallyAsks = (tallyAcc?.requests ?? []).filter((r) => r.status === 'pending').length
   // owner 2026-11-15 (ADR-080): a staff member's new phone waits for the owner
   const { data: sec } = useGet<SecurityState>(['security'], me?.user.role === 'owner' ? '/api/v1/security' : null)
+
+  // ADR-178: "Why minus?" on the three figures that can go below zero (the server needs cost + reports)
+  const canWhy = canDo(me?.user, 'view_cost') && canDo(me?.user, 'reports_all')
+  const whyOf = (f: Figure): Why | undefined => (canWhy ? { figure: f, from: period.from, to: period.to } : undefined)
 
   function search(e: FormEvent) {
     e.preventDefault()
@@ -163,10 +168,10 @@ export default function HomePage() {
         {manager && !canProfit && lockedProfit ? <div><Masked label="home.profit" testid="home-profit-locked" /></div> : null}
         <GlanceSet layout={layout} items={[
           { id: 'sales', to: hisaab, help: 'counter.glance.sales', icon: <Tag size={16} />, tone: 'bg-sell text-sell-fg', label: 'home.sales', value: rep?.sales_total, sub: trade.devices ? pick('home.phonesSold').replace('{{n}}', String(rep?.phones_sold ?? 0)) : undefined },
-          ...(manager && canProfit ? [{ id: 'profit', to: `/audit/finance?${glanceQuery}`, help: 'counter.glance.profit', icon: Number(rep?.profit ?? 0) < 0 ? <TrendingDown size={16} /> : <TrendingUp size={16} />, tone: Number(rep?.profit ?? 0) < 0 ? 'bg-payable-tint text-payable' : 'bg-emerald-tint text-emerald-deep', label: 'home.profit', value: rep?.profit, neg: Number(rep?.profit ?? 0) < 0, sub: glance ? `${pick('audit.vsPrevious')} ${fmt(glance.previous.net_profit)}` : undefined }] : []),
-          { id: 'inHand', to: hisaab, help: 'inHand', icon: <Wallet size={16} />, tone: 'bg-emerald-tint text-emerald-deep', label: 'counter.inHand', value: rep?.cash_net, neg: cashNeg, sub: glance ? `${pick('audit.moneyIn')} ${fmt(glance.money.inflows)} · ${pick('audit.moneyOut')} ${fmt(glance.money.outflows)}` : undefined },
+          ...(manager && canProfit ? [{ id: 'profit', to: `/audit/finance?${glanceQuery}`, help: 'counter.glance.profit', icon: Number(rep?.profit ?? 0) < 0 ? <TrendingDown size={16} /> : <TrendingUp size={16} />, tone: Number(rep?.profit ?? 0) < 0 ? 'bg-payable-tint text-payable' : 'bg-emerald-tint text-emerald-deep', label: 'home.profit', value: rep?.profit, why: whyOf('profit'), neg: Number(rep?.profit ?? 0) < 0, sub: glance ? `${pick('audit.vsPrevious')} ${fmt(glance.previous.net_profit)}` : undefined }] : []),
+          { id: 'inHand', to: hisaab, help: 'inHand', icon: <Wallet size={16} />, tone: 'bg-emerald-tint text-emerald-deep', label: 'counter.inHand', value: rep?.cash_net, why: whyOf('in_hand'), neg: cashNeg, sub: glance ? `${pick('audit.moneyIn')} ${fmt(glance.money.inflows)} · ${pick('audit.moneyOut')} ${fmt(glance.money.outflows)}` : undefined },
           manager
-            ? { id: 'cashBank', to: '/more/cash', help: 'counter.glance.cashBank', icon: <Landmark size={16} />, tone: 'bg-khata text-khata-fg', label: 'audit.cashBank', value: dash?.cash_in_hand ?? undefined, neg: Number(dash?.cash_in_hand ?? 0) < 0, sub: pick('audit.now') }
+            ? { id: 'cashBank', to: '/more/cash', help: 'counter.glance.cashBank', icon: <Landmark size={16} />, tone: 'bg-khata text-khata-fg', label: 'audit.cashBank', value: dash?.cash_in_hand ?? undefined, why: whyOf('cash_bank'), neg: Number(dash?.cash_in_hand ?? 0) < 0, sub: pick('audit.now') }
             : { id: 'cashBank', to: hisaab, help: 'counter.glance.todayCashBank', icon: <Landmark size={16} />, tone: 'bg-khata text-khata-fg', label: 'home.todayCash', value: dash?.today_cash, neg: Number(dash?.today_cash ?? 0) < 0, sub: `${pick('home.todayBank')} ${fmt(dash?.today_bank ?? 0)}` },
           { id: 'toGet', to: '/khata?f=get', help: 'counter.glance.toGet', icon: <ArrowDownLeft size={16} />, tone: 'bg-receivable-tint text-receivable', label: 'counter.toGet', value: dash?.receivable, sub: glance ? `${pick('audit.receivedInPeriod')} ${fmt(glance.debt.received_in_period)}` : undefined },
           { id: 'toGive', to: '/khata?f=give', help: 'counter.glance.toGive', icon: <ArrowUpRight size={16} />, tone: 'bg-payable-tint text-payable', label: 'counter.toGive', value: dash?.payable },
@@ -252,18 +257,20 @@ export default function HomePage() {
 interface Glance { previous: { net_profit: string | null }; money: { inflows: string; outflows: string }; debt: { received_in_period: string } }
 
 /** one number people check every day: label, value, a line under it, opens its screen */
-function Glance({ to, icon, tone, label, value, sub, neg = false, plain = false, help }: { to: string; icon: ReactNode; tone: string; label: string; value: string | number | null | undefined; sub?: string; neg?: boolean; plain?: boolean; help?: string }) {
+function Glance({ to, icon, tone, label, value, sub, neg = false, plain = false, help, why }: { why?: Why; to: string; icon: ReactNode; tone: string; label: string; value: string | number | null | undefined; sub?: string; neg?: boolean; plain?: boolean; help?: string }) {
   const { ur, cls } = useLang()
   return (
     <Link to={to} className="card tap flex min-w-0 flex-col gap-1.5 !p-3">
       <span className="flex items-center gap-2"><span className={`well h-7 w-7 shrink-0 rounded-lg ${tone}`}>{icon}</span><BiLabel text={label} size="sm" tone="text-muted" bold className="min-w-0 truncate" />{help ? <Help term={help} size="sm" /> : null}</span>
       <span className={`num truncate text-[22px] leading-none ${neg ? 'text-payable' : 'text-ink'}`} dir="ltr">{neg ? '−' : ''}{plain ? String(value ?? 0) : fmt(value)}</span>
       {sub ? <span className={`truncate text-muted ${ur ? cls('sm') : 'text-[11px] font-semibold'}`}>{sub}</span> : null}
+      {why ? <WhyFigure {...why} minus={neg} /> : null}
     </Link>
   )
 }
 
-interface GlanceItem { id: string; to: string; icon: ReactNode; tone: string; label: string; value: string | number | null | undefined; sub?: string; neg?: boolean; plain?: boolean; help?: string }
+interface Why { figure: Figure; from: string; to: string }
+interface GlanceItem { id: string; why?: Why; to: string; icon: ReactNode; tone: string; label: string; value: string | number | null | undefined; sub?: string; neg?: boolean; plain?: boolean; help?: string }
 
 const show = (it: GlanceItem) => `${it.neg ? '−' : ''}${it.plain ? String(it.value ?? 0) : fmt(it.value)}`
 
@@ -279,6 +286,7 @@ function GlanceSet({ items, layout }: { items: GlanceItem[]; layout: Layout }) {
             <span className="flex items-center gap-2"><span className="well h-8 w-8 shrink-0 rounded-xl bg-surface/80">{it.icon}</span><BiLabel text={it.label} size="sm" tone="text-current" bold className="min-w-0 truncate" />{it.help ? <span className="ms-auto [&_button]:text-current"><Help term={it.help} size="sm" /></span> : null}</span>
             <span className="num truncate text-[26px] leading-none" dir="ltr">{show(it)}</span>
             {it.sub ? <span className={`truncate opacity-80 ${ur ? cls('sm') : 'text-[11px] font-semibold'}`}>{it.sub}</span> : <span />}
+            {it.why ? <WhyFigure {...it.why} minus={!!it.neg} /> : null}
           </Link>
         ))}
       </div>
@@ -293,6 +301,7 @@ function GlanceSet({ items, layout }: { items: GlanceItem[]; layout: Layout }) {
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="flex items-center gap-1"><BiLabel text={it.label} size="sm" bold className="min-w-0 truncate" />{it.help ? <Help term={it.help} size="sm" /> : null}</span>
               {it.sub ? <span className={`truncate text-muted ${ur ? cls('sm') : 'text-[11px] font-semibold'}`}>{it.sub}</span> : null}
+              {it.why ? <span className="mt-1 flex"><WhyFigure {...it.why} minus={!!it.neg} /></span> : null}
             </span>
             <span className={`num shrink-0 text-lg ${it.neg ? 'text-payable' : 'text-ink'}`} dir="ltr">{show(it)}</span>
             <Chevron className="shrink-0 text-muted" />
@@ -320,6 +329,7 @@ function GlanceSet({ items, layout }: { items: GlanceItem[]; layout: Layout }) {
                 <Link key={it.id} to={it.to} className="tap flex min-w-0 flex-col gap-1 rounded-2xl bg-white/10 p-3">
                   <BiLabel text={it.label} size="sm" bold tone="text-current opacity-80" className="truncate" />
                   <span className={`num truncate text-[22px] leading-none ${it.neg ? 'text-[#FCA5A5]' : ''}`} dir="ltr">{show(it)}</span>
+                  {it.why ? <WhyFigure {...it.why} minus={!!it.neg} onDark /> : null}
                 </Link>
               ))}
             </div>

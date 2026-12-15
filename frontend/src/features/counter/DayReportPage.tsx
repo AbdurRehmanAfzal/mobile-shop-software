@@ -3,7 +3,7 @@
 
 import { useTrade } from '@/lib/modules'
 import DownloadButton from '@/components/DownloadButton'
-import { useAuth } from '@/lib/auth'
+import { useAuth, useCan } from '@/lib/auth'
 import { Link, useSearchParams } from 'react-router-dom'
 import { BiLabel, useLang } from '@/components/Bilingual'
 import Help from '@/components/Help'
@@ -11,6 +11,7 @@ import { Empty, Loading, PageHeader } from '@/components/ui'
 import {isoDay, withCur } from '@/lib/format'
 import { useGet } from '@/lib/queries'
 import type { DayReport, PaidHow } from '@/lib/types'
+import WhyFigure from '@/features/why/WhyFigure'
 import PeriodPicker, { periodQuery, type Period } from './PeriodPicker'
 
 const n = (v: string | number | null | undefined) => Math.abs(Number(v ?? 0)).toLocaleString('en-US', { maximumFractionDigits: 0 })
@@ -51,6 +52,7 @@ export default function DayReportPage() {
   const [params, setParams] = useSearchParams()
   const role = useAuth((x) => x.me?.user.role)
   const manager = role === 'owner' || role === 'manager'
+  const canWhy = [useCan('view_cost'), useCan('reports_all')].every(Boolean) // ADR-178
   const one = params.get('date')
   const period: Period = manager ? { from: params.get('from') || one || isoDay(0), to: params.get('to') || one || isoDay(0) } : { from: isoDay(0), to: isoDay(0) }
   const span = period.from === period.to ? period.from : `${period.from}-to-${period.to}`
@@ -75,6 +77,7 @@ export default function DayReportPage() {
           <section className="flex flex-col gap-1 rounded-3xl bg-hero px-5 py-4 text-hero-text">
             <div className="flex items-center gap-1"><BiLabel text="counter.netCash" size="md" bold tone="text-current" /><span className="text-hero-text [&_button]:text-current"><Help term="inHand" /></span></div>
             <span className={`num text-[30px] leading-tight ${Number(data.cash_net) < 0 ? 'text-[#F28B82]' : 'text-[#8FE3B4]'}`} dir="ltr">{Number(data.cash_net) < 0 ? '− ' : ''}{withCur(n(data.cash_net))}</span>
+            {canWhy ? <WhyFigure figure="in_hand" minus={Number(data.cash_net) < 0} from={period.from} to={period.to} onDark /> : null}
             <Why label="counter.cameIn" help="counter.day.cameIn" reasons={IN_HELP} total={data.money_in} parts={data.came_in} keyPrefix="counter.inWhy" tone="text-[#8FE3B4]" />
             <Why label="counter.wentOut" help="counter.day.wentOut" reasons={OUT_HELP} total={data.money_out} parts={data.went_out} keyPrefix="counter.outWhy" tone="text-[#F28B82]" />
             <BiLabel text={trade.devices ? 'counter.netCashHint' : 'goods.netCashHint'} size="sm" tone="text-current opacity-70" />

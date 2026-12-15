@@ -362,6 +362,20 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-178 · 2026-12-15 · Accepted · "Why minus?": a figure below zero explained in plain words
+
+**Context.** Shopkeepers see "Profit −35,000", "In hand −90,000", "Cash & bank −15,959,700" on the home screen, do not know how a minus came about, and conclude that they are losing money. Most do not read accounts.
+
+**Decision.**
+- The three home figures that can go below zero carry a button: "Why minus?" (quiet "How was it made?" when above zero). Also on the day's hisaab (in hand) and on a below-zero account in Cash & bank.
+- `GET /reports/why?figure=profit|in_hand|cash_bank` (`reports/why.py`) takes the figure apart into signed **steps that add up to exactly the card** — pinned by the test. A cancelled entry and its reversal meet in one reason. Beside them: expenses by category and bills sold below cost (profit), each account's opening and balance and the biggest payments out (the cash figures), and the balance sheet in five lines with the profit since the first entry ("so is the shop really in loss?").
+- The server sends facts, the app chooses the sentence (`features/why/WhyFigure.tsx`, texts `why.*`, with the same language switch as every "?"): only *profit* speaks of a loss; *in hand* is money spent, mostly on stock; *cash & bank* below zero means an entry is missing or wrong, because real cash cannot be.
+- "How to put it right" lists only what the facts speak for, likeliest first, each with the button that opens the live screen: first-day money never written, stock taken on udhaar but saved as paid, money received but not written, a move between accounts, money borrowed, an expense twice; for profit: home expenses under Owner drawing, big expenses, a wrong cost, more margin.
+- It says to count the cash and write only what is true, never an amount to make the minus go away. Nothing is changed from the sheet.
+- Needs REPORTS_ALL and VIEW_COST; *profit* needs VIEW_PROFIT; the shop's position needs VIEW_LEDGER and VIEW_DEALER_TOTALS — so staff switches, the PIN and the eye hold here too.
+
+**Not done.** The same button on the Shop Audit pages and on a single account's book. The software cannot know which of the reasons is the true one; it lists them.
+
 ## ADR-177 · 2026-12-14 · Accepted · Where an entry could be made but not put right: a closed day, an amanat still out
 
 **Context.** Owner: find where create / see / change / delete is missing and add it wherever it is needed.
