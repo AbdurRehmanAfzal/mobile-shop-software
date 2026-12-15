@@ -24,6 +24,7 @@ import { useColours, useDocMutation, useStorages } from '@/lib/queries'
 import type { DeviceDetail, Party, Purchase } from '@/lib/types'
 import DeviceLineSheet, { draftToApi, emptyDraft, expandDraft, type DeviceLineDraft } from './DeviceLineSheet'
 import {withCur } from '@/lib/format'
+import WaShare from '@/components/WaShare'
 
 type Kind = 'supplier' | 'walk_in' | 'shop' | 'trade_in'
 interface Misc {
@@ -394,6 +395,7 @@ export default function PurchaseWizard() {
               <BiLabel text="purchase.verifyHint" size="sm" tone="text-muted" className="mt-1" />
             </div>
           ) : null}
+          <WaShare kind="purchase" id={result.id} />
           {result.lines.filter((l) => l.device_id).map((l) => {
             const needsCheck = kind !== 'supplier' || devices.find((d) => d.imei1 === l.imei1)?.condition !== 'box_pack'
             return (

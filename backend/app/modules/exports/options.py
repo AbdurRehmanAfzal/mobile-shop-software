@@ -4,7 +4,9 @@ and whether cost and profit are printed. One place for every report that is made
 
 - `rcols=1`   — answer with the report's columns (JSON) instead of the report, for the app's ticks;
 - `rhide=0,3` — leave out these columns (the numbers `rcols` gave);
-- `rnocost=1` — leave out every cost / profit column and figure box.
+- `rnocost=1` — leave out every cost / profit column and figure box;
+- `rmsg=en|ur|roman` — answer with the report's WhatsApp message (JSON, ADR-180): its name, its
+  dates and its own totals.
 
 They only ever remove what the login was already given — a login without VIEW_COST gets no cost
 column to begin with (each report's own rule), and nothing here can add one."""
@@ -37,6 +39,7 @@ class Opts:
     # the dates the report was asked for, for its title bar
     d_from: str = ""
     d_to: str = ""
+    msg: str = ""  # the language of the WhatsApp message, when that is asked for
 
 
 _OPTS: ContextVar[Opts | None] = ContextVar("report_opts", default=None)
@@ -80,7 +83,8 @@ class ReportOptionsMiddleware:
     async def _run(self, scope, receive, send):
         qs = scope.get("query_string", b"")
         if not any(
-            k in qs for k in (b"rcols=", b"rhide=", b"rnocost=", b"date_from=", b"date_to=")
+            k in qs
+            for k in (b"rcols=", b"rhide=", b"rnocost=", b"rmsg=", b"date_from=", b"date_to=")
         ):
             return await self.app(scope, receive, send)
         q = parse_qs(qs.decode("latin-1"))
@@ -89,6 +93,7 @@ class ReportOptionsMiddleware:
             int(x) for v in q.get("rhide", []) for x in v.split(",") if x.strip().isdigit()
         )
         day = lambda k: (q.get(k) or [""])[0][:10]
+        msg = (q.get("rmsg") or [""])[0]
         token = _OPTS.set(
             Opts(
                 cols=on("rcols"),
@@ -96,6 +101,7 @@ class ReportOptionsMiddleware:
                 nocost=on("rnocost"),
                 d_from=day("date_from"),
                 d_to=day("date_to"),
+                msg=msg if msg in ("en", "ur", "roman") else "",
             )
         )
         try:

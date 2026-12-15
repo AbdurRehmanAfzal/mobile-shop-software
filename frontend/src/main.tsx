@@ -11,6 +11,7 @@ import { router } from '@/app/router'
 import { isUnlocked } from '@/lib/privacy'
 import BusyOverlay from '@/components/BusyOverlay'
 import Toasts from '@/components/Toasts'
+import { WaHost } from '@/components/WaShare'
 import UpdateNotice from '@/components/UpdateNotice'
 
 // offline mode (owner 2026-10-29): what was loaded stays on the phone for a day, so stock, khata and
@@ -37,6 +38,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
       <UpdateNotice />
       <BusyOverlay />
       <Toasts />
+      <WaHost />
     </PersistQueryClientProvider>
   </React.StrictMode>,
 )

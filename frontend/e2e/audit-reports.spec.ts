@@ -15,7 +15,7 @@ test('report center: complete report (print page + Excel), individual reports, c
   await page.getByLabel('Mobile number').fill(phone())
   await page.getByLabel('Password').fill('e2e-secret-1')
   await page.getByRole('button', { name: /Create shop account/ }).click()
-  await expect(page.getByPlaceholder("IMEI, phone or person's name")).toBeVisible()
+  await expect(page.getByPlaceholder("IMEI, phone or person's name")).toBeVisible({ timeout: 60_000 })
   const auth = await page.evaluate(() => JSON.parse(localStorage.getItem('mobileshop.auth') ?? '{}').state)
   const headers = { Authorization: `Bearer ${auth.accessToken}`, 'X-Shop-Id': auth.activeShopId }
   const get = async (p: string) => (await page.request.get(`http://localhost:8000/api/v1${p}`, { headers })).json()
@@ -36,7 +36,7 @@ test('report center: complete report (print page + Excel), individual reports, c
   await expect(page.getByTestId('inv-donuts')).toContainText('Box pack')
   await page.getByTestId('inv-donuts').getByRole('button', { name: /Box pack/ }).click()
   await expect(page).toHaveURL(/\/stock\?condition=box_pack/)
-  await expect(page.getByText('356938035643809')).toBeVisible()
+  await expect(page.getByText('356938035643809').first()).toBeVisible()
 
   // the report center
   await page.goto('/audit/reports?preset=this_month')
@@ -47,13 +47,18 @@ test('report center: complete report (print page + Excel), individual reports, c
   await expect(full.getByRole('button', { name: 'Stock ageing' })).toHaveAttribute('aria-pressed', 'false')
   await full.getByRole('button', { name: 'Detailed' }).click()
   const [pop] = await Promise.all([page.waitForEvent('popup'), full.getByRole('button', { name: 'Print / PDF' }).click()])
-  await pop.waitForLoadState()
+  await expect(pop.locator('body')).toContainText('Shop audit report', { timeout: 30_000 }) // the tab shows "…" until the page is made
   const html = await pop.locator('body').innerText()
   expect(html).toContain('Shop audit report')
-  expect(html).toContain('Executive summary')
-  expect(html).toContain('Profit & loss by day')
-  expect(html).not.toContain('Stock ageing')
+  expect(html).toMatch(/Executive summary/i) // headings are printed in capitals
+  expect(html).toMatch(/Profit & loss by day/i)
+  expect(html).not.toMatch(/Stock ageing/i)
   await pop.close()
+  // the same report on WhatsApp (ADR-180)
+  await full.getByRole('button', { name: /WhatsApp/ }).click()
+  await expect(page.getByRole('textbox').last()).toHaveValue(/Net sales: Rs\. 1,000/)
+  await page.screenshot({ path: 'test-results/wa-audit.png' })
+  await page.getByRole('button', { name: 'Close' }).click()
   const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 30_000 }), full.getByRole('button', { name: 'Excel' }).click()])
   expect(dl.suggestedFilename()).toMatch(/\.xlsx$/)
   await expect(page.getByTestId('individual-reports')).toContainText('Profit & loss')

@@ -11,6 +11,8 @@ import { useAuth } from '@/lib/auth'
 import { useGet } from '@/lib/queries'
 import { openPrintable } from '@/lib/files'
 import { downloadFile } from '@/lib/files'
+import { openWa } from '@/lib/wa'
+import { WaTap } from '@/components/WaShare'
 import AuditLayout from './AuditLayout'
 import { useAuditPeriod } from './period'
 
@@ -98,6 +100,7 @@ export default function ReportCenterPage() {
           <BiButton text="audit.rep.pdf" icon={<Printer size={20} />} full loading={busy === 'pdf'} disabled={!picked.length} onClick={() => void run('pdf')} />
           <BiButton text="audit.rep.xlsx" icon={<FileSpreadsheet size={20} />} variant="secondary" full loading={busy === 'xlsx'} disabled={!picked.length} onClick={() => void run('xlsx')} />
         </div>
+        {picked.length ? <div><WaTap look="head" onClick={() => openWa({ path: `/api/v1/shop-audit/report?${query}&sections=${picked.join(',')}&mode=${mode}`, name: 'shop-audit', formats: ['pdf', 'xlsx'] })} /></div> : null}
         <span className={`text-muted ${small}`}>{pick('audit.rep.footer')}</span>
       </section>
 

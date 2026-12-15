@@ -11,10 +11,11 @@ import io
 import uuid
 from collections.abc import Iterable
 from decimal import Decimal
+from types import SimpleNamespace
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Query
-from fastapi.responses import Response
+from fastapi.responses import JSONResponse, Response
 from sqlalchemy import select
 
 from app.core.clock import local_date
@@ -135,7 +136,14 @@ def _file(
     header: list[str],
     rows: Iterable[list],
     title: str | None = None,
+    *,
+    sums: list[tuple[str, object]] | None = None,
+    own_total: bool = False,
+    person=None,
 ) -> Response:
+    """`sums`: the report's own figures (keys of `share.words.F`) for its WhatsApp message;
+    `own_total`: its rows are not a plain list, so the page shows those figures and adds nothing
+    up; `person`: whose report it is (ADR-180)."""
     from app.modules.exports import options
 
     rows = [["" if v is None else v for v in r] for r in rows]
@@ -147,14 +155,18 @@ def _file(
     o = options.get()
     if o and o.cols:
         return options.fields([header])
+    costly = any(options.is_cost(h) for h in header)
     header, rows = options.cut(list(header), rows)
     if ur:
         base = name.split("-")[0] if name.startswith("statement") else name
         title = UR_TITLES.get(base, title or name)
+    if o and o.msg:
+        return _message(ctx, db, name, title, header, rows, sums, own_total, person, costly)
     if fmt == "xlsx":
         return _xlsx(name, stamp, header, rows)
     if fmt == "pdf":
-        return _printable(ctx, db, title or name.replace("-", " ").title(), header, rows, ur)
+        title = title or name.replace("-", " ").title()
+        return _printable(ctx, db, title, header, rows, ur, sums if own_total else None)
     buf = io.StringIO()
     buf.write("\ufeff")
     w = csv.writer(buf)
@@ -164,6 +176,49 @@ def _file(
         content=buf.getvalue().encode("utf-8"),
         media_type="text/csv; charset=utf-8",
         headers={"Content-Disposition": f'attachment; filename="{name}-{stamp}.csv"'},
+    )
+
+
+def _message(
+    ctx, db, name, title, header, rows, sums, own_total, person, costly
+) -> Response:
+    """ADR-180: the report's WhatsApp message — the figures it names itself, else its totals"""
+    from app.modules.auth.models import Shop
+    from app.modules.exports import a4
+    from app.modules.share.service import report
+
+    body, _own = a4.body_rows(header, rows)
+    figures = sums
+    if figures is None:
+        tot = a4.totals(header, rows) or (
+            # one entry: its own figures
+            a4.totals(header, [*body, [0 if isinstance(v, a4.NUM) else v for v in body[0]]])
+            if len(body) == 1
+            else None
+        )
+        # pieces are counted, money is money
+        whole = {
+            i
+            for i in range(len(header))
+            if all(isinstance(r[i], int) for r in rows if i < len(r) and r[i] not in ("", None))
+        }
+        figures = [
+            (str(header[i]), int(v) if i in whole else v)
+            for i, v in enumerate(tot or [])
+            if v is not None
+        ]
+    return JSONResponse(
+        report(
+            db.get(Shop, ctx.shop_id),
+            name=name,
+            title=title or name.replace("-", " ").title(),
+            figures=figures,
+            count=None
+            if own_total
+            else sum(1 for r in body if a4._first(r) != "Opening balance"),
+            person=person,
+            costly=costly,
+        )
     )
 
 
@@ -204,7 +259,13 @@ def _xlsx(name: str, stamp: str, header: list[str], rows: list[list]) -> Respons
 
 
 def _printable(
-    ctx, db, title: str, header: list[str], rows: list[list], ur: bool = False
+    ctx,
+    db,
+    title: str,
+    header: list[str],
+    rows: list[list],
+    ur: bool = False,
+    sums: list[tuple[str, object]] | None = None,
 ) -> Response:
     from app.modules.auth.models import Shop
 
@@ -224,10 +285,16 @@ def _printable(
             "-".join(reversed(x.split("-"))) if re.fullmatch(r"\d{4}-\d\d-\d\d", x) else "…"
         )
         period = f"{day(o.d_from)} → {day(o.d_to)}"
-    tot = a4.totals(header, rows)
+    tot = None if sums is not None else a4.totals(header, rows)
     cards = ""
-    if tot:
-        picked = [(header[i], v) for i, v in enumerate(tot) if v][:4]
+    if sums or tot:
+        if sums is not None:
+            from app.modules.share.words import F
+
+            named = options.stats([(F[k][0], v, F[k][1 if ur else 0]) for k, v in sums if v])
+            picked = [(x[2], x[1]) for x in named][:8]
+        else:
+            picked = [(header[i], v) for i, v in enumerate(tot) if v][:4]
         cards = (
             '<div class="stats">'
             + "".join(
@@ -243,7 +310,7 @@ def _printable(
         period=period,
         who=None,
         ur=ur,
-        body=a4._table(header, rows, "کل" if ur else "Total"),
+        body=a4._table(header, rows, None if sums is not None else "کل" if ur else "Total"),
         rows=len(rows),
         stats=cards,
     )
@@ -555,6 +622,13 @@ def statement(
         f"statement-{party.phone or party.name}",
         ["Date", "Details", "Type", "Debit (they owe)", "Credit (paid)", "Balance"],
         rows,
+        sums=[
+            ("opening", st["opening_balance"]),
+            ("debit", sum((Decimal(str(r[3] or 0)) for r in rows[1:]), Decimal(0))),
+            ("credit", sum((Decimal(str(r[4] or 0)) for r in rows[1:]), Decimal(0))),
+            ("closing", st["closing_balance"]),
+        ],
+        person=party,
     )
 
 
@@ -579,7 +653,10 @@ def account_ledger(
         return Response(content=page, media_type="text/html; charset=utf-8")
     head, rows = statements.ledger_flat(led, ur)
     name = f"ledger-{led['party'].phone or led['party'].name}"
-    return _file(format, ctx, db, None, name, head, rows)
+    figures = [(k, led[k]) for k in ("opening", "debit", "credit", "closing")]
+    return _file(
+        format, ctx, db, None, name, head, rows, sums=figures, own_total=True, person=led["party"]
+    )
 
 
 @router.get("/general-ledger")
@@ -601,7 +678,8 @@ def general_ledger(
     head, rows = gl.flat(g)
     name = g["account"].get("name") or account.replace(":", "-").replace("_", " ")
     title = f"General ledger · {name} · {d_from:%d-%m-%Y} – {d_to:%d-%m-%Y}"
-    return _file(format, ctx, db, lang, "general-ledger", head, rows, title)
+    figures = [(k, g[k]) for k in ("opening", "debit", "credit", "closing")]
+    return _file(format, ctx, db, lang, "general-ledger", head, rows, title, sums=figures)
 
 
 @router.get("/stock-cost")
@@ -778,6 +856,10 @@ def cash_book(
         "cash-book",
         ["Date", "Details", "Type", "Debit (in)", "Credit (out)", "Balance"],
         rows,
+        sums=[
+            ("in", sum((x["in_"] or Decimal(0) for x in book["rows"]), Decimal(0))),
+            ("out", sum((x["out"] or Decimal(0) for x in book["rows"]), Decimal(0))),
+        ],
         title=f"Cash book — {account.name}",
     )
 
@@ -850,6 +932,13 @@ def profit_loss(
         ["Item", "Amount"],
         rows,
         f"Profit & loss {d_from} to {d_to}",
+        sums=[
+            ("sold", p["sales"]),
+            ("gross", p["gross_profit"]),
+            ("expense", sum(p["expenses"].values(), Decimal(0))),
+            ("net", p["net_profit"]),
+        ],
+        own_total=True,
     )
 
 
@@ -949,6 +1038,22 @@ def day(
         header,
         rows,
         f"Hisaab {span.replace('-to-', ' to ')}",
+        sums=[
+            ("sold", d["sales_total"]),
+            ("cash_in", d["received"]["cash"]),
+            (
+                "online_in",
+                d["received"]["easypaisa"] + d["received"]["jazzcash"] + d["received"]["bank"],
+            ),
+            ("udhaar_given", d["udhaar_given"]),
+            ("udhaar_got", d["udhaar_received"]),
+            ("in", d["money_in"]),
+            ("out", d["money_out"]),
+            ("expense", d["expenses"]),
+            ("hand", d["cash_net"]),
+            ("profit", d["profit"]),
+        ],
+        own_total=True,
     )
 
 
@@ -1079,7 +1184,18 @@ def partner_ledger(
 
     data = partners.ledger(db, ctx.shop_id, partner_id, date_from, date_to)
     head, rows = partners.sheet(data)
-    return _file(format, ctx, db, lang, "partner-ledger", head, rows, f"Partner ledger — {data['partner']['name']}")
+    return _file(
+        format,
+        ctx,
+        db,
+        lang,
+        "partner-ledger",
+        head,
+        rows,
+        f"Partner ledger — {data['partner']['name']}",
+        sums=[("spent", data["spent"]), ("took", data["took"])],
+        person=SimpleNamespace(**data["partner"], name_ur=None, whatsapp=None),
+    )
 
 
 @router.get("/old-stock-entries")

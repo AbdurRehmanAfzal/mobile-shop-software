@@ -16,6 +16,7 @@ import PaymentForm from '@/features/payments/PaymentForm'
 import { useModules } from '@/lib/modules'
 import { useGet, useParties } from '@/lib/queries'
 import type { Party } from '@/lib/types'
+import WaShare from '@/components/WaShare'
 
 type Filter = 'all' | 'get' | 'give'
 const n = (v: string | number | null | undefined) => Math.abs(Number(v ?? 0)).toLocaleString('en-US', { maximumFractionDigits: 0 })
@@ -98,7 +99,8 @@ export default function KhataPage() {
             const b = Number(p.balance)
             const tone = b > 0 ? 'text-receivable' : b < 0 ? 'text-payable' : 'text-muted'
             return (
-              <button key={p.id} type="button" onClick={() => nav(`/parties/${p.id}`)} className="tap flex w-full items-center gap-3 px-4 py-3 text-start">
+              <div key={p.id} className="flex items-center">
+              <button type="button" onClick={() => nav(`/parties/${p.id}`)} className="tap flex min-w-0 flex-1 items-center gap-3 px-4 py-3 text-start">
                 <span className={`well h-11 w-11 shrink-0 rounded-full text-base font-extrabold ${b > 0 ? 'bg-khata text-khata-fg' : b < 0 ? 'bg-expense text-expense-fg' : 'bg-ground text-muted'}`}>{p.name.slice(0, 1).toUpperCase()}</span>
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate text-[15px] font-bold">{p.name}</span>
@@ -111,6 +113,9 @@ export default function KhataPage() {
                   </span>
                 ) : null}
               </button>
+              {/* ADR-180: the reminder of what is left, or what the shop owes, ready to send */}
+              {b !== 0 ? <WaShare kind="party" id={p.id} look="row" className="me-3" /> : null}
+              </div>
             )
           })}
         </div>

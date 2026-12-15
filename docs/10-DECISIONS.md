@@ -362,6 +362,19 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-180 · 2026-12-15 · Accepted · A WhatsApp button wherever something is shared, with its own ready message
+
+**Context.** Shopkeepers: "we need a WhatsApp button everywhere we can share something — a len-den, an invoice, a report — with a specific message". The button existed on a few screens, each with its own text; bills, payments, returns, purchases, amanat, items and reports had only a file to share.
+
+**Decision.**
+- **The server writes the message** (`modules/share`, `GET /share/message?kind=&id=&lang=en|ur|roman`): sale, purchase, return, payment / len-den, a person's khata, amanat, repair, a phone at a lab, an instalment plan, an item. One text for every screen, the document's own figures, the khata as it stands now. Nothing is posted, stored or sent.
+- **Who sees what** follows the screens: a purchase and a return to a seller need VIEW_COST, an older bill the sale-history switch, a khata the ledger switch, a dealer's balance the dealer switch. A message to a person never holds the cost, the profit or the pieces in stock.
+- **A report's message** comes from the report itself: `rmsg=<lang>` on its address (beside `rcols`, `rhide`, `rnocost`, ADR-144) answers with its name, dates, entries and totals instead of the file, through `_file` and `a4.page`. A report whose rows are not a plain list names its figures (`sums`, `own_total`). Cost and profit are left out unless the reader ticks them.
+- **One sheet** (`WaShare.tsx`, `WaHost` beside the app, `openWa`): language, the person's chat or one picked in WhatsApp, the text to change, copy, and "Send with PDF" through the phone's share sheet. `wa.me` cannot carry a file, so with the PDF the person is chosen in WhatsApp; the text is copied too, because some phones drop it beside a file.
+- **Two wrong totals found on the way and put right**, because those pages are what is sent: a report that ends with its own "Total" row (udhaar khata, stock worth, general ledger, bills, returns) had it added once more on the printed page, so the total was double, and the day's hisaab the profit and loss page and the shop audit report's "Item / Value" lists showed a sum of unlike rows; and a deleted bill or expense was counted in the total of the printed sales, purchases and expenses. The files' rows and the books were right and are unchanged.
+
+**Not built.** Sending by itself from here (the Cloud API of the notifications module stays the way for that); a message for one expense, a branch transfer or a staff claim (nobody outside the shop gets them; the expenses report has its message).
+
 ## ADR-179 · 2026-12-15 · Accepted · PTA tax on a phone; staff on expenses: whose salary, and what they paid from their own pocket
 
 **Context.** Owner: (1) the phone's "Add expense" needs a way to add a category, and PTA tax built in; (2) an optional "tax paid" status while buying a phone; (3) staff are often told "bring this, I will give you the money later" — they need to write that; (4) the salary category must show the staff's names, and let a missing one be added on the spot.

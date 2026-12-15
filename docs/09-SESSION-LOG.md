@@ -3176,3 +3176,13 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 - Verified: `tests/test_staff_expenses.py` (7) with expenses, unit expenses, partners, expense stats, migrations, shop data, force delete and why — 36 passed; `ruff check app tests` clean; `alembic upgrade head` on the local SQLite; `tsc` clean; vitest 76; `e2e/staff-expenses.spec.ts` (new, 2) with `device-ledger`, `expense-stats`, `partners` — passed.
 - Not verified: the migration on PostgreSQL (CI's stack job starts it); the full pytest suite (CI).
 - Not pushed: waits for the owner's "push".
+
+## 2026-12-15 — WhatsApp everywhere (ADR-180)
+
+- #206 (ADR-179) merged; its Deploy succeeded with every check (the migration on PostgreSQL included), live build `10696d07f14f`.
+- Shopkeepers: a WhatsApp button wherever something can be shared, with a specific message.
+- Done: `backend/app/modules/share` (`/share/message`), `rmsg` on every report, `a4.body_rows`; `lib/wa.ts`, `WaShare.tsx` and the button on the sale, exchange, purchase, payment, return, khata list, who-owes list, person's ledger lines, amanat, instalments, repair, lab, item, invoices centre, sale & purchase, and beside Download on every report, on the shop audit screens and the complete audit report. No migration.
+- Found and fixed: printed reports that end with a "Total" row doubled it (udhaar khata, stock worth, general ledger …); hisaab and profit & loss showed a sum of unlike rows; deleted entries were counted in the printed totals.
+- Verified: pytest `test_share_messages.py`, `test_exports.py` and all audit / report test files pass; ruff, tsc and vitest (81) clean; Playwright `whatsapp-share`, `audit-reports`, `counter` (best sellers) pass on this code. `audit-reports` and `counter` had stale selectors / waits (they failed on the old code too) and were put right.
+- Not verified: sending the PDF with the text on a real Android phone (docs/29). The full pytest suite was not run here (CI runs it).
+- Not pushed: waits for the owner's "push".

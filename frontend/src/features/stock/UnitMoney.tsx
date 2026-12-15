@@ -15,6 +15,7 @@ import DownloadButton from '@/components/DownloadButton'
 import { useGet, useInvalidate } from '@/lib/queries'
 import type { Party } from '@/lib/types'
 import {withCur } from '@/lib/format'
+import WaShare from '@/components/WaShare'
 
 export interface PayRow { kind: 'payment_in' | 'payment_out'; at: string; date: string; payment_id: string; no: string; amount: string | null; payment_amount?: string; method: string; reference: string | null; notes: string | null; doc_no?: string; party_name?: string | null; party_id?: string | null; payable_after?: string; receivable_after?: string }
 export interface Side { doc_type: 'purchase' | 'invoice'; doc_id: string; no: string; date: string; party_id: string | null; party_name: string | null; party_phone: string | null; line_total: string | null; doc_total: string | null; doc_paid: string | null; shared_bill: boolean; upfront: string | null; payments: PayRow[]; paid: string | null; remaining: string | null; returned_at: string | null; asking_at_sale?: string | null }
@@ -77,7 +78,7 @@ export default function UnitMoney({ deviceId, historyOnly, noTiles }: { deviceId
             {side.payments.map((p) => (
               <div key={p.payment_id} className="flex items-center justify-between gap-2">
                 <span className={`flex min-w-0 items-center gap-1 ${small}`}><span dir="ltr">{p.no}</span> · <span dir="ltr">{fmtDate(p.date)}</span>{p.method !== 'cash' ? <span>· {pick(`pay.m.${p.method}`)}</span> : null}</span>
-                <span className="flex shrink-0 items-center gap-2"><span className="num" dir="ltr">{n(p.amount)}</span><button type="button" aria-label={pick('unit.printReceipt')} onClick={() => openPrintable(`/api/v1/payments/${p.payment_id}/receipt?format=thermal`)} className="tap rounded-full border border-line bg-surface p-1.5"><Printer size={14} /></button></span>
+                <span className="flex shrink-0 items-center gap-2"><span className="num" dir="ltr">{n(p.amount)}</span><WaShare kind="payment" id={p.payment_id} look="row" /><button type="button" aria-label={pick('unit.printReceipt')} onClick={() => openPrintable(`/api/v1/payments/${p.payment_id}/receipt?format=thermal`)} className="tap rounded-full border border-line bg-surface p-1.5"><Printer size={14} /></button></span>
               </div>
             ))}
           </div>

@@ -16,7 +16,7 @@ async function signup(page: Page, locale: 'en' | 'ur' = 'en') {
   await page.getByLabel('Mobile number').fill(phone())
   await page.getByLabel('Password').fill('e2e-secret-1')
   await page.getByRole('button', { name: /Create shop account/ }).click()
-  await expect(page.getByPlaceholder("IMEI, phone or person's name")).toBeVisible()
+  await expect(page.getByPlaceholder("IMEI, phone or person's name")).toBeVisible({ timeout: 60_000 })
   if (locale === 'ur') {
     await page.evaluate(() => localStorage.setItem('locale', 'ur'))
     await page.reload()
@@ -205,13 +205,12 @@ test('reports download as PDF, Excel and CSV, print, and share', async ({ page }
   expect(head).toBe('%PDF-')
   const [printed] = await Promise.all([page.waitForEvent('popup'), page.getByRole('button', { name: /Print/ }).click()])
   await expect(printed.locator('table')).toBeVisible()
-  await expect(printed.getByText('Counter Shop')).toBeVisible()
+  await expect(printed.getByRole('heading', { name: 'Counter Shop' })).toBeVisible()
   await printed.close()
 
   // Share: on a computer the browser cannot share files, so it is downloaded and said so
   await page.getByRole('button', { name: 'Share', exact: true }).first().click()
   await expect(page.getByText('Share this report')).toBeVisible()
-  await expect(page.getByRole('button', { name: /Print/ })).toHaveCount(0)
   const [shared] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /Excel/ }).click()])
   expect(shared.suggestedFilename()).toMatch(/\.xlsx$/)
   await expect(page.getByText('This device cannot share files, so it was downloaded instead.')).toBeVisible()

@@ -4,6 +4,7 @@
 
 import { FileText, Printer } from 'lucide-react'
 import { BiButton, useLang } from './Bilingual'
+import WaShare from './WaShare'
 import { openPrintable } from '@/lib/files'
 
 export default function ReturnSlip({ id, big = false }: { id: string; big?: boolean }) {
@@ -14,6 +15,7 @@ export default function ReturnSlip({ id, big = false }: { id: string; big?: bool
       <div className="grid grid-cols-2 gap-2" data-testid="return-slip">
         <BiButton text="ret.slip.thermal" icon={<Printer size={20} />} full variant="secondary" onClick={() => open('thermal')} data-testid="return-slip-80" />
         <BiButton text="ret.slip.a4" icon={<FileText size={20} />} full variant="secondary" onClick={() => open('a4')} data-testid="return-slip-a4" />
+        <WaShare kind="return" id={id} className="col-span-2" />
       </div>
     )
   }
@@ -23,6 +25,7 @@ export default function ReturnSlip({ id, big = false }: { id: string; big?: bool
       <span className={`flex items-center gap-1 text-muted ${ur ? cls('sm') : 'text-xs font-bold'}`}><Printer size={14} />{pick('ret.slip.t')}</span>
       <button type="button" onClick={() => open('thermal')} className={btn} data-testid="return-slip-80"><span dir="ltr">80 mm</span></button>
       <button type="button" onClick={() => open('a4')} className={btn} data-testid="return-slip-a4"><span dir="ltr">A4</span></button>
+      <WaShare kind="return" id={id} look="row" />
     </span>
   )
 }

@@ -9,7 +9,7 @@ import html
 import re
 from decimal import Decimal
 
-from fastapi.responses import Response
+from fastapi.responses import JSONResponse, Response
 
 from app.modules.exports import frame, options
 
@@ -26,9 +26,51 @@ _COUNT = re.compile(
 _RUNNING = re.compile(r"balance|بقایا", re.IGNORECASE)
 
 
+# a row that is already the report's total, at its end (ADR-180: it was added up once more)
+_OWN = frozenset(
+    {
+        "Total",
+        "کل",
+        "Total of the list",
+        "فہرست کا کل",
+        "Grand total",
+        "کل میزان",
+        "Closing balance",
+    }
+)
+# a deleted / cancelled entry stays in the list but is not part of its total
+_GONE = frozenset({"void", "voided", "cancelled", "deleted", "منسوخ"})
+
+
+# a list of facts (shopaudit's summary): its lines are different things, they have no sum
+_FACTS = ["Item", "Value"]
+
+
+def _first(row: list) -> str:
+    return str(next((v for v in row if v not in ("", None)), ""))
+
+
+def body_rows(header: list, rows: list[list]) -> tuple[list[list], list[list]]:
+    """(the entries that count, the report's own total rows at its end)"""
+    n = len(rows)
+    while n and _first(rows[n - 1]) in _OWN:
+        n -= 1
+    at = next((i for i, h in enumerate(header) if str(h) in ("Status", "حیثیت")), None)
+    body = [
+        r for r in rows[:n] if at is None or at >= len(r) or str(r[at]).strip().lower() not in _GONE
+    ]
+    return body, rows[n:]
+
+
 def totals(header: list, rows: list[list]) -> list | None:
     """the sum under each money / quantity column of a table of two or more rows (ADR-145), or
-    None when it has no such column. Only figures already in the report are added."""
+    None when it has no such column. Only figures already in the report are added; a report that
+    ends with its own total row has that row's figures."""
+    if list(header) == _FACTS:
+        return None
+    rows, own = body_rows(header, rows)
+    if own:
+        return _own_totals(header, own)
     if len(rows) < 2:
         return None
     ledger = any(re.search(r"debit|credit|ڈیبٹ|کریڈٹ", str(h), re.IGNORECASE) for h in header)
@@ -45,6 +87,17 @@ def totals(header: list, rows: list[list]) -> list | None:
         if not vals or (all(isinstance(v, int) for v in vals) and not _COUNT.search(h)):
             continue
         out[i] = sum((Decimal(str(v)) for v in vals), Decimal(0))
+    return out if any(v is not None for v in out) else None
+
+
+def _own_totals(header: list, own: list[list]) -> list | None:
+    ledger = any(re.search(r"debit|credit|ڈیبٹ|کریڈٹ", str(h), re.IGNORECASE) for h in header)
+    out: list = [None] * len(header)
+    for r in own:
+        for i, v in enumerate(r[: len(header)]):
+            running = ledger and _RUNNING.search(str(header[i]))
+            if isinstance(v, NUM) and not isinstance(v, bool) and not running:
+                out[i] = Decimal(str(v))
     return out if any(v is not None for v in out) else None
 
 
@@ -89,7 +142,8 @@ def _table(header: list, rows: list[list], total_word: str | None = None) -> str
         )
         or f'<tr><td colspan="{n}" class="muted">—</td></tr>'
     )
-    tot = totals(header, rows) if total_word else None
+    # a report with its own total row gets no second one
+    tot = totals(header, rows) if total_word and not body_rows(header, rows)[1] else None
     if tot:
         first = next((i for i, v in enumerate(tot) if v is None), None)
         body += (
@@ -103,6 +157,20 @@ def _table(header: list, rows: list[list], total_word: str | None = None) -> str
             + "</tr>"
         )
     return f'<table style="font-size:{fs}px" data-pad="{pad}"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>'
+
+
+def _heads(sections: list[dict]) -> list[tuple[str, object]]:
+    """a report without figure boxes: its opening list of facts when it has one, otherwise the
+    first total of each of its sections"""
+    if sections and list(sections[0]["header"]) == _FACTS:
+        return [(str(r[0]), r[1]) for r in sections[0]["rows"]]
+    out = []
+    for sec in sections:
+        tot = totals(list(sec["header"]), sec["rows"]) or []
+        hit = next(((str(sec["header"][i]), v) for i, v in enumerate(tot) if v is not None), None)
+        if hit:
+            out.append((f"{sec['title']} · {hit[0]}", hit[1]))
+    return out
 
 
 def page(
@@ -122,6 +190,12 @@ def page(
     o = options.get()
     if o and o.cols:
         return options.fields([sec["header"] for sec in sections])
+    if o and o.msg:
+        from app.modules.share.service import report
+
+        return JSONResponse(
+            report(shop, name="", title=title, figures=stats or _heads(sections), when=period)
+        )
     stats = options.stats(stats)
     stat_html = "".join(
         f'<div class="st"><span>{e(k)}</span><b class="n{" neg" if isinstance(v, NUM) and v < 0 else ""}">{e(_s(v))}</b></div>'

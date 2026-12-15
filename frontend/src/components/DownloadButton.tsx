@@ -8,6 +8,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { BiLabel, useLang } from './Bilingual'
 import DocLangPicker from './DocLangPicker'
 import { DocStatus, useDocFile, type DocMode } from './DocShare'
+import { WaTap } from './WaShare'
 import { BtnText, Sheet } from './ui'
 import { BASE, authHeaders, downloadFile, openPrintable } from '@/lib/files'
 import { useAuth, useCan, useLocked } from '@/lib/auth'
@@ -15,6 +16,7 @@ import { Masked } from './PrivacyLock'
 import { withDocLang } from '@/lib/docLang'
 import { fetchFile, printPagePdf } from '@/lib/share'
 import { useModule } from '@/lib/modules'
+import { openWa } from '@/lib/wa'
 
 type Fmt = 'pdf' | 'xlsx' | 'csv'
 interface Field { i: number; label: string; cost: boolean }
@@ -71,10 +73,15 @@ export default function DownloadButton({ path, name, formats = ['pdf', 'xlsx', '
         <Download size={compact ? 18 : 20} />
         {compact ? null : <BtnText k="counter.download" />}
       </button>
-      <button type="button" aria-label={pick('docShare.share')} onClick={() => open('share')} className={`${head} border-emerald/40 text-emerald-deep`}>
-        <Share2 size={compact ? 18 : 20} />
-        {compact ? null : <BtnText k="docShare.share" />}
-      </button>
+      {/* a small row has room for two: there sharing another way is inside the WhatsApp sheet */}
+      {compact ? null : (
+        <button type="button" aria-label={pick('docShare.share')} onClick={() => open('share')} className={`${head} border-emerald/40 text-emerald-deep`}>
+          <Share2 size={20} />
+          <BtnText k="docShare.share" />
+        </button>
+      )}
+      {/* ADR-180: the report on WhatsApp — its name, dates and totals, with the PDF when wanted */}
+      <WaTap look={compact ? 'icon' : 'head'} onClick={() => openWa({ path, name, formats, other: () => open('share') })} />
       <Sheet open={mode !== null} onClose={() => setMode(null)} title={mode === 'share' ? 'docShare.shareTitle' : 'counter.downloadTitle'}>
         <div className="flex flex-col gap-2.5">
           <DocLangPicker />

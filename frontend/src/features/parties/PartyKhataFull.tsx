@@ -30,6 +30,8 @@ import { waNumber } from '@/lib/phone'
 import { useGet, useInvalidate, useParties } from '@/lib/queries'
 import type { Party, StatementRow } from '@/lib/types'
 import { openExternal } from '@/lib/open'
+import WaShare from '@/components/WaShare'
+import type { WaDoc } from '@/lib/wa'
 
 type M = string
 export interface KhataUnit { role: 'bought_from' | 'sold_to'; state: 'in_shop' | 'sold' | 'returned' | 'other' | 'sold_to'; device_id: string; label: string; brand_name: string | null; model_name: string | null; storage_name: string | null; imei1: string | null; doc_id: string; no: string; date: string; days_in_shop: number | null; cost: M | null; sold_for: M | null; sold_no: string | null; profit: M | null; remaining?: M }
@@ -313,6 +315,7 @@ export function KhataBook({ party, rows, kh, canCost, showProfit, right, only }:
                     </div>
                     {!r.reversed ? (
                       <div className="flex items-center justify-end gap-2">
+                        {rowWa(r) ? <WaShare {...rowWa(r)!} look="row" /> : null}
                         {isPay ? <button type="button" aria-label={pick('unit.printReceipt')} onClick={() => void openPrintable(`/api/v1/payments/${r.document_id}/receipt?format=thermal`)} className="tap inline-flex min-h-9 items-center rounded-xl border border-line bg-surface px-2.5 text-ink"><Printer size={14} /></button> : null}
                         <button type="button" onClick={() => setFixing(r)} className="tap inline-flex min-h-9 items-center gap-1 rounded-xl border border-line bg-surface px-2.5 font-bold text-ink" data-testid="pkh-fix">
                           <Pencil size={13} className="text-receivable" /><span className={tiny}>{pick('pkh.fix')}</span>
@@ -420,6 +423,7 @@ export function KhataBook({ party, rows, kh, canCost, showProfit, right, only }:
                     <div className={`truncate text-muted ${tiny}`} dir="auto">{fmtDate(p.date)}{p.reference ? ` · ${p.reference}` : ''}{p.notes ? ` · ${p.notes}` : ''}</div>
                   </div>
                   <span className={`num text-base ${p.direction === 'in' ? 'text-emerald-deep' : 'text-payable'}`} dir="ltr">{p.amount != null ? `${p.direction === 'in' ? '+' : '−'}${n0(p.amount)}` : '••••'}</span>
+                  <WaShare kind="payment" id={p.id} look="row" />
                   <button type="button" aria-label={pick('unit.printReceipt')} onClick={() => void openPrintable(`/api/v1/payments/${p.id}/receipt?format=thermal`)} className="tap rounded-full border border-line p-2 text-ink"><Printer size={14} /></button>
                 </div>
               ))}
@@ -500,6 +504,12 @@ function FixSheet({ row, canCost, docName, onClose }: { row: StatementRow | null
       </div>
     </Sheet>
   )
+}
+
+/** the bill or payment of a khata line, for its own WhatsApp message (ADR-180) */
+function rowWa(r: { document_type: string; document_id: string | null }): { kind: WaDoc; id: string } | null {
+  const kind = ({ invoice: 'sale', purchase: 'purchase', payment: 'payment', lending: 'payment', sale_return: 'return', purchase_return: 'return' } as Record<string, WaDoc>)[r.document_type]
+  return kind && r.document_id ? { kind, id: r.document_id } : null
 }
 
 /* ------------------------------------------------------------------ WhatsApp khata */
