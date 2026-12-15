@@ -85,6 +85,11 @@ class DayCloseIn(BaseModel):
     notes: str | None = None
 
 
+class DayRecountIn(BaseModel):
+    counted: Decimal = Field(ge=0)
+    notes: str | None = Field(default=None, max_length=300)
+
+
 class DayCloseOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

@@ -7,7 +7,7 @@ from app.core.permissions import Cap
 from app.core.tenancy import DB, Ctx, require_cap
 from app.modules.loans import service
 from app.modules.loans.models import LoanStatus
-from app.modules.loans.schemas import LoanCreate, LoanOut, LoanReturnIn, LoanSellIn
+from app.modules.loans.schemas import LoanCreate, LoanOut, LoanReturnIn, LoanSellIn, LoanUpdate
 from app.modules.sales.schemas import VoidIn
 
 router = APIRouter(prefix="/api/v1/loans", tags=["loans"])
@@ -48,6 +48,14 @@ def return_loan(loan_id: uuid.UUID, data: LoanReturnIn, ctx: Transact, db: DB):
 @router.post("/{loan_id}/sell", response_model=LoanOut)
 def sell(loan_id: uuid.UUID, data: LoanSellIn, ctx: Transact, db: DB):
     return service.to_out(db, service.sell_loan(db, ctx.shop_id, ctx, loan_id, data))
+
+
+@router.patch("/{loan_id}", response_model=LoanOut)
+def update(loan_id: uuid.UUID, data: LoanUpdate, ctx: Transact, db: DB):
+    """ADR-177: correct the return date or the note of a loan still out"""
+    return service.to_out(
+        db, service.update_loan(db, ctx.shop_id, ctx, loan_id, data.model_dump(exclude_unset=True))
+    )
 
 
 @router.post("/{loan_id}/cancel", response_model=LoanOut)

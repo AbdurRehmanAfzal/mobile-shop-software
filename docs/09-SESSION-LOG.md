@@ -3149,3 +3149,21 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 - Found while testing, from ADR-173: `e2e/accessories-only.spec.ts` failed on `/expenses` — the new category filter puts the built-in category "Phone & internet" (the telephone bill) into the page's text. The test now leaves that one name out, with the reason written beside it. CI does not run the browser tests, so this was not seen on #202.
 - Verified: `tsc` clean; vitest 76; `e2e/sale-search-items.spec.ts` (new) with `accessories-only`, `sale-customer`, `reserve`, `old-stock-search`, `saletax` — passed.
 - Not pushed: waits for the owner's "push".
+
+## 2026-12-14 — CRUD audit: a closed day and an amanat put right (ADR-177)
+
+- #204 (ADR-176) merged by the owner.
+- Owner: find where create / see / change / delete is missing and add it everywhere it is needed.
+- Looked at: every write route of the server by module against the app's source (each is called by a screen), then each kind of entry for list / correct / take back. The matrix is in ADR-177.
+- Missing and built: the days closed are listed in the day-close sheet, counted again (`PATCH /expenses/day-close/{id}`) and opened again (`POST …/reopen`); an amanat still out has its return date and note changed (`PATCH /loans/{id}`). `DayCloses.tsx`, the edit sheet in `LoansPage.tsx`, texts `dayc.*`, `loan.edit*` in three languages.
+- Verified: `tests/test_crud_gaps.py` (2: recount reads the day's figures again and keeps the row, reopen needs a reason and lets the day be closed again, the trial balance's rows do not move, a salesman and another shop refused; a loan's date and note changed, only what was sent, refused once it is back) with `test_expenses.py`, `test_loans.py`; `ruff check app tests` clean; `tsc` clean; vitest 76; `e2e/crud-gaps.spec.ts` (new) with `expense-stats`, `partners` — passed.
+- Not checked: whether cancelling the payment of a collected instalment re-opens the instalment. The full pytest suite was not run here (CI runs it).
+- Not pushed: waits for the owner's "push".
+
+## 2026-12-15 — "Why minus?" (ADR-178)
+
+- Shopkeepers: a minus on the home screen is not understood and is read as a loss; explain every part in a layman's words and say how it is put right.
+- Done: `reports/why.py`, `reports/schemas.py`, `GET /reports/why`; `features/why/WhyFigure.tsx` on the home cards (all four designs), the day's hisaab and a below-zero account; texts `why.*` in three languages. No migration.
+- Verified: `tests/test_why_figures.py` (3: each figure's steps equal the card, a deleted purchase is no reason, a bill below cost named, opening money written moves both; a minus that is no loss; who may ask, the eye) with `test_accounts_reports.py`, `test_reports_simple.py`; `ruff check app tests` clean; `tsc` clean; vitest 76; `e2e/why-minus.spec.ts` (new) with `appearance`, `cash-bank`, `screen-hide` — passed.
+- Note for the next session: `vite.config.ts` proxies to localhost:8000 whatever `API_TARGET` says; a second backend needs its own config.
+- Not run: the full pytest suite (CI runs it). Not pushed: this and ADR-177 wait for the owner's "push".

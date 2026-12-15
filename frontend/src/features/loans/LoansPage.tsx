@@ -3,7 +3,7 @@
  *  v2 look (violet = stock): a summary card, one card per phone with the shop and a Call button,
  *  "give on amanat" from here (not only from a device page), confirm sheets, big buttons with icons. */
 
-import { Check, HandCoins, Phone, Plus, RotateCcw, Smartphone, Store } from 'lucide-react'
+import { Check, HandCoins, Pencil, Phone, Plus, RotateCcw, Smartphone, Store } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { BiAlert, BiButton, BiInput, BiLabel, useLang } from '@/components/Bilingual'
@@ -32,6 +32,10 @@ export default function LoansPage() {
   const { data, isLoading } = useLoans({ status: view })
   const { data: out } = useLoans({ status: 'out' })
   const [returning, setReturning] = useState<Loan | null>(null)
+  const [editing, setEditing] = useState<Loan | null>(null)
+  const [editDate, setEditDate] = useState('')
+  const [editNotes, setEditNotes] = useState('')
+  const change = useDocMutation<{ id: string; expected_back_at: string | null; notes: string | null }, Loan>('PATCH', (i) => `/api/v1/loans/${i.id}`, ({ id: _id, ...body }) => body)
   const [selling, setSelling] = useState<Loan | null>(null)
   const [price, setPrice] = useState('')
   const [paid, setPaid] = useState('')
@@ -109,6 +113,8 @@ export default function LoansPage() {
                   <BiButton text="loan.sellToShop" size="sm" icon={<HandCoins size={18} />} onClick={() => { sell.reset(); setSelling(l); setPrice(''); setPaid('') }} />
                 </div>
               ) : null}
+              {/* ADR-177: the return date or the note typed wrongly is corrected while it is out */}
+              {l.status === 'out' ? <button type="button" onClick={() => { change.reset(); setEditing(l); setEditDate(l.expected_back_at ?? ''); setEditNotes(l.notes ?? '') }} className={`tap inline-flex min-h-10 items-center gap-1.5 self-start rounded-xl border border-line bg-surface px-3 font-bold ${small}`} data-testid="loan-edit"><Pencil size={15} />{pick('loan.edit')}</button> : null}
               {/* ADR-090: a loan entered by mistake is cancelled (the phone back in stock) */}
               {l.status === 'out' && canVoid ? <span className="flex justify-end"><RowActions warn="loan" reason title="del.cancelLoan" name={l.device_label ?? l.party_name ?? ''} canDelete onDelete={async (why) => { await post(`/api/v1/loans/${l.id}/cancel`, { reason: why }); await inv('loans', 'devices', 'dashboard') }} /></span> : null}
               {l.status === 'sold' && l.invoice_id ? <BiButton text="exchange.viewBill" size="sm" variant="ghost" full onClick={() => nav(`/sales/${l.invoice_id}`)} /> : null}
@@ -116,6 +122,18 @@ export default function LoansPage() {
           ))}
         </div>
       )}
+
+      <Sheet open={editing !== null} onClose={() => setEditing(null)} title="loan.edit">
+        {editing ? (
+          <div className="flex flex-col gap-3">
+            <BiLabel text="loan.editHint" size="sm" tone="text-muted" />
+            <BiInput label="loan.backByDate" type="date" value={editDate} onChange={(e) => setEditDate(e.target.value)} dir="ltr" data-testid="loan-edit-date" />
+            <BiInput label="common.notes" value={editNotes} onChange={(e) => setEditNotes(e.target.value)} maxLength={500} data-testid="loan-edit-notes" />
+            <ErrorText error={change.error} />
+            <BiButton text="common.save" full loading={change.isPending} onClick={async () => { await change.mutateAsync({ id: editing.id, expected_back_at: editDate || null, notes: editNotes.trim() || null }); setEditing(null); await inv('loans') }} data-testid="loan-edit-save" />
+          </div>
+        ) : null}
+      </Sheet>
 
       <Sheet open={returning !== null} onClose={() => setReturning(null)} title="loan.markReturned">
         {returning ? (

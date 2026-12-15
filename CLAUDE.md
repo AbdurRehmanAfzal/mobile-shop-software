@@ -48,6 +48,13 @@ Owner / product decision-maker: **Abdur Rehman Afzal**.
 - Read ADR-098 before touching `organisations.fee_deal`, `order.deal_for` / `sale_pct` / `set_deal`, or `AdminDealCard.tsx`.
 - Rules: the special price covers only the months it has left and is used up only by an approved payment; the shop always sees the list price beside its own; a sale never touches an agreed fee or a special price and is never stored as a shop's monthly fee; the provider's own payment goes through the same quote and `order.apply`.
 
+## "Why minus?": a figure explained in plain words (shopkeepers 2026-12-15, ADR-178)
+- Read ADR-178 before touching `reports/why.py`, `features/why/WhyFigure.tsx` or the `why.*` texts.
+- Rules: the steps of a figure add up to exactly the card's figure (`tests/test_why_figures.py`) — a new way money moves gets its reason in `_reason`; the server sends facts, the sentences are the app's, in words a shopkeeper uses (no accounting terms), in three languages; only profit is ever called a loss; a fix opens the live screen and never changes anything itself, and never suggests typing an amount just to reach zero.
+
+## Every entry can be seen again, corrected and taken back (owner 2026-12-14, ADR-177)
+- Read ADR-177 for the audit and what was left as it is. Rules: a new kind of entry ships with its list, its correction and its undo in the same piece of work (an edit where no money moved; undo + re-entry or a dated correction where it did); a day close is a note of the count — recount and reopen never post (`tests/test_crud_gaps.py`); a loan's date and note change only while it is out.
+
 ## Deleting an entry (owner 2026-11-17, ADR-090 / ADR-099 / ADR-100)
 - Read ADR-099 and ADR-100 before touching a `void_*` / `cancel_*` function, `devices.state.moved_since`, `delcheck/` or `DeleteBlockers.tsx`.
 - Rules: a delete undoes only that entry's own effect and keeps it as Deleted; later separate entries are never cascaded — the delete is refused and `delete-check` says what to undo first; the check is read-only and must agree with the delete's own rule (change both together).

@@ -14,6 +14,14 @@ class LoanCreate(BaseModel):
     notes: str | None = Field(default=None, max_length=500)
 
 
+class LoanUpdate(BaseModel):
+    """ADR-177: what may be corrected on a loan still out (the phone and the person: cancel it
+    and give it again)"""
+
+    expected_back_at: dt.date | None = None
+    notes: str | None = Field(default=None, max_length=500)
+
+
 class LoanReturnIn(BaseModel):
     notes: str | None = Field(default=None, max_length=500)
 

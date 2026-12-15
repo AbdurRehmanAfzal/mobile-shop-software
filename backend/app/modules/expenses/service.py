@@ -382,6 +382,75 @@ def close_day(db: Session, shop_id: uuid.UUID, user_id: uuid.UUID, data: DayClos
     return row
 
 
+def _own_close(db: Session, shop_id: uuid.UUID, close_id: uuid.UUID) -> DayClose:
+    row = db.get(DayClose, close_id)
+    if row is None or row.shop_id != shop_id:
+        raise NotFound(code="day_close_not_found")
+    return row
+
+
+def recount_day(
+    db: Session,
+    shop_id: uuid.UUID,
+    ctx,
+    close_id: uuid.UUID,
+    counted: Decimal,
+    notes: str | None,
+) -> DayClose:
+    """ADR-177: the cash was counted wrongly when the day was closed. The close is a note of the
+    count, not a posting: the count is corrected, the day's figures are read again from the books
+    (an entry of that day may have been corrected since), and the audit keeps the old count."""
+    if not ctx.can(Cap.VOID):
+        raise Forbidden()
+    row = _own_close(db, shop_id, close_id)
+    account = _account(db, shop_id, row.cash_account_id)
+    before = {"counted": str(row.counted), "expected": str(row.expected), "notes": row.notes}
+    row.opening, row.cash_in, row.cash_out, row.expected = _day_figures(
+        db, shop_id, account, row.date
+    )
+    row.counted = money(counted)
+    row.difference = money(row.counted - row.expected)
+    row.notes = (notes or "").strip() or None
+    record_audit(
+        db,
+        shop_id=shop_id,
+        user_id=ctx.id,
+        entity="day_close",
+        entity_id=row.id,
+        action="update",
+        before=before,
+        after={"counted": str(row.counted), "expected": str(row.expected), "notes": row.notes},
+    )
+    db.commit()
+    return row
+
+
+def reopen_day(db: Session, shop_id: uuid.UUID, ctx, close_id: uuid.UUID, reason: str) -> None:
+    """ADR-177: a day closed by mistake is opened again. No money moves (a close posts nothing);
+    the audit log keeps what the close said and why it was opened."""
+    if not ctx.can(Cap.VOID):
+        raise Forbidden()
+    row = _own_close(db, shop_id, close_id)
+    record_audit(
+        db,
+        shop_id=shop_id,
+        user_id=ctx.id,
+        entity="day_close",
+        entity_id=row.id,
+        action="reopen",
+        before={
+            "date": row.date.isoformat(),
+            "expected": str(row.expected),
+            "counted": str(row.counted),
+            "difference": str(row.difference),
+            "notes": row.notes,
+        },
+        after={"reason": reason},
+    )
+    db.delete(row)
+    db.commit()
+
+
 def list_day_closes(db: Session, shop_id: uuid.UUID, limit: int) -> list[DayClose]:
     return list(
         db.scalars(

@@ -362,6 +362,34 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-178 · 2026-12-15 · Accepted · "Why minus?": a figure below zero explained in plain words
+
+**Context.** Shopkeepers see "Profit −35,000", "In hand −90,000", "Cash & bank −15,959,700" on the home screen, do not know how a minus came about, and conclude that they are losing money. Most do not read accounts.
+
+**Decision.**
+- The three home figures that can go below zero carry a button: "Why minus?" (quiet "How was it made?" when above zero). Also on the day's hisaab (in hand) and on a below-zero account in Cash & bank.
+- `GET /reports/why?figure=profit|in_hand|cash_bank` (`reports/why.py`) takes the figure apart into signed **steps that add up to exactly the card** — pinned by the test. A cancelled entry and its reversal meet in one reason. Beside them: expenses by category and bills sold below cost (profit), each account's opening and balance and the biggest payments out (the cash figures), and the balance sheet in five lines with the profit since the first entry ("so is the shop really in loss?").
+- The server sends facts, the app chooses the sentence (`features/why/WhyFigure.tsx`, texts `why.*`, with the same language switch as every "?"): only *profit* speaks of a loss; *in hand* is money spent, mostly on stock; *cash & bank* below zero means an entry is missing or wrong, because real cash cannot be.
+- "How to put it right" lists only what the facts speak for, likeliest first, each with the button that opens the live screen: first-day money never written, stock taken on udhaar but saved as paid, money received but not written, a move between accounts, money borrowed, an expense twice; for profit: home expenses under Owner drawing, big expenses, a wrong cost, more margin.
+- It says to count the cash and write only what is true, never an amount to make the minus go away. Nothing is changed from the sheet.
+- Needs REPORTS_ALL and VIEW_COST; *profit* needs VIEW_PROFIT; the shop's position needs VIEW_LEDGER and VIEW_DEALER_TOTALS — so staff switches, the PIN and the eye hold here too.
+
+**Not done.** The same button on the Shop Audit pages and on a single account's book. The software cannot know which of the reasons is the true one; it lists them.
+
+## ADR-177 · 2026-12-14 · Accepted · Where an entry could be made but not put right: a closed day, an amanat still out
+
+**Context.** Owner: find where create / see / change / delete is missing and add it wherever it is needed.
+
+**How it was looked at.** Every write route of the server was listed by module (about 150) and set against the app's source: each one is called by a screen. Then each kind of entry was checked for a way to see it again, to correct it and to take it back.
+
+**Found complete** (make, see, correct, take back — by an edit, or by undo + re-entry where money moved): sales, purchases, returns, payments and len-den, expenses and their categories, partners, people, old balances, cash accounts and transfers, phones (details, cost, IMEI, old stock), money spent on a phone, accessories and their variants and stock movements, reservations, held sales, repairs with their parts and lab trips, exchanges (delete, enter again), branch transfers (undo), brands / models / colours / storages, staff (changed and switched off — never deleted, their history stays), attendance.
+
+**Found missing, and built.**
+- **A closed day.** `POST /expenses/day-close` made it; after that the app showed only "Already closed". The list existed on the server and no screen read it; a wrong count could not be corrected and a day closed by mistake could not be opened. Now: the day-close sheet lists the days closed (`DayCloses.tsx`); the owner / manager **counts again** (`PATCH /expenses/day-close/{id}` — the day's figures are read again from the books, the count and note are corrected) or **opens the day again** (`POST …/reopen`, a reason). A close is a note of the count, never a posting: neither moves the books (pinned by the test); the audit log keeps the old count and what a reopened close said.
+- **An amanat (loan) still out.** It could only be cancelled. Now its return date and note are corrected (`PATCH /loans/{id}`), while it is out; a wrong phone or shop is still cancel + give again, because that is a different phone's history.
+
+**Left as it is, said to the owner.** Staff are switched off, not deleted. A phone is deleted through its bill or its old-stock entry. A shop's own fee payment sent by mistake is rejected by the provider, not cancelled by the shop. An exchange is deleted and entered again. Whether cancelling the payment of an instalment that was collected re-opens that instalment was not checked.
+
 ## ADR-176 · 2026-12-14 · Accepted · The sale's search finds accessories, and "Accessories" is a pill of its own
 
 **Context.** Shopkeepers: in the sale window an accessory typed by name is not found, and accessories have no pill of their own — they sit behind the "Accessory / watch" button under the phone list.

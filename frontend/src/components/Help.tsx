@@ -17,15 +17,19 @@ import { Sheet } from './ui'
 /** any key under `help.` (kept as a name for the older call sites) */
 export type HelpTerm = string
 
-type HelpLang = 'en' | 'ur' | 'roman'
-const LANGS: { key: HelpLang; label: string }[] = [
+export type HelpLang = 'en' | 'ur' | 'roman'
+export const HELP_LANGS: { key: HelpLang; label: string }[] = [
   { key: 'ur', label: 'اردو' },
   { key: 'roman', label: 'Roman' },
   { key: 'en', label: 'English' },
 ]
 const LS = 'mobileshop.helpLang'
 
-function savedLang(): HelpLang | null {
+export function saveHelpLang(l: HelpLang) {
+  try { localStorage.setItem(LS, l) } catch { /* private window */ }
+}
+
+export function savedHelpLang(): HelpLang | null {
   try {
     const v = localStorage.getItem(LS)
     return v === 'en' || v === 'ur' || v === 'roman' ? v : null
@@ -38,7 +42,7 @@ export default function Help({ term, size = 'md' }: { term: HelpTerm; size?: 'sm
   const { pick, ur: appUr, roman: appRoman } = useLang()
   const [open, setOpen] = useState(false)
   // the explanation's own language: last picked in a "?" on this device, else the app's
-  const [lang, setLang] = useState<HelpLang>(() => savedLang() ?? (appUr ? 'ur' : appRoman ? 'roman' : 'en'))
+  const [lang, setLang] = useState<HelpLang>(() => savedHelpLang() ?? (appUr ? 'ur' : appRoman ? 'roman' : 'en'))
   // ADR-092: the explanations come in when a "?" is first opened (kept for offline afterwards)
   const [, setLoaded] = useState(0)
   useEffect(() => {
@@ -49,7 +53,7 @@ export default function Help({ term, size = 'md' }: { term: HelpTerm; size?: 'sm
   const text = (part: string) => t(`help.${term}.${part}`)
   const choose = (l: HelpLang) => {
     setLang(l)
-    try { localStorage.setItem(LS, l) } catch { /* private window */ }
+    saveHelpLang(l)
   }
   const sm = size === 'sm'
   return (
@@ -60,7 +64,7 @@ export default function Help({ term, size = 'md' }: { term: HelpTerm; size?: 'sm
         type="button"
         aria-label={pick('help.what')}
         data-help={term}
-        onClick={(e) => { e.preventDefault(); e.stopPropagation(); setLang(savedLang() ?? lang); setOpen(true) }}
+        onClick={(e) => { e.preventDefault(); e.stopPropagation(); setLang(savedHelpLang() ?? lang); setOpen(true) }}
         className={`tap inline-flex shrink-0 items-center justify-center rounded-full align-middle ${sm ? 'h-6 w-6 text-emerald/80' : 'h-7 w-7 text-emerald'}`}
       >
         <CircleHelp size={sm ? 15 : 20} aria-hidden />
@@ -68,7 +72,7 @@ export default function Help({ term, size = 'md' }: { term: HelpTerm; size?: 'sm
       <Sheet open={open} onClose={() => setOpen(false)} title="help.what">
         <div className="flex flex-col gap-3" data-testid="help-sheet">
           <div className="flex gap-1 self-start rounded-full bg-surface p-1" role="group" aria-label={pick('help.language')} dir="ltr">
-            {LANGS.map((l) => (
+            {HELP_LANGS.map((l) => (
               <button
                 key={l.key}
                 type="button"

@@ -16,6 +16,7 @@ from app.modules.expenses.schemas import (
     DayCloseIn,
     DayCloseOut,
     DayPreviewOut,
+    DayRecountIn,
     ExpenseCreate,
     ExpenseOut,
     StatsOut,
@@ -108,6 +109,18 @@ def close_day(data: DayCloseIn, ctx: Exp, db: DB):
 @router.get("/day-close", response_model=list[DayCloseOut])
 def day_closes(ctx: Exp, db: DB, limit: int = Query(default=60, le=365)):
     return service.list_day_closes(db, ctx.shop_id, limit)
+
+
+@router.patch("/day-close/{close_id}", response_model=DayCloseOut)
+def recount_day(close_id: uuid.UUID, data: DayRecountIn, ctx: Exp, db: DB):
+    """ADR-177: the cash of a closed day was counted wrongly — owner / manager"""
+    return service.recount_day(db, ctx.shop_id, ctx, close_id, data.counted, data.notes)
+
+
+@router.post("/day-close/{close_id}/reopen", status_code=204)
+def reopen_day(close_id: uuid.UUID, data: VoidIn, ctx: Exp, db: DB):
+    """ADR-177: a day closed by mistake is opened again — owner / manager, with a reason"""
+    service.reopen_day(db, ctx.shop_id, ctx, close_id, data.reason)
 
 
 @router.get("/{expense_id}", response_model=ExpenseOut)
