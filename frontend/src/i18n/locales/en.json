@@ -783,7 +783,7 @@
     "title": "Repairs",
     "new": "New repair",
     "customer": "Customer",
-    "ownStock": "Shop's own device",
+    "ownStock": "Shop's own stock",
     "device": "Device (brand, model, colour)",
     "imei": "IMEI",
     "faults": "Faults",
@@ -1344,7 +1344,7 @@
       "ready": "Ready",
       "given": "Given back"
     },
-    "rTitleNew": "Take a phone for repair",
+    "rTitleNew": "New repair",
     "whatProblem": "What is the problem?",
     "phoneName": "Phone name (e.g. Samsung A54)",
     "otherProblem": "Other problem (write)",
@@ -8108,5 +8108,145 @@
     "copied": "Copied",
     "pdfHint": "With the PDF, choose WhatsApp and then the person. The message is copied too: paste it if it is missing.",
     "other": "Share as Excel or in another app"
+  },
+  "rhub": {
+    "start": {
+      "customer": "A customer's unit for repair",
+      "customerHint": "Mobile, laptop, tablet or watch",
+      "own": "Our own stock for repair",
+      "ownHint": "Pick it from the shop's stock"
+    },
+    "tab": {
+      "jobs": "Repairs",
+      "customers": "Customers",
+      "labs": "Labs & technicians",
+      "money": "Len-den",
+      "stats": "Statistics"
+    },
+    "view": {
+      "open": "Not given back yet",
+      "shop": "In the shop",
+      "lab": "At a lab",
+      "ready": "Ready",
+      "late": "Late",
+      "done": "Given back",
+      "unfixed": "Not fixed",
+      "all": "All"
+    },
+    "none": {
+      "open": "Nothing is here for repair now",
+      "shop": "Nothing is being repaired in the shop",
+      "lab": "Nothing is at a lab now",
+      "ready": "Nothing is ready yet",
+      "late": "Nothing is late",
+      "done": "Nothing given back yet",
+      "unfixed": "None returned without repair",
+      "all": "No repair yet. Start with the buttons above."
+    },
+    "side": {
+      "all": "Everything",
+      "customer": "Customers'",
+      "own": "Our stock"
+    },
+    "search": "Job no, name, phone, model or IMEI",
+    "noMatch": "No repair matches",
+    "more": "{{n}} more — search to find them",
+    "daysThere": "{{n}} days there",
+    "wasThere": "back from there",
+    "nobody": "Nobody has it yet",
+    "left": "Left",
+    "noCustomers": "No customer has left anything for repair yet",
+    "nRepairs": "Repairs: {{n}}",
+    "nHere": "{{n}} with us",
+    "repairsN": "Repairs",
+    "billed": "Bills so far",
+    "leftRepairs": "Left to take",
+    "another": "New repair for them",
+    "khata": "Open khata",
+    "allHis": "All their repairs",
+    "labs": "Labs and technicians outside",
+    "labsHint": "What each one has now, its record and what the shop owes it.",
+    "addLab": "Add a lab / technician",
+    "addLabHint": "A lab or a person outside the shop you give units to. They get their own khata.",
+    "ownPeople": "People in our shop",
+    "nobodyYet": "{{n}} not given to anyone yet. Open the repair, then Edit, and choose who repairs it.",
+    "addStaff": "Add a person of the shop",
+    "p": {
+      "open": "In hand",
+      "ready": "Ready",
+      "done": "Done"
+    },
+    "stillOpen": "Repair money still open",
+    "owed": {
+      "customer": "Customers owe us",
+      "lab": "We owe the labs"
+    },
+    "noOwed": {
+      "customer": "No customer owes for a repair",
+      "lab": "Nothing is owed to a lab"
+    },
+    "take": "Take money",
+    "payLab": "Pay the lab",
+    "paidHow": "Paid, and how",
+    "cameIn": "Came in",
+    "wentOut": "Went out",
+    "noEntries": "No repair money moved in these days",
+    "undone": "undone",
+    "khataNote": "Money taken on a person's khata without choosing the repair is not in this list, but it still lowers their balance.",
+    "k": {
+      "repair_advance": "Advance",
+      "repair_bill": "Taken when given back",
+      "repair_lab": "Paid when it came back",
+      "repair_cost": "Repair cost paid",
+      "paid_lab": "Lab's khata paid",
+      "paid_bill": "Repair udhaar taken"
+    },
+    "m": {
+      "cash": "Cash",
+      "online": "Online / bank",
+      "cheque": "Cheque",
+      "remittance": "From abroad",
+      "card": "Card",
+      "bank": "Bank",
+      "easypaisa": "Easypaisa",
+      "jazzcash": "JazzCash",
+      "other": "Other"
+    },
+    "whatCame": "What was left for repair",
+    "type": {
+      "phone": "Mobile",
+      "laptop": "Laptop",
+      "tablet": "Tablet",
+      "watch": "Watch",
+      "other": "Other",
+      "unsaid": "Not written"
+    },
+    "bestCustomers": "Customers who came most",
+    "byPeople": "Who repaired how many",
+    "sheets": "Sheets for these days",
+    "sheetsHint": "Only if you want it on paper, in Excel or on WhatsApp.",
+    "lenden": "Len-den with this person",
+    "leftThis": "Left on this repair",
+    "khataHe": "On khata, to take",
+    "khataWe": "On khata, to give",
+    "othersN": "See their other repairs ({{n}})",
+    "newTitle": "New repair",
+    "whoseQ": "Whose is it?",
+    "whose": {
+      "customer": "A customer's",
+      "own": "Our own stock"
+    },
+    "whatUnit": "What is it?",
+    "whichUnit": "Which one goes for repair?",
+    "unitSearch": "Model, IMEI, serial or barcode",
+    "noUnit": "Nothing in stock matches",
+    "laptopName": "Laptop name (e.g. Dell Latitude 5490)",
+    "unitName": "Name and model",
+    "serial": "Serial number",
+    "edit": "Edit details",
+    "editOwn": "This is the shop's own unit: its name and IMEI are corrected on its own page.",
+    "openUnit": "Open it in stock",
+    "backToStock": "Repaired, back in stock",
+    "today": "sent today"
   }
 }

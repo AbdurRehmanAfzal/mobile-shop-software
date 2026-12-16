@@ -545,6 +545,7 @@ Plan, research, assumptions `docs/34-REPAIR-LABS-PLAN.md`, ADR-044.
 - [x] 2026-12-15 — "Why minus?" on profit, in hand and cash & bank (ADR-178): is it a loss, how the figure was made, what the shop really has, what puts it right; three languages
 - [x] 2026-12-15 — PTA tax and own categories on a phone's expense, "PTA tax paid" at purchase, whose salary it is (a helper added on the spot), staff's own-pocket expenses owed on their khata, staff claims the owner accepts (ADR-179); migration `0b3d5f7a9c1e`
 - [x] 2026-12-15 — a WhatsApp button with its own ready message on bills, purchases, payments and len-den, khata, returns, amanat, repairs, labs, instalments, items and every report, in three languages, with the PDF when wanted (ADR-180); the doubled / mixed totals on printed reports put right
+- [x] 2026-12-16 — Repairs in one place (ADR-181): a customer's unit or our own stock to start, where each unit is, customers, labs and the shop's people, len-den with how it was paid, statistics on the screen; udhaar of a repair taken against that repair; details of an open repair corrected; usable by a repair lab alone; migration `1c4e6a8b0d2f`
 
 ## Owner side (open)
 Server env variables, server commands, manual testing and decisions: `docs/29-OWNER-PENDING.md` — none done yet (2026-11-01).

@@ -9,7 +9,7 @@ from app.modules.paymode.schemas import PaymentDetailOut, PaymentInfo
 
 
 class AllocationIn(BaseModel):
-    document_type: str = Field(pattern="^(invoice|purchase)$")
+    document_type: str = Field(pattern="^(invoice|purchase|repair)$")
     document_id: uuid.UUID
     amount: Decimal = Field(gt=0)
 

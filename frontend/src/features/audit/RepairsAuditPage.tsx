@@ -18,7 +18,7 @@ type M = string
 interface Lab { party_id: string; name: string; phone: string | null; balance: M | null; sent: number; at_lab: number; late: number; fixed: number; not_fixed: number; fix_rate: number | null; avg_days: number | null; cost: M }
 interface Late { id: string; no: string; device_desc: string; customer: string | null; promised_at: string | null; days_late: number | null }
 interface LabLate { id: string; job_id: string; job_no: string | null; device_desc: string | null; lab_name: string | null; expected_back: string | null; days: number }
-interface Repairs {
+export interface Repairs {
   granularity: string
   counts: { came: number; given: number; not_fixed: number; open_now: number; ready_now: number; late_now: number; at_lab_now: number; late_at_lab: number; sent_to_lab: number; back_from_lab: number }
   money: { income: M; parts: M | null; lab_customer: M | null; lab_stock: M | null; lab_waiting?: M | null; profit: M | null; avg_bill: M }
@@ -52,13 +52,20 @@ const MONEY = [
 ] as const
 
 export default function RepairsAuditPage() {
-  const { pick, ur, cls } = useLang()
   const { query } = useAuditPeriod()
   const { data: d, error, refetch } = useGet<Repairs>(['audit-repairs', query], `/api/v1/shop-audit/repairs?${query}`)
-  const small = ur ? cls('sm') : 'text-xs font-semibold'
   return (
     <AuditLayout right={<SectionDownload sections={['repairs']} name="repairs" />}>
-      {!d ? <Pending error={error} retry={refetch} /> : (
+      {!d ? <Pending error={error} retry={refetch} /> : <RepairFigures d={d} />}
+    </AuditLayout>
+  )
+}
+
+/** the figures themselves: this page and the Statistics tab of Repairs (ADR-181) show the same */
+export function RepairFigures({ d }: { d: Repairs }) {
+  const { pick, ur, cls } = useLang()
+  const small = ur ? cls('sm') : 'text-xs font-semibold'
+  return (
         <>
           <section className="flex items-center justify-between rounded-3xl bg-repair px-5 py-4 text-repair-fg" data-testid="repairs-hero">
             <span className="flex flex-col">
@@ -72,7 +79,7 @@ export default function RepairsAuditPage() {
             {COUNTS.map((c) => (
               <span key={c.key} className="flex flex-col">
                 <span className={`flex items-center gap-1 text-muted ${small}`}>{pick(`audit.repairs.${c.helpKey.split('.').pop()}`)}<Help term={c.helpKey} size="sm" /></span>
-                <span className={`num text-lg font-bold ${(c.key === 'late_now' || c.key === 'late_at_lab') && d.counts[c.key] ? 'text-payable' : ''}`}>{d.counts[c.key]}</span>
+                <span className={`num self-start text-lg font-bold ${(c.key === 'late_now' || c.key === 'late_at_lab') && d.counts[c.key] ? 'text-payable' : ''}`}>{d.counts[c.key]}</span>
               </span>
             ))}
           </div>
@@ -82,7 +89,7 @@ export default function RepairsAuditPage() {
               {MONEY.map((m) => (
                 <span key={m.key} className="flex flex-col">
                   <span className={`flex items-center gap-1 text-muted ${small}`}>{pick(`audit.repairs.${m.helpKey.split('.').pop()}`)}<Help term={m.helpKey} size="sm" /></span>
-                  <span className={`num text-lg font-bold ${m.key === 'profit' && Number(d.money.profit) < 0 ? 'text-payable' : ''}`} dir="ltr">{m.key === 'profit' && Number(d.money.profit) < 0 ? `− ${n(d.money.profit)}` : n(d.money[m.key] ?? 0)}</span>
+                  <span className={`num self-start text-lg font-bold ${m.key === 'profit' && Number(d.money.profit) < 0 ? 'text-payable' : ''}`} dir="ltr">{m.key === 'profit' && Number(d.money.profit) < 0 ? `− ${n(d.money.profit)}` : n(d.money[m.key] ?? 0)}</span>
                 </span>
               ))}
             </div>
@@ -139,7 +146,5 @@ export default function RepairsAuditPage() {
             </>
           ) : null}
         </>
-      )}
-    </AuditLayout>
   )
 }

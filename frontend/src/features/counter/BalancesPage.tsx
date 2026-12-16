@@ -60,7 +60,7 @@ export default function BalancesPage() {
     }
   }
   const allocationOf = (i: Item): Allocation | undefined =>
-    (i.source === 'invoice' && i.direction === 'get') || (i.source === 'purchase' && i.direction === 'give')
+    ((i.source === 'invoice' || i.source === 'repair') && i.direction === 'get') || (i.source === 'purchase' && i.direction === 'give')
       ? { document_type: i.source, document_id: i.source_id!, document_no: i.no ?? '', remaining: Number(i.amount) }
       : undefined
   const srcText = (i: Item) => `${pick(`bal.src.${i.source}`)}${i.no ? ` · ${i.no}` : ''}`

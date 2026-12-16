@@ -362,6 +362,22 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-181 · 2026-12-16 · Accepted · Repairs in one place: two ways to start, five tabs, figures on the screen
+
+**Context.** Shopkeepers: opening Repairs must offer two things — a customer's unit taken in, or a laptop / mobile / watch of our own stock sent for repair; the statistics must be seen, not only downloaded; who repairs, what is at which lab and since when, the len-den with labs and customers and the way it was paid belong in this module; and a repair lab must be able to use the software on its own.
+
+**Decision.**
+- **Two buttons to start**, and the form asks first whose it is. A customer's unit also says what it is (`repair_jobs.device_type`: phone, laptop, tablet, watch, other; NULL on old jobs, migration `1c4e6a8b0d2f`). The shop's own unit is picked from its stock (in stock or faulty). The customer may be any person, so a lab takes units from shops and dealers. A shop that trades no devices sees only the customer's side: that is a repair lab.
+- **Five tabs of `/repairs`** (`?tab=`): *Repairs* (a tile per place — not given back, in the shop, at a lab, ready, late, given back — as filters), *Customers*, *Labs & technicians*, *Len-den*, *Statistics*. `/repairs/labs` opens its tab. The report files stand at the foot of Statistics.
+- **All figures are the server's** (`repairs/hub.py`: `/repairs/board`, `/customers`, `/staff`, `/money`, `/stats`). Statistics is the repairs audit (`RepairFigures` is one component for both) plus whose and what kind the units were.
+- **How it was paid** is kept for an advance, the money at give-back and the money paid to a lab on return (the ordinary `payment` details, `paymode`). Later money is the live `PaymentForm`: a payment in can now be put on a delivered repair (`document_type: repair`) up to what is left; a deleted payment takes it back. A lab is paid on its khata, its oldest charges count as paid first.
+- **What was written can be corrected** while the repair is open (name, IMEI, kind, faults, estimate, day, technician, notes). The shop's own unit is corrected on its own page.
+- **Found on the way:** a repair deleted as a mistake was still counted as "came in" in the repairs audit; it no longer is.
+
+**Who sees what.** Customers and Len-den need VIEW_LEDGER and are not a technician's; the labs' side of Len-den needs VIEW_COST; Statistics needs REPORTS_ALL. The PIN lock masks the same tabs.
+
+**Not built.** Undoing a repair already given back; the cost of a part typed by hand (only parts from stock have one); a second advance on an open repair.
+
 ## ADR-180 · 2026-12-15 · Accepted · A WhatsApp button wherever something is shared, with its own ready message
 
 **Context.** Shopkeepers: "we need a WhatsApp button everywhere we can share something — a len-den, an invoice, a report — with a specific message". The button existed on a few screens, each with its own text; bills, payments, returns, purchases, amanat, items and reports had only a file to share.

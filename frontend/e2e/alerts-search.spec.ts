@@ -55,8 +55,8 @@ test('low-stock alert on Home opens the low tab; sold phone and repair found by 
 
   // the repair by phone, then by job number
   await page.goto('/repairs')
-  await page.getByPlaceholder('Job no, IMEI, name or phone').fill('0321987')
+  await page.getByPlaceholder('Job no, name, phone, model or IMEI').fill('0321987')
   await expect(page.getByText(/REP-000001/).first()).toBeVisible()
-  await page.getByPlaceholder('Job no, IMEI, name or phone').fill('Nobody')
+  await page.getByPlaceholder('Job no, name, phone, model or IMEI').fill('Nobody')
   await expect(page.getByText(/REP-000001/)).toHaveCount(0)
 })

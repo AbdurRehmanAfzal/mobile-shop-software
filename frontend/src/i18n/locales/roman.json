@@ -783,7 +783,7 @@
     "title": "Marammat",
     "new": "Nayi marammat",
     "customer": "Gahak",
-    "ownStock": "Dukaan ka apna phone",
+    "ownStock": "Dukaan ka apna stock",
     "device": "Phone (brand, model, rang)",
     "imei": "IMEI",
     "faults": "Kharabiyan",
@@ -1344,7 +1344,7 @@
       "ready": "Tayyar",
       "given": "Wapas de diya"
     },
-    "rTitleNew": "Marammat ke liye phone lein",
+    "rTitleNew": "Nayi repair",
     "whatProblem": "Kya kharabi hai?",
     "phoneName": "Phone ka naam (jaise Samsung A54)",
     "otherProblem": "Koi aur kharabi (likhein)",
@@ -8108,5 +8108,145 @@
     "copied": "Copy ho gaya",
     "pdfHint": "PDF ke saath WhatsApp aur phir banda chunein. Message copy bhi ho jata hai: nazar na aaye to paste kar dein.",
     "other": "Excel ya kisi aur app mein share karein"
+  },
+  "rhub": {
+    "start": {
+      "customer": "Customer ki cheez repair ke liye lein",
+      "customerHint": "Mobile, laptop, tablet ya watch",
+      "own": "Apne stock ki cheez repair par bhejein",
+      "ownHint": "Dukaan ke stock se chunein"
+    },
+    "tab": {
+      "jobs": "Repairs",
+      "customers": "Customers",
+      "labs": "Labs aur technician",
+      "money": "Len-den",
+      "stats": "Statistics"
+    },
+    "view": {
+      "open": "Abhi wapas nahi diye",
+      "shop": "Dukaan mein",
+      "lab": "Lab mein",
+      "ready": "Tayyar",
+      "late": "Der ho gayi",
+      "done": "Wapas de diye",
+      "unfixed": "Theek nahi hue",
+      "all": "Sab"
+    },
+    "none": {
+      "open": "Abhi repair ke liye kuch nahi",
+      "shop": "Dukaan mein abhi kuch theek nahi ho raha",
+      "lab": "Abhi kisi lab mein kuch nahi",
+      "ready": "Abhi kuch tayyar nahi",
+      "late": "Kisi kaam mein der nahi",
+      "done": "Abhi kuch wapas nahi diya",
+      "unfixed": "Baghair theek hue koi wapas nahi gayi",
+      "all": "Abhi koi repair nahi. Upar ke button se shuru karein."
+    },
+    "side": {
+      "all": "Sab kuch",
+      "customer": "Customers ki",
+      "own": "Apna stock"
+    },
+    "search": "Job no, naam, phone, model ya IMEI",
+    "noMatch": "Aisi koi repair nahi mili",
+    "more": "{{n}} aur hain — search karein",
+    "daysThere": "{{n}} din se wahan",
+    "wasThere": "wahan se wapas aa gayi",
+    "nobody": "Abhi kisi ko nahi di",
+    "left": "Baqi",
+    "noCustomers": "Abhi kisi customer ne repair ke liye kuch nahi diya",
+    "nRepairs": "Repair: {{n}}",
+    "nHere": "{{n}} hamare paas",
+    "repairsN": "Repairs",
+    "billed": "Ab tak ke bill",
+    "leftRepairs": "Lena baqi",
+    "another": "Isi ki nayi repair",
+    "khata": "Khata kholein",
+    "allHis": "In ki sab repair",
+    "labs": "Bahar ki labs aur technician",
+    "labsHint": "Kis ke paas abhi kya hai, us ka record aur dukaan ne kitna dena hai.",
+    "addLab": "Lab / technician shamil karein",
+    "addLabHint": "Dukaan se bahar ki lab ya karigar jise aap cheez dete hain. Us ka apna khata banta hai.",
+    "ownPeople": "Hamari dukaan ke log",
+    "nobodyYet": "{{n}} abhi kisi ko nahi diye. Repair kholein, phir Durusti mein chunein kaun theek karega.",
+    "addStaff": "Dukaan ka banda shamil karein",
+    "p": {
+      "open": "Haath mein",
+      "ready": "Tayyar",
+      "done": "Mukammal"
+    },
+    "stillOpen": "Repair ki baqi raqam",
+    "owed": {
+      "customer": "Customers se lene hain",
+      "lab": "Labs ko dene hain"
+    },
+    "noOwed": {
+      "customer": "Kisi customer se repair ke paise baqi nahi",
+      "lab": "Kisi lab ko kuch dena baqi nahi"
+    },
+    "take": "Paise lein",
+    "payLab": "Lab ko paise dein",
+    "paidHow": "Kitne aaye gaye, kis tareeqe se",
+    "cameIn": "Aaye",
+    "wentOut": "Gaye",
+    "noEntries": "In dinon repair ka koi len-den nahi hua",
+    "undone": "wapas kiya",
+    "khataNote": "Jo paise repair chune baghair khate par liye gaye woh is list mein nahi, lekin un ka balance phir bhi kam hota hai.",
+    "k": {
+      "repair_advance": "Advance",
+      "repair_bill": "Wapsi par liye",
+      "repair_lab": "Lab se wapsi par diye",
+      "repair_cost": "Repair ka kharcha diya",
+      "paid_lab": "Lab ka udhaar diya",
+      "paid_bill": "Repair ka udhaar liya"
+    },
+    "m": {
+      "cash": "Cash",
+      "online": "Online / bank",
+      "cheque": "Cheque",
+      "remittance": "Bahar se aaye",
+      "card": "Card",
+      "bank": "Bank",
+      "easypaisa": "Easypaisa",
+      "jazzcash": "JazzCash",
+      "other": "Aur tareeqa"
+    },
+    "whatCame": "Repair ke liye kya kya aaya",
+    "type": {
+      "phone": "Mobile",
+      "laptop": "Laptop",
+      "tablet": "Tablet",
+      "watch": "Watch",
+      "other": "Kuch aur",
+      "unsaid": "Likha nahi"
+    },
+    "bestCustomers": "Zyada aane wale customer",
+    "byPeople": "Kis ne kitni repair ki",
+    "sheets": "In dinon ki sheet",
+    "sheetsHint": "Sirf agar kaghaz, Excel ya WhatsApp par chahiye.",
+    "lenden": "Is bande se len-den",
+    "leftThis": "Is repair ka baqi",
+    "khataHe": "Khate mein lene hain",
+    "khataWe": "Khate mein dene hain",
+    "othersN": "In ki baqi repair dekhein ({{n}})",
+    "newTitle": "Nayi repair",
+    "whoseQ": "Cheez kis ki hai?",
+    "whose": {
+      "customer": "Customer ki",
+      "own": "Apne stock ki"
+    },
+    "whatUnit": "Kya cheez hai?",
+    "whichUnit": "Kaun si cheez repair par jayegi?",
+    "unitSearch": "Model, IMEI, serial ya barcode",
+    "noUnit": "Stock mein aisi cheez nahi mili",
+    "laptopName": "Laptop ka naam (jaise Dell Latitude 5490)",
+    "unitName": "Naam aur model",
+    "serial": "Serial number",
+    "edit": "Tafseel durust karein",
+    "editOwn": "Yeh dukaan ki apni cheez hai: is ka naam aur IMEI is ke apne page par durust hota hai.",
+    "openUnit": "Stock mein kholein",
+    "backToStock": "Theek ho gayi, stock mein wapas",
+    "today": "aaj bheji"
   }
 }

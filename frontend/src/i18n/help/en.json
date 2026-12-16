@@ -2675,23 +2675,23 @@
   "repair": {
     "page": {
       "title": "Repairs",
-      "body": "Every phone left with you for repair, and where each job is: taken in, being fixed, ready or given back. Ready ones come first so you can call the customer.",
-      "example": "Samsung A54 screen change · ready → call Usman to collect it."
+      "body": "Everything about repairs in one place: start with a customer's unit or one from your own stock, see where each one is, who repairs it, and whose money is still open.",
+      "example": "Ahmed's Samsung A54 is at Zain Lab since 2 days; Usman's laptop is ready → call Usman."
     },
     "view": {
-      "title": "Open / All",
-      "body": "Open: jobs not given back yet. All: also the ones already given back or returned without repair.",
-      "example": "Open shows 6 phones still in the shop; All also shows last month's finished jobs."
+      "title": "The boxes with numbers",
+      "body": "Tap a box to see only those repairs. In the shop: being repaired here. At a lab: given to a lab outside. Ready: call the customer. Late: the promised day has passed.",
+      "example": "At a lab shows 3 → tap it to see which three, at which lab and for how many days."
     },
     "new": {
-      "title": "Take a phone in",
-      "body": "Write whose phone it is, which phone, what is wrong, the likely cost and when it will be ready. Saving prints a slip for the customer.",
+      "title": "New repair",
+      "body": "First say whose it is. Then what it is, what is wrong, who will repair it, the likely cost and when it will be ready. For a customer, saving prints a slip.",
       "example": "Ahmed's Infinix Hot 40, charging problem, likely Rs. 1,500, ready tomorrow → slip printed with job no. R-0042."
     },
     "device": {
-      "title": "Phone name",
-      "body": "Brand, model and colour of the phone left for repair, so it is never mixed up with another.",
-      "example": "Samsung A54 black."
+      "title": "Name of the unit",
+      "body": "Brand, model and colour of what was left for repair, so it is never mixed up with another.",
+      "example": "Samsung A54 black, or Dell Latitude 5490."
     },
     "faults": {
       "title": "What is the problem?",
@@ -2787,6 +2787,61 @@
       "title": "Paid to outside technician",
       "body": "For the shop's own phone: what you paid another technician to fix it. It is added to that phone's cost.",
       "example": "Your iPhone 11 cost Rs. 70,000; outside repair Rs. 3,000 → its cost becomes Rs. 73,000."
+    },
+    "tabs": {
+      "title": "The parts of Repairs",
+      "body": "Repairs: every job and where it is. Customers: who left what. Labs & technicians: who repairs, and what each has. Len-den: money to take and to give. Statistics: the figures of a period.",
+      "example": "To see what you owe Zain Lab, open Len-den and tap We owe the labs."
+    },
+    "customers": {
+      "title": "Customers of repairs",
+      "body": "Everyone who left something for repair: how many times, what is with you now, and what is left to take. Tap a name for their repairs, khata and a new repair.",
+      "example": "Ahmed Khan · 4 repairs · 1 with us · left Rs. 800."
+    },
+    "ownPeople": {
+      "title": "People in our shop",
+      "body": "Your own staff who repair, with how many each has in hand, ready and finished. Tap a name to see those repairs.",
+      "example": "Bilal: 5 in hand, 2 ready, 31 done."
+    },
+    "owed": {
+      "title": "Repair money still open",
+      "body": "Each repair with money left on it. Customers owe us: bills given back on udhaar. We owe the labs: charges not paid yet. Take or pay right from the row.",
+      "example": "Ahmed, Samsung A54, bill Rs. 4,800, paid Rs. 4,000 → left Rs. 800."
+    },
+    "paidHow": {
+      "title": "Paid, and how",
+      "body": "All repair money that came in or went out in the chosen days, and the way it was paid: cash, online or cheque, with the bank and number if written.",
+      "example": "Zain Lab paid Rs. 3,000 online, Easypaisa, on 12 Dec."
+    },
+    "kinds": {
+      "title": "What was left for repair",
+      "body": "How many mobiles, laptops, tablets and watches came for repair in these days. Not written: old repairs made before the kind was asked.",
+      "example": "Mobile 24, laptop 5, watch 2."
+    },
+    "kind": {
+      "title": "What is it?",
+      "body": "Tap what was left for repair. It is only for your own lists and figures.",
+      "example": "A Dell laptop → tap Laptop, then write Dell Latitude 5490."
+    },
+    "whose": {
+      "title": "Whose is it?",
+      "body": "A customer's: they left it with you and pay for the repair. Our own stock: a unit of the shop; the repair cost is added to what it cost you.",
+      "example": "A phone you bought with a broken screen → Our own stock."
+    },
+    "ownUnit": {
+      "title": "Which one goes for repair?",
+      "body": "Search the shop's stock or scan the sticker, then tap the unit. While it is in repair it cannot be sold; when it is fixed it comes back to stock.",
+      "example": "Type 5490 → Dell Latitude 5490 → tap it."
+    },
+    "serial": {
+      "title": "Serial number",
+      "body": "The number on the back or the sticker of a laptop, tablet or watch. It proves which one was left with you.",
+      "example": "Dell service tag 7XK2Q13."
+    },
+    "lenden": {
+      "title": "Len-den with this person",
+      "body": "What is left on this repair, and the person's whole khata with the shop. After it is given back you can take the money here, in cash, online or by cheque.",
+      "example": "Left on this repair Rs. 800; on khata Rs. 5,300 in all."
     }
   },
   "inst": {

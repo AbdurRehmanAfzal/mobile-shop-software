@@ -19,6 +19,7 @@ from app.modules.payments.schemas import PaymentCreate
 from app.modules.paymode import service as paymode
 from app.modules.purchases.models import Purchase, PurchaseStatus
 from app.modules.purchases.service import next_number
+from app.modules.repairs.models import RepairJob, RepairStatus
 from app.modules.sales.models import Invoice, InvoiceStatus
 from app.modules.sales.service import status_for
 
@@ -75,6 +76,23 @@ def _apply_allocation(
         if doc.status not in (InvoiceStatus.VOID, InvoiceStatus.RETURNED):
             doc.status = status_for(doc.total, doc.paid)
         return doc.no
+    if doc_type == "repair":
+        # ADR-181: a customer's payment put on his repair bill
+        job = db.get(RepairJob, doc_id)
+        if job is None or job.shop_id != shop_id or job.party_id != party_id:
+            raise NotFound(code="repair_not_found")
+        if direction != PaymentDirection.IN:
+            raise ValidationFailed(code="allocation_direction")
+        if sign > 0 and (
+            job.status != RepairStatus.DELIVERED or money(job.paid + amount) > job.total
+        ):
+            raise ValidationFailed(
+                code="over_allocation",
+                message_en=f"{job.no} does not have {amount} left to take",
+                message_ur=f"{job.no} پر اتنی رقم باقی نہیں",
+            )
+        job.paid = money(job.paid + sign * amount)
+        return job.no
     doc = db.get(Purchase, doc_id)
     if doc is None or doc.shop_id != shop_id or doc.party_id != party_id:
         raise NotFound(code="purchase_not_found")

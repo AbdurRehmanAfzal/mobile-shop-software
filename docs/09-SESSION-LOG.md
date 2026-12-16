@@ -3186,3 +3186,13 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 - Verified: pytest `test_share_messages.py`, `test_exports.py` and all audit / report test files pass; ruff, tsc and vitest (81) clean; Playwright `whatsapp-share`, `audit-reports`, `counter` (best sellers) pass on this code. `audit-reports` and `counter` had stale selectors / waits (they failed on the old code too) and were put right.
 - Not verified: sending the PDF with the text on a real Android phone (docs/29). The full pytest suite was not run here (CI runs it).
 - Not pushed: waits for the owner's "push".
+
+## 2026-12-16 — Repairs in one place (ADR-181)
+
+- #207 (ADR-180) merged; its Deploy succeeded, live build `3ffa8b4becaa`.
+- Shopkeepers: two ways to start a repair, the module organised, statistics on the screen, labs, people, customers, udhaar and the way it was paid inside it, usable by a repair lab alone.
+- Done: `repairs/hub.py` and five routes, migration `1c4e6a8b0d2f` (`device_type`), payment details on advance / give-back / lab return, a payment put on a repair; `RepairHub.tsx` (five tabs), `RepairForms.tsx`, `RepairPay.tsx`, `StageChip.tsx`, the new form and the job page; texts `rhub.*` and 14 help terms in three languages.
+- Found and fixed: a repair deleted as a mistake was counted as "came in" in the repairs audit.
+- Verified: pytest for repairs, labs, payments, open balances, migrations, exports, share, shop data, returns and shop audit files (29 files) pass; ruff and tsc clean; vitest 81; Playwright `repairs-hub` (new; 360 px in three languages), `repair`, `repair-choice`, `repair-labs`, `repair-status`, `alerts-search`, `modules`, `accessories-only`, `trade-repairs`, `whatsapp-share` pass. `modules` had a stale selector.
+- Not verified: the migration on PostgreSQL and the full pytest suite (CI runs both).
+- Not pushed: waits for the owner's "push".

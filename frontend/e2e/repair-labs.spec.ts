@@ -61,7 +61,7 @@ test('repair labs: send, back with a charge, lab record, sticker, audit', async 
 
   // the labs list and the lab's record
   await page.goto('/repairs')
-  await page.getByTestId('open-labs').click()
+  await page.getByTestId('repair-tab-labs').click()
   await expect(page.getByTestId('labs')).toContainText('Zain Mobile Lab')
   await page.getByTestId('labs').getByText('Zain Mobile Lab').click()
   await expect(page.getByTestId('lab-owe')).toContainText('3,000')

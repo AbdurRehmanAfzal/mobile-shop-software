@@ -386,6 +386,13 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 | [ ] | In that private window send the request form | the request in the control room says "Came from: test1"; the card shows 1 request for `test1` |
 | [ ] | Every link you post ends with `?utm_source=facebook` / `tiktok` / `youtube` / `whatsapp` / `instagram` / `google_ad` | each channel gets its own row |
 
+### Repairs in one place (ADR-181, 2026-12-16)
+- [ ] Repair → **A customer's unit for repair**: take in a laptop with an advance paid online. Then **Our own stock for repair**: pick a phone from stock and send it to a lab.
+- [ ] The tiles: **At a lab** shows which unit is at which lab and for how many days.
+- [ ] **Labs & technicians** → **Add a lab / technician**; give a lab back part of its charge by Easypaisa, then see it under **Len-den** → Paid, and how.
+- [ ] Give a customer's unit back with money left → **Len-den** → **Take money**: what is left goes down.
+- [ ] **Statistics**: this month's figures on the screen; the PDF / Excel stand at the bottom.
+
 ### WhatsApp everywhere (ADR-180, 2026-12-15)
 - [ ] Open a bill → **Send on WhatsApp**: the message names the phone, IMEI, paid and remaining. Change the language, then open WhatsApp: the customer's own chat opens with the text.
 - [ ] **On an Android phone**: **Send with PDF** → choose WhatsApp → a person: the PDF goes and the text is under it (if the text is missing, paste it: it is copied).

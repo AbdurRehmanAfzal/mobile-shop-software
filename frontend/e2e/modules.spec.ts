@@ -14,6 +14,8 @@ async function login(page: Page, ph: string, pw: string) {
   await expect(page.getByPlaceholder("IMEI, phone or person's name")).toBeVisible()
 }
 
+test.setTimeout(180_000)
+
 test('a basic-plan shop without repairs: no tile, a plain "not in your plan" page; switched on later', async ({ page, request }) => {
   await page.addInitScript(() => {
     if (!localStorage.getItem('locale')) localStorage.setItem('locale', 'en')
@@ -38,7 +40,7 @@ test('a basic-plan shop without repairs: no tile, a plain "not in your plan" pag
   await page.getByLabel('Tax on bills').uncheck()
   await page.screenshot({ path: 'test-results/admin-modules.png', fullPage: true })
   await page.getByRole('button', { name: 'Open a new shop' }).last().click()
-  await expect(page.getByText('Shop opened')).toBeVisible({ timeout: 20_000 })
+  await expect(page.getByText('Shop opened')).toBeVisible({ timeout: 60_000 })
 
   // the owner: no Repair / Expense tiles beyond what is on, no hold or tax on a sale, a plain page for /repairs
   await page.evaluate(() => localStorage.clear())
@@ -59,8 +61,8 @@ test('a basic-plan shop without repairs: no tile, a plain "not in your plan" pag
   await page.getByPlaceholder('Search').fill(shopName)
   await page.getByRole('button', { name: new RegExp(shopName) }).first().click()
   await page.getByLabel('Repairs').check()
-  await page.getByRole('button', { name: 'Save modules' }).click()
-  await expect(page.getByRole('button', { name: 'Save modules' })).toBeEnabled()
+  await page.getByTestId('mods-save-now').click()
+  await expect(page.getByTestId('mods-save-now')).toHaveCount(0) // saved
   await page.evaluate(() => localStorage.clear())
   await login(page, owner, 'owner1234')
   await expect(page.getByRole('link', { name: /^Repair/ })).toBeVisible()
