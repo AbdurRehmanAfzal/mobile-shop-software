@@ -14,6 +14,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { BiAlert, BiButton, BiLabel, useLang } from '@/components/Bilingual'
+import ListView, { amt, type Col } from '@/components/ListView'
 import { BtnText, Chip, Empty, Loading, PageHeader, SearchBox, Sheet, fmtDate } from '@/components/ui'
 import PeriodPicker, { periodOf, periodQuery, type Period } from '@/features/counter/PeriodPicker'
 import { DeleteSheet, FixSheet, ReportSheet, SettleSheet, kindKey, num, rs, signed, type BillRef } from '@/features/invoices/InvoiceHub'
@@ -363,8 +364,20 @@ function Parties({ d, S, canCost, hide, pl, bills, act }: { d: Data; S: boolean;
   const nav = useNavigate()
   const tiny = ur ? cls('sm') : 'text-xs font-semibold'
   if (!d.parties.length) return <Empty text={S ? 'stp.s.none' : 'stp.p.none'} />
+  const cols: Col<Data['parties'][number]>[] = [
+    { key: 'name', label: 'lv.c.name', get: (p) => (p.party_id ? p.name : pick('sale.cashCustomer')) },
+    { key: 'role', label: 'lv.c.kind', get: (p) => pick(`ihub.role.${p.role}`) },
+    { key: 'phone', label: 'lv.c.phone', get: (p) => p.phone, ltr: true },
+    { key: 'bills', label: 'lv.c.bills', get: (p) => p.bills, num: true },
+    { key: 'units', label: 'lv.c.pieces', get: (p) => p.units, num: true },
+    { key: 'amount', label: S ? 'stp.s.p.total' : 'stp.p.p.total', get: (p) => amt(p.amount), money: true, cell: (p) => (S ? rs(p.amount) : hide(p.amount)) },
+    { key: 'paid', label: S ? 'stp.s.p.settled' : 'stp.p.col.paid', get: (p) => amt(p.paid), money: true },
+    { key: 'due', label: S ? 'stp.s.p.udhaar' : 'stp.p.col.due', get: (p) => amt(p.due), money: S ? 'get' : 'give' },
+    ...(S && canCost ? [{ key: 'profit', label: 'stp.s.p.profit', get: (p: Data['parties'][number]) => amt(p.profit), money: 'signed' as const, cell: (p: Data['parties'][number]) => <span className={plTone(p.profit)}>{pl(p.profit)}</span> }] : []),
+  ]
   const cell = (label: string, value: string, tone = '', testid?: string) => <span className="flex flex-col rounded-xl bg-ground px-2 py-1.5" data-testid={testid}><span className={`text-muted ${tiny}`}>{pick(label)}</span><span className={`num text-sm leading-tight ${tone}`} dir="ltr">{value}</span></span>
   return (
+    <ListView id={S ? 'trade-buyers' : 'trade-sellers'} key={S ? 's' : 'p'} rows={d.parties} cols={cols} rowKey={(p) => p.party_id ?? 'walkin'} canOpen={(p) => !!p.party_id} onOpen={(p) => nav(`/parties/${p.party_id}`)}>
     <div className="flex flex-col gap-3" data-testid="stp-parties">
       {d.parties.map((p) => (
         <section key={p.party_id ?? 'walkin'} className="card flex flex-col gap-2 p-0" data-testid="stp-party">
@@ -386,6 +399,7 @@ function Parties({ d, S, canCost, hide, pl, bills, act }: { d: Data; S: boolean;
         </section>
       ))}
     </div>
+    </ListView>
   )
 }
 
@@ -420,6 +434,20 @@ function Bills({ bills, S, canCost, pl, act }: { bills: Bill[]; S: boolean; canC
     }
   }
   if (!bills.length) return <Empty text={S ? 'stp.s.none' : 'stp.p.none'} />
+  const check = (id: string, v: boolean) => { const n = new Set(sel); if (v) n.add(id); else n.delete(id); setSel(n); setDone('') }
+  const cols: Col<Bill>[] = [
+    { key: 'person', label: 'lv.c.name', get: (b) => b.party_name ?? pick('sale.cashCustomer') },
+    { key: 'no', label: 'lv.c.bill', get: (b) => b.no, ltr: true },
+    { key: 'date', label: 'lv.c.date', get: (b) => b.date, date: true },
+    { key: 'total', label: 'lv.c.total', get: (b) => amt(b.total), money: true },
+    { key: 'paid', label: 'lv.c.paid', get: (b) => amt(b.paid), money: true },
+    { key: 'due', label: 'lv.c.left', get: (b) => amt(b.due), money: S ? 'get' : 'give' },
+    ...(S && canCost ? [{ key: 'profit', label: 'lv.c.profit', get: (b: Bill) => amt(b.profit), money: 'signed' as const, auto: true, cell: (b: Bill) => <span className={plTone(b.profit)}>{pl(b.profit)}</span> }] : []),
+    { key: 'mode', label: 'lv.c.method', get: (b) => (b.mode ? pick(`ihub.mode.${b.mode}`) : null) },
+    { key: 'phone', label: 'lv.c.phone', get: (b) => b.party_phone, ltr: true, off: true },
+    ...(S ? [] : [{ key: 'theirs', label: 'lv.c.theirBill', get: (b: Bill) => b.supplier_no, ltr: true, off: true }]),
+    { key: 'edited', label: 'ihub.edited', get: (b) => (b.edited ? pick('ihub.edited') : null), off: true },
+  ]
   return (
     <section className="flex flex-col gap-2" data-testid="stp-bills">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -428,9 +456,11 @@ function Bills({ bills, S, canCost, pl, act }: { bills: Bill[]; S: boolean; canC
       </div>
       {sel.size ? <span className={`text-muted ${tiny}`}>{pick('stp.s.noBulkDelete')}</span> : null}
       {done ? <BiAlert text={{ en: done, ur: done }} kind="success" /> : null}
-      <div className="card divide-y divide-line p-0">
-        {bills.map((b) => <BillCard key={b.id} b={b} S={S} canCost={canCost} pl={pl} act={act} checked={sel.has(b.id)} onCheck={(v) => { const n = new Set(sel); if (v) n.add(b.id); else n.delete(b.id); setSel(n); setDone('') }} />)}
-      </div>
+      <ListView id={S ? 'trade-sales' : 'trade-purchases'} key={S ? 's' : 'p'} rows={bills} cols={cols} rowKey={(b) => b.id} onOpen={(b) => act.open(b.id)} actions={(b) => <RowActs b={b} S={S} act={act} />} sel={{ has: (b) => sel.has(b.id), toggle: (b) => check(b.id, !sel.has(b.id)) }}>
+        <div className="card divide-y divide-line p-0">
+          {bills.map((b) => <BillCard key={b.id} b={b} S={S} canCost={canCost} pl={pl} act={act} checked={sel.has(b.id)} onCheck={(v) => check(b.id, v)} />)}
+        </div>
+      </ListView>
       <Sheet open={confirm} onClose={() => setConfirm(false)} title={{ en: t(S ? 'stp.s.settleSelTitle' : 'stp.p.paySelTitle', { n: picked.length }), ur: t(S ? 'stp.s.settleSelTitle' : 'stp.p.paySelTitle', { n: picked.length }) }}>
         <div className="flex flex-col gap-2" data-testid="stp-settle-sheet">
           <BiLabel text={S ? 'stp.s.settleSelSub' : 'stp.p.paySelSub'} size="sm" tone="text-muted" />

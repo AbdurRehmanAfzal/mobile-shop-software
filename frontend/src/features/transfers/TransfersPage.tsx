@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { BiButton, BiInput, BiLabel, useLang } from '@/components/Bilingual'
 import Help from '@/components/Help'
+import ListView, { amt, type Col } from '@/components/ListView'
 import StockItemPicker, { type StockItem } from '@/components/StockItemPicker'
 import { Empty, ErrorText, List, Loading, PageHeader, Row, SearchBox, Section, Sheet, fmtDate } from '@/components/ui'
 import { DeviceRow } from '@/features/stock/StockPage'
@@ -30,10 +31,22 @@ export function TransfersPage() {
   const canVoid = useAuth((s) => s.me?.user.role === 'owner' || s.me?.user.role === 'manager')
   const inv = useInvalidate()
   const small = ur ? cls('sm') : 'text-xs font-semibold'
+  const title = (t: Transfer) => pick(t.direction === 'out' ? 'transfer.sentTo' : 'transfer.cameFrom').replace('{{shop}}', t.other_shop ?? '—')
+  // ADR-090: a transfer sent by mistake comes back, as it went (sender's side)
+  const undo = (t: Transfer) => (t.direction === 'out' && !t.undone_by && canVoid ? <RowActions warn="branchTransfer" reason title="del.undoBranch" name={`${t.no} · ${t.other_shop ?? ''}`} canDelete onDelete={async (why) => { await post(`/api/v1/transfers/${t.id}/undo`, { reason: why }); await inv() }} /> : null)
+  const cols: Col<Transfer>[] = [
+    { key: 'branch', label: 'lv.c.branch', get: title },
+    { key: 'no', label: 'lv.c.number', get: (t) => t.no, ltr: true },
+    { key: 'date', label: 'lv.c.date', get: (t) => t.at, date: true },
+    { key: 'what', label: 'lv.c.what', get: (t) => t.lines.map((l) => `${l.label}${l.qty > 1 ? ` × ${l.qty}` : ''}`).join(', ') },
+    { key: 'cost', label: 'lv.c.cost', get: (t) => amt(t.total_cost), money: true },
+    { key: 'note', label: 'lv.c.note', get: (t) => t.note },
+  ]
   return (
     <div className="flex flex-col gap-3">
       <PageHeader title="transfer.title" help={<Help term="transfer.page" />} right={<BiButton text="transfer.new" size="md" icon={<Plus size={18} />} onClick={() => nav('/transfers/new')} />} />
       {!data ? <Loading /> : !data.length ? <Empty text="transfer.none" /> : (
+        <ListView id="transfers" rows={data} cols={cols} rowKey={(t) => t.id} dim={(t) => !!t.undone_by} onOpen={(t) => nav(`/transfers/${t.id}`)} actions={undo}>
         <List>
           {data.map((t) => (
             <div key={t.id} className="flex items-center">
@@ -42,16 +55,16 @@ export function TransfersPage() {
               onClick={() => nav(`/transfers/${t.id}`)}
               icon={t.direction === 'out' ? <ArrowUpRight size={18} /> : <ArrowDownLeft size={18} />}
               iconTone={t.direction === 'out' ? 'bg-stockt text-stockt-fg' : 'bg-emerald-tint text-emerald-deep'}
-              title={<span>{pick(t.direction === 'out' ? 'transfer.sentTo' : 'transfer.cameFrom').replace('{{shop}}', t.other_shop ?? '—')}</span>}
+              title={<span>{title(t)}</span>}
               sub={<span className={`text-muted ${small}`}><span dir="ltr">{t.no} · {fmtDate(t.at)}</span> · {pick('transfer.lines').replace('{{n}}', String(t.lines.length))}</span>}
               right={<span className="num" dir="ltr">{withCur(n(t.total_cost))}</span>}
             />
             </div>
-            {/* ADR-090: a transfer sent by mistake comes back, as it went (sender's side) */}
-            {t.direction === 'out' && !t.undone_by && canVoid ? <RowActions warn="branchTransfer" reason title="del.undoBranch" name={`${t.no} · ${t.other_shop ?? ''}`} canDelete onDelete={async (why) => { await post(`/api/v1/transfers/${t.id}/undo`, { reason: why }); await inv() }} /> : null}
+            {undo(t)}
             </div>
           ))}
         </List>
+        </ListView>
       )}
     </div>
   )

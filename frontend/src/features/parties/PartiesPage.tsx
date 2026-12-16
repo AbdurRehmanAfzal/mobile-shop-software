@@ -4,11 +4,13 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { BiSegmented, useLang } from '@/components/Bilingual'
 import Help from '@/components/Help'
 import { BalanceLabel, BtnText, Empty, List, Loading, PageHeader, Row, SearchBox, Sheet } from '@/components/ui'
+import ListView from '@/components/ListView'
 import RowActions from '@/components/RowActions'
 import { api } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
 import { useInvalidate, useParties } from '@/lib/queries'
 import PartyForm from './PartyForm'
+import { PartyActs, usePartyCols } from './partyTable'
 
 type Filter = 'all' | 'customer' | 'supplier' | 'shop' | 'balance'
 // each filter means something different: the "?" beside them explains the open one (docs/33)
@@ -30,6 +32,7 @@ export default function PartiesPage() {
   const [adding, setAdding] = useState(false)
   const canDelete = useAuth((s) => s.me?.user.role === 'owner' || s.me?.user.role === 'manager')
   const inv = useInvalidate()
+  const cols = usePartyCols()
   const params = { q: q || undefined, kind: filter === 'all' || filter === 'balance' ? undefined : filter, with_balance: filter === 'balance' ? true : undefined }
   const { data, isLoading } = useParties(params)
 
@@ -55,6 +58,7 @@ export default function PartiesPage() {
       ) : !data?.length ? (
         <Empty text={q ? 'common.nothingFound' : 'party.noParties'} />
       ) : (
+        <ListView id="parties" rows={data} cols={cols} rowKey={(p) => p.id} onOpen={(p) => nav(`/parties/${p.id}`)} actions={(p) => <PartyActs p={p} />}>
         <List>
           {data.map((p) => (
             <div key={p.id} className="flex items-center">
@@ -64,6 +68,7 @@ export default function PartiesPage() {
             </div>
           ))}
         </List>
+        </ListView>
       )}
       <Sheet open={adding} onClose={() => setAdding(false)} title="party.new">
         <PartyForm

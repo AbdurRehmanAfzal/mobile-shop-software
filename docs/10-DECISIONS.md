@@ -362,6 +362,21 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-183 · 2026-12-16 · Accepted · Every list as cards or as a table
+
+**Context.** Shopkeepers sent a picture of another program's product list (a table with fields, a search, rows per page and View / Edit / Purchase / Barcode / Delete on every line) and asked for that layout as an option everywhere: stock, udhaar and people, and the other modules. Only the phones' stock had a table (with its fields, sorting and totals); all other lists were cards.
+
+**Decision.**
+- One component, `components/ListView.tsx`: a list gives its columns, its row's buttons and its old cards as `children`. It brings the "Cards | Table" switch, "Fields", sorting by a heading, 25 / 50 / 100 / all rows a page, and an actions column at the end of the row (kept in view on a computer).
+- One choice for all lists (`lib/listView.ts`, on the device). The stock list keeps its four views; cards and table go together with the others. The columns are kept per list.
+- Cards stay the default: the live shops see what they saw, plus the switch.
+- The buttons are the live ones (`RowActions`, `BillActions`, `WaShare`, the screen's own sheets). A table never edits in place, never deletes by another way, and adds nothing up. It sorts and pages what the server sent.
+- Cost and profit columns appear only when the server sent them.
+
+**Lists.** Khata, people, sales, purchases, payments, accessories (also inside "All stock"), phones' stock (now with open, sell and sticker on the row), old stock, stock by person, invoices (bills, dealer-wise, customer-wise, edited), sale & purchase (bills, people), expenses, amanat, repairs (jobs, customers, labs, the shop's people, udhaar, entries), instalments, balances, both return lists and their people, branch transfers, staff, hazri, activity, brands & models.
+
+**Not changed.** Lists that already were tables (the stock ledger, the bills' full ledger, reports), the short lists inside sheets, and notifications. A sort covers the rows the screen loaded; a list with a server limit says so as before.
+
 ## ADR-182 · 2026-12-16 · Accepted · The server's disk: old releases, photo backups, container logs
 
 **Context.** The owner saw 30 nightly files in the control room, asked whether only the latest should be kept, and wants the server's storage and memory used well. The files he listed come to about 300 MB, nearly all of it photos: each night's photos file holds every photo again. Reading the scripts showed a likelier cause of a full disk: every release's two images carry the commit as their tag, and `docker image prune -f` removes only untagged images, so no old release was ever removed. The containers' logs had no size limit. How much each takes on the server has not been measured: this PC has no access to it.

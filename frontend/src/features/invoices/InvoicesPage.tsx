@@ -24,7 +24,7 @@ import { formatMoney } from '@/lib/format'
 import { useModules, useTrade } from '@/lib/modules'
 import OldStockHits from '@/features/stock/OldStockHits'
 import { useGet } from '@/lib/queries'
-import { BillCard, BillSheet, CreateSheet, DeleteSheet, FixSheet, Groups, LedgerTable, ReportSheet, SettleSheet, kindKey, useShare, type Act, type BillRow, type HubData } from './InvoiceHub'
+import { BillCard, BillSheet, BillTable, CreateSheet, DeleteSheet, FixSheet, Groups, LedgerTable, ReportSheet, SettleSheet, kindKey, useShare, type Act, type BillRow, type HubData } from './InvoiceHub'
 
 type State = 'paid' | 'due' | 'open' | 'returned' | 'void'
 type View = 'bills' | 'dealers' | 'customers' | 'edited' | 'ledger'
@@ -187,9 +187,11 @@ export default function InvoicesPage() {
           <span className={`text-muted ${tiny}`}>
             <span className="num">{rows.length}</span> {pick('inv.count')}
           </span>
-          <List>
-            {rows.map((r) => <BillCard key={`${r.kind}-${r.id}`} r={r} act={act} costOk={costOk} />)}
-          </List>
+          <BillTable rows={rows} act={act} costOk={costOk} edited={view === 'edited'} key={view}>
+            <List>
+              {rows.map((r) => <BillCard key={`${r.kind}-${r.id}`} r={r} act={act} costOk={costOk} />)}
+            </List>
+          </BillTable>
         </>
       )}
 

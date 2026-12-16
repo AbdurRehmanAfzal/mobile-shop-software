@@ -9,6 +9,8 @@ import NotInPackage, { useMissingLines, type Line } from '@/components/NotInPack
 import { Sheet } from '@/components/ui'
 import { useLang } from '@/components/Bilingual'
 import Help from '@/components/Help'
+import ItemList from '@/features/accessories/itemTable'
+import type { Item } from '@/features/accessories/types'
 import { useGet } from '@/lib/queries'
 import { kindLabel } from '@/components/ItemKinds'
 import { withCur } from '@/lib/format'
@@ -125,14 +127,13 @@ export function StockGate({ children }: { children: ReactNode }) {
   return <>{children}</>
 }
 
-interface ItemRow { id: string; name: string; name_ur: string | null; variant?: string | null; qty: number; price: string; sku?: string; category?: string; brand?: string | null; color?: string | null; compatible?: string | null; location?: string | null; low_stock?: boolean }
 const FIRST_ITEMS = 10
 
 /** ADR-121 / ADR-123 / ADR-130: on "All stock" the accessories are part of the list, with their
  *  details — kind, brand, code, what it fits, pieces, price, running low / finished — as on the
  *  items' own screen. The first ten (or what the search finds), and the rest opens in place.
  *  Above the phones, so they are seen without scrolling. Read-only: a row opens the item. */
-export function ItemsInStock({ q = '' }: { q?: string }) {
+export function ItemsInStock({ q = '', table = false }: { q?: string; /** ADR-183: the stock is shown as a table, so its items are one too */ table?: boolean }) {
   const { pick, ur, cls } = useLang()
   const nav = useNavigate()
   const trade = useTrade()
@@ -140,7 +141,7 @@ export function ItemsInStock({ q = '' }: { q?: string }) {
   const [all, setAll] = useState(false)
   const { data } = useGet<StockStatus>(['stock-status', ''], on ? '/api/v1/devices/stock-status' : null)
   const text = q.trim()
-  const { data: items } = useGet<ItemRow[]>(['stock-items-peek', text], on ? `/api/v1/accessories${text ? `?q=${encodeURIComponent(text)}` : ''}` : null)
+  const { data: items } = useGet<Item[]>(['stock-items-peek', text], on ? `/api/v1/accessories${text ? `?q=${encodeURIComponent(text)}` : ''}` : null)
   if (!on || !data) return null
   const i = data.items
   const rows = all ? (items ?? []) : (items ?? []).slice(0, FIRST_ITEMS)
@@ -157,7 +158,8 @@ export function ItemsInStock({ q = '' }: { q?: string }) {
         </span>
         <span className={`shrink-0 rounded-full bg-ink px-3 py-1.5 font-bold text-ground ${small}`}>{pick('stock.itemsCard.open')}</span>
       </button>
-      {rows.map((r) => {
+      {table && items?.length ? <div className="border-t border-line p-2"><ItemList rows={items} fixed /></div> : null}
+      {(table ? [] : rows).map((r) => {
         const facts = [r.category ? kindLabel(pick, r.category) : null, r.brand, r.color && r.color !== r.variant ? r.color : null, r.compatible].filter(Boolean)
         return (
           <button key={r.id} type="button" onClick={() => nav(`/accessories/${r.id}`)} className="tap flex min-h-14 items-center gap-3 border-t border-line px-4 py-2 text-start" data-testid="stock-item-row">
@@ -180,8 +182,8 @@ export function ItemsInStock({ q = '' }: { q?: string }) {
           </button>
         )
       })}
-      {(items?.length ?? 0) > rows.length ? <button type="button" onClick={() => setAll(true)} className={`tap min-h-11 border-t border-line px-4 py-2 text-start font-bold text-emerald-deep ${small}`} data-testid="stock-items-all">{pick('stock.itemsCard.all').replace('{{n}}', String(items!.length))}</button> : null}
-      {all && (items?.length ?? 0) > FIRST_ITEMS ? <button type="button" onClick={() => setAll(false)} className={`tap min-h-11 border-t border-line px-4 py-2 text-start font-bold text-emerald-deep ${small}`} data-testid="stock-items-less">{pick('stock.itemsCard.less')}</button> : null}
+      {!table && (items?.length ?? 0) > rows.length ? <button type="button" onClick={() => setAll(true)} className={`tap min-h-11 border-t border-line px-4 py-2 text-start font-bold text-emerald-deep ${small}`} data-testid="stock-items-all">{pick('stock.itemsCard.all').replace('{{n}}', String(items!.length))}</button> : null}
+      {!table && all && (items?.length ?? 0) > FIRST_ITEMS ? <button type="button" onClick={() => setAll(false)} className={`tap min-h-11 border-t border-line px-4 py-2 text-start font-bold text-emerald-deep ${small}`} data-testid="stock-items-less">{pick('stock.itemsCard.less')}</button> : null}
     </section>
   )
 }

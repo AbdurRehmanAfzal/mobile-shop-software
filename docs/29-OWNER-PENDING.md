@@ -386,6 +386,12 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 | [ ] | In that private window send the request form | the request in the control room says "Came from: test1"; the card shows 1 request for `test1` |
 | [ ] | Every link you post ends with `?utm_source=facebook` / `tiktok` / `youtube` / `whatsapp` / `instagram` / `google_ad` | each channel gets its own row |
 
+### Cards or a table on every list (ADR-183, 2026-12-16)
+- [ ] Udhaar → press **Table**: every person on one line. Press the heading **To get**: sorted by amount. Press **Fields** and untick one: it goes, and stays away after closing the app.
+- [ ] On the same line: money received, money paid, WhatsApp, edit, delete.
+- [ ] Open Stock, Accessories, Sales, Purchases, Expenses, Repair, Amanat, Invoices: each is a table now. Press **Cards** on any of them: all are cards again.
+- [ ] On a phone: the table moves sideways with a finger, the name stays in place.
+
 ### The server's disk and the backups (ADR-182, 2026-12-16)
 - [ ] **Before merging:** open Google Drive → the folder `mobileshop-backups`: there are files dated today (their names are scrambled on purpose). From this release on the server keeps photos of only 3 nights, so this copy matters more.
 - [ ] Control room → "Backup of the whole software": two files stand open, the rest under **Older backups**. After the first night only 3 photo files are left; the database still has 14 nights.

@@ -6,10 +6,11 @@
  *  place and never deleted from a list: each choice opens the live screen for it (ADR-090 / 099). */
 
 import { Building2, Eye, FileSpreadsheet, FileText, PackagePlus, Pencil, Printer, RotateCcw, Share2, Tag, Trash2, Undo2, User, Wallet, Wrench, type LucideIcon } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { BiButton, BiLabel, useLang } from '@/components/Bilingual'
+import ListView, { amt, RowBtn, type Col } from '@/components/ListView'
 import { Chip, Empty, Loading, Sheet, fmtDate } from '@/components/ui'
 import PaymentForm from '@/features/payments/PaymentForm'
 import { downloadFile, openPrintable } from '@/lib/files'
@@ -113,6 +114,50 @@ export function BillCard({ r, act, costOk }: { r: BillRow; act: Act; costOk: boo
   )
 }
 
+/** the same bills as a table (ADR-183): a column per detail, the card's buttons at the end of the row */
+export function BillTable({ rows, act, costOk, edited, children }: { rows: BillRow[]; act: Act; costOk: boolean; edited?: boolean; children: ReactNode }) {
+  const { pick } = useLang()
+  const nav = useNavigate()
+  const cols: Col<BillRow>[] = [
+    { key: 'person', label: 'lv.c.name', get: (r) => r.party_name ?? pick(r.kind === 'repair' ? 'inv.noName' : 'sale.cashCustomer') },
+    { key: 'kind', label: 'lv.c.kind', get: (r) => pick(KIND[r.kind].label) },
+    { key: 'no', label: 'lv.c.bill', get: (r) => r.no, ltr: true },
+    { key: 'date', label: 'lv.c.date', get: (r) => r.date, date: true },
+    { key: 'what', label: 'lv.c.what', get: (r) => r.lines.map((l) => `${l.label ?? ''}${l.qty > 1 ? ` × ${l.qty}` : ''}`).join(', ') },
+    { key: 'total', label: 'lv.c.total', get: (r) => amt(r.total), money: true },
+    { key: 'paid', label: 'lv.c.paid', get: (r) => amt(r.paid), money: true },
+    { key: 'due', label: 'lv.c.left', get: (r) => amt(r.due), money: true, cell: (r) => <span className={num(r.due) > 0 ? (r.kind === 'purchase' ? 'text-payable' : 'text-receivable') : 'text-muted'}>{rs(r.due)}</span> },
+    ...(costOk ? [{ key: 'profit', label: 'lv.c.profit', get: (r: BillRow) => (r.kind === 'sale' && r.state !== 'void' ? amt(r.profit) : null), money: 'signed' as const, auto: true }] : []),
+    { key: 'status', label: 'lv.c.status', get: (r) => pick(stateKey(r)), cell: (r) => <Chip text={stateKey(r)} tone={STATE_TONE[r.state]} /> },
+    { key: 'edited', label: 'ihub.edited', get: (r) => r.changes[r.changes.length - 1]?.at, off: !edited, cell: (r) => (r.changes.length ? <ChangeLine c={r.changes[r.changes.length - 1]} /> : null) },
+    { key: 'mode', label: 'lv.c.method', get: (r) => (r.mode ? pick(`ihub.mode.${r.mode}`) : null), off: true },
+    { key: 'code', label: 'lv.c.code', get: (r) => r.lines.map((l) => l.code).filter(Boolean).join(', '), ltr: true, off: true },
+    { key: 'phone', label: 'lv.c.phone', get: (r) => r.party_phone, ltr: true, off: true },
+    { key: 'by', label: 'lv.c.by', get: (r) => r.created_by_name, off: true },
+  ]
+  return (
+    <ListView
+      id={edited ? 'invoices-edited' : 'invoices'}
+      rows={rows}
+      cols={cols}
+      rowKey={(r) => `${r.kind}-${r.id}`}
+      dim={(r) => r.state === 'void'}
+      onOpen={(r) => nav(billPage(r))}
+      actions={(r) => (
+        <>
+          {canSettle(r) ? <RowBtn Icon={Wallet} label="ihub.settle" solid onClick={() => act.settle(r)} testid="lv-settle" /> : null}
+          <RowBtn Icon={Printer} label="lv.quick" onClick={() => act.view(r)} testid="lv-quick" />
+          <RowBtn Icon={Share2} label="ihub.whatsapp" onClick={() => act.share(r)} />
+          {r.state !== 'void' ? <RowBtn Icon={Pencil} label="ihub.edit" tone="text-receivable" onClick={() => act.fix(r)} testid="lv-fix" /> : null}
+          {r.state !== 'void' ? <RowBtn Icon={Trash2} label="ihub.delete" tone="text-payable" onClick={() => act.del(r)} testid="lv-del" /> : null}
+        </>
+      )}
+    >
+      {children}
+    </ListView>
+  )
+}
+
 /** the bills of each dealer or customer, with what was billed, paid and is still to get / to pay */
 export function Groups({ rows, groups, role, act, costOk }: { rows: BillRow[]; groups: Group[]; role: 'dealer' | 'customer'; act: Act; costOk: boolean }) {
   const { pick, ur, cls } = useLang()
@@ -122,7 +167,16 @@ export function Groups({ rows, groups, role, act, costOk }: { rows: BillRow[]; g
   const Icon = role === 'dealer' ? Building2 : User
   const small = ur ? cls('sm') : 'text-xs font-semibold'
   if (!groups.length) return <Empty text="inv.none" />
+  const cols: Col<Group>[] = [
+    { key: 'name', label: 'lv.c.name', get: (g) => (ur ? g.name_ur || g.name : g.name) ?? pick('sale.cashCustomer') },
+    { key: 'phone', label: 'lv.c.phone', get: (g) => g.phone, ltr: true },
+    { key: 'bills', label: 'lv.c.bills', get: (g) => g.bills, num: true },
+    { key: 'billed', label: 'ihub.billed', get: (g) => amt(g.billed), money: true },
+    { key: 'paid', label: 'ihub.paidSettled', get: (g) => amt(g.paid), money: true },
+    { key: 'due', label: role === 'dealer' ? 'lv.c.toGive' : 'lv.c.toGet', get: (g) => amt(role === 'dealer' ? g.to_pay : g.to_get), money: role === 'dealer' ? 'give' : 'get' },
+  ]
   return (
+    <ListView id={`invoices-${role}`} rows={groups} cols={cols} rowKey={(g) => g.party_id ?? 'walkin'} canOpen={(g) => !!g.party_id} onOpen={(g) => nav(`/parties/${g.party_id}`)} actions={(g) => (g.party_id ? <RowBtn Icon={Share2} label="ihub.whatsapp" onClick={() => openWa({ kind: 'party', id: g.party_id! })} /> : null)}>
     <div className="flex flex-col gap-3" data-testid={`ihub-groups-${role}`}>
       {groups.map((g) => {
         const due = role === 'dealer' ? g.to_pay : g.to_get
@@ -150,6 +204,7 @@ export function Groups({ rows, groups, role, act, costOk }: { rows: BillRow[]; g
         )
       })}
     </div>
+    </ListView>
   )
 }
 

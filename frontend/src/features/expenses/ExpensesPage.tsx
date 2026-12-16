@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { BiButton, BiInput, BiLabel, useLang } from '@/components/Bilingual'
 import Help from '@/components/Help'
+import ListView, { amt, type Col } from '@/components/ListView'
 import RemoveSheet from '@/components/RemoveSheet'
 import BillActions from '@/features/more/BillActions'
 import { useAuth, useCan } from '@/lib/auth'
@@ -104,6 +105,18 @@ export default function ExpensesPage() {
   const catName = (c: Category) => (ur && c.name_ur ? c.name_ur : c.name)
   const diff = Number(counted || 0) - Number(preview?.expected ?? 0)
   const whoLine = (e: Expense) => (e.shares?.length ? e.shares.map((s) => `${s.partner_name ?? ''} ${Number(s.amount).toLocaleString('en-US')}`).join(' + ') : e.partner_name ?? '')
+  const catOf = (e: Expense) => { const c = cats?.find((x) => x.key === e.category_key); return (c && catName(c)) || e.category_name }
+  const cols: Col<Expense>[] = [
+    { key: 'category', label: 'expense.category', get: catOf },
+    { key: 'amount', label: 'lv.c.amount', get: (e) => amt(e.amount), money: 'give' },
+    { key: 'date', label: 'lv.c.date', get: (e) => e.date, date: true },
+    { key: 'what', label: 'expense.description', get: (e) => e.description },
+    { key: 'staff', label: 'stx.staffMember', get: (e) => e.staff_name ?? e.party_name },
+    { key: 'partner', label: 'lv.c.partner', get: (e) => whoLine(e), auto: true },
+    { key: 'pocket', label: 'lv.c.ownPocket', get: (e) => e.paid_by_name, auto: true },
+    { key: 'no', label: 'lv.c.number', get: (e) => e.no, ltr: true, off: true },
+    { key: 'notes', label: 'lv.c.note', get: (e) => e.notes, off: true },
+  ]
   const tile = 'tap flex min-h-12 items-center gap-2 rounded-2xl border border-line bg-surface px-3 text-sm font-bold'
 
   return (
@@ -173,6 +186,16 @@ export default function ExpensesPage() {
           <BiLabel text={query ? 'exst.none' : 'expense.none'} size="md" align="center" tone="text-muted" />
         </div>
       ) : (
+        <ListView
+          id="expenses"
+          rows={data}
+          cols={cols}
+          rowKey={(e) => e.id}
+          dim={(e) => e.status === 'voided'}
+          canOpen={(e) => e.status !== 'voided'}
+          onOpen={setCurrent}
+          actions={(e) => (e.status !== 'voided' && canVoid ? <BillActions kind="expense" id={e.id} no={e.no} canDelete onEdit={() => startEdit(e)} onDone={() => void inv()} /> : null)}
+        >
         <List>
           {data.map((e) => (
             <div key={e.id} className="flex items-center" data-testid="exp-row">
@@ -189,6 +212,7 @@ export default function ExpensesPage() {
             </div>
           ))}
         </List>
+        </ListView>
       )}
 
       <Sheet open={adding} onClose={reset} title={editingId ? 'crud.editExpense' : 'expense.new'}>

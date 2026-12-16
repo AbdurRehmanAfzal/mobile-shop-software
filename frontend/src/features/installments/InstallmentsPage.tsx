@@ -7,6 +7,7 @@ import { useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { BiAlert, BiButton, BiInput, useLang } from '@/components/Bilingual'
 import Help from '@/components/Help'
+import ListView, { amt, type Col } from '@/components/ListView'
 import PayPicker, { newPay, payInfo, payReady, type PayState } from '@/components/PayPicker'
 import { Chip, Empty, ErrorText, KV, Loading, PageHeader, SearchBox, Section, Sheet, fmtDate } from '@/components/ui'
 import { api } from '@/lib/api'
@@ -43,6 +44,21 @@ export function InstallmentsPage() {
   const [q, setQ] = useState('')
   const { data, isLoading } = useGet<Row[]>(['installments', view, q], `/api/v1/installments?view=${view}${q ? `&q=${encodeURIComponent(q)}` : ''}`)
   const small = ur ? cls('sm') : 'text-xs font-semibold'
+  const cols: Col<Row>[] = [
+    { key: 'person', label: 'lv.c.name', get: (r) => r.party_name },
+    { key: 'item', label: 'lv.c.what', get: (r) => r.item },
+    { key: 'no', label: 'lv.c.bill', get: (r) => r.invoice_no, ltr: true },
+    { key: 'next', label: 'lv.c.nextDue', get: (r) => r.next_due, date: true },
+    { key: 'amount', label: 'lv.c.nextAmount', get: (r) => amt(r.next_amount ?? r.monthly), money: true },
+    { key: 'late', label: 'lv.c.daysLate', get: (r) => (r.days_late > 0 ? r.days_late : null), num: true, cell: (r) => (r.days_late > 0 ? <span className="text-payable">{r.days_late}</span> : null) },
+    { key: 'count', label: 'lv.c.instPaid', get: (r) => r.paid_count, num: true, cell: (r) => `${r.paid_count}/${r.months}` },
+    { key: 'paid', label: 'lv.c.paid', get: (r) => amt(r.paid), money: true },
+    { key: 'left', label: 'lv.c.left', get: (r) => amt(r.remaining), money: 'get' },
+    { key: 'status', label: 'lv.c.status', get: (r) => pick(`inst.status.${r.status}`), off: true },
+    { key: 'total', label: 'lv.c.total', get: (r) => amt(r.total), money: true, off: true },
+    { key: 'phone', label: 'lv.c.phone', get: (r) => r.party_phone, ltr: true, off: true },
+    { key: 'guarantor', label: 'lv.c.guarantor', get: (r) => r.guarantor_name, off: true },
+  ]
   return (
     <div className="flex flex-col gap-3">
       <PageHeader title="inst.title" help={<Help term="inst.page" />} />
@@ -56,6 +72,7 @@ export function InstallmentsPage() {
       </div>
       <div className="flex items-center gap-1"><div className="min-w-0 flex-1"><SearchBox value={q} onChange={setQ} placeholder="inst.search" /></div><Help term="common.search" size="sm" /></div>
       {isLoading ? <Loading /> : !data?.length ? <Empty text="inst.none" /> : (
+        <ListView id="installments" rows={data} cols={cols} rowKey={(r) => r.id} onOpen={(r) => nav(`/installments/${r.id}`)} actions={(r) => <WaShare kind="plan" id={r.id} look="row" />}>
         <div className="card divide-y divide-line p-0">
           {data.map((r) => (
             <button key={r.id} type="button" onClick={() => nav(`/installments/${r.id}`)} className="tap flex w-full items-center gap-3 px-4 py-3 text-start">
@@ -76,6 +93,7 @@ export function InstallmentsPage() {
             </button>
           ))}
         </div>
+        </ListView>
       )}
     </div>
   )

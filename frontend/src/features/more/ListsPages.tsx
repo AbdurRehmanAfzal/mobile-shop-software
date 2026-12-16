@@ -13,7 +13,8 @@ import { BiButton, BiInput, BiLabel, useLang } from '@/components/Bilingual'
 import { Chip, Empty, ErrorText, KV, List, Loading, MoneyText, PageHeader, Row, Sheet, fmtDate, fmtDateTime } from '@/components/ui'
 import { useAuth } from '@/lib/auth'
 import { useDocMutation, usePayments, usePurchase, usePurchases } from '@/lib/queries'
-import type { Party, Purchase } from '@/lib/types'
+import type { Party, Payment, Purchase } from '@/lib/types'
+import ListView, { amt, type Col } from '@/components/ListView'
 import PartyPicker from '@/components/PartyPicker'
 import PaidFixSheet from '@/features/purchase/PaidFix'
 import WaShare from '@/components/WaShare'
@@ -22,10 +23,32 @@ export function PurchasesPage() {
   const nav = useNavigate()
   const { data, isLoading } = usePurchases()
   const listRole = useAuth((s) => s.me?.user.role)
+  const { pick } = useLang()
+  const cols: Col<Purchase>[] = [
+    { key: 'person', label: 'lv.c.boughtFrom', get: (p) => p.party_name },
+    { key: 'no', label: 'lv.c.bill', get: (p) => p.no, ltr: true },
+    { key: 'date', label: 'lv.c.date', get: (p) => p.date, date: true },
+    { key: 'kind', label: 'lv.c.kind', get: (p) => pick(`purchase.${p.kind === 'walk_in' ? 'walkIn' : p.kind === 'trade_in' ? 'tradeIn' : p.kind}`) },
+    { key: 'what', label: 'lv.c.what', get: (p) => p.lines.map((l) => `${l.device_label ?? l.description ?? ''}${l.qty > 1 ? ` × ${l.qty}` : ''}`).join(', ') },
+    { key: 'total', label: 'lv.c.total', get: (p) => amt(p.total), money: true },
+    { key: 'paid', label: 'lv.c.paid', get: (p) => amt(p.paid), money: true },
+    { key: 'left', label: 'lv.c.left', get: (p) => amt(p.balance_due), money: 'give' },
+    { key: 'imei', label: 'lv.c.imei', get: (p) => p.lines.map((l) => l.imei1).filter(Boolean).join(', '), ltr: true, off: true },
+    { key: 'by', label: 'lv.c.by', get: (p) => p.created_by_name, off: true },
+  ]
   return (
     <div className="flex flex-col gap-3">
       <PageHeader title="more.purchases" help={<Help term="more.tile.purchases" />} right={<DownloadButton path="/api/v1/exports/purchases" name="purchases" />} />
       {isLoading ? <Loading /> : !data?.length ? <Empty text="common.nothingFound" /> : (
+        <ListView
+          id="purchases"
+          rows={data}
+          cols={cols}
+          rowKey={(p) => p.id}
+          dim={(p) => p.status === 'voided'}
+          onOpen={(p) => nav(`/purchases/${p.id}`)}
+          actions={(p) => (p.status !== 'voided' ? <><WaShare kind="purchase" id={p.id} look="row" /><BillActions kind="purchase" id={p.id} no={p.no} canDelete={listRole === 'owner' || listRole === 'manager'} /></> : null)}
+        >
         <List>
           {data.map((p) => (
             <div key={p.id} className="flex items-center">
@@ -37,6 +60,7 @@ export function PurchasesPage() {
             </div>
           ))}
         </List>
+        </ListView>
       )}
     </div>
   )
@@ -131,10 +155,29 @@ export function PaymentsPage() {
   const payRole = useAuth((s) => s.me?.user.role)
   const payManage = payRole === 'owner' || payRole === 'manager'
   const [editing, setEditing] = useState<EditablePayment | null>(null)
+  const cols: Col<Payment>[] = [
+    { key: 'person', label: 'lv.c.name', get: (p) => p.party_name },
+    { key: 'no', label: 'lv.c.number', get: (p) => p.no, ltr: true },
+    { key: 'date', label: 'lv.c.date', get: (p) => p.date, date: true },
+    { key: 'in', label: 'lv.c.received', get: (p) => (p.direction === 'in' ? amt(p.amount) : null), money: 'get' },
+    { key: 'out', label: 'lv.c.gave', get: (p) => (p.direction === 'out' ? amt(p.amount) : null), money: 'give' },
+    { key: 'method', label: 'lv.c.method', get: (p) => pick(`pay.${p.method}`) },
+    { key: 'bills', label: 'lv.c.forBills', get: (p) => p.allocations.map((a) => a.document_no).filter(Boolean).join(', '), ltr: true },
+    { key: 'ref', label: 'lv.c.reference', get: (p) => p.reference, ltr: true },
+  ]
   return (
     <div className="flex flex-col gap-3">
       <PageHeader title="more.payments" help={<Help term="more.tile.payments" />} />
       {isLoading ? <Loading /> : !data?.length ? <Empty text="common.nothingFound" /> : (
+        <ListView
+          id="payments"
+          rows={data}
+          cols={cols}
+          rowKey={(p) => p.id}
+          dim={(p) => p.status === 'voided'}
+          onOpen={(p) => nav(`/parties/${p.party_id}`)}
+          actions={(p) => (p.status !== 'voided' ? <><WaShare kind="payment" id={p.id} look="row" /><BillActions kind={p.purpose === 'lending' ? 'lending' : 'payment'} id={p.id} no={p.no} canDelete={payManage} editTo={`/parties/${p.party_id}`} onEdit={payManage ? () => setEditing(p) : undefined} /></> : null)}
+        >
         <List>
           {data.map((p) => (
             <div key={p.id} className="flex items-center">
@@ -147,6 +190,7 @@ export function PaymentsPage() {
             </div>
           ))}
         </List>
+        </ListView>
       )}
       <PaymentEditSheet p={editing} onClose={() => setEditing(null)} />
     </div>

@@ -3214,3 +3214,12 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 - Verified: both scripts run in a sandbox with stand-ins for `docker` and `rclone` (old images of our two repositories only; off-server copy made / failed / not set up); `tsc` clean; vitest; `tests/test_admin_backups.py`; Playwright `admin-backups`; the card looked at in English and Urdu at 360 and 900 px.
 - Not verified: the scripts on the real server, and how much space they free (no access from here). The clean-up of images starts with the release after this one.
 - Not pushed: waits for the owner's "push".
+
+## 2026-12-16 — Every list as cards or as a table (ADR-183)
+
+- #210 merged. Its deploy first failed at "Prepare SSH" (the server gave no answer); the rerun succeeded and build `03737fb8605e` is live. `deploy.yml` now tries the first contact 5 times.
+- Owner: a table layout with fields and row buttons on every list (picture of another program's product list).
+- Done: `ListView` and `useListView`, wired into 23 screens' lists; open / sell / sticker on the stock table's rows; words in three languages and a "?".
+- Verified: `tsc` clean; vitest 85; new Playwright `list-table` (17 lists as tables, each at 360 px in three languages, sort, fields kept after a reload, money / edit / delete from a row, back to cards); the specs of stock, invoices, sale & purchase, expenses, balances, repairs, labs, amanat, returns, instalments, hazri, screen-hide and accessories-only; tables looked at on a computer and a phone.
+- Seen, not from this work: `crud` (old stock) looks for a button "Edit details" that was renamed earlier; `transfers` stops on the phone's page at a button that is not there any more, so the transfers table is only type-checked; `responsive` on the iPhone SE shows `/stock/summary` 3 px too wide at times (seen before this change too), cause not found.
+- Pushed to `develop` and a PR to `main` opened on the owner's word.

@@ -11,6 +11,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { BiLabel, useLang } from '@/components/Bilingual'
 import DownloadButton from '@/components/DownloadButton'
 import Help from '@/components/Help'
+import ListView, { amt, RowBtn, type Col } from '@/components/ListView'
 import ReturnSlip from '@/components/ReturnSlip'
 import { BalanceLabel, Chip, Empty, MoneyText, PageHeader, Pending, SearchBox, fmtDate } from '@/components/ui'
 import PeriodPicker, { periodOf, periodQuery, type Period } from '@/features/counter/PeriodPicker'
@@ -71,6 +72,35 @@ export default function ReturnsLedger({ side }: { side: Side }) {
   )
   const models = d?.options.models.filter((m) => !brand || (m.brand ?? '').toLowerCase() === brand.toLowerCase()) ?? []
   const t = d?.totals
+  const billOf = (r: Row) => (sale ? `/sales/${r.bill_id}` : `/purchases/${r.bill_id}`)
+  const cols: Col<Row>[] = [
+    { key: 'what', label: 'lv.c.what', get: (r) => r.items.map((i) => i.label).join(', ') },
+    { key: 'person', label: 'lv.c.person', get: (r) => r.party_name },
+    { key: 'date', label: 'lv.c.date', get: (r) => r.date, date: true },
+    { key: 'no', label: 'lv.c.number', get: (r) => r.no, ltr: true },
+    { key: 'bill', label: 'lv.c.bill', get: (r) => r.bill_no, ltr: true },
+    { key: 'amount', label: 'lv.c.amount', get: (r) => amt(r.amount), money: true },
+    { key: 'refund', label: sale ? 'ret.t.refund' : 'ret.t.refundGot', get: (r) => amt(r.refund), money: true },
+    { key: 'kept', label: 'counter.cut', get: (r) => amt(r.kept), money: true },
+    { key: 'khata', label: 'ret.t.toKhata', get: (r) => amt(r.to_khata), money: true },
+    { key: 'why', label: 'lv.c.why', get: (r) => pick(`ret.reason.${r.reason_code ?? 'none'}`) },
+    { key: 'imei', label: 'lv.c.imei', get: (r) => r.items.map((i) => i.imei).filter(Boolean).join(', '), ltr: true, off: true },
+    { key: 'kind', label: 'lv.c.kind', get: (r) => pick(`ret.hub.kind.${r.party_kind}`), off: true },
+    { key: 'phone', label: 'lv.c.phone', get: (r) => r.party_phone, ltr: true, off: true },
+  ]
+  const peopleCols: Col<Person>[] = [
+    { key: 'name', label: 'lv.c.name', get: (p) => p.name },
+    { key: 'kind', label: 'lv.c.kind', get: (p) => pick(`ret.hub.kind.${p.kind}`) },
+    { key: 'phone', label: 'lv.c.phone', get: (p) => p.phone, ltr: true },
+    { key: 'count', label: 'ret.t.count', get: (p) => p.count, num: true },
+    { key: 'pieces', label: 'lv.c.pieces', get: (p) => p.pieces, num: true },
+    { key: 'amount', label: 'lv.c.amount', get: (p) => amt(p.amount), money: true },
+    { key: 'refund', label: sale ? 'ret.t.refund' : 'ret.t.refundGot', get: (p) => amt(p.refund), money: true },
+    { key: 'kept', label: 'counter.cut', get: (p) => amt(p.kept), money: true },
+    { key: 'khata', label: 'ret.t.toKhata', get: (p) => amt(p.to_khata), money: true },
+    { key: 'get', label: 'lv.c.toGet', get: (p) => (Number(p.balance ?? 0) > 0 ? Number(p.balance) : null), money: 'get', auto: true },
+    { key: 'give', label: 'lv.c.toGive', get: (p) => (Number(p.balance ?? 0) < 0 ? -Number(p.balance) : null), money: 'give', auto: true },
+  ]
 
   return (
     <div className="flex flex-col gap-3" data-testid="returns-ledger">
@@ -130,6 +160,7 @@ export default function ReturnsLedger({ side }: { side: Side }) {
           </div>
 
           {!d.rows.length ? <Empty text="ret.none" /> : view === 'list' ? (
+            <ListView id="returns" rows={d.rows} cols={cols} rowKey={(r) => r.id} onOpen={(r) => nav(billOf(r))} actions={(r) => <><RowBtn Icon={BookOpen} label="ret.hub.openKhata" onClick={() => nav(`/parties/${r.party_id}`)} /><ReturnSlip id={r.id} /></>}>
             <div className="flex flex-col gap-2" data-testid="retl-rows">
               {d.rows.map((r) => (
                 <div key={r.id} className="card flex flex-col gap-2" data-testid="retl-row">
@@ -152,12 +183,13 @@ export default function ReturnsLedger({ side }: { side: Side }) {
                     <span className="flex flex-col"><span className="text-muted">{pick('ret.t.toKhata')}</span><span className="num text-sm text-ink" dir="ltr">{rs(r.to_khata)}</span></span>
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <Link to={sale ? `/sales/${r.bill_id}` : `/purchases/${r.bill_id}`} className={`flex w-fit items-center gap-1 font-bold text-emerald-deep underline-offset-2 hover:underline ${small}`}><FileText size={14} /><span dir="ltr">{r.bill_no}</span></Link>
+                    <Link to={billOf(r)} className={`flex w-fit items-center gap-1 font-bold text-emerald-deep underline-offset-2 hover:underline ${small}`}><FileText size={14} /><span dir="ltr">{r.bill_no}</span></Link>
                     <ReturnSlip id={r.id} />
                   </div>
                 </div>
               ))}
             </div>
+            </ListView>
           ) : view === 'brands' ? (
             <div className="flex flex-col gap-2" data-testid="retl-brands">
               {d.by_brand.map((b) => (
@@ -178,6 +210,7 @@ export default function ReturnsLedger({ side }: { side: Side }) {
               ))}
             </div>
           ) : (
+            <ListView id="returns-people" rows={d.by_party} cols={peopleCols} rowKey={(p) => p.party_id} onOpen={(p) => { setParty(p.party_id); setView('list') }} actions={(p) => <RowBtn Icon={BookOpen} label="ret.hub.openKhata" onClick={() => nav(`/parties/${p.party_id}`)} />}>
             <div className="flex flex-col gap-2" data-testid="retl-people">
               {d.by_party.map((p) => (
                 <div key={p.party_id} className="card flex flex-col gap-2" data-testid="retl-person">
@@ -198,6 +231,7 @@ export default function ReturnsLedger({ side }: { side: Side }) {
                 </div>
               ))}
             </div>
+            </ListView>
           )}
           <BiLabel text="retl.wholeNote" size="sm" tone="text-muted" />
         </>

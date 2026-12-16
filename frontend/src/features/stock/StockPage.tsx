@@ -171,6 +171,7 @@ export default function StockPage() {
   const [reportsOpen, setReportsOpen] = useState(false)
   const canCost = useAuth((s) => s.me?.user.role === 'owner' || s.me?.user.role === 'manager')
   const [lookup, setLookup] = useState(false)
+  const [one, setOne] = useState<string[]>([]) // ADR-183: the sticker of one row of the table
   const [picking, setPicking] = useState(false)
   const [picked, setPicked] = useState<string[]>([])
   const [labels, setLabels] = useState(false)
@@ -302,7 +303,7 @@ export default function StockPage() {
         <FieldsButton value={fields} onChange={(v) => { setFields(v); saveFields(v) }} />
       </div>
       {/* ADR-121 / ADR-123: "All stock" is not only phones — the accessories are in it, and the search finds them */}
-      {!kind && !picking ? <ItemsInStock q={q} /> : null}
+      {!kind && !picking ? <ItemsInStock q={q} table={view === 'table'} /> : null}
       {data ? (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl bg-surface px-3 py-2 text-sm font-semibold text-muted" data-testid="stock-summary-line">
           <span className="font-extrabold text-ink">{t(`stock.countBy.${kind || 'all'}`, { n: rows.length })}</span>
@@ -327,7 +328,7 @@ export default function StockPage() {
       ) : !rows.length ? (
         <Empty text={q || selCount(sel) || fxCount(fx) ? 'common.nothingFound' : 'stock.noDevices'} />
       ) : view === 'table' ? (
-        <StockTable rows={rows} fields={fields} by={colSort} onSort={setColSort} onOpen={(d) => nav(`/stock/${d.id}`)} picked={picking ? picked : undefined} onPick={picking ? togglePick : undefined} />
+        <StockTable rows={rows} fields={fields} by={colSort} onSort={setColSort} onOpen={(d) => nav(`/stock/${d.id}`)} picked={picking ? picked : undefined} onPick={picking ? togglePick : undefined} onSell={(d) => nav(`/sale/new?device=${d.id}`)} onLabel={(d) => setOne([d.id])} />
       ) : view === 'grid' ? (
         <StockGrid rows={rows} fields={fields} onOpen={(d) => nav(`/stock/${d.id}`)} picked={picking ? picked : undefined} onPick={picking ? togglePick : undefined} />
       ) : view === 'list' ? (
@@ -358,6 +359,7 @@ export default function StockPage() {
         </div>
       </Sheet>
       <LabelSheet kind="devices" ids={picked} open={labels} onClose={() => setLabels(false)} />
+      <LabelSheet kind="devices" ids={one} open={one.length > 0} onClose={() => setOne([])} />
       <Sheet open={lookup} onClose={() => setLookup(false)} title="stock.imeiLookup">
         <ImeiLookupSheet
           onOpenDevice={(id) => {

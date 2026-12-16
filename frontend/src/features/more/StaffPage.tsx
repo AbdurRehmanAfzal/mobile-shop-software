@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { BiButton, BiInput, BiLabel, BiSegmented, useLang } from '@/components/Bilingual'
 import { PhoneInput } from '@/components/FieldInputs'
+import ListView, { amt, type Col } from '@/components/ListView'
 import Help from '@/components/Help'
 import { Chip, Empty, ErrorText, List, Loading, PageHeader, Row, Sheet, fmtDate } from '@/components/ui'
 import PeriodPicker, { periodOf, type Period } from '@/features/counter/PeriodPicker'
@@ -59,14 +60,26 @@ function StaffList() {
   const [pw, setPw] = useState('')
   const create = useDocMutation<Record<string, unknown>, Staff>('POST', () => '/api/v1/staff')
   const update = useDocMutation<{ id: string } & Record<string, unknown>, Staff>('PATCH', (i) => `/api/v1/staff/${i.id}`, ({ id: _id, ...rest }) => rest)
+  const mayEdit = (u: Staff) => u.id !== myId && u.role !== 'owner'
+  const cols: Col<Staff>[] = [
+    { key: 'name', label: 'lv.c.name', get: (u) => u.name },
+    { key: 'phone', label: 'lv.c.phone', get: (u) => u.phone, ltr: true },
+    { key: 'role', label: 'staff.role', get: (u) => pick(`staff.roles.${u.role}`) },
+    { key: 'status', label: 'lv.c.status', get: (u) => pick(u.is_active ? 'lv.working' : 'staff.disabled'), cell: (u) => <Chip text={u.is_active ? 'lv.working' : 'staff.disabled'} tone={u.is_active ? 'ok' : 'bad'} /> },
+    { key: 'login', label: 'activity.lastLogin', get: (u) => u.last_login_at, date: true },
+  ]
   return (
     <>
       <BiButton text="staff.new" icon={<Plus size={22} />} full onClick={() => setAdding(true)} />
+      {data?.length ? (
+      <ListView id="staff" rows={data} cols={cols} rowKey={(u) => u.id} canOpen={mayEdit} onOpen={(u) => { setEditing(u); setPw('') }}>
       <List>
-        {data?.map((u) => (
-          <Row key={u.id} title={u.name} sub={<span dir="ltr">{u.phone}</span>} right={<div className="flex flex-col items-end gap-1"><Chip text={`staff.roles.${u.role}`} tone="ink" />{!u.is_active ? <Chip text="staff.disabled" tone="bad" /> : null}</div>} onClick={u.id !== myId && u.role !== 'owner' ? () => { setEditing(u); setPw('') } : undefined} />
+        {data.map((u) => (
+          <Row key={u.id} title={u.name} sub={<span dir="ltr">{u.phone}</span>} right={<div className="flex flex-col items-end gap-1"><Chip text={`staff.roles.${u.role}`} tone="ink" />{!u.is_active ? <Chip text="staff.disabled" tone="bad" /> : null}</div>} onClick={mayEdit(u) ? () => { setEditing(u); setPw('') } : undefined} />
         ))}
       </List>
+      </ListView>
+      ) : null}
 
       <Sheet open={adding} onClose={() => setAdding(false)} title="staff.new">
         <div className="flex flex-col gap-3">
@@ -132,13 +145,26 @@ function HazriTab() {
   const [note, setNote] = useState('')
   const mark = useDocMutation<Record<string, unknown>, Att>('PUT', () => `/api/v1/attendance/${who?.user_id}/${day}`)
   const small = ur ? cls('sm') : 'text-xs font-semibold'
+  const openDay = (s: SummaryRow) => { setWho(s); setDay(isoDay(0)); setSt('present'); setNote(''); mark.reset() }
+  const cols: Col<SummaryRow>[] = [
+    { key: 'name', label: 'lv.c.name', get: (s) => s.user_name },
+    { key: 'role', label: 'staff.role', get: (s) => pick(`staff.roles.${s.role}`) },
+    { key: 'today', label: 'lv.c.today', get: (s) => pick(s.today ? `hazri.st.${s.today}` : 'hazri.notToday'), cell: (s) => <Chip text={s.today ? `hazri.st.${s.today}` : 'hazri.notToday'} tone={s.today ? TONE[s.today] : 'muted'} /> },
+    { key: 'present', label: 'hazri.st.present', get: (s) => s.present, num: true },
+    { key: 'half', label: 'hazri.st.half', get: (s) => s.half, num: true },
+    { key: 'leave', label: 'hazri.st.leave', get: (s) => s.leave, num: true },
+    { key: 'absent', label: 'hazri.st.absent', get: (s) => s.absent, num: true },
+    { key: 'missing', label: 'hazri.missing', get: (s) => s.missing, num: true },
+    { key: 'hours', label: 'lv.c.hours', get: (s) => s.hours, num: true },
+  ]
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-start gap-1"><div className="min-w-0 flex-1"><PeriodPicker value={period} onChange={setPeriod} size="sm" /></div><Help term="common.period" size="sm" /></div>
       {isLoading ? <Loading /> : !data?.length ? <Empty text="hazri.noRows" /> : (
+        <ListView id="hazri" rows={data} cols={cols} rowKey={(s) => s.user_id} onOpen={openDay}>
         <div className="flex flex-col gap-2">
           {data.map((s) => (
-            <button key={s.user_id} type="button" onClick={() => { setWho(s); setDay(isoDay(0)); setSt('present'); setNote(''); mark.reset() }} className="card tap flex flex-col gap-2 text-start">
+            <button key={s.user_id} type="button" onClick={() => openDay(s)} className="card tap flex flex-col gap-2 text-start">
               <div className="flex items-center gap-3">
                 <span className="well h-11 w-11 shrink-0 rounded-full bg-khata text-khata-fg text-base font-extrabold">{s.user_name.slice(0, 1).toUpperCase()}</span>
                 <span className="flex min-w-0 flex-1 flex-col">
@@ -158,6 +184,7 @@ function HazriTab() {
             </button>
           ))}
         </div>
+        </ListView>
       )}
 
       <Sheet open={who !== null} onClose={() => setWho(null)} title={who ? { en: who.user_name, ur: who.user_name, roman: who.user_name } : ''}>
@@ -206,11 +233,25 @@ function ActivityTab() {
   useEffect(() => { if (wanted && data && !who) { const r = data.find((x) => x.user_id === wanted); if (r) setWho(r) } }, [wanted, data]) // eslint-disable-line react-hooks/exhaustive-deps
   const { data: log } = useGet<LogRow[]>(['staff-log', who?.user_id ?? '', qs], who ? `/api/v1/staff-activity/${who.user_id}/log?${qs}` : null)
   const small = ur ? cls('sm') : 'text-xs font-semibold'
+  const cols: Col<ActRow>[] = [
+    { key: 'name', label: 'lv.c.name', get: (a) => a.user_name },
+    { key: 'role', label: 'staff.role', get: (a) => pick(`staff.roles.${a.role}`) },
+    { key: 'sales', label: 'lv.c.salesN', get: (a) => a.sales_count, num: true },
+    { key: 'salesRs', label: 'lv.c.salesRs', get: (a) => amt(a.sales_total), money: true },
+    { key: 'received', label: 'activity.received', get: (a) => amt(a.received), money: true },
+    { key: 'buys', label: 'lv.c.buysN', get: (a) => a.purchases_count, num: true },
+    { key: 'buysRs', label: 'lv.c.buysRs', get: (a) => amt(a.purchases_total), money: true },
+    { key: 'expenses', label: 'activity.expenses', get: (a) => amt(a.expenses_total), money: true },
+    { key: 'repairs', label: 'activity.repairs', get: (a) => a.repairs_count, num: true },
+    { key: 'actions', label: 'activity.actions', get: (a) => a.actions, num: true },
+    { key: 'login', label: 'activity.lastLogin', get: (a) => a.last_login_at, date: true },
+  ]
   const word = (ns: string, k: string) => { const key = `${ns}.${k}`; const v = pick(key); return v === key || v === k ? k.replace(/_/g, ' ') : v }
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-start gap-1"><div className="min-w-0 flex-1"><PeriodPicker value={period} onChange={setPeriod} size="sm" /></div><Help term="common.period" size="sm" /></div>
       {isLoading ? <Loading /> : !data?.length ? <Empty text="activity.none" /> : (
+        <ListView id="staff-activity" rows={data} cols={cols} rowKey={(a) => a.user_id} onOpen={setWho}>
         <div className="flex flex-col gap-2">
           {data.map((a) => (
             <button key={a.user_id} type="button" onClick={() => setWho(a)} className="card tap flex flex-col gap-2 text-start">
@@ -233,6 +274,7 @@ function ActivityTab() {
             </button>
           ))}
         </div>
+        </ListView>
       )}
 
       <Sheet open={who !== null} onClose={() => setWho(null)} title={who ? { en: `${who.user_name} · ${pick('activity.log')}`, ur: `${who.user_name} · ${pick('activity.log')}`, roman: `${who.user_name} · ${pick('activity.log')}` } : ''}>
