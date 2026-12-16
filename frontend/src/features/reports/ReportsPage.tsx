@@ -99,7 +99,7 @@ export default function ReportsPage() {
 
       {tab === 'profit' || tab === 'top' || tab === 'prices' ? (
         <div className="print:hidden flex flex-col gap-2">
-          <div className="-mx-1 flex items-center gap-1.5 overflow-x-auto px-1 pb-1">
+          <div className="pills -mx-1 flex items-center gap-1.5 overflow-x-auto px-1 pb-1">
             <Help term="common.period" size="sm" />
             {(['today', 'yesterday', 'last7', 'month', 'custom'] as const).map((r) => (
               <button key={r} type="button" aria-pressed={range === r} onClick={() => setRange(r)} className={chip(range === r)}>
@@ -148,7 +148,7 @@ export default function ReportsPage() {
             <span className="mt-2 flex items-center gap-1"><BiLabel text="counter.lists" size="md" bold /><Help term="report.lists" size="sm" /></span>
             <div className="card divide-y divide-line p-0">
               {(['sales', 'purchases', 'expenses'] as const).map((k) => (
-                <div key={k} className="flex items-center justify-between gap-3 px-4 py-2">
+                <div key={k} className="flex flex-wrap items-center justify-between gap-3 px-4 py-2">
                   <span className={ur ? cls('md') : 'text-[15px] font-semibold'}>{pick(`export.${k}`)}</span>
                   <DownloadButton path={`/api/v1/exports/${k}${qs}`} name={k} />
                 </div>

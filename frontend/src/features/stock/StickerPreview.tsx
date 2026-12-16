@@ -57,7 +57,7 @@ export default function StickerPreview({ deviceId, onMore }: { deviceId: string;
         {html ? <iframe title={pick('dview.sticker')} srcDoc={html} className="h-[170px] w-full border-0" sandbox="" data-testid="sticker-frame" /> : <span className="text-sm text-muted">…</span>}
       </div>
       <span className="text-xs font-bold text-muted">{pick('dview.stickerFields')}</span>
-      <div className="flex flex-wrap gap-1.5">
+      <div className="pills flex flex-wrap gap-1.5">
         {fields.map((f) => {
           const on = p.fields.includes(f)
           return (

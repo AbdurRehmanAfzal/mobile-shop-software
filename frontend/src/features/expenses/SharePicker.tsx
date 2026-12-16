@@ -56,7 +56,7 @@ export default function SharePicker({ partners, value, onChange, amount, drawing
   return (
     <div className="flex flex-col gap-2" data-testid="exp-partner">
       <span className="flex items-center gap-1"><BiLabel text={drawing ? 'ptn.whoTook' : 'ptn.whose'} size="md" tone="text-muted" />{partners.length > 1 ? <Help term="expense.split" size="sm" /> : null}</span>
-      <div className="flex flex-wrap gap-1.5">
+      <div className="pills flex flex-wrap gap-1.5">
         {[{ id: '', name: pick('ptn.nobody') }, ...partners].map((p) => (
           <button key={p.id || 'none'} type="button" aria-pressed={!many && value.partnerId === p.id} onClick={() => onChange({ mode: 'one', partnerId: p.id, parts: {} })} className={chip(!many && value.partnerId === p.id)}>{p.name}</button>
         ))}

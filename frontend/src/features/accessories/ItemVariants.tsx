@@ -77,12 +77,12 @@ export function VariantPicker({ by, onBy, value, onChange, suggest, withQty, qty
     <div className="flex flex-col gap-2 rounded-2xl border-2 border-dashed border-line p-3" data-testid="variants">
       <span className="flex items-center gap-1"><BiLabel text={title} size="md" bold /><Help term="items.variants" size="sm" /></span>
       <BiLabel text="var.hint" size="sm" tone="text-muted" />
-      <div className="flex flex-wrap gap-1.5" role="group" aria-label={pick('var.by')}>
+      <div className="pills flex flex-wrap gap-1.5" role="group" aria-label={pick('var.by')}>
         {(['color', 'size', 'both', 'other'] as const).map((b) => <button key={b} type="button" aria-pressed={by === b} onClick={() => onBy(b)} className={chip(by === b)} data-testid={`var-by-${b}`}>{pick(`var.byKind.${b}`)}</button>)}
       </div>
       {by === 'both' ? <BothPicker value={value} onChange={onChange} /> : null}
       {by !== 'both' && options.length ? (
-        <div className="flex flex-wrap gap-1.5" data-testid="var-options">
+        <div className="pills flex flex-wrap gap-1.5" data-testid="var-options">
           {options.map((l) => <button key={l} type="button" role="checkbox" aria-checked={has(l)} onClick={() => toggle(l)} className={chip(has(l))}>{has(l) ? <Check size={14} /> : null}{l}</button>)}
         </div>
       ) : null}
@@ -127,7 +127,7 @@ function BothPicker({ value, onChange }: { value: Variant[]; onChange: (v: Varia
   const group = (title: string, usual: string[], list: string[], set: (v: string[]) => void, own: string, setOwn: (v: string) => void, which: 'c' | 's') => (
     <div className="flex flex-col gap-1.5" data-testid={`var-both-${which}`}>
       <span className={`text-muted ${ur ? cls('sm') : 'text-xs font-bold'}`}>{pick(title)}</span>
-      <div className="flex flex-wrap gap-1.5">
+      <div className="pills flex flex-wrap gap-1.5">
         {[...new Set([...usual, ...list])].map((x) => <button key={x} type="button" role="checkbox" aria-checked={list.includes(x)} onClick={() => flip(list, set, x, which)} className={chip(list.includes(x))}>{list.includes(x) ? <Check size={14} /> : null}{x}</button>)}
         <span className="flex items-center gap-1">
           <input aria-label={`${pick('var.own')} · ${pick(title)}`} value={own} onChange={(e) => setOwn(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && own.trim()) { e.preventDefault(); flip(list, set, own.trim().replace(/\s+/g, ' '), which); setOwn('') } }} maxLength={40} placeholder={pick('var.own')} className="h-10 w-32 rounded-full border-2 border-dashed border-line bg-surface px-3 text-[13px] font-semibold" />

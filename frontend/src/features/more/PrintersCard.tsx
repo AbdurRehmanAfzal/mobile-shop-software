@@ -74,7 +74,7 @@ export default function PrintersCard({ Card }: { Card: CardT }) {
                 </span>
               </span>
               <span className={`text-muted ${small}`}>{pick('printers.conn')}</span>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="pills flex flex-wrap gap-1.5">
                 {CONNS.map((c) => <button key={c} type="button" aria-pressed={one.conn === c} onClick={() => set(k, { conn: c, asked: false, failed: false })} className={chip(one.conn === c)} data-testid={`printer-${k}-${c}`}>{pick(`printers.c.${c}`)}</button>)}
               </div>
               {one.conn ? (
@@ -91,7 +91,7 @@ export default function PrintersCard({ Card }: { Card: CardT }) {
                   {k === 'sticker' ? (
                     <>
                       <span className={`text-muted ${small}`}>{pick('printers.size')}</span>
-                      <div className="flex flex-wrap gap-1.5" dir="ltr">
+                      <div className="pills flex flex-wrap gap-1.5" dir="ltr">
                         {SIZES.map((z) => <button key={z} type="button" aria-pressed={size === z} onClick={() => set(k, { size: z })} className={chip(size === z)}>{z.replace('x', ' × ')}</button>)}
                       </div>
                     </>

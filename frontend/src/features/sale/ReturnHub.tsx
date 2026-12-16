@@ -128,11 +128,11 @@ export default function ReturnHub() {
         {cost ? card('purchase', ArrowUpRight) : null}
       </div>
 
-      <div className="grid items-start gap-4 lg:grid-cols-2">
-        <section className="card flex flex-col gap-3">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+        <section className="card flex min-w-0 flex-col gap-3">
           <BiLabel text={`ret.hub.list.${side}`} size="md" bold />
           <SearchBox value={typed} onChange={setTyped} placeholder={trade.devices ? `ret.hub.search.${side}` : `goods.retSearch.${side}`} scan />
-          <div className="flex flex-wrap gap-1.5">
+          <div className="pills flex flex-wrap gap-1.5">
             {(['all', 'dealer', 'customer'] as const).map((w) => (
               <button key={w} type="button" aria-pressed={who === w} onClick={() => { setWho(w); setPicked(null) }} data-testid={`ret-who-${w}`} className={`tap min-h-10 rounded-full border-2 px-3.5 ${ur ? cls('sm') : 'text-sm font-bold'} ${who === w ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'}`}>{pick(`ret.hub.who.${w}`)}</button>
             ))}

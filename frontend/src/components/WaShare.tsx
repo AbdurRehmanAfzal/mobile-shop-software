@@ -82,7 +82,7 @@ function Body({ src, onClose }: { src: WaSrc; onClose: () => void }) {
 
   return (
     <div className="flex flex-col gap-3" data-testid="wa-sheet">
-      <div role="radiogroup" aria-label={pick('was.lang')} className="flex flex-wrap items-center gap-1.5">
+      <div role="radiogroup" aria-label={pick('was.lang')} className="pills flex flex-wrap items-center gap-1.5">
         {(['en', 'ur', 'roman'] as const).map((l) => (
           <button key={l} type="button" role="radio" aria-checked={lang === l} onClick={() => setLang(l)} className={pill(lang === l)} data-testid={`wa-lang-${l}`}>
             <span className={l === 'ur' ? 'ur text-sm' : 'text-sm'}>{LANG_NAME[l]}</span>

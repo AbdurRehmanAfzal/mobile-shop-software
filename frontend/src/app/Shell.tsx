@@ -16,6 +16,7 @@ import { useTheme } from '@/lib/theme'
 import { jobsFor } from '@/features/counter/jobs'
 import LiveClock from '@/components/LiveClock'
 import PrivacyLock from '@/components/PrivacyLock'
+import PhoneMenu from './PhoneMenu'
 import SidePanel from './SidePanel'
 
 /** screens that use the whole laptop width (lists, overviews, the side-by-side sale); forms stay at 3xl */
@@ -41,7 +42,7 @@ const tabs = [
 ]
 
 /** owner 2026-11-06: top-right corner, as in every app — who is logged in, the profile, log out */
-function ProfileMenu() {
+function ProfileMenu({ onLanguage }: { onLanguage: () => void }) {
   const me = useAuth((s) => s.me)
   const shop = useAuth(activeShop)
   const logout = useAuth((s) => s.logout)
@@ -69,7 +70,7 @@ function ProfileMenu() {
   const item = `tap flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-start font-bold hover:bg-ground ${ur ? cls('md') : 'text-[15px]'}`
   return (
     <div ref={box} className="relative">
-      <button type="button" aria-label={pick('profile.menu')} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)} className="tap flex min-h-14 min-w-[52px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl border border-line bg-surface px-1.5 py-1 text-ink" data-testid="profile-button">
+      <button type="button" aria-label={pick('profile.menu')} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)} className="tap phone-head flex min-h-14 min-w-[52px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl border border-line bg-surface px-1.5 py-1 text-ink" data-testid="profile-button">
         <span className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald text-[12px] font-extrabold text-white" dir="ltr">{initials}</span>
         <BtnText k={'profile.short'} />
       </button>
@@ -100,6 +101,9 @@ function ProfileMenu() {
           <button type="button" role="menuitem" onClick={() => go('/more/appearance')} className={item} data-testid="profile-appearance">
             <Palette size={20} className="shrink-0 text-muted" /> {pick('look.title')}
           </button>
+          <button type="button" role="menuitem" onClick={() => { setOpen(false); onLanguage() }} className={`${item} lg:hidden`} data-testid="profile-language">
+            <Languages size={20} className="shrink-0 text-muted" /> {pick('more.language')}
+          </button>
           <button type="button" role="menuitem" onClick={() => setTheme(dark ? 'light' : 'dark')} className={`${item} lg:hidden`} data-testid="profile-theme">
             {dark ? <Sun size={20} className="shrink-0 text-muted" /> : <Moon size={20} className="shrink-0 text-muted" />} {pick(dark ? 'more.themeLight' : 'more.themeDark')}
           </button>
@@ -124,6 +128,7 @@ export default function Shell() {
   const { ur, roman, pick, cls, dir } = useLang()
   const locale: Locale = ur ? 'ur' : roman ? 'roman' : 'en'
   const [langOpen, setLangOpen] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
   const has = useModules()
   const trade = useTrade()
   const jobs = jobsFor(trade).filter((j) => !j.module || has(j.module))
@@ -148,20 +153,25 @@ export default function Shell() {
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col bg-ground lg:max-w-[1360px]">
-      {/* narrow phones (iPhone SE): the shop's name on its own line, the buttons spread under it */}
+      {/* ADR-184: one even row on a phone — the menu, the shop, then hide, messages and profile */}
       <div className="sticky top-0 z-10">
       <PlanBar />
-      <header className="print:hidden flex flex-wrap items-center gap-x-2 gap-y-2 bg-ground/90 px-5 pb-2 pt-[max(14px,env(safe-area-inset-top))] backdrop-blur max-[479px]:px-4">
-        <div className="flex min-w-0 flex-1 flex-col max-[479px]:basis-full">
-          <NavLink to="/" className={`min-w-0 line-clamp-2 ${ur ? 'ur text-lg font-bold leading-snug' : 'text-lg font-extrabold leading-tight tracking-[-0.01em]'}`} dir={dir}>
+      <header className="print:hidden flex flex-wrap items-center gap-x-2 gap-y-1 bg-ground/90 px-5 pb-2 pt-[max(10px,env(safe-area-inset-top))] backdrop-blur max-[479px]:px-4 max-[359px]:px-3 lg:pt-[max(14px,env(safe-area-inset-top))]">
+          <button type="button" aria-label={pick('nav.menu')} aria-haspopup="dialog" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)} className="tap phone-head flex shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl bg-ink text-ground lg:hidden" data-testid="phone-menu-button">
+            <Menu size={20} strokeWidth={2} />
+            <BtnText k={'nav.menu'} />
+          </button>
+        {/* on a phone the clock goes to a thin line of its own, so the name keeps its room */}
+        <div className="flex min-w-0 flex-1 flex-col max-lg:contents">
+          <NavLink to="/" className={`line-clamp-2 min-w-0 max-lg:flex-1 ${ur ? 'ur text-[15px] font-bold leading-snug lg:text-lg' : 'text-[15px] font-extrabold leading-[1.15] tracking-[-0.01em] lg:text-lg lg:leading-tight'}`} dir={dir}>
             {shopName}
           </NavLink>
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1"><LiveClock /><PrivacyLock /></div>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 max-lg:order-last max-lg:basis-full max-lg:justify-between"><LiveClock /><PrivacyLock /></div>
         </div>
-        <div className="flex shrink-0 gap-1.5 max-[479px]:grid max-[479px]:w-full max-[479px]:grid-cols-5">
+        <div className="flex shrink-0 gap-1.5 max-[359px]:gap-1">
           {/* ADR-167: hide cost, khata, balances or asking prices while someone looks on */}
           <ScreenHide />
-          <button type="button" aria-label={pick('more.language')} onClick={() => setLangOpen(true)} className="tap flex min-h-14 min-w-[52px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl border border-line bg-surface px-1.5 py-1 text-ink">
+          <button type="button" aria-label={pick('more.language')} onClick={() => setLangOpen(true)} className="tap hidden min-h-14 min-w-[52px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl border border-line bg-surface px-1.5 py-1 text-ink lg:flex">
             <Languages size={20} strokeWidth={1.75} />
             <BtnText k={locale === 'roman' ? { en: 'Roman', ur: 'Roman', roman: 'Roman' } : LANG_NAMES[locale]} />
           </button>
@@ -170,15 +180,11 @@ export default function Shell() {
             {dark ? <Sun size={20} strokeWidth={1.75} /> : <Moon size={20} strokeWidth={1.75} />}
             <BtnText k={dark ? 'more.themeLight' : 'more.themeDark'} />
           </button>
-          <button type="button" aria-label={pick('counter.messages')} onClick={() => nav('/more/notifications')} className="tap flex min-h-14 min-w-[52px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl border border-line bg-surface px-1.5 py-1 text-ink">
+          <button type="button" aria-label={pick('counter.messages')} onClick={() => nav('/more/notifications')} className="tap phone-head flex min-h-14 min-w-[52px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl border border-line bg-surface px-1.5 py-1 text-ink">
             <Bell size={20} strokeWidth={1.75} />
             <BtnText k={'counter.messages'} />
           </button>
-          <button type="button" aria-label={pick('nav.more')} onClick={() => nav('/more')} className="tap flex min-h-14 min-w-[52px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl border border-line bg-surface px-1.5 py-1 text-ink lg:hidden">
-            <Menu size={20} strokeWidth={1.75} />
-            <BtnText k={'nav.more'} />
-          </button>
-          <ProfileMenu />
+          <ProfileMenu onLanguage={() => setLangOpen(true)} />
         </div>
       </header>
       </div>
@@ -213,6 +219,7 @@ export default function Shell() {
         </ul>
       </nav>
 
+      <PhoneMenu open={menuOpen} onClose={() => setMenuOpen(false)} shopName={shopName} />
       <Sheet open={langOpen} onClose={() => setLangOpen(false)} title="more.language">
         <div className="flex flex-col gap-2.5">
           {LOCALES.map((l) => (

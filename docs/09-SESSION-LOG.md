@@ -3223,3 +3223,14 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 - Verified: `tsc` clean; vitest 85; new Playwright `list-table` (17 lists as tables, each at 360 px in three languages, sort, fields kept after a reload, money / edit / delete from a row, back to cards); the specs of stock, invoices, sale & purchase, expenses, balances, repairs, labs, amanat, returns, instalments, hazri, screen-hide and accessories-only; tables looked at on a computer and a phone.
 - Seen, not from this work: `crud` (old stock) looks for a button "Edit details" that was renamed earlier; `transfers` stops on the phone's page at a button that is not there any more, so the transfers table is only type-checked; `responsive` on the iPhone SE shows `/stock/summary` 3 px too wide at times (seen before this change too), cause not found.
 - Pushed to `develop` and a PR to `main` opened on the owner's word.
+
+## 2026-12-17 — The phone view (ADR-184)
+
+- #211 merged. Its deploy failed at "Prepare SSH" even after 5 tries (the server gave no answer); the rerun of the failed job succeeded and build `ebc64c124e39` is live.
+- Shopkeepers: on a phone's browser the side panel's options are not seen; make the phone view easy, attractive, aligned, of standard sizes.
+- Done: `app/menu.ts` shared by the side panel and the new `PhoneMenu`; the top bar in one line; home and More as even tiles; `pills` / `pill-tabs` / `head-actions` / `seg` sizes in `index.css`, used by about 90 rows of pills; tab rows no longer slide sideways; names in lists take two lines instead of being cut; the Return screen and the reports' file rows no longer wider than the phone.
+- Verified: `tsc` clean; vitest 85; new Playwright `phone-view` (the menu against the side panel; 22 screens at 360 / 390 / 320 px in English / Urdu / Roman: no sideways slide, pills even and 44 px, top bar under 100 px); a run of 64 tests over the touched screens, 62 passed; `audit-security` failed on a fault of this work (pills over one another), fixed and passing; 50 screens looked at in pictures.
+- Also repaired: `crud`, `transfers` and `counter` specs that looked for renamed or moved buttons.
+- Seen, not from this work: `urdu.spec` reports the Latin words USB, LAN and CP on Settings and the build mark on More.
+- Pushed to `develop` and a PR to `main` opened on the owner's word.
+- Open: the server sometimes gives no SSH answer to GitHub; worth looking at its firewall / fail2ban if it repeats.

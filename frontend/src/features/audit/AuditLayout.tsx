@@ -45,7 +45,7 @@ export default function AuditLayout({ children, right }: { children: ReactNode; 
     <div className="flex flex-col gap-3">
       <PageHeader title="audit.title" right={right} help={<Help term="audit" />} />
       {sections.length > 1 ? (
-        <div className="flex flex-wrap gap-1.5" data-testid="audit-sections">
+        <div className="pills flex flex-wrap gap-1.5" data-testid="audit-sections">
           {sections.map((s) => (
             <Link key={s.to} to={`${s.to}?${new URLSearchParams(window.location.search).toString()}`} aria-current={pathname === s.to ? 'page' : undefined} className={chip(pathname === s.to)}>
               {pick(s.key)}
@@ -55,13 +55,13 @@ export default function AuditLayout({ children, right }: { children: ReactNode; 
       ) : null}
       {/* ADR-143: the books behind the audit, one tap away */}
       {role === 'owner' || role === 'manager' ? (
-        <div className="flex flex-wrap gap-1.5" data-testid="audit-books">
+        <div className="pills pill-tabs flex flex-wrap gap-1.5" data-testid="audit-books">
           <Link to="/reports/ledger" className={`${chip(false)} inline-flex items-center gap-1.5`}><BookOpen size={15} />{pick('autr.masterLedger')}</Link>
           <Link to="/accounts" className={`${chip(false)} inline-flex items-center gap-1.5`}><Scale size={15} />{pick('autr.accounts')}</Link>
         </div>
       ) : null}
       <section className="card flex flex-col gap-2" data-testid="audit-period">
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="pills flex flex-wrap items-center gap-1.5">
           <Help term="common.period" size="sm" />
           {PRESETS.map((k: Preset) => (
             <button key={k} type="button" aria-pressed={period.preset === k} onClick={() => set({ preset: k })} className={chip(period.preset === k)}>

@@ -4,7 +4,7 @@
  *  reports. Every card that opens something still says "See details ›" (owner: users did not know
  *  the cards could be tapped). */
 
-import { AlertTriangle, ArrowDownLeft, ArrowUpRight, Boxes, ClipboardCheck, LayoutDashboard, UserCheck, ChevronLeft, ChevronRight, HandCoins, Landmark, Palette, Receipt, ScanLine, Search, ShieldAlert, Smartphone, Tag, TrendingDown, TrendingUp, Undo2, Wallet, Wrench } from 'lucide-react'
+import { AlertTriangle, ArrowDownLeft, ArrowUpRight, Boxes, ClipboardCheck, LayoutDashboard, LayoutGrid, UserCheck, ChevronLeft, ChevronRight, HandCoins, Landmark, Palette, Receipt, ScanLine, Search, ShieldAlert, Smartphone, Tag, TrendingDown, TrendingUp, Undo2, Wallet, Wrench } from 'lucide-react'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { BiLabel, useLang } from '@/components/Bilingual'
@@ -27,6 +27,7 @@ import { Bot } from 'lucide-react'
 import WhyFigure, { type Figure } from '@/features/why/WhyFigure'
 import PeriodPicker, { periodOf, periodQuery, type Period } from './PeriodPicker'
 import { jobsFor, type Job } from './jobs'
+import { useShopMenu, type Quick } from '@/app/menu'
 import { useModules, useTrade } from '@/lib/modules'
 import { useLayout, type Layout } from '@/lib/theme'
 
@@ -81,7 +82,14 @@ export default function HomePage() {
   const trade = useTrade()
   const JOBS = jobsFor(trade)
   const { data: itemsNow } = useGet<{ items: { on_hand: number } }>(['stock-status-items'], trade.devices ? null : '/api/v1/devices/stock-status')
-  const [big, small] = [JOBS.slice(0, 2), JOBS.slice(2).filter((j) => !j.module || has(j.module))]
+  const menu = useShopMenu()
+  const big = JOBS.slice(0, 2)
+  // ADR-184: a phone's home holds the same work pages as the laptop's side panel, then Reports and all options
+  const small: Quick[] = [
+    ...menu.jobs.filter((j) => j.id !== 'sell' && j.id !== 'addStock'),
+    ...menu.links.filter((l) => l.to === '/reports').map((l) => ({ id: 'reports', to: l.to, label: l.key, Icon: l.Icon, tone: 'bg-buy text-buy-fg', ink: 'text-buy-icon', fkey: '' })),
+    { id: 'all', to: '/more', label: 'nav.allOptions', Icon: LayoutGrid, tone: 'bg-hero text-hero-text', ink: 'text-ink', fkey: '' },
+  ]
   const firstName = (me?.user.name ?? '').trim().split(/\s+/)[0]
   const hisaab = `/hisaab?from=${period.from}&to=${period.to}`
   const cashNeg = Number(rep?.cash_net ?? 0) < 0
@@ -365,7 +373,7 @@ function GlanceSet({ items, layout }: { items: GlanceItem[]; layout: Layout }) {
 }
 
 /** phone: the jobs after "Sell" and "Add stock", in the chosen design */
-function OtherJobs({ jobs, layout }: { jobs: Job[]; layout: Layout }) {
+function OtherJobs({ jobs, layout }: { jobs: Quick[]; layout: Layout }) {
   const { pick, ur, cls } = useLang()
   const help = <span className="flex items-center"><Help term="counter.otherJobs" size="sm" /></span>
   if (layout === 'tiles') {
@@ -394,14 +402,16 @@ function OtherJobs({ jobs, layout }: { jobs: Job[]; layout: Layout }) {
     )
   }
   return (
-    <div className="flex flex-wrap gap-2 lg:hidden" data-testid="fast-actions">
-      {jobs.map((j) => (
-        <Link key={j.id} to={j.to} className="tap flex shrink-0 items-center gap-2 rounded-full border border-line bg-surface py-2 pe-4 ps-2">
-          <span className={`well h-8 w-8 rounded-full ${layout === 'simple' ? `bg-ground ${j.ink}` : ACCENT[j.id] ?? j.tone}`}><j.Icon size={16} strokeWidth={2.2} /></span>
-          <span className={`whitespace-nowrap font-bold text-ink ${ur ? cls('sm') : 'text-[13px]'}`}>{pick(j.label)}</span>
-        </Link>
-      ))}
-      {help}
+    <div className="flex flex-col gap-2 lg:hidden" data-testid="fast-actions">
+      <span className="flex items-center gap-1"><BiLabel text="more.daily" size="md" bold />{help}</span>
+      <div className="grid grid-cols-4 gap-2">
+        {jobs.map((j) => (
+          <Link key={j.id} to={j.to} className="tap flex min-h-[82px] min-w-0 flex-col items-center justify-center gap-1.5 rounded-2xl border border-line bg-surface p-1 text-center">
+            <span className={`well h-9 w-9 shrink-0 ${layout === 'simple' ? `bg-ground ${j.ink}` : ACCENT[j.id as Job['id']] ?? j.tone}`}><j.Icon size={18} strokeWidth={2.1} /></span>
+            <span className={`line-clamp-2 w-full font-bold leading-tight text-ink ${ur ? cls('sm') + ' !leading-snug' : 'text-[11.5px]'}`}>{pick(j.label)}</span>
+          </Link>
+        ))}
+      </div>
     </div>
   )
 }

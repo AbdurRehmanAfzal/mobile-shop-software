@@ -49,7 +49,7 @@ export default function ScreenHide() {
 
   return (
     <>
-      <button type="button" aria-label={pick('hide.title')} aria-pressed={on} onClick={() => setMenu(true)} className={`tap flex min-h-14 min-w-[52px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl border px-1.5 py-1 ${on ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'}`} data-testid="hide-eye">
+      <button type="button" aria-label={pick('hide.title')} aria-pressed={on} onClick={() => setMenu(true)} className={`tap phone-head flex min-h-14 min-w-[52px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl border px-1.5 py-1 ${on ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'}`} data-testid="hide-eye">
         {on ? <EyeOff size={20} strokeWidth={1.75} /> : <Eye size={20} strokeWidth={1.75} />}
         <BtnText k={on ? 'hide.short.on' : 'hide.short.off'} />
       </button>

@@ -34,7 +34,7 @@ export function StaffPicker({ value, onChange, label, help, given = false, testi
   return (
     <div className="flex flex-col gap-1.5" data-testid={testid}>
       <span className="flex items-center gap-1"><BiLabel text={label} size="md" tone="text-muted" />{help ? <Help term={help} size="sm" /> : null}</span>
-      <div className="flex flex-wrap gap-1.5">
+      <div className="pills flex flex-wrap gap-1.5">
         {(data ?? []).map((p) => (
           <button key={p.ref} type="button" aria-pressed={value === p.ref} onClick={() => onChange(value === p.ref ? '' : p.ref)} className={`tap flex min-h-11 flex-col items-start justify-center rounded-2xl border px-3.5 py-1 font-bold ${value === p.ref ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'} ${small}`}>
             <span dir="auto">{p.name}</span>

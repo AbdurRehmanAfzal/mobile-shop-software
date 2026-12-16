@@ -59,7 +59,7 @@ export default function AssistantPage() {
       {!status.configured ? <BiAlert text="ai.off" kind="info" /> : null}
 
       {!turns.length ? (
-        <div className="flex flex-wrap gap-1.5">
+        <div className="pills flex flex-wrap gap-1.5">
           {QUICK.map((k) => (
             <button key={k} type="button" disabled={!status.configured || busy} onClick={() => ask(pick(`ai.${k}`))} className={`tap inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 font-bold text-ink disabled:opacity-50 ${ur ? cls('sm') : 'text-[13px]'}`}>
               <Sparkles size={14} className="text-emerald" />{pick(`ai.${k}`)}

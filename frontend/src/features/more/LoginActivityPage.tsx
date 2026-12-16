@@ -64,7 +64,7 @@ export default function LoginActivityPage() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title="logins.title" help={<Help term="logins.page" />} />
-      <div className="flex flex-wrap gap-2">
+      <div className="pills flex flex-wrap gap-2">
         {[1, 7, 30].map((d) => (
           <button key={d} type="button" aria-pressed={days === d} onClick={() => setDays(d)} className={`tap min-h-10 rounded-full border-2 px-4 text-sm font-bold ${days === d ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'}`}>
             {pick(d === 1 ? 'logins.today' : 'logins.lastDays').replace('{{n}}', String(d))}

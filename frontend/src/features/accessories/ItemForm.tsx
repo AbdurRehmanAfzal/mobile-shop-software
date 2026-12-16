@@ -188,7 +188,7 @@ export default function ItemForm({ item, compact = false, initialName = '', from
           </div>
           {up.includes('compatible') ? null : <BiInput label="acc.compatible" help={<Help term="items.compatible" size="sm" />} value={f.compatible} onChange={set('compatible')} placeholder={pick('acc.compatiblePh')} maxLength={200} />}
           <span className="flex items-center gap-1"><BiLabel text="acc.grade" size="md" tone="text-muted" /><Help term="items.grade" size="sm" /></span>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="pills flex flex-wrap gap-1.5">
             {grades.map((g) => <button key={g} type="button" aria-pressed={f.grade === g} onClick={() => setF({ ...f, grade: g })} className={chip(f.grade === g)}>{gradeLabel(pick, g, exists)}</button>)}
           </div>
         </div>
@@ -209,7 +209,7 @@ export default function ItemForm({ item, compact = false, initialName = '', from
               </div>
               {up.includes('compatible') ? null : <BiInput label="acc.compatible" help={<Help term="items.compatible" size="sm" />} value={f.compatible} onChange={set('compatible')} placeholder={pick('acc.compatiblePh')} maxLength={200} />}
               <span className="flex items-center gap-1"><BiLabel text="acc.grade" size="md" tone="text-muted" /><Help term="items.grade" size="sm" /></span>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="pills flex flex-wrap gap-1.5">
                 {grades.map((g) => <button key={g} type="button" aria-pressed={f.grade === g} onClick={() => setF({ ...f, grade: g })} className={chip(f.grade === g)}>{gradeLabel(pick, g, exists)}</button>)}
               </div>
             </>

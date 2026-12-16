@@ -549,6 +549,7 @@ Plan, research, assumptions `docs/34-REPAIR-LABS-PLAN.md`, ADR-044.
 - [x] 2026-12-16 — Repairs on the landing page: five cards, two questions, new screenshots, `index.html` and `llms.txt`; the shop's name no longer cut in the header on phones.
 - [x] 2026-12-16 — The server's disk (ADR-182): old releases' images removed after a deploy, photo backups 3 nights, container logs limited, disk and memory printed in the deploy's log; the backups card shows the newest files first.
 - [x] 2026-12-16 — Every list as cards or as a table (ADR-183): one switch for all lists, fields, sorting, rows per page, and open / edit / delete / money / WhatsApp / sticker on the row; the deploy tries the server 5 times before it gives up.
+- [x] 2026-12-17 — The phone view (ADR-184): a Menu with every page of the computer's side panel, the top bar in one line, pills / tabs / page buttons in even rows of one size on every screen, nothing sliding sideways down to 320 px.
 
 ## Owner side (open)
 Server env variables, server commands, manual testing and decisions: `docs/29-OWNER-PENDING.md` — none done yet (2026-11-01).

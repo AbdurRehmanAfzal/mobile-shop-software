@@ -54,7 +54,7 @@ function Line({ icon, label, value, action, action2, help, testid, strong }: { i
         {/* ADR-128: a line may carry a second job (the ID check: do it, or skip it) — stacked on a phone */}
         <span className="flex flex-col items-end gap-1 sm:flex-row sm:items-center">
           {[action, action2].map((a) => a ? (
-            <button key={a.key} type="button" onClick={a.run} className="tap inline-flex min-h-9 items-center gap-1 rounded-full border border-ink/15 bg-surface px-3 text-[12.5px] font-bold text-ink shadow-[0_1px_0_rgba(27,31,36,.06)] hover:bg-ground" data-testid={a.testid ?? `line-${a.key}`}>
+            <button key={a.key} type="button" onClick={a.run} className="tap inline-flex min-h-9 items-center gap-1 rounded-full max-lg:max-w-[104px] max-lg:text-center max-lg:leading-tight border border-ink/15 bg-surface px-3 text-[12.5px] font-bold text-ink shadow-[0_1px_0_rgba(27,31,36,.06)] hover:bg-ground" data-testid={a.testid ?? `line-${a.key}`}>
               {pick(a.label)}
             </button>
           ) : null)}
@@ -118,8 +118,8 @@ export default function DeviceEasyView({ d, acts, canSeeCost, onPta, aside, extr
 
           <div role="table" aria-label={pick('dview.table')} className="divide-y divide-line border-t border-line" data-testid="device-table">
             <Band text="dview.g.identity" />
-            <Line icon={<Hash size={17} />} label={phone || d.cellular ? 'dview.imei1' : 'stock.serial'} value={<span className="num whitespace-nowrap" dir="ltr">{d.imei1}</span>} action={act('fixImei')} help={phone || d.cellular ? 'imei' : 'device.serial'} testid="dline-imei1" />
-            {phone ? <Line icon={<Hash size={17} />} label="stock.imei2" value={d.imei2 ? <span className="num whitespace-nowrap" dir="ltr">{d.imei2}</span> : null} action={act('fixImei') ? { ...act('fixImei')!, label: d.imei2 ? 'dview.edit' : 'dview.add', testid: 'line-imei2' } : editAs(d.imei2 ? 'dview.edit' : 'dview.add')} help="device.imei2" testid="dline-imei2" /> : null}
+            <Line icon={<Hash size={17} />} label={phone || d.cellular ? 'dview.imei1' : 'stock.serial'} value={<span className="num whitespace-nowrap max-[359px]:whitespace-normal max-[359px]:break-all" dir="ltr">{d.imei1}</span>} action={act('fixImei')} help={phone || d.cellular ? 'imei' : 'device.serial'} testid="dline-imei1" />
+            {phone ? <Line icon={<Hash size={17} />} label="stock.imei2" value={d.imei2 ? <span className="num whitespace-nowrap max-[359px]:whitespace-normal max-[359px]:break-all" dir="ltr">{d.imei2}</span> : null} action={act('fixImei') ? { ...act('fixImei')!, label: d.imei2 ? 'dview.edit' : 'dview.add', testid: 'line-imei2' } : editAs(d.imei2 ? 'dview.edit' : 'dview.add')} help="device.imei2" testid="dline-imei2" /> : null}
             {phone || d.cellular ? <Line icon={<Hash size={17} />} label="stock.serial" value={d.serial ? <span className="num" dir="ltr">{d.serial}</span> : null} action={editAs(d.serial ? 'dview.edit' : 'dview.add')} help="device.serial" testid="dline-serial" /> : null}
             <Line icon={<Barcode size={17} />} label="barcode.label" value={d.barcode ? <span className="num" dir="ltr">{d.barcode}</span> : null} action={act('sticker') ? { ...act('sticker')!, label: 'dview.sticker', testid: 'line-sticker' } : null} help="label.barcode" testid="device-barcode" />
 

@@ -88,12 +88,12 @@ export default function AccessoriesPage() {
           {filters ? (
             <div className="card flex flex-col gap-2" data-testid="item-filters">
               <span className="flex items-center gap-1"><BiLabel text="acc.brand" size="sm" tone="text-muted" bold /><Help term="items.brand" size="sm" /></span>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="pills flex flex-wrap gap-1.5">
                 <button type="button" aria-pressed={!brand} onClick={() => setBrand('')} className={chip(!brand)}>{pick('acc.allBrands')}</button>
                 {(opts?.brands ?? []).map((b) => <button key={b} type="button" aria-pressed={brand === b} onClick={() => setBrand(brand === b ? '' : b)} className={chip(brand === b)}>{b}</button>)}
               </div>
               <span className="flex items-center gap-1"><BiLabel text="acc.grade" size="sm" tone="text-muted" bold /><Help term="items.grade" size="sm" /></span>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="pills flex flex-wrap gap-1.5">
                 <button type="button" aria-pressed={!grade} onClick={() => setGrade('')} className={chip(!grade)}>{pick('acc.allGrades')}</button>
                 {(opts?.grades ?? []).filter((g) => g !== 'unspecified').map((g) => <button key={g} type="button" aria-pressed={grade === g} onClick={() => setGrade(grade === g ? '' : g)} className={chip(grade === g)}>{gradeLabel(pick, g, exists)}</button>)}
               </div>

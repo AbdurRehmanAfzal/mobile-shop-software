@@ -191,7 +191,7 @@ function Detail({ r, showCost, manage, onSaved }: { r: ReturnRow; showCost: bool
           {sale ? <BiButton text="ret.x.edit" size="md" variant="secondary" full onClick={() => nav(`/return/new?replace=${r.id}`)} data-testid="ret-edit" /> : <BiLabel text="ret.x.undoHint" size="sm" tone="text-muted" />}
           {!editing ? <BiButton text="ret.x.editReason" size="md" variant="ghost" full onClick={() => setEditing(true)} data-testid="ret-edit-reason" /> : (
             <div className="card flex flex-col gap-2">
-              <div className="flex flex-wrap gap-1.5">
+              <div className="pills flex flex-wrap gap-1.5">
                 {codes.map((k) => <button key={k} type="button" aria-pressed={code === k} onClick={() => setCode(code === k ? null : k)} data-testid={`fix-why-${k}`} className={`tap min-h-10 rounded-full border-2 px-3.5 ${ur ? cls('sm') : 'text-sm font-bold'} ${code === k ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'}`}>{pick(`ret.reason.${k}`)}</button>)}
               </div>
               <BiInput label="ret.d.note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} />

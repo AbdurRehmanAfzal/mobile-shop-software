@@ -54,7 +54,7 @@ const KINDS = ['phone', 'laptop', 'tablet', 'watch', 'other'] as const
 export function KindChips({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const { pick, ur, cls } = useLang()
   return (
-    <div className="flex flex-wrap gap-1.5" data-testid="repair-kind">
+    <div className="pills flex flex-wrap gap-1.5" data-testid="repair-kind">
       {KINDS.map((k) => {
         const Icon = TYPE_ICON[k]
         return <button key={k} type="button" aria-pressed={value === k} onClick={() => onChange(value === k ? '' : k)} className={`tap inline-flex min-h-11 items-center gap-1.5 rounded-2xl border-2 px-3.5 font-bold ${value === k ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'} ${ur ? cls('sm') : 'text-sm'}`}>{Icon ? <Icon size={18} /> : null}{pick(`rhub.type.${k}`)}</button>
@@ -88,7 +88,7 @@ function EditBody({ j, onClose }: { j: Editable; onClose: () => void }) {
         </>
       )}
       <span className="flex items-center gap-1"><BiLabel text="counter.whatProblem" size="md" bold /><Help term="repair.faults" size="sm" /></span>
-      <div className="flex flex-wrap gap-1.5">
+      <div className="pills flex flex-wrap gap-1.5">
         {faults?.map((x) => { const on = f.codes.includes(x.code); return <button key={x.code} type="button" aria-pressed={on} onClick={() => setF({ ...f, codes: on ? f.codes.filter((c) => c !== x.code) : [...f.codes, x.code] })} className={`tap rounded-full border px-3 py-2 font-bold ${on ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'} ${ur ? cls('sm') : 'text-sm'}`}>{ur ? x.ur : x.en}</button> })}
       </div>
       <BiInput label="counter.otherProblem" help={<Help term="repair.faultText" size="sm" />} value={f.text} onChange={(e) => setF({ ...f, text: e.target.value })} />

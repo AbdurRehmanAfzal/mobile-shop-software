@@ -87,7 +87,7 @@ export function RepairsPage() {
           {trade.devices ? start('own', Boxes) : null}
         </div>
       )}
-      <nav className="flex flex-wrap gap-1.5" aria-label={pick('repair.title')} data-testid="repair-tabs">
+      <nav className="pills pill-tabs flex flex-wrap gap-1.5" aria-label={pick('repair.title')} data-testid="repair-tabs">
         {shown.map(({ key, Icon }) => (
           <button key={key} type="button" aria-current={tab === key ? 'page' : undefined} onClick={() => go(key)} className={`tap inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-2xl px-3 font-bold sm:px-3.5 ${tab === key ? 'bg-ink text-ground' : 'border border-line bg-surface text-ink'} ${ur ? cls('sm') : 'text-sm'}`} data-testid={`repair-tab-${key}`}>
             <Icon size={16} />{pick(`rhub.tab.${key}`)}
@@ -165,7 +165,7 @@ function JobsTab({ manager }: { manager: boolean }) {
           )
         })}
       </div>
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="pills flex flex-wrap items-center gap-1.5">
         {MORE.map((v) => <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)} className={chip(view === v)} data-testid={`repair-view-${v}`}>{pick(`rhub.view.${v}`)}<span className="num opacity-75">{data?.counts[v] ?? 0}</span></button>)}
         <Help term="repair.view" size="sm" />
       </div>

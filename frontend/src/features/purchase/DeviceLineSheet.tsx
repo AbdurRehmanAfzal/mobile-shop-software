@@ -375,7 +375,7 @@ export default function DeviceLineSheet({ initial, onSave, edit = false, again =
 
       <div>
         <span className="flex items-center gap-1 mb-1.5"><BiLabel text="stock.brand" size="md" tone="text-muted" /><Help term="device.brand" size="sm" /></span>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="pills flex flex-wrap gap-1.5">
           {brands?.map((b) => (
             <button key={b.id} type="button" onClick={() => { set('brand_id', b.id); set('brand_name', b.name); set('model_id', ''); set('model_name', '') }} className={`tap rounded-full border px-3 py-1.5 text-sm font-bold ${d.brand_id === b.id ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-muted'}`}>
               {ur && b.name_ur ? b.name_ur : b.name}
@@ -428,7 +428,7 @@ export default function DeviceLineSheet({ initial, onSave, edit = false, again =
       {category === 'watch' ? (
         <div>
           <span className="flex items-center gap-1 mb-1.5"><BiLabel text="devx.size" size="md" tone="text-muted" /><Help term="device.watchSize" size="sm" /></span>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="pills flex flex-wrap gap-1.5">
             {WATCH_SIZES.map((mm) => (
               <button key={mm} type="button" aria-pressed={d.size_mm === String(mm)} onClick={() => set('size_mm', d.size_mm === String(mm) ? '' : String(mm))} className={`tap num min-h-11 rounded-full border-2 px-3.5 text-sm ${d.size_mm === String(mm) ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'}`}>
                 {mm}mm
@@ -560,7 +560,7 @@ export default function DeviceLineSheet({ initial, onSave, edit = false, again =
           {used ? (
             <div>
               <span className="flex items-center gap-1"><BiLabel text="devx.grade" size="md" tone="text-muted" /><Help term="device.grade" size="sm" /></span>
-              <div className="mt-1 flex flex-wrap gap-1.5">
+              <div className="mt-1 pills flex flex-wrap gap-1.5">
                 {(dopts?.grades ?? ['a', 'b', 'refurbished', 'copy']).map((g) => <button key={g} type="button" aria-pressed={d.grade === g} onClick={() => set('grade', d.grade === g ? '' : g)} className={`tap h-10 rounded-full border-2 px-3.5 text-[13px] font-bold ${d.grade === g ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'}`}>{['a', 'b', 'refurbished', 'copy'].includes(g) ? pick(`devx.grades.${g}`) : g}</button>)}
               </div>
             </div>
@@ -615,7 +615,7 @@ export function SimLockField({ value, carrier, onChange }: { value: '' | 'unlock
       </div>
       {value === 'locked' ? (
         <>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="pills flex flex-wrap gap-1.5">
             {CARRIERS.map((c) => <button key={c} type="button" aria-pressed={carrier === c} onClick={() => onChange('locked', carrier === c ? '' : c)} className={small(carrier === c)}>{c}</button>)}
           </div>
           <BiInput label="simlock.carrier" value={carrier} onChange={(e) => onChange('locked', e.target.value)} maxLength={40} dir="ltr" data-testid="sim-lock-carrier" />

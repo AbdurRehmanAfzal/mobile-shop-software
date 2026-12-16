@@ -48,7 +48,7 @@ function Group({ title, help, children }: { title: string; help: string; childre
 export function FiltersButton({ n, onClick }: { n: number; onClick: () => void }) {
   const { pick } = useLang()
   return (
-    <button type="button" onClick={onClick} className={`tap flex min-h-12 items-center gap-2 rounded-2xl border-2 px-4 font-bold ${n ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'}`} data-testid="stock-filters">
+    <button type="button" onClick={onClick} className={`tap flex min-h-12 shrink-0 items-center gap-1.5 rounded-2xl border-2 px-3 font-bold lg:gap-2 lg:px-4 ${n ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'}`} data-testid="stock-filters">
       <SlidersHorizontal size={18} />
       <span className="text-sm">{pick('sfx.filters')}</span>
       {n ? <span className="num rounded-full bg-ground px-2 text-xs font-extrabold text-ink">{n}</span> : null}

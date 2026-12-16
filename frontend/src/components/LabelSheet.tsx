@@ -97,7 +97,7 @@ export default function LabelSheet({ kind, ids, open, onClose }: { kind: LabelKi
         <span className="flex items-center gap-1"><BiLabel text={{ en: pick('label.count').replace('{{n}}', String(ids.length)), ur: pick('label.count').replace('{{n}}', String(ids.length)), roman: pick('label.count').replace('{{n}}', String(ids.length)) }} size="sm" tone="text-muted" /><Help term="label.sheet" size="sm" /></span>
         <div>
           <span className="mb-1.5 flex items-center gap-1"><BiLabel text="label.size" size="md" bold /><Help term="label.size" size="sm" /></span>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="pills flex flex-wrap gap-1.5">
             {SIZES.map((s) => (
               <button key={s} type="button" aria-pressed={p.size === s} onClick={() => { setP({ ...p, size: s }); setSaved(false) }} className={chip(p.size === s)}>
                 {s === 'a4' ? pick('label.a4') : s === 'custom' ? pick('label.custom') : <span dir="ltr">{s.replace('x', ' × ')} mm</span>}
@@ -114,7 +114,7 @@ export default function LabelSheet({ kind, ids, open, onClose }: { kind: LabelKi
         </div>
         <div data-testid="label-designs">
           <span className="mb-1.5 flex items-center gap-1"><BiLabel text="label.design" size="md" bold /><Help term="label.design" size="sm" /></span>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="pills flex flex-wrap gap-1.5">
             {LABEL_DESIGNS.map((d) => (
               <button key={d} type="button" role="radio" aria-checked={(p.design ?? 'classic') === d} onClick={() => { setP({ ...p, design: d }); setSaved(false) }} className={chip((p.design ?? 'classic') === d)} data-testid={`label-design-${d}`}>{pick(`label.d.${d}`)}</button>
             ))}
@@ -122,7 +122,7 @@ export default function LabelSheet({ kind, ids, open, onClose }: { kind: LabelKi
         </div>
         <div>
           <span className="mb-1.5 flex items-center gap-1"><BiLabel text="label.fields" size="md" bold /><Help term="label.fields" size="sm" /></span>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="pills flex flex-wrap gap-1.5">
             {fields.map((f) => {
               const on = p.fields.includes(f)
               return (
@@ -138,7 +138,7 @@ export default function LabelSheet({ kind, ids, open, onClose }: { kind: LabelKi
         </div>
         <div>
           <span className="mb-1.5 flex items-center gap-1"><BiLabel text="label.copies" size="md" bold /><Help term="label.copies" size="sm" /></span>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="pills flex flex-wrap gap-1.5">
             {[1, 2, 3, 5, 10].map((c) => (
               <button key={c} type="button" aria-pressed={p.copies === c} onClick={() => { setP({ ...p, copies: c }); setSaved(false) }} className={`${chip(p.copies === c)} num`}>{c}</button>
             ))}

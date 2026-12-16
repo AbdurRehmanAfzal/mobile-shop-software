@@ -19,15 +19,15 @@ export function PageHeader({ title, back = true, right, help, onBack }: { title:
     // narrow phones: when the buttons on the right do not fit beside the title, they move under it
     <div className="mb-3 flex flex-wrap items-center gap-2">
       {back ? (
-        <button type="button" aria-label="Back" onClick={() => (onBack ? onBack() : nav(-1))} className="tap flex min-h-14 min-w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-1.5 py-1 border border-line bg-surface">
+        <button type="button" aria-label="Back" onClick={() => (onBack ? onBack() : nav(-1))} className="tap phone-head flex min-h-14 min-w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-1.5 py-1 border border-line bg-surface">
           <Back size={22} />
         <BtnText k={'common.back'} /></button>
       ) : null}
-      <div className="flex min-w-[110px] flex-1 items-center gap-1">
-        <BiLabel text={title} size="lg" bold />
+      <div className="flex min-w-[110px] flex-[1000] items-center gap-1">
+        <BiLabel text={title} size="lg" bold className={ur ? '' : 'max-lg:text-[18px] max-lg:font-extrabold'} />
         {help}
       </div>
-      {right ? <div className="ms-auto flex max-w-full shrink-0">{right}</div> : null}
+      {right ? <div className="head-actions ms-auto flex max-w-full shrink-0">{right}</div> : null}
     </div>
   )
 }
@@ -78,11 +78,11 @@ export function Row({ title, sub, right, onClick, icon, iconTone = 'bg-emerald-t
     <>
       {icon ? <span className={`well h-10 w-10 shrink-0 ${iconTone}`}>{icon}</span> : null}
       <div className="min-w-0 flex-1">
-        <div className="truncate text-[15px] font-semibold text-ink">{title}</div>
+        <div className="line-clamp-2 text-[15px] font-semibold text-ink lg:truncate">{title}</div>
         {sub ? <div className="truncate text-sm text-muted">{sub}</div> : null}
       </div>
       {right ? <div className="shrink-0 text-end">{right}</div> : null}
-      {onClick ? <Chev size={18} className="shrink-0 text-muted/60" /> : null}
+      {onClick ? <Chev size={18} className="shrink-0 text-muted/60 max-[479px]:hidden" /> : null}
     </>
   )
   const cls = 'flex w-full items-center gap-3 px-3 py-3 text-start'
@@ -125,7 +125,7 @@ export function BalanceLabel({ value }: { value: string | number | null | undefi
   return (
     <div className="flex flex-col items-end">
       <MoneyText value={n} />
-      <span className={`text-xs font-semibold ${n > 0 ? 'text-receivable' : n < 0 ? 'text-payable' : 'text-muted'}`}>{pick(key)}</span>
+      <span className={`max-w-[116px] text-xs font-semibold lg:max-w-none ${n > 0 ? 'text-receivable' : n < 0 ? 'text-payable' : 'text-muted'}`}>{pick(key)}</span>
     </div>
   )
 }
@@ -146,7 +146,7 @@ export function Chip({ text, tone = 'muted' }: { text: string | BiText; tone?: '
 export function SearchBox({ value, onChange, placeholder, scan }: { value: string; onChange: (v: string) => void; placeholder: string | BiText; scan?: boolean }) {
   const { pick } = useLang()
   const box = (
-    <label className="relative block flex-1">
+    <label className="relative block min-w-0 flex-1">
       <Search size={18} className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-muted" />
       <input
         value={value}

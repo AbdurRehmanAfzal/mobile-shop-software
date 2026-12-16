@@ -181,20 +181,20 @@ export default function MorePage() {
         return (
           <section key={g.title} className="flex flex-col gap-2">
             <span className="flex items-center gap-1"><BiLabel text={g.title} size="md" bold /><Help term={g.help} size="sm" /></span>
-            <div className={`grid gap-2 ${ur ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-2'}`}>
+            <div className="grid grid-cols-3 gap-2 lg:grid-cols-2">
               {items.map(({ key, Icon, to, action, tone, help }) => (
                 // the "?" sits beside the tile's button (not inside it), at the far end
                 <div key={key + (to ?? '')} className="relative">
                   <button
                     type="button"
                     onClick={() => (action === 'pin' ? setPinOpen(true) : action === 'password' ? setPwOpen(true) : to && nav(to))}
-                    className="tap flex min-h-[64px] w-full items-center gap-3 rounded-2xl border border-line bg-surface py-2.5 pe-8 ps-3 text-start shadow-[0_1px_0_rgb(var(--line))] active:translate-y-px active:shadow-none"
+                    className="tap flex h-full min-h-[96px] w-full flex-col items-center justify-center gap-1.5 rounded-2xl border border-line bg-surface px-1.5 pb-2 pt-3 text-center lg:min-h-[64px] lg:flex-row lg:gap-3 lg:py-2.5 lg:pe-8 lg:ps-3 lg:text-start shadow-[0_1px_0_rgb(var(--line))] active:translate-y-px active:shadow-none"
                   >
                     <span className={`well h-11 w-11 shrink-0 rounded-xl ${tone ?? T.plain}`}><Icon size={22} strokeWidth={1.9} /></span>
-                    <span className="min-w-0 flex-1"><BiLabel text={key} size="md" bold className="leading-tight" /></span>
-                    <span className="shrink-0 text-muted">{ur ? <ChevronLeft size={18} /> : <ChevronRight size={18} />}</span>
+                    <span className="min-w-0 max-lg:w-full lg:flex-1"><BiLabel text={key} size="md" bold className={`leading-tight max-lg:text-center ${ur ? 'max-lg:!text-sm max-lg:!leading-snug' : 'max-lg:text-[12.5px]'}`} /></span>
+                    <span className="shrink-0 text-muted max-lg:hidden">{ur ? <ChevronLeft size={18} /> : <ChevronRight size={18} />}</span>
                   </button>
-                  <span className="absolute end-1 top-1/2 -translate-y-1/2"><Help term={help} size="sm" /></span>
+                  <span className="absolute end-1 top-1 lg:top-1/2 lg:-translate-y-1/2"><Help term={help} size="sm" /></span>
                 </div>
               ))}
             </div>

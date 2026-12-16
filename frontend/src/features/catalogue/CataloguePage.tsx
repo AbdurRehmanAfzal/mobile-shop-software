@@ -67,7 +67,7 @@ export default function CataloguePage() {
       {tab === 'models' ? (
         <div>
           <span className="mb-1.5 flex items-center gap-1"><BiLabel text="catalogue.pickBrand" size="md" tone="text-muted" /><Help term="catalogue.pickBrand" size="sm" /></span>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="pills flex flex-wrap gap-1.5">
             {brands?.map((b) => (
               <button key={b.id} type="button" onClick={() => setBrandId(b.id)} className={`tap rounded-full border px-3 py-1.5 text-sm font-bold ${brandId === b.id ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-muted'}`}>
                 {b.name}

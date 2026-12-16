@@ -104,14 +104,14 @@ export default function KhataPage() {
             const tone = b > 0 ? 'text-receivable' : b < 0 ? 'text-payable' : 'text-muted'
             return (
               <div key={p.id} className="flex items-center">
-              <button type="button" onClick={() => nav(`/parties/${p.id}`)} className="tap flex min-w-0 flex-1 items-center gap-3 px-4 py-3 text-start">
-                <span className={`well h-11 w-11 shrink-0 rounded-full text-base font-extrabold ${b > 0 ? 'bg-khata text-khata-fg' : b < 0 ? 'bg-expense text-expense-fg' : 'bg-ground text-muted'}`}>{p.name.slice(0, 1).toUpperCase()}</span>
+              <button type="button" onClick={() => nav(`/parties/${p.id}`)} className="tap flex min-w-0 flex-1 items-center gap-2.5 px-3 py-3 lg:gap-3 lg:px-4 text-start">
+                <span className={`well h-10 w-10 shrink-0 lg:h-11 lg:w-11 rounded-full text-base font-extrabold ${b > 0 ? 'bg-khata text-khata-fg' : b < 0 ? 'bg-expense text-expense-fg' : 'bg-ground text-muted'}`}>{p.name.slice(0, 1).toUpperCase()}</span>
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate text-[15px] font-bold">{p.name}</span>
+                  <span className="line-clamp-2 text-[15px] font-bold lg:truncate">{p.name}</span>
                   <span className="text-xs text-muted" dir="ltr">{p.phone}</span>
                 </span>
                 {b !== 0 ? (
-                  <span className="flex flex-col items-end">
+                  <span className="flex max-w-[104px] shrink-0 flex-col items-end text-end leading-tight lg:max-w-none">
                     <span className={`num text-lg ${tone}`} dir="ltr">{n(b)}</span>
                     <span className={`${tone} ${small}`}>{pick(b > 0 ? 'counter.owesMe' : 'counter.iOwe')}</span>
                   </span>
@@ -128,11 +128,11 @@ export default function KhataPage() {
 
       <div className="sticky bottom-24 grid grid-cols-2 gap-2.5 lg:bottom-4">
         <button type="button" onClick={() => { setWho(null); setPaying('in') }} className="tap flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-2xl bg-emerald px-2 py-1.5 text-center text-white shadow-cta">
-          <span className="flex items-center gap-2"><ArrowDown size={20} strokeWidth={2.2} /><span className={ur ? cls('md') : 'text-base font-bold'}>{pick('counter.gotMoney')}</span></span>
+          <span className="flex items-center gap-2"><ArrowDown size={20} strokeWidth={2.2} /><span className={ur ? cls('md') : 'text-sm font-bold leading-tight lg:text-base'}>{pick('counter.gotMoney')}</span></span>
           <Say k="say.gotShort" className="opacity-90" />
         </button>
         <button type="button" onClick={() => { setWho(null); setPaying('out') }} className="tap flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-2xl border border-line bg-surface px-2 py-1.5 text-center text-ink">
-          <span className="flex items-center gap-2"><ArrowUp size={20} strokeWidth={2.2} className="text-payable" /><span className={ur ? cls('md') : 'text-base font-bold'}>{pick('counter.gaveMoney')}</span></span>
+          <span className="flex items-center gap-2"><ArrowUp size={20} strokeWidth={2.2} className="text-payable" /><span className={ur ? cls('md') : 'text-sm font-bold leading-tight lg:text-base'}>{pick('counter.gaveMoney')}</span></span>
           <Say k="say.gaveShort" className="text-muted" />
         </button>
       </div>

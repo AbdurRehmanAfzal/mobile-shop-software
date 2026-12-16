@@ -1050,3 +1050,46 @@ select option:checked {
 @keyframes toast-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 .toast-in { animation: toast-in 0.18s ease-out; }
 @media (prefers-reduced-motion: reduce) { .toast-in { animation: none; } }
+
+/* ADR-184: one size for everything on a phone (the layout below lg). Rows of pills become an even
+   grid — every pill 44px high, the same width, text in the middle — so nothing is hidden past the
+   edge and nothing is ragged. The laptop keeps its own look. */
+.seg { grid-template-columns: repeat(var(--seg), minmax(0, 1fr)); }
+@media screen and (max-width: 1023px) {
+  .seg { grid-template-columns: repeat(var(--seg-phone), minmax(0, 1fr)); }
+  .phone-head { min-width: 48px; min-height: 48px; height: 48px; padding: 2px 4px; }
+  .phone-head svg { width: 18px; height: 18px; }
+  .phone-head > span:last-child { font-size: 10px; max-width: none; white-space: nowrap; line-height: 1.1; }
+  .phone-head > .ur:last-child { font-size: 10px; line-height: 1.5; }
+  .pills { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 6px; overflow: visible; align-items: stretch; }
+  .pills > :is(button, a):not([data-help]) {
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    width: 100%; min-width: 0; height: auto; min-height: 44px; padding: 4px 4px;
+    border-width: 1px; border-radius: min(var(--r-btn), 14px);
+    text-align: center; white-space: normal; line-height: 1.2; overflow-wrap: break-word;
+  }
+  .pills > :is(button, a):not([data-help], .ur) { font-size: 13px; }
+  .pills > .ur:is(button, a) { line-height: 1.6; }
+  .pills > :is(button, a):not([data-help]) > svg { flex-shrink: 0; }
+  .pills > :is([data-help], span) { order: 1; align-self: center; justify-self: start; }
+  /* its "?" stands at the end of the first line, as beside a search box, never alone on a line */
+  .pills:has(> [data-help], > span > [data-help]:only-child) { position: relative; padding-inline-end: 30px; }
+  .pills > [data-help], .pills > span:has(> [data-help]:only-child) { position: absolute; inset-inline-end: 0; top: 10px; }
+  /* tabs: the icon over its words */
+  .pill-tabs > :is(button, a):not([data-help]) { flex-direction: column; gap: 3px; min-height: 54px; overflow-wrap: normal; }
+  .pill-tabs > :is(button, a):not([data-help], .ur) { font-size: 12.5px; line-height: 1.15; }
+  .pills .num { white-space: nowrap; }
+  .pills > select { width: 100%; min-width: 0; }
+  /* a pill on its own, or a drop-down drawn as one, is as high as the rest */
+  main :is(button, a).tap.rounded-full[class*='px-3']:not([class*='min-h-8'], [class*='min-h-7']), main select.rounded-full { min-height: 44px; }
+  /* a page's own buttons: beside the title when they fit, else one full even row under it */
+  .head-actions, .head-actions > div, .head-actions > div > div { flex-grow: 1; flex-shrink: 1; min-width: 0; flex-wrap: wrap; justify-content: flex-end; }
+  main button > svg { flex-shrink: 0; }
+  .head-actions > div > *, .head-actions > div > div > button { flex-grow: 1; }
+  .head-actions button, .head-actions a { min-height: 48px; }
+}
+/* quiet words on a dark card were nearly the colour of the card */
+.on-tone .text-muted, .on-tone .text-ink { color: inherit; }
+.hero .text-muted { color: rgb(var(--hero-text) / 0.72); }
+/* ADR-184: what is brought into view stops clear of the top bar and the bottom bar */
+@media screen and (max-width: 1023px) { html { scroll-padding: 100px 0 90px; } }

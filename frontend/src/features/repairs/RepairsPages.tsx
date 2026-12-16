@@ -138,7 +138,7 @@ export function NewRepairPage() {
         </>
       )}
       <span className="flex items-center gap-1"><BiLabel text="counter.whatProblem" size="md" bold /><Help term="repair.faults" size="sm" /></span>
-      <div className="flex flex-wrap gap-1.5">
+      <div className="pills flex flex-wrap gap-1.5">
         {faults?.map((x) => (
           <button key={x.code} type="button" aria-pressed={codes.includes(x.code)} onClick={() => toggle(codes, x.code, setCodes)} className={chip(codes.includes(x.code))}>
             {ur ? x.ur : x.en}
@@ -179,7 +179,7 @@ export function NewRepairPage() {
       </div>
       <PartPay value={pay} onChange={setPay} amount={advance} />
       <span className="flex items-center gap-1"><BiLabel text="counter.whenReady" size="md" bold /><Help term="repair.promised" size="sm" /></span>
-      <div className="flex flex-wrap gap-1.5">
+      <div className="pills flex flex-wrap gap-1.5">
         {days.map((x) => <button key={x.d} type="button" aria-pressed={f.promised_at === x.d} onClick={() => setF({ ...f, promised_at: x.d })} className={chip(f.promised_at === x.d)}>{pick(x.t)}</button>)}
         <input type="date" aria-label={pick('counter.whenReady')} value={f.promised_at} min={isoDay(0)} onChange={set('promised_at')} className="h-10 rounded-full border border-line bg-surface px-3 text-sm font-bold" dir="ltr" />
       </div>
@@ -187,7 +187,7 @@ export function NewRepairPage() {
         <>
           {kind === 'phone' ? <ImeiInput label="repair.imei" help={<Help term="imei" size="sm" />} value={f.imei} onChange={(imei) => setF({ ...f, imei })} /> : <BiInput label="rhub.serial" help={<Help term="repair.serial" size="sm" />} value={f.imei} maxLength={20} onChange={set('imei')} dir="ltr" />}
           <span className="flex items-center gap-1"><BiLabel text="repair.received" size="md" tone="text-muted" /><Help term="repair.received" size="sm" /></span>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="pills flex flex-wrap gap-1.5">
             {RECEIVED.map((x) => <button key={x} type="button" aria-pressed={received.includes(x)} onClick={() => toggle(received, x, setReceived)} className={chip(received.includes(x))}>{pick(`repair.acc.${x}`)}</button>)}
           </div>
         </>

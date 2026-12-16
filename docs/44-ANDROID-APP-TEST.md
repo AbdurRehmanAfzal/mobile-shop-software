@@ -29,6 +29,8 @@ Use a test shop or a shop whose data may get a few extra entries.
 8. **Sticker**: open that phone → sticker → pick a design → Print. Chrome opens the sticker page.
 9. **Take money**: a person → "Money received" → save. "Payment saved" shows.
 
+- [ ] **Menu** (top bar): every page is there, a tap opens it and closes the menu; the language changes from the same menu.
+
 ## Reports and files
 10. **A PDF report**: Sales → Download → PDF for this month. "Please wait" shows with the step and
     "page 2 of 5", then "Saved on the phone: Documents → MobileShop". Open the phone's Files app → Documents → MobileShop:

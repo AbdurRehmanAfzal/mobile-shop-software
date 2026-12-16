@@ -32,7 +32,7 @@ export function KindChooser({ value, onChange }: { value: string; onChange: (kin
   const custom = !!value && !kinds.includes(value)
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap gap-1.5">
+      <div className="pills flex flex-wrap gap-1.5">
         {kinds.map((k) => (
           <button key={k} type="button" aria-pressed={value === k && !writing} onClick={() => { setWriting(false); onChange(k) }} className={chip(value === k && !writing)}>{kindLabel(pick, k)}</button>
         ))}

@@ -38,7 +38,7 @@ export default function PeriodPicker({ value, onChange, size = 'md' }: { value: 
   const date = 'h-11 min-w-0 flex-1 rounded-2xl border border-line bg-surface px-3 text-sm font-bold text-ink'
   return (
     <div className="flex w-full flex-col gap-2">
-      <div className="flex flex-wrap gap-1.5">
+      <div className="pills flex flex-wrap gap-1.5">
         {(['today', 'yesterday', 'week', 'month', 'custom'] as const).map((k) => (
           <button
             key={k}

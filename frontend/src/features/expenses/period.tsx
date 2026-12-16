@@ -34,7 +34,7 @@ export function PeriodPicker({ keys, from, to, onChange }: { keys: PeriodKey[]; 
   const custom = active === 'custom'
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap gap-1.5" role="group" aria-label={pick('exst.period.label')} data-testid="exp-period">
+      <div className="pills flex flex-wrap gap-1.5" role="group" aria-label={pick('exst.period.label')} data-testid="exp-period">
         {keys.map((k) => (
           <button
             key={k}

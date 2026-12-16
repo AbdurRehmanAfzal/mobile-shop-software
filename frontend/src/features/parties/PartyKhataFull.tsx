@@ -271,7 +271,7 @@ export function KhataBook({ party, rows, kh, canCost, showProfit, right, only }:
         <BiLabel text={only ? tabs.find((x) => x[0] === only)![1] : 'party.statement'} size="sm" tone="text-muted" bold />
         {right}
       </div>
-      {only ? null : <div className="flex gap-1.5 overflow-x-auto pb-1" role="tablist">
+      {only ? null : <div className="pills flex gap-1.5 overflow-x-auto pb-1" role="tablist">
         {tabs.map(([k, label, count]) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`tap inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-2xl px-3.5 font-bold ${tab === k ? 'bg-ink text-ground' : 'border border-line bg-surface text-ink'}`} data-testid={`pkh-tab-${k}`}>
             <span className={ur ? cls('sm') : 'text-sm'}>{pick(label)}</span>
@@ -603,7 +603,7 @@ export function ReportWindow({ party, canCost, waText, onClose }: { party: Party
         </div>
         <div className="flex flex-col gap-2.5 border-b border-line px-4 py-3">
           <div className="flex flex-wrap items-end justify-between gap-2">
-            <div className="flex flex-wrap gap-1.5">
+            <div className="pills flex flex-wrap gap-1.5">
               {(['all', 'today', '7d', 'month'] as const).map((p) => <button key={p} type="button" aria-pressed={preset === p} onClick={() => pickPreset(p)} className={`tap inline-flex min-h-10 items-center rounded-xl px-3 font-bold ${preset === p ? 'bg-ink text-ground' : 'border border-line bg-surface text-ink'}`} data-testid={`pkh-rep-${p}`}><span className={small}>{pick(`pkh.preset.${p}`)}</span></button>)}
             </div>
             <div className="grid grid-cols-2 gap-2">

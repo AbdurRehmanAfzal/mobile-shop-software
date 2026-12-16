@@ -83,7 +83,7 @@ export default function LoansPage() {
       <BiButton text="loan.give" icon={<Plus size={22} />} full onClick={() => { setDone(null); setGiving(true) }} />
       {done ? <BiAlert text={done} kind="success" /> : null}
 
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="pills flex flex-wrap items-center gap-1.5">
         <Help term="loan.views" size="sm" />
         {VIEWS.map((v) => (
           <button key={v} type="button" aria-pressed={view === v} onClick={() => setParams(v === 'out' ? {} : { view: v }, { replace: true })} className={`tap h-10 rounded-full border-2 px-3.5 font-bold ${view === v ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'} ${ur ? cls('sm') : 'text-[13px]'}`}>
@@ -243,7 +243,7 @@ function GiveSheet({ open, onClose, onDone }: { open: boolean; onClose: () => vo
             <div className="flex items-start gap-1"><div className="min-w-0 flex-1"><PartyPicker value={shop} onChange={setShop} label="loan.whichShop" /></div><Help term="loan.toShop" size="sm" /></div>
             <div>
               <span className="mb-1.5 flex items-center gap-1"><BiLabel text="loan.backIn" size="md" bold /><Help term="loan.expectedBack" size="sm" /></span>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="pills flex flex-wrap gap-1.5">
                 {[3, 7, 15, 30].map((d) => (
                   <button key={d} type="button" aria-pressed={days === d} onClick={() => setDays(d)} className={`tap h-11 rounded-full border-2 px-4 font-bold ${days === d ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'} ${ur ? cls('sm') : 'text-sm'}`}>
                     {pick('loan.days').replace('{{n}}', String(d))}

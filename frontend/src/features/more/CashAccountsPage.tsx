@@ -198,7 +198,7 @@ export default function CashAccountsPage() {
             {!canSee ? <BiAlert text="cashx.noAccess" kind="info" /> : (
               <>
                 <SearchBox value={q} onChange={setQ} placeholder="cashx.search" />
-                <div className="flex flex-wrap gap-1.5" role="group">
+                <div className="pills flex flex-wrap gap-1.5" role="group">
                   {(['all', 'in', 'out', 'transfer'] as Filter[]).map((k) => <button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)} className={chip(filter === k)} data-testid={`cashx-flt-${k}`}>{pick(`cashx.f.${k}`)}</button>)}
                 </div>
                 {!book ? null : !rows.length ? <Empty text="cashx.noRows" /> : !shown.length ? <Empty text="cashx.noMatch" /> : (
@@ -244,13 +244,13 @@ export default function CashAccountsPage() {
         <div className="flex flex-col gap-3">
           <BiLabel text="cash.moveHint" size="sm" tone="text-muted" />
           <span className="flex items-center gap-1"><BiLabel text="cash.from" size="md" tone="text-muted" /><Help term="accounts.from" size="sm" /></span>
-          <div className="flex flex-wrap gap-2">
+          <div className="pills flex flex-wrap gap-2">
             {list.map((a) => (
               <button key={a.id} type="button" aria-pressed={mv.from === a.id} onClick={() => setMv({ ...mv, from: a.id, to: mv.to === a.id ? '' : mv.to })} className={`tap h-11 rounded-full border-2 px-3.5 text-sm font-bold ${mv.from === a.id ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'}`}>{label(a)}</button>
             ))}
           </div>
           <span className="flex items-center gap-1"><BiLabel text="cash.to" size="md" tone="text-muted" /><Help term="accounts.to" size="sm" /></span>
-          <div className="flex flex-wrap gap-2">
+          <div className="pills flex flex-wrap gap-2">
             {list.filter((a) => a.id !== mv.from).map((a) => (
               <button key={a.id} type="button" aria-pressed={mv.to === a.id} onClick={() => setMv({ ...mv, to: a.id })} className={`tap h-11 rounded-full border-2 px-3.5 text-sm font-bold ${mv.to === a.id ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'}`}>{label(a)}</button>
             ))}

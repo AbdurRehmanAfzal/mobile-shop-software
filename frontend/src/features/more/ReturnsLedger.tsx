@@ -118,7 +118,7 @@ export default function ReturnsLedger({ side }: { side: Side }) {
       <PeriodPicker value={period} onChange={setPeriod} size="sm" />
       <section className="card flex flex-col gap-2" data-testid="retl-filters">
         <SearchBox value={typed} onChange={setTyped} placeholder="retl.search" scan />
-        <div className="flex flex-wrap gap-1.5">
+        <div className="pills flex flex-wrap gap-1.5">
           {(['all', 'dealer', 'customer'] as const).map((w) => <button key={w} type="button" aria-pressed={who === w} onClick={() => setWho(w)} className={pill(who === w)} data-testid={`retl-who-${w}`}>{pick(`ret.hub.who.${w}`)}</button>)}
         </div>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">

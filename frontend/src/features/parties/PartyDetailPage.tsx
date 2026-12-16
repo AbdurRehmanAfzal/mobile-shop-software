@@ -130,7 +130,7 @@ export default function PartyDetailPage() {
 
       {/* the rest of the page, one section at a time */}
       {closed ? null : <>
-      <div className="sticky top-0 z-10 -mx-1 flex gap-1.5 overflow-x-auto bg-ground px-1 py-1.5" role="tablist" data-testid="party-tabs">
+      <div className="pills pill-tabs -mx-1 flex gap-1.5 lg:sticky lg:top-0 lg:z-10 overflow-x-auto bg-ground px-1 py-1.5" role="tablist" data-testid="party-tabs">
         {TABS.map(([k, label, Icon]) => {
           const count = k === 'ledger' ? st?.rows.length : k === 'phones' ? units?.rows.length : undefined
           return (

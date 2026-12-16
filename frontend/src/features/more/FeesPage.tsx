@@ -89,7 +89,7 @@ export default function FeesPage() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title="fees.title" help={<Help term="more.tile.fees" />} />
-      <div className={`flex flex-col gap-1 rounded-3xl p-4 ${tone}`}>
+      <div className={`on-tone flex flex-col gap-1 rounded-3xl p-4 ${tone}`}>
         <div className="flex items-center justify-between">
           <span className="flex items-center gap-1 [&_button]:text-current"><BiLabel text="fees.yourPlan" size="sm" bold tone="text-current" /><Help term="fees.plan" size="sm" /></span>
           <span className="rounded-full bg-black/10 px-2.5 py-0.5 text-xs font-bold uppercase">{plan.plan}</span>
@@ -169,7 +169,7 @@ export default function FeesPage() {
           </div>
           <div>
             <span className="mb-1.5 flex items-center gap-1"><BiLabel text="fees.method" size="md" tone="text-muted" /><Help term="fees.method" size="sm" /></span>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="pills flex flex-wrap gap-1.5">
               {(data.accounts.length ? data.accounts.map((a) => a.label) : ['Cash']).map((m) => (
                 <button key={m} type="button" aria-pressed={chosen === m} onClick={() => setMethod(m)} className={`tap h-10 rounded-full border-2 px-3.5 text-sm font-bold ${chosen === m ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'}`}>{m}</button>
               ))}

@@ -386,6 +386,12 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 | [ ] | In that private window send the request form | the request in the control room says "Came from: test1"; the card shows 1 request for `test1` |
 | [ ] | Every link you post ends with `?utm_source=facebook` / `tiktok` / `youtube` / `whatsapp` / `instagram` / `google_ad` | each channel gets its own row |
 
+### The phone view (ADR-184, 2026-12-17)
+- [ ] On a phone, press **Menu** at the top: every page of the computer's side panel is there (Sale & purchase, Shop audit, Cash & bank, Purchases, Staff, Settings). Tap one: it opens and the menu closes.
+- [ ] Change the language in the same menu (also in Profile).
+- [ ] Open Stock, Invoices, Shop audit, Repair: the pills stand in even rows of one size, and nothing has to be slid sideways to be seen.
+- [ ] Log in as a salesman on a phone: Shop audit, Cash & bank, Staff and Settings are not in the menu.
+
 ### Cards or a table on every list (ADR-183, 2026-12-16)
 - [ ] Udhaar → press **Table**: every person on one line. Press the heading **To get**: sorted by amount. Press **Fields** and untick one: it goes, and stays away after closing the app.
 - [ ] On the same line: money received, money paid, WhatsApp, edit, delete.
