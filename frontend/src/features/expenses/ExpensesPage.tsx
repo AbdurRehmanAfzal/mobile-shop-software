@@ -174,7 +174,7 @@ export default function ExpensesPage() {
         {cats?.map((c) => <option key={c.id} value={c.id}>{catName(c)}</option>)}
       </select>
       {partners?.length ? (
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label={pick('ptn.whose')} data-testid="exp-by-partner">
+        <div className="pills flex flex-wrap gap-1.5" role="group" aria-label={pick('ptn.whose')} data-testid="exp-by-partner">
           {[{ id: '', name: pick('ptn.everyone') }, ...partners].map((p) => (
             <button key={p.id || 'all'} type="button" aria-pressed={only === p.id} onClick={() => setFilter({ partner: p.id })} className={`tap rounded-full border px-3 py-1.5 text-sm font-bold ${only === p.id ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-muted'}`}>{p.name}</button>
           ))}
@@ -221,7 +221,7 @@ export default function ExpensesPage() {
             <span className="flex items-center gap-1"><BiLabel text="expense.category" size="md" tone="text-muted" /><Help term="expense.category" size="sm" /></span>
             <button type="button" onClick={() => setManaging(true)} className="text-xs font-bold text-emerald">{pick('crud.categories')}</button>
           </div>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="pills flex flex-wrap gap-1.5">
             {cats?.map((c) => (
               <button key={c.id} type="button" onClick={() => setCatId(c.id)} className={`tap rounded-full border px-3 py-1.5 text-sm font-bold ${catId === c.id ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-muted'}`}>
                 {catName(c)}
@@ -234,7 +234,7 @@ export default function ExpensesPage() {
           {canPocket ? (
             <div className="flex flex-col gap-2">
               <span className="flex items-center gap-1"><BiLabel text="stx.paidFrom" size="md" tone="text-muted" /><Help term="expense.paidBy" size="sm" /></span>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="pills flex flex-wrap gap-1.5">
                 {([[false, 'stx.shopCash'], [true, 'stx.staffPocket']] as const).map(([v, k]) => <button key={k} type="button" aria-pressed={pocket === v} onClick={() => { setPocket(v); if (!v) setPaidBy('') }} className={`tap min-h-11 rounded-2xl border px-3.5 text-sm font-bold ${pocket === v ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'}`} data-testid={v ? 'exp-pocket' : 'exp-shop-cash'}>{pick(k)}</button>)}
               </div>
               {pocket ? <><StaffPicker value={paidBy} onChange={setPaidBy} label="stx.whoPaid" testid="exp-paid-by" /><BiLabel text="stx.pocketHint" size="sm" tone="text-muted" /></> : null}

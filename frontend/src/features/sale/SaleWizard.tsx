@@ -397,7 +397,7 @@ export default function SaleWizard() {
             <div className="min-w-0 flex-1"><SearchBox value={q} onChange={setQ} placeholder={has('accessories') ? 'sale.searchAll' : 'stock.searchPlaceholder'} scan /></div>
             <Help term="sale.search" size="sm" />
           </div>
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="pills flex flex-wrap items-center gap-1.5">
             {(['', ...(trade.mobiles ? (['phone', 'tablet', 'watch'] as const) : []), ...(has('laptops') ? (['laptop'] as const) : []), ...(has('accessories') ? (['items'] as const) : [])] as const).map((c) => (
               <button key={c || 'all'} type="button" aria-pressed={devCat === c} onClick={() => setDevCat(c)} data-testid={`sale-cat-${c || 'all'}`} className={`tap h-10 rounded-full border-2 px-3.5 font-bold ${devCat === c ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'} ${ur ? cls('sm') : 'text-[13px]'}`}>
                 {pick(c === 'items' ? 'stock.accessories' : c ? `devcat.${c}` : 'common.all')}
@@ -496,7 +496,7 @@ export default function SaleWizard() {
               ) : null}
               <div>
                 <div className="mb-1.5 flex items-center gap-1"><BiLabel text="accx.warranty" size="md" bold /><Help term="warranty" /></div>
-                <div className="flex flex-wrap gap-1.5">
+                <div className="pills flex flex-wrap gap-1.5">
                   {WARRANTY.map((w) => (
                     <button key={w} type="button" aria-pressed={Number(l.warranty_days) === w} onClick={() => setLine(l, { warranty_days: String(w) })} className={`tap h-11 rounded-full border-2 px-3.5 font-bold ${Number(l.warranty_days) === w ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'} ${ur ? cls('sm') : 'text-[13px]'}`}>
                       {pick(`accx.w${w}`)}
@@ -566,7 +566,7 @@ export default function SaleWizard() {
               <BiInput label="inst.advance" help={<Help term="sale.inst.advance" size="sm" />} type="number" inputMode="numeric" min={0} max={total} value={paidNow} onChange={(e) => setPaidNow(e.target.value)} className="num" hint="inst.advanceHint" />
               <div>
                 <span className="mb-1.5 flex items-center gap-1"><BiLabel text="inst.months" size="md" bold tone="text-current" /><Help term="sale.inst.months" size="sm" /></span>
-                <div className="flex flex-wrap gap-1.5">
+                <div className="pills flex flex-wrap gap-1.5">
                   {['3', '6', '9', '12', '18', '24'].map((m) => (
                     <button key={m} type="button" aria-pressed={inst.months === m} onClick={() => setI({ months: m, monthly: '' })} className={`tap num h-11 rounded-full border-2 px-4 text-sm ${inst.months === m ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'}`}>{m}</button>
                   ))}

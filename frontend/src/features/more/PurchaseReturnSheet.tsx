@@ -106,7 +106,7 @@ export default function PurchaseReturnSheet({ p, open, onClose, preselect }: { p
 
         <div className="flex flex-col gap-1">
           <BiLabel text="pret.why.title" size="sm" bold />
-          <div className="flex flex-wrap gap-2">
+          <div className="pills flex flex-wrap gap-2">
             {REASONS.map((r) => <button key={r} type="button" aria-pressed={why === r} onClick={() => setWhy(r)} className={chip(why === r)}>{pick(`pret.why.${r}`)}</button>)}
           </div>
           <BiInput label="pret.note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} />
@@ -127,7 +127,7 @@ export default function PurchaseReturnSheet({ p, open, onClose, preselect }: { p
           <>
             <BiInput label="pret.gotNow" help={<Help term="pret.gotNow" size="sm" />} type="number" inputMode="numeric" min={0} max={back} value={refund ?? String(back)} onChange={(e) => setRefund(e.target.value)} className="num text-2xl" data-testid="pret-got" />
             {give > 0 && accounts && accounts.length > 1 ? (
-              <div className="flex flex-wrap gap-2">
+              <div className="pills flex flex-wrap gap-2">
                 {accounts.map((a) => <button key={a.id} type="button" aria-pressed={accId === a.id} onClick={() => setAccount(a.id)} className={chip(accId === a.id)}>{ur && a.name_ur ? a.name_ur : a.name}</button>)}
               </div>
             ) : null}

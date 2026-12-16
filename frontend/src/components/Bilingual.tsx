@@ -5,7 +5,7 @@
  * Numbers are always Latin digits. Tap targets ≥ 44px.
  */
 
-import { forwardRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react'
+import { forwardRef, type ButtonHTMLAttributes, type CSSProperties, type InputHTMLAttributes, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { both } from '@/i18n'
 import { splitGloss } from '@/i18n/gloss'
@@ -201,8 +201,9 @@ export function BiSegmented<T extends string>({
   return (
     <div
       role="group"
-      className="grid gap-1.5 rounded-2xl border border-line bg-surface p-1"
-      style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
+      // ADR-184: more than four choices do not fit one line of a phone — they take two even lines
+      className="seg grid gap-1.5 rounded-2xl border border-line bg-surface p-1"
+      style={{ '--seg': options.length, '--seg-phone': options.length > 4 ? Math.ceil(options.length / 2) : options.length } as CSSProperties}
       dir={dir}
     >
       {options.map((o) => {
@@ -213,7 +214,7 @@ export function BiSegmented<T extends string>({
             type="button"
             aria-pressed={on}
             onClick={() => onChange(o.value)}
-            className={`tap flex min-h-11 items-center justify-center rounded-xl font-bold ${cls('sm')} ${
+            className={`tap flex min-h-11 items-center justify-center rounded-xl text-center font-bold leading-tight [overflow-wrap:anywhere] ${cls('sm')} ${
               on ? 'bg-ink text-ground' : 'text-muted'
             }`}
           >

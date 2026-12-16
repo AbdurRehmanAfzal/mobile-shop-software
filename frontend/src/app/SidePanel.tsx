@@ -3,36 +3,11 @@
  *  plain list with a bar on the open page) and Bold (a dark panel). Every design shows the same
  *  pages in the same order and fits one 1280×720 screen. */
 
-import { ArrowLeftRight, BarChart3, CalendarDays, ChevronLeft, ChevronRight, Home, Landmark, LayoutGrid, LineChart, Package, Settings, UserCog, Users, type LucideIcon } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Home, LayoutGrid, type LucideIcon } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { useLang } from '@/components/Bilingual'
-import { useAuth, useCan } from '@/lib/auth'
-import { moduleFor, useModules, useTrade } from '@/lib/modules'
 import { useLayout } from '@/lib/theme'
-import { jobsFor } from '@/features/counter/jobs'
-
-/** owner 2026-11-06/07: the side panel's shop pages, two to a row in Classic, so every one fits one
- *  laptop screen; "All options" (the More page) closes the panel */
-const MANAGERS = ['owner', 'manager']
-const SHOP_LINKS: { to: string; key: string; Icon: LucideIcon; roles?: string[] }[] = [
-  { to: '/audit', key: 'audit.title', Icon: LineChart, roles: MANAGERS },
-  { to: '/hisaab', key: 'counter.dayTitle', Icon: CalendarDays },
-  { to: '/reports', key: 'more.reports', Icon: BarChart3 },
-  { to: '/more/cash', key: 'more.cashAccounts', Icon: Landmark, roles: MANAGERS },
-  { to: '/purchases', key: 'nav.purchases', Icon: Package },
-  { to: '/more/staff', key: 'more.staff', Icon: UserCog, roles: ['owner'] },
-  { to: '/more/settings', key: 'more.settings', Icon: Settings, roles: ['owner'] },
-]
-
-/** owner 2026-11-26 (ADR-145): the work done all day comes first, in this order — sell, purchase,
- *  People & khata, Sale & purchase, return, stock — then the other jobs. The two pages join the
- *  jobs as rows of the same kind (they were shop tiles below). */
-interface Quick { id: string; to: string; label: string; Icon: LucideIcon; tone: string; ink: string; fkey: string }
-const FIRST = ['sell', 'addStock', 'people', 'trade', 'return', 'stock']
-const PAGES: Quick[] = [
-  { id: 'people', to: '/parties', label: 'party.title', Icon: Users, tone: 'bg-khata text-khata-fg', ink: 'text-khata-icon', fkey: '' },
-  { id: 'trade', to: '/sale-purchase', label: 'nav.trade', Icon: ArrowLeftRight, tone: 'bg-sell text-sell-fg', ink: 'text-sell-icon', fkey: '' },
-]
+import { useShopMenu } from './menu'
 
 /** a side-panel row: a bordered button with an icon well and a chevron, so it reads as tappable */
 const sideRow = (active: boolean) =>
@@ -49,13 +24,9 @@ const boldRow = (active: boolean) =>
 export default function SidePanel() {
   const layout = useLayout()
   const { ur, pick, cls, dir } = useLang()
-  const has = useModules()
-  const role = useAuth((s) => s.me?.user.role)
-  const trade = useTrade()
-  const every: Quick[] = [...jobsFor(trade).filter((j) => !j.homeOnly && (!j.module || has(j.module))), ...PAGES.filter((p) => !moduleFor(p.to) || has(moduleFor(p.to)!))]
-  const jobs = [...FIRST.flatMap((id) => every.filter((x) => x.id === id)), ...every.filter((x) => !FIRST.includes(x.id))]
-  const canAudit = useCan('view_profit') // ADR-146: the Shop Audit is the profit pages
-  const links = SHOP_LINKS.filter((l) => (l.to !== '/audit' || canAudit) && (!l.roles || (role && l.roles.includes(role))) && (!moduleFor(l.to) || has(moduleFor(l.to)!)))
+  const menu = useShopMenu() // the same list as the phone's menu (ADR-184)
+  const jobs = menu.jobs.filter((j) => !j.homeOnly)
+  const links = menu.links
   const Chevron = dir === 'rtl' ? ChevronLeft : ChevronRight
   // ADR-145: with ten quick rows everything is a little lower, so the panel still fits 1280×720
   const dense = jobs.length > 8 || links.length > 8

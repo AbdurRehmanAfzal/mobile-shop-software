@@ -125,20 +125,20 @@ export default function InvoicesPage() {
       </div>
       {q.trim() ? <BiLabel text="inv.allDates" size="sm" tone="text-muted" /> : <PeriodPicker value={period} onChange={setPeriod} size="sm" />}
 
-      <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={pick('inv.type')}>
+      <div className="pills flex flex-wrap items-center gap-1.5" role="group" aria-label={pick('inv.type')}>
         {kinds.map((k) => (
           <button key={k.v} type="button" aria-pressed={kind === k.v} onClick={() => setKind(k.v as typeof kind)} className={chip(kind === k.v)}>{pick(k.t)}</button>
         ))}
         <Help term="invoices.kind" size="sm" />
       </div>
-      <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={pick('inv.stateLabel')}>
+      <div className="pills flex flex-wrap items-center gap-1.5" role="group" aria-label={pick('inv.stateLabel')}>
         {states.map((s) => (
           <button key={s.v} type="button" aria-pressed={state === s.v} onClick={() => setState(s.v)} className={chip(state === s.v)}>{pick(s.t)}</button>
         ))}
         <Help term="invoices.state" size="sm" />
       </div>
       {/* ADR-137: the kind of stock on the bill, and how it was paid */}
-      <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={pick('ihub.cat.all')} data-testid="ihub-cats">
+      <div className="pills flex flex-wrap items-center gap-1.5" role="group" aria-label={pick('ihub.cat.all')} data-testid="ihub-cats">
         {cats.map((k) => <button key={k} type="button" aria-pressed={cat === k} onClick={() => setCat(k)} className={chip(cat === k)} data-testid={`ihub-cat-${k || 'all'}`}>{pick(k ? kindKey(k) : 'ihub.cat.all')}</button>)}
         <select value={mode} onChange={(e) => setMode(e.target.value)} aria-label={pick('ihub.mode.all')} className={`tap h-10 rounded-full border-2 border-line bg-surface px-3 font-bold text-ink ${small}`} data-testid="ihub-mode">
           <option value="">{pick('ihub.mode.all')}</option>
@@ -157,7 +157,7 @@ export default function InvoicesPage() {
         </div>
       ) : null}
 
-      <div className="flex gap-1.5 overflow-x-auto pb-1" role="tablist">
+      <div className="pills flex gap-1.5 overflow-x-auto pb-1" role="tablist">
         {VIEWS.filter((v) => v !== 'dealers' || canCost).map((v) => (
           <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => setView(v)} className={`tap inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-2xl px-3.5 font-bold ${view === v ? 'bg-ink text-ground' : 'border border-line bg-surface text-ink'} ${small}`} data-testid={`ihub-view-${v}`}>
             {pick(`ihub.view.${v}`)}{v === 'edited' && f ? <span className="num text-xs opacity-80" dir="ltr">{f.edited}</span> : null}

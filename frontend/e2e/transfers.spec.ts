@@ -37,6 +37,7 @@ test('send a phone and an item to another branch', async ({ page, request }) => 
 
   // from the phone's page
   await page.goto(`/stock/${device.id}`)
+  await page.getByTestId('device-more-toggle').click()
   await page.getByRole('button', { name: 'Send to another branch' }).click()
   await expect(page.getByTestId('transfer-new')).toContainText(imei)
   await page.getByRole('button', { name: /Mall Road/ }).click()

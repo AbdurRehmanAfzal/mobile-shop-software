@@ -302,7 +302,7 @@ export default function ReturnWizard() {
             </div>
           ) : null}
           <span className="flex items-center gap-1"><BiLabel text="ret.whyTitle" size="md" bold /><Help term="ret.why" size="sm" /></span>
-          <div className="flex flex-wrap gap-1.5" data-testid="return-why">
+          <div className="pills flex flex-wrap gap-1.5" data-testid="return-why">
             {(['changed_mind', 'fault', 'not_as_told', 'price', 'another_phone', 'other'] as const).map((k) => (
               <button key={k} type="button" aria-pressed={why === k} onClick={() => setWhy(why === k ? null : k)} data-testid={`why-${k}`} className={`tap min-h-10 rounded-full border-2 px-3.5 ${ur ? cls('sm') : 'text-sm font-bold'} ${why === k ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'}`}>{pick(`ret.reason.${k}`)}</button>
             ))}

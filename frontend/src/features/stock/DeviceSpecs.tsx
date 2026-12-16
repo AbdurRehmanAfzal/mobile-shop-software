@@ -144,7 +144,7 @@ export function SpecsEditor({ category, value, onChange, part }: { category: Dev
           return (
             <div key={f.key} className="col-span-2">
               <span className="flex items-center gap-1"><BiLabel text={`devx.spec.${f.key}`} size="md" tone="text-muted" /><Help term={f.help} size="sm" /></span>
-              <div className="mt-1 flex flex-wrap gap-1.5">
+              <div className="mt-1 pills flex flex-wrap gap-1.5">
                 {f.options!.map((o) => <button key={o} type="button" aria-pressed={v === o} onClick={() => set(f.key, v === o ? undefined : o)} className={chip(v === o)} dir="ltr">{o}</button>)}
               </div>
             </div>
@@ -154,7 +154,7 @@ export function SpecsEditor({ category, value, onChange, part }: { category: Dev
         return (
           <div key={f.key} className="col-span-2">
             <span className="flex items-center gap-1"><BiLabel text={`devx.spec.${f.key}`} size="md" tone="text-muted" /><Help term={f.help} size="sm" /></span>
-            <div className="mt-1 flex flex-wrap gap-1.5">
+            <div className="mt-1 pills flex flex-wrap gap-1.5">
               {f.options!.map((o) => <button key={o} type="button" aria-pressed={arr.includes(o)} onClick={() => set(f.key, arr.includes(o) ? arr.filter((x) => x !== o) : [...arr, o])} className={chip(arr.includes(o))}>{f.optionKey ? pick(`${f.optionKey}.${o}`) : o}</button>)}
             </div>
           </div>

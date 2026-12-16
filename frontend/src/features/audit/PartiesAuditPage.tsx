@@ -48,7 +48,7 @@ export default function PartiesAuditPage() {
   return (
     <AuditLayout right={<SectionDownload sections={['customers', 'suppliers']} name="people" />}>
       <span className="flex items-center gap-1"><BiLabel text="audit.rank.hint" size="sm" tone="text-muted" /><Help term="audit.people" size="sm" /></span>
-      <div className="flex flex-wrap items-center gap-1.5" data-testid="metric-chips">
+      <div className="pills flex flex-wrap items-center gap-1.5" data-testid="metric-chips">
         <Help term="audit.people.metric" size="sm" />
         {shown.map((m) => <button key={m} type="button" aria-pressed={metric === m} onClick={() => setMetric(m)} className={chip(metric === m)}>{pick(`audit.metric.${m}`)}</button>)}
       </div>

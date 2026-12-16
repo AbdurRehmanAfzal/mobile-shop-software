@@ -38,7 +38,7 @@ function spanQuery(s: Span): string {
 function SpanPicker({ value, onChange }: { value: Span; onChange: (s: Span) => void }) {
   const { pick, ur, cls } = useLang()
   return (
-    <div className="flex flex-wrap gap-1.5" role="group" aria-label={pick('ptn.span.label')} data-testid="ptn-span">
+    <div className="pills flex flex-wrap gap-1.5" role="group" aria-label={pick('ptn.span.label')} data-testid="ptn-span">
       {SPANS.map((s) => (
         <button key={s} type="button" aria-pressed={value === s} onClick={() => onChange(s)} className={`tap inline-flex min-h-11 items-center rounded-2xl px-3.5 font-bold ${value === s ? 'bg-ink text-ground' : 'border border-line bg-surface text-ink'} ${ur ? cls('sm') : 'text-sm'}`} data-testid={`ptn-span-${s}`}>
           {pick(`ptn.span.${s}`)}

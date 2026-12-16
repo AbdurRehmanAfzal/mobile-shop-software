@@ -51,7 +51,7 @@ export default function RepairSticker({ ids, open, onClose }: { ids: string[]; o
         <span className="flex items-center gap-1"><BiLabel text="rlab.stickerHint" size="sm" tone="text-muted" /><Help term="rlab.sticker" size="sm" /></span>
         <div>
           <span className="mb-1.5 flex items-center gap-1"><BiLabel text="label.fields" size="md" bold /><Help term="rlab.stickerFields" size="sm" /></span>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="pills flex flex-wrap gap-1.5">
             {REPAIR_FIELDS.map((f) => {
               const on = p.fields.includes(f)
               return (
@@ -64,7 +64,7 @@ export default function RepairSticker({ ids, open, onClose }: { ids: string[]; o
         </div>
         <div>
           <span className="mb-1.5 flex items-center gap-1"><BiLabel text="label.size" size="md" bold /><Help term="label.size" size="sm" /></span>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="pills flex flex-wrap gap-1.5">
             {SIZES.map((s) => (
               <button key={s} type="button" aria-pressed={p.size === s} onClick={() => setP({ ...p, size: s })} className={chip(p.size === s)}>
                 {s === 'a4' ? pick('label.a4') : <span dir="ltr">{s.replace('x', ' × ')} mm</span>}
@@ -74,7 +74,7 @@ export default function RepairSticker({ ids, open, onClose }: { ids: string[]; o
         </div>
         <div>
           <span className="mb-1.5 flex items-center gap-1"><BiLabel text="label.copies" size="md" bold /><Help term="label.copies" size="sm" /></span>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="pills flex flex-wrap gap-1.5">
             {[1, 2, 3].map((c) => <button key={c} type="button" aria-pressed={p.copies === c} onClick={() => setP({ ...p, copies: c })} className={`${chip(p.copies === c)} num`}>{c}</button>)}
           </div>
         </div>

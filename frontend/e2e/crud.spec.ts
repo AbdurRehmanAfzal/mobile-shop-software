@@ -48,7 +48,7 @@ test('old stock: edit details, then remove the entry', async ({ page }) => {
 
   await page.goto('/stock')
   await page.getByText(/Nokia 105/).first().click()
-  await page.getByRole('button', { name: 'Edit details' }).click()
+  await page.getByRole('button', { name: 'Edit all details' }).click()
   await expect(page.getByLabel('IMEI', { exact: true })).toBeDisabled()
   await page.getByRole('button', { name: 'Box pack' }).click()
   await page.getByRole('button', { name: 'Save' }).click()

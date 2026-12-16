@@ -68,7 +68,7 @@ export default function PayPicker({ value, onChange, remittance = false, udhaar 
   const bankChooser = (label: string) => (
     <div className="flex flex-col gap-2">
       <span className="flex items-center gap-1"><BiLabel text={label} size="md" bold tone="text-current" /><Help term="pay.bank" size="sm" /></span>
-      <div className="flex flex-wrap gap-1.5">
+      <div className="pills flex flex-wrap gap-1.5">
         {POPULAR_BANKS.map((b) => (
           <button key={b} type="button" aria-pressed={value.bank === b} onClick={() => set({ bank: b })} className={small(value.bank === b)}>{b}</button>
         ))}
@@ -127,7 +127,7 @@ export default function PayPicker({ value, onChange, remittance = false, udhaar 
       {value.method === 'remittance' ? (
         <div className="card flex flex-col gap-3">
           <div className="flex items-center gap-1"><BiLabel text="paym.fromWhere" size="md" bold /><Help term="remittance" /></div>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="pills flex flex-wrap gap-1.5">
             {CURRENCIES.map((c) => (
               <button key={c.code} type="button" aria-pressed={value.currency === c.code} onClick={() => set({ currency: c.code })} className={small(value.currency === c.code)}>
                 <span dir="ltr">{c.code}</span> <span className="font-semibold opacity-75">{c.country}</span>
@@ -145,7 +145,7 @@ export default function PayPicker({ value, onChange, remittance = false, udhaar 
           <BiInput label="paym.sender" help={<Help term="pay.sender" size="sm" />} value={value.sender} onChange={(e) => set({ sender: e.target.value })} maxLength={120} />
           <div className="flex flex-col gap-1.5">
             <span className="flex items-center gap-1"><BiLabel text="paym.service" size="sm" tone="text-muted" /><Help term="pay.service" size="sm" /></span>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="pills flex flex-wrap gap-1.5">
               {REMIT_SERVICES.map((s) => (
                 <button key={s} type="button" aria-pressed={value.service === s} onClick={() => set({ service: value.service === s ? '' : s })} className={small(value.service === s)}>{s}</button>
               ))}
@@ -156,7 +156,7 @@ export default function PayPicker({ value, onChange, remittance = false, udhaar 
             <BiInput label="paym.fee" help={<Help term="pay.fee" size="sm" />} type="number" inputMode="decimal" min={0} value={value.fee} onChange={(e) => set({ fee: e.target.value })} className="num" hint="paym.feeHint" />
             <div className="flex flex-col gap-1.5">
               <span className="flex items-center gap-1"><BiLabel text="paym.status" size="md" tone="text-muted" /><Help term="pay.status" size="sm" /></span>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="pills flex flex-wrap gap-1.5">
                 {(['pending', 'received', 'settled'] as const).map((s) => (
                   <button key={s} type="button" aria-pressed={value.status === s} onClick={() => set({ status: value.status === s ? '' : s })} className={small(value.status === s)}>{pick(`paym.st.${s}`)}</button>
                 ))}

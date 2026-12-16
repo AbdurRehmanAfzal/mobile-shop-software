@@ -224,9 +224,9 @@ test('reports download as PDF, Excel and CSV, print, and share', async ({ page }
   expect(k.suggestedFilename()).toMatch(/^udhaar-khata-.*\.xlsx$/)
 })
 
-test('language button in the header, theme in the profile menu, Roman Urdu', async ({ page }) => {
+test('language and theme in the profile menu on a phone, Roman Urdu', async ({ page }) => {
   await signup(page)
-  await page.getByRole('button', { name: 'Language' }).click()
+  await page.getByTestId('profile-button').click(); await page.getByTestId('profile-language').click()
   await page.getByRole('button', { name: 'Roman Urdu' }).click()
   await expect(page.locator('main').getByText('Bechein')).toBeVisible()
   await expect(page.locator('main').getByText('Stock daalein')).toBeVisible()
@@ -236,7 +236,7 @@ test('language button in the header, theme in the profile menu, Roman Urdu', asy
   await page.getByTestId('profile-theme').click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
   // back to Urdu: right to left
-  await page.getByRole('button', { name: 'Zubaan' }).click()
+  await page.getByTestId('profile-language').click()
   await page.getByRole('button', { name: 'اردو' }).click()
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
 })

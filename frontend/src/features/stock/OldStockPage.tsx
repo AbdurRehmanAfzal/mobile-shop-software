@@ -35,7 +35,7 @@ const TONE: Record<State, 'ok' | 'muted' | 'warn' | 'bad'> = { held: 'ok', sold:
 function Pick<T extends string>({ value, options, onChange, label, testid }: { value: T | ''; options: [T | '', string][]; onChange: (v: T | '') => void; label: string; testid: string }) {
   const { pick, ur, cls } = useLang()
   return (
-    <div className="flex flex-wrap gap-1.5" role="group" aria-label={pick(label)} data-testid={testid}>
+    <div className="pills flex flex-wrap gap-1.5" role="group" aria-label={pick(label)} data-testid={testid}>
       {options.map(([v, text]) => (
         <button key={v || 'all'} type="button" aria-pressed={value === v} onClick={() => onChange(v)} className={`tap inline-flex min-h-11 items-center rounded-2xl px-3.5 font-bold ${value === v ? 'bg-ink text-ground' : 'border border-line bg-surface text-ink'} ${ur ? cls('sm') : 'text-sm'}`} data-testid={`${testid}-${v || 'all'}`}>
           {pick(text)}

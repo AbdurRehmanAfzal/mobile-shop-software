@@ -110,7 +110,7 @@ export default function ExpenseStatsPage() {
           </select>
         </label>
         {partners?.length ? (
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label={pick('ptn.whose')} data-testid="exst-partner">
+          <div className="pills flex flex-wrap gap-1.5" role="group" aria-label={pick('ptn.whose')} data-testid="exst-partner">
             {[{ id: '', name: pick('ptn.everyone') }, ...partners, { id: 'none', name: pick('exst.nobody') }].map((p) => (
               <button key={p.id || 'all'} type="button" aria-pressed={who === p.id} onClick={() => set({ partner: p.id })} className={chip(who === p.id)}>{p.name}</button>
             ))}

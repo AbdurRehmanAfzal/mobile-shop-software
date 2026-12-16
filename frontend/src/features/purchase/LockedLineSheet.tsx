@@ -51,7 +51,7 @@ export default function LockedLineSheet({ initial, onSave, again = false }: { in
       </div>
 
       <span className="flex items-center gap-1"><BiLabel text="stock.brand" size="md" tone="text-muted" /><Help term="device.brand" size="sm" /></span>
-      <div className="flex flex-wrap gap-1.5">
+      <div className="pills flex flex-wrap gap-1.5">
         {sortedBrands.map((b) => (
           <button key={b.id} type="button" onClick={() => setD((x) => ({ ...x, brand_id: b.id, brand_name: b.name, model_id: '', model_name: '' }))} className={chip(d.brand_id === b.id)}>
             {ur && b.name_ur ? b.name_ur : b.name}

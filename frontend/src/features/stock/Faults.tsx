@@ -37,7 +37,7 @@ export function FaultSheet({ open, onClose, deviceId, current }: { open: boolean
     <Sheet open={open} onClose={onClose} title={current?.length ? 'faulty.edit' : 'faulty.title'}>
       <div className="flex flex-col gap-3" data-testid="fault-sheet">
         <span className="flex items-center gap-1"><BiLabel text="faulty.hint" size="sm" tone="text-muted" /><Help term="device.faults" size="sm" /></span>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="pills flex flex-wrap gap-1.5">
           {all.map((f) => (
             <button key={f} type="button" aria-pressed={sel.includes(f)} onClick={() => toggle(f)} className={`tap min-h-10 rounded-full border-2 px-3 text-[13px] font-bold ${sel.includes(f) ? 'border-payable bg-payable text-white' : 'border-line bg-surface text-ink'}`} data-testid={`fault-${f}`}>
               {faultName(f, pick)}
@@ -79,7 +79,7 @@ export function FaultPicker({ value, onChange }: { value: string[]; onChange: (v
     <div className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-3" data-testid="add-faults">
       <span className="flex items-center gap-1"><BiLabel text="faulty.onAdd" size="md" bold /><Help term="device.faults" size="sm" /></span>
       <BiLabel text="faulty.onAddHint" size="sm" tone="text-muted" />
-      <div className="flex flex-wrap gap-1.5">
+      <div className="pills flex flex-wrap gap-1.5">
         {all.map((f) => (
           <button key={f} type="button" aria-pressed={value.includes(f)} onClick={() => toggle(f)} className={`tap min-h-9 rounded-full border-2 px-3 text-[13px] font-bold ${value.includes(f) ? 'border-payable bg-payable text-white' : 'border-line bg-surface text-ink'}`} data-testid={`add-fault-${f}`}>
             {faultName(f, pick)}

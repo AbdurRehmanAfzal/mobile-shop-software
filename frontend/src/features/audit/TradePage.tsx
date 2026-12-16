@@ -98,7 +98,7 @@ export default function TradePage() {
       <Help term="common.search" size="sm" />
       </div>
       {users.length > 1 || user ? (
-        <div className="flex flex-wrap items-center gap-1.5" data-testid="trade-users">
+        <div className="pills flex flex-wrap items-center gap-1.5" data-testid="trade-users">
           <Help term="audit.trade.userFilter" size="sm" />
           <button type="button" aria-pressed={!user} onClick={() => set('user', null)} className={chip(!user)}>{pick('common.all')}</button>
           {users.filter((u) => u.user_id).map((u) => <button key={u.user_id} type="button" aria-pressed={user === u.user_id} onClick={() => set('user', u.user_id)} className={chip(user === u.user_id)}>{u.user_name ?? '—'}</button>)}
@@ -116,7 +116,7 @@ export default function TradePage() {
         </div>
       ) : null}
 
-      <div className="flex gap-1.5" role="tablist" data-testid="trade-views">
+      <div className="pills flex gap-1.5" role="tablist" data-testid="trade-views">
         {(['bills', 'models'] as const).map((v) => (
           <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => set('view', v === 'bills' ? null : v)} className={chip(view === v)} data-testid={`trade-view-${v}`}>{pick(`autr.view.${tab}.${v}`)}</button>
         ))}

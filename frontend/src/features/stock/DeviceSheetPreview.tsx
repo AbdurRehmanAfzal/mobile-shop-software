@@ -76,7 +76,7 @@ export default function DeviceSheetPreview({ deviceId, format, name }: { deviceI
       </div>
 
       <span className="flex items-center gap-1"><BiLabel text="dsheet.fields" size="sm" bold tone="text-muted" /><Help term="dsheet.fields" size="sm" /></span>
-      <div className="flex flex-wrap gap-1.5" data-testid="device-sheet-fields">
+      <div className="pills flex flex-wrap gap-1.5" data-testid="device-sheet-fields">
         {all.map((f) => {
           const on = fields.includes(f)
           return (

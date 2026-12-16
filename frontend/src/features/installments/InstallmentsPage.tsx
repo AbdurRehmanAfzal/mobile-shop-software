@@ -62,7 +62,7 @@ export function InstallmentsPage() {
   return (
     <div className="flex flex-col gap-3">
       <PageHeader title="inst.title" help={<Help term="inst.page" />} />
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="pills flex flex-wrap items-center gap-1.5">
         {VIEWS.map((v) => (
           <button key={v} type="button" aria-pressed={view === v} onClick={() => setParams(v === 'active' ? {} : { view: v }, { replace: true })} className={`tap h-10 rounded-full border-2 px-3.5 font-bold ${view === v ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'} ${ur ? cls('sm') : 'text-[13px]'}`}>
             {pick(`inst.view.${v}`)}

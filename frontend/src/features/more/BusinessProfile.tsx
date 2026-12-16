@@ -138,13 +138,13 @@ function LogoCard({ Card, p }: { Card: CardT; p: Profile }) {
         <BiInput label="biz.website" value={f.website} onChange={set('website')} dir="ltr" maxLength={160} help={<Help term="biz.website" size="sm" />} />
       </div>
       <Lbl text="biz.type" help="biz.type" />
-      <div className="flex flex-wrap gap-1.5">{TYPES.map((t) => <button key={t} type="button" aria-pressed={f.business_type === t} onClick={() => { setOk(false); setF({ ...f, business_type: f.business_type === t ? '' : t }) }} className={chip(f.business_type === t)}>{pick(`biz.types.${t}`)}</button>)}</div>
+      <div className="pills flex flex-wrap gap-1.5">{TYPES.map((t) => <button key={t} type="button" aria-pressed={f.business_type === t} onClick={() => { setOk(false); setF({ ...f, business_type: f.business_type === t ? '' : t }) }} className={chip(f.business_type === t)}>{pick(`biz.types.${t}`)}</button>)}</div>
       <div className="grid grid-cols-2 gap-2">
         <BiInput label="biz.registration" value={f.registration_no} onChange={set('registration_no')} dir="ltr" maxLength={40} help={<Help term="biz.registration" size="sm" />} />
         <BiInput label="biz.since" type="number" inputMode="numeric" min={1900} max={2100} value={f.established_year} onChange={set('established_year')} className="num" help={<Help term="biz.since" size="sm" />} />
       </div>
       <Lbl text="biz.province" help="biz.province" />
-      <div className="flex flex-wrap gap-1.5">{PROVINCES.map((t) => <button key={t} type="button" aria-pressed={f.province === t} onClick={() => { setOk(false); setF({ ...f, province: f.province === t ? '' : t }) }} className={chip(f.province === t)}>{pick(`biz.provinces.${t}`)}</button>)}</div>
+      <div className="pills flex flex-wrap gap-1.5">{PROVINCES.map((t) => <button key={t} type="button" aria-pressed={f.province === t} onClick={() => { setOk(false); setF({ ...f, province: f.province === t ? '' : t }) }} className={chip(f.province === t)}>{pick(`biz.provinces.${t}`)}</button>)}</div>
       <BiInput label="biz.hours" value={f.opening_hours} onChange={set('opening_hours')} maxLength={120} placeholder={pick('biz.hoursPh')} help={<Help term="biz.hours" size="sm" />} />
       <div className="grid grid-cols-3 gap-2">
         <BiInput label={{ en: 'Facebook', ur: 'فیس بک', roman: 'Facebook' }} value={f.facebook} onChange={set('facebook')} dir="ltr" maxLength={120} help={<Help term="biz.social" size="sm" />} />
@@ -213,7 +213,7 @@ function CurrencyCard({ Card, p }: { Card: CardT; p: Profile }) {
   return (
     <Card icon={<Banknote size={22} />} tone="bg-stockt text-stockt-fg" title="biz.currency" hint="biz.currencyHint" help="biz.currency">
       <Lbl text="biz.symbol" help="biz.symbol" />
-      <div className="flex flex-wrap gap-1.5" data-testid="currency-symbols">{SYMBOLS.map((s) => <button key={s} type="button" aria-pressed={c.symbol === s} onClick={() => { setOk(false); setC({ ...c, symbol: s }) }} className={chip(c.symbol === s)}>{s}</button>)}</div>
+      <div className="pills flex flex-wrap gap-1.5" data-testid="currency-symbols">{SYMBOLS.map((s) => <button key={s} type="button" aria-pressed={c.symbol === s} onClick={() => { setOk(false); setC({ ...c, symbol: s }) }} className={chip(c.symbol === s)}>{s}</button>)}</div>
       <Lbl text="biz.position" help="biz.position" />
       <BiSegmented<'before' | 'after'> value={c.position} onChange={(v) => { setOk(false); setC({ ...c, position: v }) }} options={[{ value: 'before', text: 'biz.before' }, { value: 'after', text: 'biz.after' }]} />
       <div className="flex items-center gap-1">

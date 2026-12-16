@@ -55,7 +55,7 @@ export function StockTabs() {
   const { pick, ur, cls } = useLang()
   const units = useTrade().devices
   return (
-    <nav className="flex flex-wrap gap-1.5 pb-1" aria-label={pick('stock.title')} data-testid="stock-tabs">
+    <nav className="pills pill-tabs flex flex-wrap gap-1.5 pb-1" aria-label={pick('stock.title')} data-testid="stock-tabs">
       {(units ? [...TABS, OLD] : TABS).map(([to, label, Icon, end]) => (
         <NavLink key={to} to={to} end={end} className={({ isActive }) => `tap inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-2xl px-3.5 font-bold ${isActive ? 'bg-ink text-ground' : 'border border-line bg-surface text-ink'} ${ur ? cls('sm') : 'text-sm'}`} data-testid={`stock-tab-${to.split('/').pop()}`}>
           <Icon size={16} />{pick(label)}
@@ -124,7 +124,7 @@ export function StockPeoplePage() {
       <PageHeader title="sth.tab.parties" back={false} />
       <StockTabs />
       <BiLabel text="sth.partiesSub" size="sm" tone="text-muted" />
-      <div className="flex flex-wrap gap-1.5" role="group">
+      <div className="pills flex flex-wrap gap-1.5" role="group">
         {(['all', 'supplier', 'customer'] as const).map((w) => <button key={w} type="button" aria-pressed={who === w} onClick={() => setWho(w)} className={chip(who === w)} data-testid={`sth-who-${w}`}>{pick(w === 'all' ? 'common.all' : `party.${w}`)}</button>)}
       </div>
       {!data ? <Loading /> : !rows.length ? <Empty text="sth.empty" /> : (
@@ -210,7 +210,7 @@ export function StockLedgerPage() {
       <PageHeader title="sth.tab.ledger" back={false} right={<DownloadButton path="/api/v1/exports/stock-cost" name="stock-item-wise" />} />
       <StockTabs />
       <PeriodPicker value={period} onChange={setPeriod} size="sm" />
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="pills flex flex-wrap items-center gap-1.5">
         {cats.map((c) => <button key={c} type="button" aria-pressed={cat === c} onClick={() => setCat(c)} className={chip(cat === c)} data-testid={`sth-cat-${c || 'all'}`}>{pick(c ? (c === 'items' ? 'ihub.items' : `devcat.${c}`) : 'common.all')}</button>)}
       </div>
       <div className="flex flex-wrap items-center gap-1.5">

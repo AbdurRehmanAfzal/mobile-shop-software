@@ -63,7 +63,7 @@ export default function MyExpensesPage() {
       <Sheet open={open} onClose={() => setOpen(false)} title="stx.write">
         <div className="flex flex-col gap-3">
           <BiLabel text="expense.category" size="md" tone="text-muted" />
-          <div className="flex flex-wrap gap-1.5">
+          <div className="pills flex flex-wrap gap-1.5">
             {(cats ?? []).filter((c) => !NOT_HIS.includes(c.key)).map((c) => <button key={c.id} type="button" aria-pressed={cat === c.id} onClick={() => setCat(c.id)} className={`tap rounded-full border px-3 py-1.5 font-bold ${cat === c.id ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-muted'} ${small}`}>{ur && c.name_ur ? c.name_ur : c.name}</button>)}
           </div>
           <BiInput label="expense.amount" type="number" inputMode="decimal" min={1} value={amount} onChange={(e) => setAmount(e.target.value)} data-testid="my-amount" />

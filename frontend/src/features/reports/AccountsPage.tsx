@@ -28,7 +28,7 @@ export default function AccountsPage() {
   const fig = (id: string, to: string, label: string, value: number, tone: string, icon: ReactNode) => (
     <Link to={to} className={`tap flex min-w-0 flex-col gap-1 rounded-3xl p-4 ${tone}`} data-testid={`acct-${id}`}>
       <span className="flex items-center gap-1.5">{icon}<span className={`min-w-0 truncate ${ur ? cls('sm') : 'text-xs font-bold'}`}>{pick(label)}</span></span>
-      <span className="num text-2xl font-extrabold leading-tight" dir="ltr">{withCur(n(value))}</span>
+      <span className="num whitespace-nowrap text-lg font-extrabold leading-tight lg:text-2xl" dir="ltr">{withCur(n(value))}</span>
     </Link>
   )
   const tiles: { key: string; to: string; icon: ReactNode; module?: 'expenses' | 'reports' }[] = [

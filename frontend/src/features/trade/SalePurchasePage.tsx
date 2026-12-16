@@ -143,10 +143,10 @@ export default function SalePurchasePage() {
 
       <SearchBox value={q} onChange={setQ} placeholder={k('search')} scan />
       {q.trim() ? <BiLabel text="inv.allDates" size="sm" tone="text-muted" /> : <PeriodPicker value={period} onChange={setPeriod} size="sm" />}
-      <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={pick('stp.s.cat.all')}>
+      <div className="pills flex flex-wrap items-center gap-1.5" role="group" aria-label={pick('stp.s.cat.all')}>
         {cats.map((c) => <button key={c} type="button" aria-pressed={cat === c} onClick={() => setCat(c)} className={chip(cat === c)} data-testid={`stp-cat-${c || 'all'}`}>{pick(c ? kindKey(c) : 'stp.s.cat.all')}</button>)}
       </div>
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="pills flex flex-wrap items-center gap-1.5">
         {deals.map((d) => <button key={d} type="button" aria-pressed={deal === d} onClick={() => setDeal(d)} className={chip(deal === d)} data-testid={`stp-deal-${d || 'all'}`}>{pick(k(`deal.${d || 'all'}`))}</button>)}
         <select value={brand} onChange={(e) => setBrand(e.target.value)} aria-label={t('stp.s.brandAll', { n: data?.brand_options.length ?? 0 })} className={`tap h-10 rounded-full border-2 border-line bg-surface px-3 font-bold text-ink ${small}`} data-testid="stp-brand"><option value="">{t('stp.s.brandAll', { n: data?.brand_options.length ?? 0 })}</option>{(data?.brand_options ?? []).map((b) => <option key={b.key} value={b.key}>{b.name}</option>)}</select>
         <select value={mode} onChange={(e) => setMode(e.target.value)} aria-label={pick('stp.s.modeAll')} className={`tap h-10 rounded-full border-2 border-line bg-surface px-3 font-bold text-ink ${small}`} data-testid="stp-mode"><option value="">{pick('stp.s.modeAll')}</option>{MODES.map((m) => <option key={m} value={m}>{pick(`ihub.mode.${m}`)}</option>)}</select>
@@ -172,7 +172,7 @@ export default function SalePurchasePage() {
         </div>
       )) : null}
 
-      <div className="sticky top-0 z-10 -mx-1 flex gap-1.5 overflow-x-auto bg-ground px-1 py-1.5" role="tablist">
+      <div className="pills pill-tabs -mx-1 flex gap-1.5 lg:sticky lg:top-0 lg:z-10 overflow-x-auto bg-ground px-1 py-1.5" role="tablist">
         {TABS.map(([v, Icon]) => (
           <button key={v} type="button" role="tab" aria-selected={tab === v} onClick={() => put({ tab: v === 'overview' ? null : v })} className={`tap inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-2xl px-3.5 font-bold ${tab === v ? 'bg-ink text-ground' : 'border border-line bg-surface text-ink'} ${small}`} data-testid={`stp-tab-${v}`}>
             <Icon size={15} />{pick(k(`tab.${v === 'bills' ? 'invoices' : v}`))}

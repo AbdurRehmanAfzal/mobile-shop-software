@@ -52,7 +52,7 @@ export function KindTabs({ value, onChange }: { value: Kind | 'items'; onChange:
   const count = (k: string): number | null => (!data ? null : k === '' ? data.units.on_hand : k === 'items' ? data.items.on_hand : k === 'part' || k === 'other' ? null : (data.by_kind?.[k] ?? 0))
   return (
     <div className="flex items-start gap-1">
-      <div className="flex min-w-0 flex-1 flex-wrap gap-1.5 pb-1" data-testid="stock-kinds">
+      <div className="pills pill-tabs flex min-w-0 flex-1 flex-wrap gap-1.5 pb-1" data-testid="stock-kinds">
         {/* a shop with no phones or laptops has no "all": its items are its stock (ADR-123) */}
         {KINDS.filter(({ k }) => !off.has(k) && (trade.devices || k !== '')).map(({ k, label }) => {
           const on = value === k
@@ -67,7 +67,7 @@ export function KindTabs({ value, onChange }: { value: Kind | 'items'; onChange:
               data-testid={`kind-${k || 'all'}`}
             >
               {pick(label)}
-              {c != null ? <span className={`num ms-1.5 rounded-full px-1.5 py-0.5 text-[11px] font-extrabold ${on ? 'bg-ground/20 text-ground' : 'bg-ground text-muted'}`} dir="ltr" data-testid={`kind-count-${k || 'all'}`}>{c}</span> : null}
+              {c != null ? <span className={`num rounded-full lg:ms-1.5 px-1.5 py-0.5 text-[11px] font-extrabold ${on ? 'bg-ground/20 text-ground' : 'bg-ground text-muted'}`} dir="ltr" data-testid={`kind-count-${k || 'all'}`}>{c}</span> : null}
             </button>
           )
         })}

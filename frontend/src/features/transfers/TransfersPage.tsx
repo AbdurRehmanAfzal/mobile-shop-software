@@ -158,7 +158,7 @@ export function TransferNewPage() {
       <PageHeader title="transfer.new" help={<Help term="transfer.page" />} />
       <Section title="transfer.to" help="transfer.to">
         {!branches ? <Loading /> : (
-          <div className="flex flex-wrap gap-2">
+          <div className="pills flex flex-wrap gap-2">
             {branches.map((b) => (
               <button key={b.id} type="button" aria-pressed={to === b.id} onClick={() => setTo(b.id)} className={chip(to === b.id)}>
                 <Store size={18} />{b.name}{b.city ? <span className="font-medium opacity-70"> · {b.city}</span> : null}

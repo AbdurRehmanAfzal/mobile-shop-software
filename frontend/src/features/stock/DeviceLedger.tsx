@@ -89,7 +89,7 @@ export function ExpenseSheet({ open, d, onClose, start = '' }: { open: boolean; 
         <BiInput label="dled.ex.amount" type="number" inputMode="numeric" min={1} value={amount} onChange={(e) => setAmount(e.target.value)} dir="ltr" data-testid="dled-expense-amount" />
         <div className="flex flex-col gap-1.5">
           <span className="flex items-center gap-1"><BiLabel text="dled.ex.what" size="md" tone="text-muted" /><Help term="device.expenseKind" size="sm" /></span>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="pills flex flex-wrap gap-1.5">
             {EXPENSE_KINDS.filter((k) => k !== 'pta_tax' || hasPta).map((k) => <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)} className={`tap min-h-11 rounded-2xl px-3.5 font-bold ${kind === k ? 'bg-ink text-ground' : 'border border-line bg-surface text-ink'} ${small}`} data-testid={`dled-expense-${k}`}>{pick(`dled.ex.k.${k}`)}</button>)}
             {own.map((c) => <button key={c.id} type="button" aria-pressed={kind === c.key} onClick={() => setKind(c.key)} className={`tap min-h-11 rounded-2xl px-3.5 font-bold ${kind === c.key ? 'bg-ink text-ground' : 'border border-line bg-surface text-ink'} ${small}`} dir="auto" data-testid="dled-expense-own">{c.name}</button>)}
             {newCat === null ? <button type="button" onClick={() => setNewCat('')} className={`tap inline-flex min-h-11 items-center gap-1.5 rounded-2xl border border-dashed border-emerald px-3.5 font-bold text-emerald-deep ${small}`} data-testid="dled-expense-newcat"><Plus size={16} />{pick('stx.newCat')}</button> : null}

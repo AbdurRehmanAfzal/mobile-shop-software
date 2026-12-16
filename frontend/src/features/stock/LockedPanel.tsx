@@ -49,7 +49,7 @@ export default function LockedPanel({ d, canManage, onChanged }: { d: Device; ca
       <Sheet open={open === 'parts'} onClose={() => setOpen(null)} title="locked.parts">
         <div className="flex flex-col gap-3">
           <BiLabel text="locked.partsHint" size="sm" tone="text-muted" />
-          <div className="flex flex-wrap gap-2">
+          <div className="pills flex flex-wrap gap-2">
             {PARTS.map((p) => (
               <button key={p} type="button" aria-pressed={parts.includes(p)} onClick={() => setParts((x) => (x.includes(p) ? x.filter((y) => y !== p) : [...x, p]))} className={chip(parts.includes(p))}>
                 {pick(`locked.part.${p}`)}
