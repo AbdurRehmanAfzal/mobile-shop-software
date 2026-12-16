@@ -4,6 +4,7 @@ from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from app.modules.paymode.schemas import PaymentInfo
 from app.modules.repairs.models import RepairStatus
 
 FAULT_CODES = {
@@ -21,6 +22,7 @@ FAULT_CODES = {
     "back_glass": ("Back glass / body", "پچھلا شیشہ / باڈی"),
     "other": ("Other", "دیگر"),
 }
+DEVICE_TYPE = "^(phone|tablet|watch|laptop|other)$"
 RECEIVED_ACCESSORIES = {"sim", "memory_card", "cover", "charger", "box", "earphones"}
 
 
@@ -29,6 +31,7 @@ class RepairCreate(BaseModel):
     device_id: uuid.UUID | None = None
     device_desc: str | None = Field(default=None, max_length=200)
     imei: str | None = Field(default=None, max_length=20)
+    device_type: str | None = Field(default=None, pattern=DEVICE_TYPE)
     fault_codes: list[str] = Field(default_factory=list)
     fault_text: str | None = None
     received_accessories: list[str] = Field(default_factory=list)
@@ -37,6 +40,7 @@ class RepairCreate(BaseModel):
     estimate: Decimal = Field(default=Decimal(0), ge=0)
     advance: Decimal = Field(default=Decimal(0), ge=0)
     cash_account_id: uuid.UUID | None = None
+    payment: PaymentInfo | None = None  # how the advance was paid
     promised_at: dt.date | None = None
     technician_id: uuid.UUID | None = None
     outside_party_id: uuid.UUID | None = None
@@ -60,6 +64,10 @@ class RepairCreate(BaseModel):
 
 
 class RepairUpdate(BaseModel):
+    # what was written about a customer's unit; the shop's own unit is corrected on its page
+    device_desc: str | None = Field(default=None, min_length=1, max_length=200)
+    imei: str | None = Field(default=None, max_length=20)
+    device_type: str | None = Field(default=None, pattern=DEVICE_TYPE)
     fault_codes: list[str] | None = None
     fault_text: str | None = None
     condition_notes: str | None = None
@@ -95,6 +103,7 @@ class StatusIn(BaseModel):
 class DeliverIn(BaseModel):
     paid: Decimal = Field(default=Decimal(0), ge=0)
     cash_account_id: uuid.UUID | None = None
+    payment: PaymentInfo | None = None  # how the money taken now was paid
     labour: Decimal | None = Field(default=None, ge=0)
     discount: Decimal | None = Field(default=None, ge=0)
     warranty_days: int | None = Field(default=None, ge=0, le=365)
@@ -127,6 +136,7 @@ class RepairOut(BaseModel):
     device_id: uuid.UUID | None
     device_desc: str
     imei: str | None
+    device_type: str | None = None
     fault_codes: list[str]
     fault_text: str | None
     received_accessories: list[str]
@@ -178,6 +188,7 @@ class BackIn(BaseModel):
     final_cost: Decimal = Field(default=Decimal(0), ge=0)
     paid_now: Decimal = Field(default=Decimal(0), ge=0)
     cash_account_id: uuid.UUID | None = None
+    payment: PaymentInfo | None = None  # how the lab was paid now
     back_on: dt.date | None = None
     note: str | None = Field(default=None, max_length=500)
 

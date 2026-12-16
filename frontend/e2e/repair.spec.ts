@@ -23,13 +23,14 @@ test('take in, fix, give back with the rest on khata', async ({ page }) => {
   await expect(page.getByPlaceholder("IMEI, phone or person's name")).toBeVisible()
 
   await page.locator('main').getByRole('link', { name: 'Repair' }).click()
-  await page.getByRole('button', { name: 'Take a phone for repair' }).first().click()
+  await page.getByTestId('repair-start-customer').click()
   await page.getByRole('button', { name: 'New person' }).click()
   await page.getByLabel('Name', { exact: true }).fill('Zahid Repair')
   await page.getByLabel('Mobile number').fill('03024445555')
   await page.getByRole('button', { name: 'Save', exact: true }).click()
   await page.getByLabel('Phone name (e.g. Samsung A54)').fill('Samsung A54')
   await page.getByLabel('Other problem (write)').fill('screen broken')
+  await page.getByTestId('repair-who-shop').click()
   await page.getByLabel('Advance taken').fill('200')
   await page.getByRole('button', { name: 'Save and print slip' }).click()
   // the slip opens in a new tab, or (when the browser blocks it) inside the app with Print / Close

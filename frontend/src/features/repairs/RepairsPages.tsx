@@ -3,34 +3,37 @@
  *  A four-stage bar shows where every job is. */
 
 import BillActions from '@/features/more/BillActions'
-import DownloadButton from '@/components/DownloadButton'
-import PeriodPicker, { periodOf, type Period } from '@/features/counter/PeriodPicker'
 import { post } from '@/lib/api'
-import { CheckCircle2, Clock, FlaskConical, HandCoins, Phone, Plus, Printer, Receipt, SlidersHorizontal, Tag, Trash2, Wrench, XCircle } from 'lucide-react'
-import { useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
-import { BiButton, BiInput, BiLabel, BiSegmented, useLang } from '@/components/Bilingual'
+import { CheckCircle2, Boxes, Clock, FlaskConical, HandCoins, PackageCheck, Pencil, Phone, Plus, Printer, Receipt, SlidersHorizontal, Tag, Trash2, User, Wrench, XCircle } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { BiButton, BiInput, BiLabel, useLang } from '@/components/Bilingual'
 import DocActions from '@/components/DocShare'
 import DocLangPicker from '@/components/DocLangPicker'
 import { ImeiInput } from '@/components/FieldInputs'
 import Help from '@/components/Help'
 import PartyPicker from '@/components/PartyPicker'
-import { BtnText, Empty, ErrorText, fmtDate, IconChip, Loading, PageHeader, SearchBox, Section, Sheet } from '@/components/ui'
+import { newPay, PartPay, payInfo, payReady, type PayState } from '@/components/PayPicker'
+import { BtnText, ErrorText, fmtDate, IconChip, Loading, PageHeader, Section, Sheet } from '@/components/ui'
 import { useAuth } from '@/lib/auth'
 import { openPrintable } from '@/lib/files'
 import {isoDay, withCur } from '@/lib/format'
-import { useDocMutation, useGet } from '@/lib/queries'
+import { useTrade } from '@/lib/modules'
+import { useDocMutation, useGet, useParty } from '@/lib/queries'
 import type { Party } from '@/lib/types'
+import { EditRepair, KindChips, OwnUnitCard, OwnUnitPicker, type OwnUnit } from './RepairForms'
+import { PersonMoney } from './RepairHub'
 import { JobLabs, type Trip } from './RepairLabs'
 import RepairSticker from './RepairSticker'
 import { StatusLinkButton } from './RepairStatus'
+import { StageChip, stageOf, STAGES } from './StageChip'
 import WaShare from '@/components/WaShare'
 
 interface Fault { code: string; en: string; ur: string }
 interface Part { description: string; accessory_id?: string | null; qty: number; unit_cost?: string; unit_price: string | number }
 interface Job {
   id: string; no: string; party_id: string | null; party_name: string | null; party_phone: string | null; device_id: string | null
-  device_desc: string; imei: string | null; fault_codes: string[]; fault_text: string | null; received_accessories: string[]
+  device_desc: string; imei: string | null; device_type: string | null; technician_id: string | null; technician_name: string | null; notes: string | null; fault_codes: string[]; fault_text: string | null; received_accessories: string[]
   estimate: string; advance: string; promised_at: string | null; overdue: boolean; status: string; parts_total: string; labour: string
   discount: string; total: string; paid: string; balance_due: string; warranty_days: number; outside_party_name: string | null
   outside_cost: string; created_at: string; status_token?: string | null; parts: Part[]; status_log: { to_status: string; note: string | null; user_name: string | null; at: string }[]
@@ -39,81 +42,29 @@ interface Job {
 interface Accessory { id: string; name: string; qty: number; price: string }
 
 const RECEIVED = ['sim', 'memory_card', 'cover', 'charger', 'box', 'earphones']
-const STAGES = ['take', 'fix', 'ready', 'given'] as const
-/** which of the four stages a backend status belongs to */
-const stageOf = (s: string) =>
-  s === 'received' || s === 'diagnosed' ? 0 : s === 'in_progress' || s === 'waiting_parts' ? 1 : s === 'repaired' || s === 'unclaimed' ? 2 : 3
 const n = (v: string | number | null | undefined) => Math.abs(Number(v ?? 0)).toLocaleString('en-US', { maximumFractionDigits: 0 })
-
-function StageChip({ status, overdue }: { status: string; overdue?: boolean }) {
-  const { pick, ur, cls } = useLang()
-  const st = stageOf(status)
-  const tone = st === 2 ? 'bg-sell text-sell-fg' : st === 3 ? 'bg-ground text-muted border border-line' : overdue ? 'bg-expense text-expense-fg' : 'bg-repair text-repair-fg'
-  return <span className={`rounded-full px-2.5 py-0.5 font-bold ${tone} ${ur ? cls('sm') : 'text-xs'}`}>{status === 'cancelled' ? pick('sale.status.void') : status === 'returned_unrepaired' ? pick('counter.cantFix') : pick(`counter.rStage.${STAGES[st]}`)}</span>
-}
-
-export function RepairsPage() {
-  const nav = useNavigate()
-  const { pick, ur, cls } = useLang()
-  const [open, setOpen] = useState(true)
-  const [q, setQ] = useState('')
-  const { data, isLoading } = useGet<Job[]>(['repairs', open, q], `/api/v1/repairs?open_only=${open}${q ? `&q=${encodeURIComponent(q)}` : ''}`)
-  const ready = (data ?? []).filter((j) => stageOf(j.status) === 2)
-  const listRole = useAuth((x) => x.me?.user.role)
-  const manager = listRole === 'owner' || listRole === 'manager'
-  return (
-    <div className="flex flex-col gap-3">
-      <PageHeader title="repair.title" help={<Help term="repair.page" />} right={<button type="button" aria-label={pick('counter.rTitleNew')} onClick={() => nav('/repairs/new')} className="tap flex min-h-14 min-w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-1.5 py-1 bg-ink text-ground"><Plus size={22} /><BtnText k={'counter.rTitleNew'} /></button>} />
-      <button type="button" onClick={() => nav('/repairs/new')} className="tap flex min-h-16 items-center gap-3 rounded-3xl bg-repair px-4 text-repair-fg">
-        <span className="well h-11 w-11 bg-surface"><Plus size={22} /></span>
-        <span className={ur ? cls('lg') : 'text-lg font-extrabold'}>{pick('counter.rTitleNew')}</span>
-      </button>
-      <div className="flex items-center gap-1">
-        <button type="button" onClick={() => nav('/repairs/labs')} className="tap flex min-h-12 flex-1 items-center gap-2 rounded-2xl border border-line bg-surface px-4 text-ink" data-testid="open-labs">
-          <FlaskConical size={20} /><BiLabel text="rlab.labs" size="md" bold tone="text-current" />
-        </button>
-        <Help term="rlab.labs" size="sm" />
-      </div>
-      {manager ? <RepairReports /> : null}
-      {ready.length ? <BiLabel text="counter.readyCall" size="sm" bold tone="text-sell-fg" /> : null}
-      <div className="flex items-center gap-1">
-        <div className="min-w-0 flex-1"><BiSegmented value={open ? 'open' : 'all'} onChange={(v) => setOpen(v === 'open')} options={[{ value: 'open', text: 'repair.open' }, { value: 'all', text: 'repair.all' }]} /></div>
-        <Help term="repair.view" size="sm" />
-      </div>
-      <div className="flex items-center gap-1"><div className="min-w-0 flex-1"><SearchBox value={q} onChange={setQ} placeholder="repair.searchPlaceholder" /></div><Help term="common.search" size="sm" /></div>
-      {isLoading ? <Loading /> : !data?.length ? <Empty text="repair.none" /> : (
-        <div className="card divide-y divide-line p-0">
-          {[...ready, ...data.filter((j) => stageOf(j.status) !== 2)].map((j) => (
-            <div key={j.id} className="flex items-center">
-            <button type="button" onClick={() => nav(`/repairs/${j.id}`)} className="tap flex min-w-0 flex-1 items-center gap-3 px-4 py-3 text-start">
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate text-[15px] font-extrabold">{j.device_desc}</span>
-                <span className="truncate text-xs text-muted">{j.party_name ?? pick('repair.ownStock')} · <span dir="ltr">{j.no}</span>{j.promised_at ? <> · <span dir="ltr">{fmtDate(j.promised_at)}</span></> : null}{j.at_lab ? <> · <span className={j.at_lab.late ? 'font-bold text-payable' : 'font-bold text-repair-fg'}>{pick('rlab.atLabShort')}: {j.at_lab.lab_name}</span></> : null}</span>
-              </span>
-              <span className="flex flex-col items-end gap-1">
-                <StageChip status={j.status} overdue={j.overdue} />
-                <span className="num text-sm" dir="ltr">{n(Number(j.total) > 0 ? j.total : j.estimate)}</span>
-              </span>
-            </button>
-            {/* owner 2026-11-15 (ADR-087): edit / delete a repair taken in by mistake */}
-            {j.status !== 'delivered' && j.status !== 'cancelled' ? <BillActions kind="repair" id={j.id} no={j.no} canDelete={manager} /> : null}
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  )
-}
 
 export function NewRepairPage() {
   const nav = useNavigate()
   const { pick, ur, cls } = useLang()
   // owner 2026-11-15 (ADR-087): from a phone's page (?device=) the shop's own phone goes to repair
-  const deviceId = new URLSearchParams(window.location.search).get('device')
-  const { data: dev } = useGet<{ id: string; brand_name: string; model_name: string; imei1: string }>(['device', deviceId], deviceId ? `/api/v1/devices/${deviceId}` : null)
+  const [params] = useSearchParams()
+  const fixedId = params.get('device')
+  const trade = useTrade()
+  // ADR-181: the first question is whose it is — a customer's unit or one from the shop's own stock
+  const [side, setSide] = useState<'' | 'customer' | 'own'>(() => (fixedId ? 'own' : !trade.devices || params.get('for') === 'customer' || params.get('party') ? 'customer' : params.get('for') === 'own' ? 'own' : ''))
+  const own = side === 'own'
+  const [unit, setUnit] = useState<OwnUnit | null>(null)
+  const { data: fixed } = useGet<OwnUnit>(['device', fixedId], fixedId ? `/api/v1/devices/${fixedId}` : null)
+  const dev = fixedId ? fixed : unit ?? undefined
+  // a repair started from a person's page, or "another from this person"
+  const { data: from } = useParty(params.get('party') ?? undefined)
   const { data: faults } = useGet<Fault[]>(['faults'], '/api/v1/repairs/fault-codes')
   const { data: techs } = useGet<{ id: string; name: string; role: string }[]>(['repair-techs'], '/api/v1/repairs/technicians')
   const [party, setParty] = useState<Party | null>(null)
+  useEffect(() => { if (from) setParty((p) => p ?? from) }, [from])
+  const [kind, setKind] = useState(trade.mobiles ? 'phone' : trade.laptops ? 'laptop' : '')
+  const [pay, setPay] = useState<PayState>(() => newPay())
   const [f, setF] = useState({ device_desc: '', imei: '', fault_text: '', estimate: '', advance: '', promised_at: isoDay(1) })
   const [codes, setCodes] = useState<string[]>([])
   const [received, setReceived] = useState<string[]>([])
@@ -130,8 +81,8 @@ export function NewRepairPage() {
   const toggle = (xs: string[], x: string, fn: (v: string[]) => void) => fn(xs.includes(x) ? xs.filter((y) => y !== x) : [...xs, x])
   const chip = (on: boolean) => `tap rounded-full border px-3 py-2 font-bold ${on ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'} ${ur ? cls('sm') : 'text-sm'}`
   const days = [{ d: isoDay(0), t: 'counter.today' }, { d: isoDay(1), t: 'counter.tomorrow' }, { d: isoDay(3), t: 'counter.in3days' }]
-  const own = !!deviceId
-  const ready = (own ? !!dev : !!party && !!f.device_desc) && (codes.length > 0 || !!f.fault_text) && !!who && (who === 'shop' || !!lab)
+  const advance = own ? 0 : Number(f.advance || 0)
+  const ready = !!side && (own ? !!dev : !!party && !!f.device_desc.trim()) && (!advance || payReady(pay)) && (codes.length > 0 || !!f.fault_text) && !!who && (who === 'shop' || !!lab)
   const card = (k: 'shop' | 'lab', Icon: typeof Wrench, title: string, hint: string) => (
     <button type="button" aria-pressed={who === k} onClick={() => setWho(k)} className={`tap flex min-h-[96px] flex-col items-start gap-1 rounded-3xl border-2 p-3 text-start ${who === k ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'}`} data-testid={`repair-who-${k}`}>
       <Icon size={22} />
@@ -146,7 +97,7 @@ export function NewRepairPage() {
     try {
       const problem = [...codes.map((c) => faults?.find((x) => x.code === c)?.en ?? c), f.fault_text].filter(Boolean).join(', ')
       const j = await m.mutateAsync({
-        ...(own ? { device_id: deviceId } : { party_id: party!.id, device_desc: f.device_desc, imei: f.imei || undefined, advance: Number(f.advance || 0) }),
+        ...(own ? { device_id: dev!.id } : { party_id: party!.id, device_desc: f.device_desc.trim(), device_type: kind || undefined, imei: f.imei || undefined, advance, payment: advance ? payInfo(pay) : undefined }),
         fault_codes: codes, fault_text: f.fault_text || undefined, received_accessories: received, estimate: Number(f.estimate || 0), promised_at: f.promised_at || undefined,
         technician_id: who === 'shop' && tech ? tech : undefined,
       })
@@ -164,17 +115,26 @@ export function NewRepairPage() {
 
   return (
     <div className="flex flex-col gap-3">
-      <PageHeader title="counter.rTitleNew" help={<Help term="repair.new" />} />
+      <PageHeader title={own ? 'rhub.start.own' : side ? 'rhub.start.customer' : 'rhub.newTitle'} help={<Help term="repair.new" />} />
+      {trade.devices && !fixedId ? (
+        <>
+          <span className="flex items-center gap-1"><BiLabel text="rhub.whoseQ" size="md" bold /><Help term="repair.whose" size="sm" /></span>
+          <div className="grid grid-cols-2 gap-2">
+            {([['customer', User], ['own', Boxes]] as const).map(([k, Icon]) => (
+              <button key={k} type="button" aria-pressed={side === k} onClick={() => setSide(k)} className={`tap flex min-h-[64px] items-center gap-2 rounded-3xl border-2 px-3 text-start font-bold ${side === k ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'} ${ur ? cls('md') : 'text-[15px] leading-tight'}`} data-testid={`repair-side-${k}`}><Icon size={22} className="shrink-0" />{pick(`rhub.whose.${k}`)}</button>
+            ))}
+          </div>
+        </>
+      ) : null}
+      {!side ? null : <>
       {own ? (
-        <div className="card flex flex-col" data-testid="repair-own-phone">
-          <BiLabel text="repair.ownStock" size="sm" tone="text-muted" />
-          <span className="text-[15px] font-extrabold">{dev ? `${dev.brand_name} ${dev.model_name}` : '…'}</span>
-          {dev ? <span className="text-xs text-muted" dir="ltr">{dev.imei1}</span> : null}
-        </div>
+        fixedId || dev ? <OwnUnitCard d={dev} onClear={fixedId ? undefined : () => setUnit(null)} /> : <OwnUnitPicker onPick={setUnit} />
       ) : (
         <>
-          <PartyPicker value={party} onChange={setParty} kind="customer" label="repair.customer" />
-          <BiInput label="counter.phoneName" help={<Help term="repair.device" size="sm" />} value={f.device_desc} onChange={set('device_desc')} />
+          <PartyPicker value={party} onChange={setParty} label="repair.customer" />
+          <span className="flex items-center gap-1"><BiLabel text="rhub.whatUnit" size="md" bold /><Help term="repair.kind" size="sm" /></span>
+          <KindChips value={kind} onChange={setKind} />
+          <BiInput label={kind === 'phone' ? 'counter.phoneName' : kind === 'laptop' ? 'rhub.laptopName' : 'rhub.unitName'} help={<Help term="repair.device" size="sm" />} value={f.device_desc} onChange={set('device_desc')} />
         </>
       )}
       <span className="flex items-center gap-1"><BiLabel text="counter.whatProblem" size="md" bold /><Help term="repair.faults" size="sm" /></span>
@@ -217,6 +177,7 @@ export function NewRepairPage() {
         <BiInput label="counter.estimateCost" help={<Help term="repair.estimate" size="sm" />} type="number" inputMode="numeric" min={0} value={f.estimate} onChange={set('estimate')} />
         {own ? null : <BiInput label="counter.advanceTaken" help={<Help term="repair.advance" size="sm" />} type="number" inputMode="numeric" min={0} value={f.advance} onChange={set('advance')} />}
       </div>
+      <PartPay value={pay} onChange={setPay} amount={advance} />
       <span className="flex items-center gap-1"><BiLabel text="counter.whenReady" size="md" bold /><Help term="repair.promised" size="sm" /></span>
       <div className="flex flex-wrap gap-1.5">
         {days.map((x) => <button key={x.d} type="button" aria-pressed={f.promised_at === x.d} onClick={() => setF({ ...f, promised_at: x.d })} className={chip(f.promised_at === x.d)}>{pick(x.t)}</button>)}
@@ -224,7 +185,7 @@ export function NewRepairPage() {
       </div>
       {own ? null : more ? (
         <>
-          <ImeiInput label="repair.imei" help={<Help term="imei" size="sm" />} value={f.imei} onChange={(imei) => setF({ ...f, imei })} />
+          {kind === 'phone' ? <ImeiInput label="repair.imei" help={<Help term="imei" size="sm" />} value={f.imei} onChange={(imei) => setF({ ...f, imei })} /> : <BiInput label="rhub.serial" help={<Help term="repair.serial" size="sm" />} value={f.imei} maxLength={20} onChange={set('imei')} dir="ltr" />}
           <span className="flex items-center gap-1"><BiLabel text="repair.received" size="md" tone="text-muted" /><Help term="repair.received" size="sm" /></span>
           <div className="flex flex-wrap gap-1.5">
             {RECEIVED.map((x) => <button key={x} type="button" aria-pressed={received.includes(x)} onClick={() => toggle(received, x, setReceived)} className={chip(received.includes(x))}>{pick(`repair.acc.${x}`)}</button>)}
@@ -236,6 +197,7 @@ export function NewRepairPage() {
       <ErrorText error={err ?? m.error} />
       <BiButton text={own ? 'rwho.send' : 'counter.saveAndPrint'} icon={own ? <Wrench size={22} /> : <Printer size={22} />} full loading={busy} disabled={!ready} onClick={() => void save()} data-testid="repair-save" />
       {!who ? <BiLabel text="rwho.pick" size="sm" tone="text-muted" /> : null}
+      </>}
     </div>
   )
 }
@@ -247,11 +209,12 @@ export function RepairDetailPage() {
   const { data: j, isLoading } = useGet<Job>(['repair', id], id ? `/api/v1/repairs/${id}` : null)
   const { data: faults } = useGet<Fault[]>(['faults'], '/api/v1/repairs/fault-codes')
   const { data: stock } = useGet<Accessory[]>(['accessories', 'all'], '/api/v1/accessories')
-  const [sheet, setSheet] = useState<null | 'fix' | 'give'>(null)
+  const [sheet, setSheet] = useState<null | 'fix' | 'give' | 'edit'>(null)
   const [sticker, setSticker] = useState(false)
   const [parts, setParts] = useState<Part[]>([])
   const [labour, setLabour] = useState('')
   const [paid, setPaid] = useState('')
+  const [how, setHow] = useState<PayState>(() => newPay())
   const [warranty, setWarranty] = useState('')
   const [outsideCost, setOutsideCost] = useState('')
   const partsM = useDocMutation<Part[], Job>('PUT', () => `/api/v1/repairs/${id}/parts`, (x) => x)
@@ -262,6 +225,9 @@ export function RepairDetailPage() {
   const stage = stageOf(j.status)
   const closed = stage === 3
   const canGive = role !== 'technician'
+  const ownUnit = !j.party_id
+  const giveWord = ownUnit ? 'rhub.backToStock' : 'counter.giveBackCustomer'
+  const moneyNow = ownUnit ? Number(outsideCost || 0) : Number(paid || 0)
   const faultName = (c: string) => { const x = faults?.find((y) => y.code === c); return x ? (ur ? x.ur : x.en) : c }
   const draftTotal = parts.reduce((s, p) => s + Number(p.unit_price || 0) * p.qty, 0) + Number(labour || 0)
   const left = Math.max(0, Number(j.total) - Number(j.advance))
@@ -299,7 +265,12 @@ export function RepairDetailPage() {
           {j.fault_codes.map((c) => <span key={c} className={`rounded-full bg-surface px-2.5 py-0.5 font-bold text-ink ${ur ? cls('sm') : 'text-xs'}`}>{faultName(c)}</span>)}
           {j.fault_text ? <span className={`rounded-full bg-surface px-2.5 py-0.5 font-bold text-ink ${ur ? cls('sm') : 'text-xs'}`}>{j.fault_text}</span> : null}
         </div>
-        {j.promised_at && !closed ? <span className={small}>{pick('counter.whenReady')}: <span dir="ltr">{fmtDate(j.promised_at)}</span></span> : null}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          {j.promised_at && !closed ? <span className={small}>{pick('counter.whenReady')}: <span dir="ltr">{fmtDate(j.promised_at)}</span></span> : null}
+          {j.technician_name ? <span className={small}>{pick('rwho.tech')}: {j.technician_name}</span> : null}
+          {j.device_id ? <Link to={`/stock/${j.device_id}`} className={`underline ${small}`}>{pick('rhub.openUnit')}</Link> : null}
+          {!closed ? <button type="button" onClick={() => setSheet('edit')} className={`tap ms-auto inline-flex min-h-10 items-center gap-1.5 rounded-2xl bg-surface px-3 text-ink ${small}`} data-testid="repair-edit-open"><Pencil size={16} />{pick('rhub.edit')}</button> : null}
+        </div>
       </section>
 
       <div className="flex items-center gap-1">
@@ -327,11 +298,13 @@ export function RepairDetailPage() {
       <JobLabs jobId={j.id} open={!closed} trips={j.trips ?? []} atLab={j.at_lab ?? null} />
       {stage === 2 && canGive ? (
         <>
-          <BiButton text="counter.giveBackCustomer" icon={<HandCoins size={22} />} full onClick={() => { setPaid(String(left)); setSheet('give') }} />
+          <BiButton text={giveWord} icon={ownUnit ? <PackageCheck size={22} /> : <HandCoins size={22} />} full onClick={() => { setPaid(String(left)); setHow(newPay()); setSheet('give') }} />
           <BiButton text="counter.billTitle" icon={<Receipt size={20} />} size="md" variant="secondary" full onClick={openFix} />
         </>
       ) : null}
       <ErrorText error={statusM.error} />
+
+      {j.party_id && j.status !== 'cancelled' ? <PersonMoney jobId={j.id} partyId={j.party_id} given={j.status === 'delivered'} /> : null}
 
       <Section title="repair.bill" help="repair.bill">
         <div className="card flex flex-col p-0">
@@ -395,7 +368,9 @@ export function RepairDetailPage() {
         </div>
       </Sheet>
 
-      <Sheet open={sheet === 'give'} onClose={() => setSheet(null)} title="counter.giveBackCustomer">
+      <EditRepair j={j} open={sheet === 'edit'} onClose={() => setSheet(null)} />
+
+      <Sheet open={sheet === 'give'} onClose={() => setSheet(null)} title={giveWord}>
         <div className="flex flex-col gap-3">
           <div className="card flex flex-col p-0">
             <Row label={pick('common.total')} value={n(j.total)} help="repair.total" />
@@ -410,9 +385,10 @@ export function RepairDetailPage() {
           ) : (j.trips ?? []).some((t) => t.status === 'back') ? null : (
             <BiInput label="counter.outsideCostOpt" help={<Help term="repair.outsideCost" size="sm" />} type="number" inputMode="numeric" min={0} value={outsideCost} onChange={(e) => setOutsideCost(e.target.value)} />
           )}
+          <PartPay value={how} onChange={setHow} amount={moneyNow} />
           <BiInput label="counter.warrantyOpt" help={<Help term="warranty" size="sm" />} type="number" inputMode="numeric" min={0} value={warranty} onChange={(e) => setWarranty(e.target.value)} />
           <ErrorText error={deliverM.error} />
-          <BiButton text="counter.giveBackCustomer" full loading={deliverM.isPending} onClick={async () => { await deliverM.mutateAsync({ paid: Number(paid || 0), warranty_days: warranty ? Number(warranty) : undefined, outside_cost: outsideCost ? Number(outsideCost) : undefined }); setSheet(null) }} />
+          <BiButton text={giveWord} full disabled={moneyNow > 0 && !payReady(how)} loading={deliverM.isPending} onClick={async () => { await deliverM.mutateAsync({ paid: ownUnit ? 0 : Number(paid || 0), payment: moneyNow > 0 ? payInfo(how) : undefined, warranty_days: warranty ? Number(warranty) : undefined, outside_cost: outsideCost ? Number(outsideCost) : undefined }); setSheet(null) }} />
         </div>
       </Sheet>
     </div>
@@ -429,25 +405,3 @@ function Row({ label, value, strong, help }: { label: string; value: string; str
   )
 }
 
-
-/** owner 2026-11-15 (ADR-087): the repairs and the outside-labs reports for a period — A4 PDF /
- *  Excel, download, share or print */
-function RepairReports() {
-  const { pick } = useLang()
-  const [period, setPeriod] = useState<Period>(() => periodOf('month'))
-  const q = `date_from=${period.from}&date_to=${period.to}`
-  return (
-    <section className="card flex flex-col gap-2" data-testid="repair-reports">
-      <span className="flex items-center gap-1"><Receipt size={18} className="text-repair-fg" /><BiLabel text="rwho.reports" size="md" bold /><Help term="rwho.reports" size="sm" /></span>
-      <PeriodPicker value={period} onChange={setPeriod} size="sm" />
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-ground px-3 py-2">
-        <span className="font-bold">{pick('rwho.jobsReport')}</span>
-        <DownloadButton path={`/api/v1/repairs/report?${q}`} name={`repairs-${period.from}-${period.to}`} formats={['pdf', 'xlsx']} />
-      </div>
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-ground px-3 py-2" data-testid="labs-report">
-        <span className="font-bold">{pick('rwho.labsReport')}</span>
-        <DownloadButton path={`/api/v1/repairs/labs/report?${q}`} name={`repair-labs-${period.from}-${period.to}`} formats={['pdf', 'xlsx']} />
-      </div>
-    </section>
-  )
-}

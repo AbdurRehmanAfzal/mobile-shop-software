@@ -98,6 +98,8 @@ class RepairJob(UUIDPk, ShopScoped, Timestamped, Base):
     )  # stock device
     device_desc: Mapped[str] = mapped_column(String(200), nullable=False)  # "Samsung A54 black"
     imei: Mapped[str | None] = mapped_column(String(20))
+    # phone / tablet / watch / laptop / other, when said (ADR-181); a stock device has its own
+    device_type: Mapped[str | None] = mapped_column(String(12))
     fault_codes: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
     fault_text: Mapped[str | None] = mapped_column(Text)
     received_accessories: Mapped[list[str]] = mapped_column(

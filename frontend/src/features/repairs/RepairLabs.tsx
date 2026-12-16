@@ -3,7 +3,7 @@
  *  on the spot) — and the complete record of every lab. */
 
 import DownloadButton from '@/components/DownloadButton'
-import { AlertTriangle, ArrowRight, CheckCircle2, FlaskConical, Phone, Plus, Undo2, XCircle } from 'lucide-react'
+import { AlertTriangle, ArrowRight, ArrowUp, CheckCircle2, FlaskConical, Phone, Undo2, XCircle } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { BiButton, BiInput, BiLabel, BiSegmented, useLang } from '@/components/Bilingual'
@@ -11,11 +11,12 @@ import Help from '@/components/Help'
 import DeleteWarning from '@/components/DeleteWarning'
 import PartyPicker from '@/components/PartyPicker'
 import { Empty, ErrorText, fmtDate, Loading, PageHeader, Section, Sheet } from '@/components/ui'
-import PartyForm from '@/features/parties/PartyForm'
+import { newPay, PartPay, payInfo, payReady, type PayState } from '@/components/PayPicker'
 import { isoDay, withCur } from '@/lib/format'
-import { useDocMutation, useGet, useInvalidate } from '@/lib/queries'
+import { useDocMutation, useGet } from '@/lib/queries'
 import type { Party } from '@/lib/types'
 import WaShare from '@/components/WaShare'
+import { PaySheet, useRepairRights, type Pay } from './RepairPay'
 
 type M = string
 export interface Trip {
@@ -25,7 +26,7 @@ export interface Trip {
   back_on: string | null; received_by_name: string | null; outcome: 'fixed' | 'not_fixed' | null; final_cost: M; paid_now: M
   days: number; late: boolean; notes: string | null; back_note: string | null
 }
-interface Lab { party_id: string; name: string; phone: string | null; address: string | null; notes: string | null; balance: M; sent: number; at_lab: number; late: number; fixed: number; not_fixed: number; fix_rate: number | null; avg_days: number | null; cost: M; paid_now: M; last_sent: string | null }
+export interface Lab { party_id: string; name: string; phone: string | null; address: string | null; notes: string | null; balance: M; sent: number; at_lab: number; late: number; fixed: number; not_fixed: number; fix_rate: number | null; avg_days: number | null; cost: M; paid_now: M; last_sent: string | null }
 interface LabDetail extends Lab { is_lab: boolean; trips: Trip[] }
 
 const n = (v: M | number | null | undefined) => Math.abs(Number(v ?? 0)).toLocaleString('en-US', { maximumFractionDigits: 0 })
@@ -38,6 +39,7 @@ export function JobLabs({ jobId, open, trips, atLab }: { jobId: string; open: bo
   const [f, setF] = useState({ problem: '', quoted: '', expected: isoDay(2), notes: '' })
   const [b, setB] = useState({ outcome: 'fixed', cost: '', paid: '', note: '' })
   const [reason, setReason] = useState('')
+  const [how, setHow] = useState<PayState>(() => newPay())
   const send = useDocMutation<Record<string, unknown>, Trip>('POST', () => `/api/v1/repairs/${jobId}/lab`)
   const back = useDocMutation<Record<string, unknown>, Trip>('POST', () => `/api/v1/repairs/${jobId}/lab/${atLab?.id}/back`)
   const cancel = useDocMutation<Record<string, unknown>, Trip>('POST', () => `/api/v1/repairs/${jobId}/lab/${atLab?.id}/cancel`)
@@ -64,7 +66,7 @@ export function JobLabs({ jobId, open, trips, atLab }: { jobId: string; open: bo
           {atLab.problem ? <span className={small}>{atLab.problem}</span> : null}
           {atLab.late ? <span className={`flex items-center gap-1 font-bold text-payable ${small}`}><AlertTriangle size={14} />{pick('rlab.late')}</span> : null}
           <div className="grid grid-cols-2 gap-2">
-            <BiButton text="rlab.back" icon={<Undo2 size={18} />} size="md" onClick={() => { setB({ outcome: 'fixed', cost: Number(atLab.quoted_cost) ? String(Number(atLab.quoted_cost)) : '', paid: '', note: '' }); setSheet('back') }} />
+            <BiButton text="rlab.back" icon={<Undo2 size={18} />} size="md" onClick={() => { setB({ outcome: 'fixed', cost: Number(atLab.quoted_cost) ? String(Number(atLab.quoted_cost)) : '', paid: '', note: '' }); setHow(newPay()); setSheet('back') }} />
             <BiButton text="rlab.cancel" icon={<XCircle size={18} />} size="md" variant="secondary" onClick={() => { setReason(''); setSheet('cancel') }} />
           </div>
         </section>
@@ -121,10 +123,11 @@ export function JobLabs({ jobId, open, trips, atLab }: { jobId: string; open: bo
             <BiInput label="rlab.paidNow" help={<Help term="rlab.paidNow" size="sm" />} type="number" inputMode="numeric" min={0} value={b.paid} onChange={(e) => setB({ ...b, paid: e.target.value })} />
           </div>
           {Number(b.cost || 0) > Number(b.paid || 0) ? <BiLabel text={{ en: pick('rlab.toKhata').replace('{{n}}', n(Number(b.cost) - Number(b.paid || 0))), ur: pick('rlab.toKhata').replace('{{n}}', n(Number(b.cost) - Number(b.paid || 0))), roman: pick('rlab.toKhata').replace('{{n}}', n(Number(b.cost) - Number(b.paid || 0))) }} size="sm" tone="text-receivable" /> : null}
+          <PartPay value={how} onChange={setHow} amount={Number(b.paid || 0)} />
           <BiInput label="common.notes" help={<Help term="common.notes" size="sm" />} value={b.note} onChange={(e) => setB({ ...b, note: e.target.value })} />
           <ErrorText error={back.error} />
-          <BiButton text="rlab.saveBack" full loading={back.isPending} onClick={async () => {
-            await back.mutateAsync({ outcome: b.outcome, final_cost: Number(b.cost || 0), paid_now: Number(b.paid || 0), note: b.note || undefined })
+          <BiButton text="rlab.saveBack" full disabled={Number(b.paid || 0) > 0 && !payReady(how)} loading={back.isPending} onClick={async () => {
+            await back.mutateAsync({ outcome: b.outcome, final_cost: Number(b.cost || 0), paid_now: Number(b.paid || 0), payment: Number(b.paid || 0) > 0 ? payInfo(how) : undefined, note: b.note || undefined })
             setSheet(null)
           }} />
         </div>
@@ -152,39 +155,30 @@ function Stat({ k, v, help }: { k: string; v: string | number; help: string }) {
   )
 }
 
-/** /repairs/labs — every lab in the market the shop works with, and its record */
-export function LabsPage() {
+/** every lab in the market the shop works with, and its record (a tab of Repairs, ADR-181) */
+export function LabCards({ labs, onPay }: { labs: Lab[]; onPay?: (l: Lab) => void }) {
   const { pick, ur, cls } = useLang()
-  const { data, isLoading } = useGet<Lab[]>(['repair-labs'], '/api/v1/repairs/labs')
-  const [adding, setAdding] = useState(false)
-  const inv = useInvalidate()
   const small = ur ? cls('sm') : 'text-xs font-semibold'
   return (
-    <div className="flex flex-col gap-3">
-      <PageHeader title="rlab.labs" help={<Help term="rlab.labs" />} right={<div className="flex gap-1.5"><DownloadButton path="/api/v1/repairs/labs/report" name="repair-labs" formats={['pdf', 'xlsx']} /><button type="button" aria-label={pick('rlab.addLab')} onClick={() => setAdding(true)} className="tap flex min-h-14 min-w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl bg-ink px-1.5 py-1 text-ground"><Plus size={22} /></button></div>} />
-      <BiLabel text="rlab.labsHint" size="sm" tone="text-muted" />
-      {isLoading ? <Loading /> : !data?.length ? <Empty text="rlab.noLabs" /> : (
-        <div className="flex flex-col gap-2" data-testid="labs">
-          {data.map((l) => (
-            <Link key={l.party_id} to={`/repairs/labs/${l.party_id}`} className="card tap flex flex-col gap-2">
-              <span className="flex items-center gap-2">
-                <span className="well h-10 w-10 shrink-0 bg-repair text-repair-fg"><FlaskConical size={20} /></span>
-                <span className="flex min-w-0 flex-1 flex-col"><span className="truncate font-extrabold">{l.name}</span><span className={`text-muted ${small}`} dir="ltr">{l.phone}</span></span>
-                {l.late ? <span className={`rounded-full bg-payable-tint px-2.5 py-1 font-bold text-payable ${small}`}>{pick('rlab.lateN').replace('{{n}}', String(l.late))}</span> : null}
-              </span>
-              <span className={`grid grid-cols-4 gap-2 ${small}`}>
-                <span className="flex flex-col"><span className="text-muted">{pick('rlab.sent')}</span><span className="num font-bold">{l.sent}</span></span>
-                <span className="flex flex-col"><span className="text-muted">{pick('rlab.atLabShort')}</span><span className="num font-bold">{l.at_lab}</span></span>
-                <span className="flex flex-col"><span className="text-muted">{pick('rlab.fixRate')}</span><span className="num font-bold">{l.fix_rate == null ? '—' : `${l.fix_rate}%`}</span></span>
-                <span className="flex flex-col"><span className="text-muted">{pick('rlab.owe')}</span><span className={`num font-bold ${Number(l.balance) < 0 ? 'text-payable' : ''}`} dir="ltr">{Number(l.balance) < 0 ? n(l.balance) : 0}</span></span>
-              </span>
-            </Link>
-          ))}
+    <div className="flex flex-col gap-2" data-testid="labs">
+      {labs.map((l) => (
+        <div key={l.party_id} className="card flex flex-col gap-2">
+          <Link to={`/repairs/labs/${l.party_id}`} className="tap flex flex-col gap-2">
+            <span className="flex items-center gap-2">
+              <span className="well h-10 w-10 shrink-0 bg-repair text-repair-fg"><FlaskConical size={20} /></span>
+              <span className="flex min-w-0 flex-1 flex-col"><span className="truncate font-extrabold">{l.name}</span><span className={`text-muted ${small}`} dir="ltr">{l.phone}</span></span>
+              {l.late ? <span className={`rounded-full bg-payable-tint px-2.5 py-1 font-bold text-payable ${small}`}>{pick('rlab.lateN').replace('{{n}}', String(l.late))}</span> : null}
+            </span>
+            <span className={`grid grid-cols-4 gap-2 ${small}`}>
+              <span className="flex flex-col"><span className="text-muted">{pick('rlab.sent')}</span><span className="num font-bold">{l.sent}</span></span>
+              <span className="flex flex-col"><span className="text-muted">{pick('rlab.atLabShort')}</span><span className="num font-bold">{l.at_lab}</span></span>
+              <span className="flex flex-col"><span className="text-muted">{pick('rlab.fixRate')}</span><span className="num font-bold">{l.fix_rate == null ? '—' : `${l.fix_rate}%`}</span></span>
+              <span className="flex flex-col"><span className="text-muted">{pick('rlab.owe')}</span><span className={`num font-bold ${Number(l.balance) < 0 ? 'text-payable' : ''}`} dir="ltr">{Number(l.balance) < 0 ? n(l.balance) : 0}</span></span>
+            </span>
+          </Link>
+          {onPay && Number(l.balance) < 0 ? <button type="button" onClick={() => onPay(l)} className={`tap flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-payable font-bold text-payable ${ur ? cls('sm') : 'text-sm'}`} data-testid="lab-pay"><ArrowUp size={18} />{pick('rhub.payLab')}</button> : null}
         </div>
-      )}
-      <Sheet open={adding} onClose={() => setAdding(false)} title="rlab.addLab">
-        <PartyForm defaultKinds={['technician']} onDone={async () => { setAdding(false); await inv('repair-labs') }} />
-      </Sheet>
+      ))}
     </div>
   )
 }
@@ -195,6 +189,8 @@ export function LabDetailPage() {
   const { pick, ur, cls } = useLang()
   const { data: l, isLoading } = useGet<LabDetail>(['repair-lab', id], id ? `/api/v1/repairs/labs/${id}` : null)
   const small = ur ? cls('sm') : 'text-xs font-semibold'
+  const may = useRepairRights()
+  const [paying, setPaying] = useState<Pay | null>(null)
   if (isLoading || !l) return <Loading />
   const owe = Number(l.balance) < 0 ? Math.abs(Number(l.balance)) : 0
   return (
@@ -206,6 +202,8 @@ export function LabDetailPage() {
         <span className={`opacity-85 ${small}`} dir="ltr">{l.phone}{l.address ? ` · ${l.address}` : ''}</span>
         <Link to={`/parties/${l.party_id}`} className={`underline ${small}`}>{pick('rlab.khata')}</Link>
       </section>
+      {may.money ? <BiButton text="rhub.payLab" icon={<ArrowUp size={20} />} full onClick={() => setPaying({ partyId: l.party_id, direction: 'out', amount: owe })} data-testid="lab-pay" /> : null}
+      <PaySheet what={paying} onClose={() => setPaying(null)} />
       <div className="card grid grid-cols-3 gap-3" data-testid="lab-stats">
         <Stat k="rlab.sent" v={l.sent} help="rlab.sent" />
         <Stat k="rlab.atLabShort" v={l.at_lab} help="rlab.atLabShort" />

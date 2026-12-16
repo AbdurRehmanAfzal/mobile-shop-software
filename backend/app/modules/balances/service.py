@@ -168,7 +168,7 @@ def items(db: Session, shop_id: uuid.UUID, *, can_cost: bool) -> list[dict]:
                 job.total,
                 job.paid,
                 [job.device_id] if job.device_id else [],
-                [],
+                _payments_for(pays_by.get(job.party_id, []), "repair", job.id),
             )
             if not job.device_id and job.imei:
                 rows[-1]["imeis"] = [job.imei]

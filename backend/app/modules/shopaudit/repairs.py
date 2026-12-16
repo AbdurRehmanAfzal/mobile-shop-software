@@ -54,7 +54,13 @@ def _ledger(db: Session, shop_id: uuid.UUID, p: Period, account: str, doc_types=
 def repairs(db: Session, shop_id: uuid.UUID, p: Period, *, can_cost: bool) -> dict:
     today = shop_today()
     jobs = db.scalars(select(RepairJob).where(RepairJob.shop_id == shop_id)).all()
-    came = [j for j in jobs if p.date_from <= local_date(j.created_at) <= p.date_to]
+    # one deleted as a mistake never came in (as in the repairs report)
+    came = [
+        j
+        for j in jobs
+        if j.status != RepairStatus.CANCELLED
+        and p.date_from <= local_date(j.created_at) <= p.date_to
+    ]
     given = [
         j
         for j in jobs

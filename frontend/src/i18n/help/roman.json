@@ -2675,23 +2675,23 @@
   "repair": {
     "page": {
       "title": "Repair",
-      "body": "Har phone jo repair ke liye aap ke paas hai, aur har kaam kahan hai: liya gaya, theek ho raha, tayyar ya wapas diya. Tayyar wale pehle aate hain taake customer ko call kar sakein.",
-      "example": "Samsung A54 screen badalni · tayyar → Usman ko lene ke liye call karein."
+      "body": "Repair ki har baat ek jagah: customer ki cheez ya apne stock ki cheez se shuru karein, dekhein kaun si cheez kahan hai, kaun theek kar raha hai aur kis ke paise baqi hain.",
+      "example": "Ahmed ka Samsung A54 do din se Zain Lab mein hai; Usman ka laptop tayyar hai → Usman ko call karein."
     },
     "view": {
-      "title": "Khule / Sab",
-      "body": "Khule: woh kaam jo abhi wapas nahi diye. Sab: woh bhi jo wapas de diye ya baghair theek kiye lauta diye.",
-      "example": "Khule mein 6 phone hain jo abhi dukan mein hain; Sab mein pichhle mahine ke mukammal kaam bhi."
+      "title": "Number wale khane",
+      "body": "Kisi khane par tap karein to sirf wohi repair nazar aayegi. Dukaan mein: yahin theek ho rahi hai. Lab mein: bahar ki lab ko di hai. Tayyar: customer ko call karein. Der ho gayi: waade ka din guzar gaya.",
+      "example": "Lab mein 3 likha hai → tap karein to pata chalega kaun si teen, kis lab mein aur kitne din se."
     },
     "new": {
-      "title": "Phone repair ke liye lein",
-      "body": "Likhein phone kis ka hai, kaun sa phone, kya kharabi hai, andazan kharcha aur kab tayyar ho ga. Save karne par customer ke liye parchi print hoti hai.",
+      "title": "Nayi repair",
+      "body": "Pehle batayein cheez kis ki hai. Phir kya cheez hai, kya kharabi hai, kaun theek karega, andazan kharcha aur kab tayyar ho gi. Customer ki ho to save karne par parchi print hoti hai.",
       "example": "Ahmed ka Infinix Hot 40, charging ka masla, andazan Rs. 1,500, kal tayyar → job no. R-0042 ki parchi print."
     },
     "device": {
-      "title": "Phone ka naam",
-      "body": "Repair ke liye chhore phone ka brand, model aur rang, taake kabhi doosre se na mile.",
-      "example": "Samsung A54 kala."
+      "title": "Cheez ka naam",
+      "body": "Repair ke liye chhori cheez ka brand, model aur rang, taake kabhi doosri se na mile.",
+      "example": "Samsung A54 kala, ya Dell Latitude 5490."
     },
     "faults": {
       "title": "Kya masla hai?",
@@ -2787,6 +2787,61 @@
       "title": "Bahar ke mistri ko diya",
       "body": "Dukan ke apne phone ke liye: use theek karwane ke liye doosre mistri ko jo diya. Yeh us phone ki laagat mein jur jata hai.",
       "example": "Aap ka iPhone 11 Rs. 70,000 ka tha; bahar repair Rs. 3,000 → us ki laagat Rs. 73,000."
+    },
+    "tabs": {
+      "title": "Repair ke hisse",
+      "body": "Repairs: har kaam aur woh kahan hai. Customers: kis ne kya diya. Labs aur technician: kaun theek karta hai aur kis ke paas kya hai. Len-den: lene aur dene ke paise. Statistics: kisi muddat ka hisaab.",
+      "example": "Zain Lab ko kitna dena hai dekhne ke liye Len-den kholein aur Labs ko dene hain par tap karein."
+    },
+    "customers": {
+      "title": "Repair ke customer",
+      "body": "Jis jis ne repair ke liye kuch diya: kitni baar, abhi aap ke paas kya hai aur kitna lena baqi hai. Naam par tap karein to un ki repair, khata aur nayi repair milegi.",
+      "example": "Ahmed Khan · 4 repair · 1 hamare paas · baqi Rs. 800."
+    },
+    "ownPeople": {
+      "title": "Hamari dukaan ke log",
+      "body": "Aap ka apna staff jo repair karta hai: kis ke haath mein kitni, kitni tayyar aur kitni mukammal. Naam par tap karein to wohi repair nazar aayegi.",
+      "example": "Bilal: 5 haath mein, 2 tayyar, 31 mukammal."
+    },
+    "owed": {
+      "title": "Repair ki baqi raqam",
+      "body": "Har woh repair jis ke paise baqi hain. Customers se lene hain: jo udhaar par wapas di. Labs ko dene hain: jo charge abhi nahi diya. Wahin se paise lein ya dein.",
+      "example": "Ahmed, Samsung A54, bill Rs. 4,800, diye Rs. 4,000 → baqi Rs. 800."
+    },
+    "paidHow": {
+      "title": "Kitne aaye gaye, kis tareeqe se",
+      "body": "Chune hue dinon mein repair ke jitne paise aaye ya gaye aur kis tareeqe se: cash, online ya cheque, bank aur number ke sath agar likha ho.",
+      "example": "Zain Lab ko Rs. 3,000 online, Easypaisa se, 12 December ko diye."
+    },
+    "kinds": {
+      "title": "Repair ke liye kya kya aaya",
+      "body": "In dinon mein kitne mobile, laptop, tablet aur watch repair ke liye aaye. Likha nahi: purani repair jab yeh poocha nahi jata tha.",
+      "example": "Mobile 24, laptop 5, watch 2."
+    },
+    "kind": {
+      "title": "Kya cheez hai?",
+      "body": "Repair ke liye jo cheez aayi hai us par tap karein. Yeh sirf aap ki list aur hisaab ke liye hai.",
+      "example": "Dell ka laptop → Laptop par tap karein, phir Dell Latitude 5490 likhein."
+    },
+    "whose": {
+      "title": "Cheez kis ki hai?",
+      "body": "Customer ki: woh aap ke paas chhor gaya aur repair ke paise dega. Apne stock ki: dukaan ki cheez; repair ka kharcha is ki cost mein jur jata hai.",
+      "example": "Aap ne tooti screen wala phone khareeda → Apne stock ki."
+    },
+    "ownUnit": {
+      "title": "Kaun si cheez repair par jayegi?",
+      "body": "Dukaan ke stock mein search karein ya sticker scan karein, phir cheez par tap karein. Repair ke dauran woh bik nahi sakti; theek hone par stock mein wapas aa jati hai.",
+      "example": "5490 likhein → Dell Latitude 5490 → tap karein."
+    },
+    "serial": {
+      "title": "Serial number",
+      "body": "Laptop, tablet ya watch ke peeche ya sticker par likha number. Is se pata chalta hai ke yehi cheez aap ke paas chhori gayi.",
+      "example": "Dell ka service tag 7XK2Q13."
+    },
+    "lenden": {
+      "title": "Is bande se len-den",
+      "body": "Is repair ka kitna baqi hai aur is bande ka dukaan ke sath poora khata. Cheez wapas dene ke baad yahin se paise lein, cash, online ya cheque se.",
+      "example": "Is repair ka baqi Rs. 800; khate mein kul Rs. 5,300."
     }
   },
   "inst": {

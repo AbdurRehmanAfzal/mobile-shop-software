@@ -1,15 +1,16 @@
 import datetime as dt
 import uuid
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Query
 from fastapi.responses import HTMLResponse
 
+from app.core.access import no_profit
 from app.core.errors import Forbidden
 from app.core.permissions import Cap
 from app.core.tenancy import DB, Ctx, CurrentContext, get_current_context
+from app.modules.repairs import hub, service
 from app.modules.repairs import labs as labs_svc
-from app.modules.repairs import service
 from app.modules.repairs.models import RepairStatus
 from app.modules.repairs.schemas import (
     FAULT_CODES,
@@ -26,6 +27,7 @@ from app.modules.repairs.schemas import (
     StatusIn,
     TripOut,
 )
+from app.modules.units.router import _plain
 
 router = APIRouter(prefix="/api/v1/repairs", tags=["repairs"])
 
@@ -50,6 +52,79 @@ Worker = Annotated[CurrentContext, Depends(_worker)]
 def technicians(ctx: Worker, db: DB):
     """owner 2026-11-15 (ADR-087): the shop's own people who can repair"""
     return service.technicians(db, ctx.organisation_id)
+
+
+@router.get("/board")
+def board(
+    ctx: Worker,
+    db: DB,
+    view: Literal["open", "shop", "lab", "ready", "late", "done", "unfixed", "all"] = "open",
+    side: Literal["customer", "own"] | None = None,
+    q: str | None = Query(default=None, max_length=60),
+    party_id: uuid.UUID | None = None,
+    lab_id: uuid.UUID | None = None,
+    technician_id: uuid.UUID | None = None,
+    limit: int = Query(default=200, ge=1, le=500),
+):
+    """ADR-181: the repairs of one filter, with the count under every filter"""
+    return _plain(
+        hub.board(
+            db,
+            ctx.shop_id,
+            view=view,
+            side=side,
+            q=q,
+            party_id=party_id,
+            lab_id=lab_id,
+            technician_id=technician_id,
+            limit=limit,
+        )
+    )
+
+
+def _khata(ctx: Creator) -> CurrentContext:
+    """len-den with people: the khata switch (ADR-146)"""
+    ctx.require(Cap.VIEW_LEDGER)
+    return ctx
+
+
+Khata = Annotated[CurrentContext, Depends(_khata)]
+
+
+@router.get("/customers")
+def customers(ctx: Khata, db: DB, q: str | None = Query(default=None, max_length=60)):
+    """ADR-181: everyone who gave something for repair, with what he still owes for it"""
+    return _plain(hub.customers(db, ctx.shop_id, q))
+
+
+@router.get("/staff")
+def staff(ctx: Worker, db: DB):
+    """ADR-181: the shop's own people who repair and what each has in hand"""
+    return _plain(hub.staff(db, ctx.shop_id, ctx.organisation_id))
+
+
+@router.get("/money")
+def repairs_money(
+    ctx: Khata, db: DB, date_from: dt.date | None = None, date_to: dt.date | None = None
+):
+    """ADR-181: what is owed on repairs either way, and what was paid in the period and how"""
+    from app.modules.repairs import report
+
+    d_from, d_to = report.period(date_from, date_to)
+    return _plain(hub.money_in_out(db, ctx.shop_id, d_from, d_to, can_cost=ctx.can(Cap.VIEW_COST)))
+
+
+@router.get("/stats")
+def repairs_stats(
+    ctx: Worker, db: DB, date_from: dt.date | None = None, date_to: dt.date | None = None
+):
+    """ADR-181: the repairs audit's figures on the repairs screen itself"""
+    from app.modules.repairs import report
+
+    ctx.require(Cap.REPORTS_ALL)
+    d_from, d_to = report.period(date_from, date_to)
+    found = hub.stats(db, ctx.shop_id, d_from, d_to, can_cost=ctx.can(Cap.VIEW_COST))
+    return _plain(no_profit(ctx, found))
 
 
 @router.get("/report")
@@ -171,7 +246,14 @@ def send_to_lab(job_id: uuid.UUID, data: SendIn, ctx: Worker, db: DB):
 
 @router.post("/{job_id}/lab/{dispatch_id}/back", response_model=TripOut)
 def back_from_lab(job_id: uuid.UUID, dispatch_id: uuid.UUID, data: BackIn, ctx: Creator, db: DB):
-    d = labs_svc.back(db, ctx.shop_id, ctx.id, job_id, dispatch_id, **data.model_dump())
+    d = labs_svc.back(
+        db,
+        ctx.shop_id,
+        ctx.id,
+        job_id,
+        dispatch_id,
+        **{**data.model_dump(), "payment": data.payment},
+    )
     return labs_svc.trip_out(db, d)
 
 

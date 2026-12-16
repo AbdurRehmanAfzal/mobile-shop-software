@@ -29,6 +29,7 @@ from app.modules.devices.state import EventType
 from app.modules.ledger import accounts as acc
 from app.modules.ledger.service import Posting, money, post
 from app.modules.parties.models import Party, PartyKind
+from app.modules.paymode import service as paymode
 from app.modules.repairs.models import (
     CLOSED_STATUSES,
     TRANSITIONS,
@@ -177,6 +178,7 @@ def back(
     final_cost: Decimal = ZERO,
     paid_now: Decimal = ZERO,
     cash_account_id: uuid.UUID | None = None,
+    payment=None,
     back_on: dt.date | None = None,
     note: str | None = None,
 ) -> RepairDispatch:
@@ -202,7 +204,8 @@ def back(
             posting.debit(acc.SysAccount.COGS, cost, memo=f"Repair lab {job.no}")
         posting.credit(acc.party_account(lab.id), cost)
         if paid > ZERO:
-            cash = _cash(db, shop_id, cash_account_id)
+            cash = _cash(db, shop_id, cash_account_id, payment)
+            paymode.save(db, shop_id, "repair_lab", d.id, payment, paid)
             posting.debit(acc.party_account(lab.id), paid).credit(
                 acc.cash_account(cash.id), paid, memo=f"Paid {lab.name} for {job.no}"
             )

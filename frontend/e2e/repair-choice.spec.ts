@@ -53,14 +53,15 @@ test('repair: shop technician or outside lab, delete, reports', async ({ page, r
   // a customer's phone with the shop's technician, then deleted from its row
   const j = await (await request.post('/api/v1/repairs', { headers: h, data: { party_id: cust, device_desc: 'Oppo A5', fault_codes: ['battery'], advance: 1000 } })).json()
   await page.goto('/repairs')
-  await expect(page.getByTestId('repair-reports')).toBeVisible()
   await page.getByTestId(`bill-actions-${j.no}`).getByTestId('bill-delete').click()
   await page.getByLabel('Reason').fill('entered by mistake')
   await page.getByTestId('bill-delete-confirm').click()
   await expect(page.getByTestId(`bill-actions-${j.no}`)).toHaveCount(0)
   expect((await (await request.get(`/api/v1/repairs/${j.id}`, { headers: h })).json()).status).toBe('cancelled')
 
-  // the repairs report from the reports card
+  // the repairs report, at the foot of the statistics
+  await page.getByTestId('repair-tab-stats').click()
+  await expect(page.getByTestId('repair-stats')).toBeVisible()
   await page.getByTestId('repair-reports').getByRole('button', { name: 'Download' }).first().click()
   const [x] = await Promise.all([page.waitForEvent('download', { timeout: 90_000 }), page.getByRole('button', { name: /Excel/ }).click()])
   expect(x.suggestedFilename()).toMatch(/^repairs-.*\.xlsx$/)

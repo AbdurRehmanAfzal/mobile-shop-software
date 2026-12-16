@@ -80,7 +80,6 @@ const NewRepairPage = page('NewRepairPage')
 const RepairDetailPage = page('RepairDetailPage')
 const RepairsPage = page('RepairsPage')
 const LabDetailPage = page('LabDetailPage')
-const LabsPage = page('LabsPage')
 const AuditRepairsPage = page('AuditRepairsPage')
 const AccessoriesPage = page('AccessoriesPage')
 const AccessoryDetailPage = page('AccessoryDetailPage')
@@ -221,7 +220,7 @@ export const router = createBrowserRouter([
           { path: '/partners/:id', element: <ModuleGate module="expenses"><PartnerLedgerPage /></ModuleGate> },
           { path: '/repairs', element: <ModuleGate module="repairs"><RepairsPage /></ModuleGate> },
           { path: '/repairs/new', element: <ModuleGate module="repairs"><NewRepairPage /></ModuleGate> },
-          { path: '/repairs/labs', element: <ModuleGate module="repairs"><LabsPage /></ModuleGate> },
+          { path: '/repairs/labs', element: <Navigate to="/repairs?tab=labs" replace /> },
           { path: '/repairs/labs/:id', element: <ModuleGate module="repairs"><LabDetailPage /></ModuleGate> },
           { path: '/repairs/:id', element: <ModuleGate module="repairs"><RepairDetailPage /></ModuleGate> },
           { path: '/accessories', element: <ModuleGate module="accessories"><AccessoriesPage /></ModuleGate> },

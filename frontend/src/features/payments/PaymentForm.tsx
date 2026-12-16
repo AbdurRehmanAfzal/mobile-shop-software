@@ -15,7 +15,7 @@ import { isoDay, withCur } from '@/lib/format'
 import WaShare from '@/components/WaShare'
 
 /** owner 2026-10-30: a payment for one specific bill (one phone) — allocated to it, up to what is left */
-export interface Allocation { document_type: 'invoice' | 'purchase'; document_id: string; document_no: string; remaining: number }
+export interface Allocation { document_type: 'invoice' | 'purchase' | 'repair'; document_id: string; document_no: string; remaining: number }
 
 /** `lending` = len-den (docs/32): money given / taken with no bill, never put on a bill when it is made */
 /** `amount`: prefilled (an open balance with no bill behind it); `noAllocation`: the money is for

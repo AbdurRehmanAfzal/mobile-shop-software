@@ -22,6 +22,7 @@ from app.modules.ledger.models import CashAccount
 from app.modules.ledger.service import Posting, default_cash_account, money, post
 from app.modules.notifications import service as notify
 from app.modules.parties.models import Party
+from app.modules.paymode import service as paymode
 from app.modules.purchases.service import next_number
 from app.modules.repairs import status_link
 from app.modules.repairs.models import (
@@ -35,7 +36,12 @@ from app.modules.repairs.models import (
 from app.modules.repairs.schemas import FAULT_CODES, DeliverIn, PartIn, RepairCreate, RepairUpdate
 
 
-def _cash(db: Session, shop_id: uuid.UUID, cash_account_id: uuid.UUID | None) -> CashAccount:
+def _cash(
+    db: Session, shop_id: uuid.UUID, cash_account_id: uuid.UUID | None, info=None
+) -> CashAccount:
+    if info is not None and cash_account_id is None:
+        # ADR-181: cash / online / cheque, the same picker and accounts as a sale
+        return paymode.account_for(db, shop_id, info, None)
     cash = (
         db.get(CashAccount, cash_account_id)
         if cash_account_id
@@ -116,6 +122,7 @@ def create_job(
         device_id=device.id if device else None,
         device_desc=desc,
         imei=imei,
+        device_type=device.category if device else data.device_type,
         fault_codes=data.fault_codes,
         fault_text=data.fault_text,
         received_accessories=data.received_accessories,
@@ -135,7 +142,8 @@ def create_job(
     _log(db, job, user_id, RepairStatus.RECEIVED, None)
 
     if job.advance > ZERO:
-        cash = _cash(db, shop_id, data.cash_account_id)
+        cash = _cash(db, shop_id, data.cash_account_id, data.payment)
+        paymode.save(db, shop_id, "repair_advance", job.id, data.payment, job.advance)
         posting = Posting(
             document_type="repair_advance",
             document_id=job.id,
@@ -224,6 +232,16 @@ def update_job(
         and any(c not in FAULT_CODES for c in changes["fault_codes"])
     ):
         raise ValidationFailed(code="fault_code")
+    if changes.get("technician_id"):
+        shop, u = db.get(Shop, shop_id), db.get(User, changes["technician_id"])
+        if u is None or u.organisation_id != shop.organisation_id:
+            raise NotFound(code="user_not_found")
+    if changes.get("device_desc", "") is None:
+        del changes["device_desc"]
+    if job.device_id:
+        # the shop's own unit has its name, IMEI and type from stock (ADR-181)
+        for k in ("device_desc", "imei", "device_type"):
+            changes.pop(k, None)
     if "outside_party_id" in changes:
         _party(db, shop_id, changes["outside_party_id"])
     for k, v in changes.items():
@@ -403,7 +421,8 @@ def deliver(
                 acc.SysAccount.REPAIR_INCOME, job.total, memo=job.no
             )
         if paid > ZERO:
-            cash = _cash(db, shop_id, data.cash_account_id)
+            cash = _cash(db, shop_id, data.cash_account_id, data.payment)
+            paymode.save(db, shop_id, "repair_bill", job.id, data.payment, paid)
             posting.debit(acc.cash_account(cash.id), paid, memo=f"Repair {job.no}").credit(
                 acc.party_account(party.id), paid
             )
@@ -423,7 +442,8 @@ def deliver(
             if job.outside_party_id:
                 posting.credit(acc.party_account(job.outside_party_id), extra)
             else:
-                cash = _cash(db, shop_id, data.cash_account_id)
+                cash = _cash(db, shop_id, data.cash_account_id, data.payment)
+                paymode.save(db, shop_id, "repair_cost", job.id, data.payment, extra)
                 posting.credit(acc.cash_account(cash.id), extra, memo=f"Repair {job.no}")
             job.bill_group_id = post(db, shop_id, user_id, posting).id
             device.cost_price = money((device.cost_price or ZERO) + extra)
