@@ -362,6 +362,19 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-184 · 2026-12-17 · Accepted · The phone view: the side panel's pages, one size for everything
+
+**Context.** Shopkeepers who open the software in a phone's browser said that options of the desktop's side panel are not seen there, and asked for a phone view that is easy, attractive, aligned and of standard sizes. Measured on 50 screens at 360 px: the top bar took 148 px in three uneven lines, rows of pills broke into 2-5 ragged lines of four different heights, some tab rows hid their last tabs past the edge, and the Return screen slid sideways.
+
+**Decision.**
+- One list of pages, `app/menu.ts` (`useShopMenu`): the side panel and the phone's menu both read it, so a page can never be on one of them only. Roles, modules and the owner's switches decide as before.
+- A **Menu** button at the start of the phone's top bar opens `PhoneMenu`: every page of the side panel as even tiles, then All options, Appearance, the language and dark / light. The home screen shows the same work pages as tiles under "Daily work", with Reports and All options.
+- The top bar is one line of 48 px buttons (Menu, the shop's name, Hide, Messages, Profile) with the clock on a thin line under it. The language button moved into the menu and the Profile menu on phones; a computer keeps it in the bar.
+- Sizes live in `index.css` under one media rule (below `lg`): `.pills` makes a row of pills an even grid, 44 px high, with its "?" at the end of the first line; `.pill-tabs` puts the icon over the words; `.phone-head` is a 48 px top button; `.head-actions` gives a page's own buttons one full even row when they do not fit beside the title; `.seg` gives more than four choices two lines.
+- Nothing slides sideways to show a choice: tab rows wrap into the grid.
+
+**Not changed.** The computer's look, any figure, any rule of who sees what, and the bottom bar.
+
 ## ADR-183 · 2026-12-16 · Accepted · Every list as cards or as a table
 
 **Context.** Shopkeepers sent a picture of another program's product list (a table with fields, a search, rows per page and View / Edit / Purchase / Barcode / Delete on every line) and asked for that layout as an option everywhere: stock, udhaar and people, and the other modules. Only the phones' stock had a table (with its fields, sorting and totals); all other lists were cards.
