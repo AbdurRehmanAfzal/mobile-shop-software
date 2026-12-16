@@ -1675,7 +1675,11 @@
       "nightly": "nightly",
       "manual": "taken here",
       "download": "Download",
-      "all": "Show all {{n}}",
+      "older": "Older backups ({{n}})",
+      "hideOlder": "Hide older backups",
+      "photos": "Photos",
+      "dbShort": "Database",
+      "keep": "Old files remove themselves: the database is kept 14 nights, photos the last 3 nights. The locked copy off the server is kept 30 days.",
       "safe": "Keep these files somewhere safe and private: they hold every shop's data. \"Back up now\" is the database only; photos are in the nightly file."
     }
   },

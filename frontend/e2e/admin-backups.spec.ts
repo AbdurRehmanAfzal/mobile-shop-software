@@ -25,6 +25,14 @@ test('back up the whole software now and download it', async ({ page, request })
   await expect(card.getByTestId('backups-last')).toContainText('hours ago')
   await expect(card.getByTestId('backups-stale')).toHaveCount(0)
   await expect(card.getByTestId('backup-row').first()).toContainText('Database (all shops) · taken here')
+  // ADR-182: only the newest files stand open; older ones wait behind one button
+  expect(await card.getByTestId('backup-row').count()).toBeLessThanOrEqual(2)
+  const older = card.getByTestId('backups-older')
+  if (await older.count()) {
+    await expect(card.getByTestId('backup-night')).toHaveCount(0)
+    await older.click()
+    await expect(card.getByTestId('backup-night').first()).toBeVisible()
+  }
   await card.scrollIntoViewIfNeeded()
   await card.screenshot({ path: 'test-results/admin-backups.png' })
 })

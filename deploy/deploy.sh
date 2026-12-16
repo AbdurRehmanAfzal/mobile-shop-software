@@ -19,6 +19,29 @@ healthy() {
   return 1
 }
 
+# Every release has its own tag, so "docker image prune" alone never removed an old one and they
+# piled up (2026-12-16, ADR-182). Only this software's two images are touched, never another app's;
+# the running version and the one before it (for a rollback) stay. A failure here never fails a deploy.
+drop_old_images() {
+  local img repo
+  for img in $(run "$TAG" config --images backend web 2>/dev/null | grep -E -- '-(backend|web):' || true); do
+    repo="${img%:*}"
+    docker image ls --format '{{.Repository}}:{{.Tag}}' "$repo" \
+      | grep -vxF -e "$repo:$TAG" -e "$repo:$PREV" -e "$repo:latest" -e "$repo:<none>" \
+      | while read -r old; do docker image rm "$old" >/dev/null 2>&1 && echo "removed old image $old" || true; done || true
+  done
+  docker image prune -f >/dev/null 2>&1 || true
+}
+
+# how full the server is, in the deploy's log (numbers only, this software's containers only)
+usage_report() {
+  echo "--- disk"; df -h / | tail -n +1 || true
+  echo "--- memory (MB)"; free -m || true
+  echo "--- docker"; docker system df || true
+  echo "--- our containers"; docker stats --no-stream --format '{{.Name}} cpu={{.CPUPerc}} mem={{.MemUsage}}' $(run "$TAG" ps -q) || true
+  echo "--- backups"; du -sh "${BACKUP_DIR:-/opt/mobileshop-backups}" || true
+}
+
 # The stack files of this exact version (compose, backup and this script) come from GitHub, so a
 # change to them reaches the server with the deploy (2026-10-28: a new setting in docker-compose.yml
 # never arrived because only the images were updated). If GitHub cannot be reached, the old files stay.
@@ -47,7 +70,8 @@ run "$TAG" up -d --remove-orphans
 
 if healthy; then
   echo "$TAG" > .current-tag
-  docker image prune -f >/dev/null
+  drop_old_images || true
+  usage_report 2>/dev/null || true
   echo "deploy ok: $TAG"
 else
   echo "new version is not healthy; backend log:"

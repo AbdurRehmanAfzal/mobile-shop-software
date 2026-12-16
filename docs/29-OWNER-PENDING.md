@@ -386,6 +386,10 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 | [ ] | In that private window send the request form | the request in the control room says "Came from: test1"; the card shows 1 request for `test1` |
 | [ ] | Every link you post ends with `?utm_source=facebook` / `tiktok` / `youtube` / `whatsapp` / `instagram` / `google_ad` | each channel gets its own row |
 
+### The server's disk and the backups (ADR-182, 2026-12-16)
+- [ ] **Before merging:** open Google Drive → the folder `mobileshop-backups`: there are files dated today (their names are scrambled on purpose). From this release on the server keeps photos of only 3 nights, so this copy matters more.
+- [ ] Control room → "Backup of the whole software": two files stand open, the rest under **Older backups**. After the first night only 3 photo files are left; the database still has 14 nights.
+
 ### Repairs in one place (ADR-181, 2026-12-16)
 - [ ] The landing page in a private window → **New**: the five repair cards come first; tap a screen to see it bigger. On your phone, the app's header shows the whole shop name above the buttons.
 - [ ] Repair → **A customer's unit for repair**: take in a laptop with an advance paid online. Then **Our own stock for repair**: pick a phone from stock and send it to a lab.

@@ -362,6 +362,21 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-182 · 2026-12-16 · Accepted · The server's disk: old releases, photo backups, container logs
+
+**Context.** The owner saw 30 nightly files in the control room, asked whether only the latest should be kept, and wants the server's storage and memory used well. The files he listed come to about 300 MB, nearly all of it photos: each night's photos file holds every photo again. Reading the scripts showed a likelier cause of a full disk: every release's two images carry the commit as their tag, and `docker image prune -f` removes only untagged images, so no old release was ever removed. The containers' logs had no size limit. How much each takes on the server has not been measured: this PC has no access to it.
+
+**Decision.**
+- `deploy.sh`: after a healthy release, the images of this software's two repositories are removed except the running tag, the one before it (rollback) and `latest`. Never a general `docker system prune`: other apps live on the same server. A failure there never fails a deploy.
+- `backup.sh`: the database stays 14 nights. Photos stay the newest 3 nights, and only after that night's off-server copy succeeded; without an off-server copy, or when it fails, they stay 14 days as before. The off-server copies stay 30 days.
+- `docker-compose.yml`: each container's log is at most 3 files of 10 MB.
+- The deploy prints disk, memory, Docker's use and our containers' memory in its log, so that the next decision rests on numbers.
+- The control room shows the newest database and photos files; older nights are behind one button, a line for each night.
+
+**Why not only the latest file.** A mistake is often noticed days later; the newest backup then holds the mistake too.
+
+**Not done.** No memory limit on a container and no fewer web workers: without measured figures a limit could stop the live app. No making photos smaller on upload: ID card photos are evidence and must stay readable, and all photos together are about 20 MB now. The new `deploy.sh` is used from the release after the one that brings it.
+
 ## ADR-181 · 2026-12-16 · Accepted · Repairs in one place: two ways to start, five tabs, figures on the screen
 
 **Context.** Shopkeepers: opening Repairs must offer two things — a customer's unit taken in, or a laptop / mobile / watch of our own stock sent for repair; the statistics must be seen, not only downloaded; who repairs, what is at which lab and since when, the len-den with labs and customers and the way it was paid belong in this module; and a repair lab must be able to use the software on its own.

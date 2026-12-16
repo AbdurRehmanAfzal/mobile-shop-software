@@ -2081,7 +2081,7 @@
     },
     "backups": {
       "title": "Poore software ka backup",
-      "body": "Ek file jis mein poora database hai: har dukaan, us ke bill, stock, khata aur login. Server har raat ek banata hai aur sath tasveeron ki file, 14 din rakhta hai aur ek locked copy server se bahar bhejta hai. Yahan aap dekhte hain ke aakhri kab bana, koi bhi download karte hain, aur abhi database ka taza backup lete hain. Agar page kahe ke pichhle din mein koi backup nahi bana to raat wala kaam nahi chala. Backup wapas dalna server par developer karta hai, is page se nahi.",
+      "body": "Ek file jis mein poora database hai: har dukaan, us ke bill, stock, khata aur login. Server har raat ek banata hai aur sath tasveeron ki file aur ek locked copy server se bahar bhejta hai. Database 14 raaton ka rehta hai aur tasveerein aakhri 3 raaton ki, kyunke tasveeron ki har file mein sab tasveerein dobara hoti hain; purani files khud hat jati hain. Yahan aap dekhte hain ke aakhri kab bana, koi bhi download karte hain, aur abhi database ka taza backup lete hain. Agar page kahe ke pichhle din mein koi backup nahi bana to raat wala kaam nahi chala. Backup wapas dalna server par developer karta hai, is page se nahi.",
       "example": "Server ka kiraya khatam hone se pehle: Abhi backup lein aur download karein → file apne computer aur ek aur jagah rakhein."
     }
   },

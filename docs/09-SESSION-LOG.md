@@ -3205,3 +3205,12 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 - Found while taking the screenshots and fixed: the shop's name was cut to a few letters in the header of phones up to 479 px (name and buttons now stand on two rows there, as they already did up to 379 px); a ready repair without a technician said "Nobody has it yet".
 - Verified: `tsc` clean; vitest 81; the page looked at in three languages at 360 and 1280 px; Playwright `landing`, `repairs-hub`, `appearance`, `responsive` pass. `responsive` failed once on iPhone SE (English): `/stock/summary` 3 px too wide; it passed in 4 further runs and also with the old header, and the cause was not found.
 - Not pushed: waits for the owner's "push".
+
+## 2026-12-16 — The server's disk and the backups list (ADR-182)
+
+- #209 (repairs on the landing page) merged.
+- Owner: should only the latest backup files be kept; optimise memory and storage.
+- Done: image clean-up and a usage report in `deploy.sh`; photos 3 nights in `backup.sh` after a successful off-server copy; log limits in `docker-compose.yml`; `BackupsCard.tsx` with the newest files and older nights behind a button; texts and help in three languages.
+- Verified: both scripts run in a sandbox with stand-ins for `docker` and `rclone` (old images of our two repositories only; off-server copy made / failed / not set up); `tsc` clean; vitest; `tests/test_admin_backups.py`; Playwright `admin-backups`; the card looked at in English and Urdu at 360 and 900 px.
+- Not verified: the scripts on the real server, and how much space they free (no access from here). The clean-up of images starts with the release after this one.
+- Not pushed: waits for the owner's "push".

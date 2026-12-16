@@ -7,10 +7,18 @@
 # Locally / without CI you can build them instead: docker compose --env-file .env up -d --build
 name: mobileshop
 
+# without a limit a container's log grows for ever (ADR-182): at most 3 files of 10 MB each
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   db:
     image: postgres:16-alpine
     restart: unless-stopped
+    logging: *logging
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-mobileshop}
       POSTGRES_USER: ${POSTGRES_USER:-mobileshop}
@@ -29,6 +37,7 @@ services:
     build:
       context: ../backend
     restart: unless-stopped
+    logging: *logging
     depends_on:
       db:
         condition: service_healthy
@@ -87,6 +96,7 @@ services:
       context: ..
       dockerfile: deploy/web.Dockerfile
     restart: unless-stopped
+    logging: *logging
     depends_on:
       - backend
     networks: [internal, traefik]
