@@ -15,6 +15,7 @@ import { useAuth } from '@/lib/auth'
 import { useDocMutation, useGet, useInvalidate } from '@/lib/queries'
 import { useScan } from '@/lib/scanner'
 import ItemForm from './ItemForm'
+import ItemList from './itemTable'
 import { KindTabs } from '@/features/stock/StockCards'
 import { useTrade } from '@/lib/modules'
 import { gradeLabel, type Item, type ItemOptions } from './types'
@@ -124,6 +125,7 @@ export default function AccessoriesPage() {
           </List>
         )
       ) : isLoading ? <Loading /> : !data?.length ? <Empty text="acc.none" /> : (
+        <ItemList rows={data}>
         <List>
           {data.map((a) => (
             <div key={a.id} className="flex items-center">
@@ -140,6 +142,7 @@ export default function AccessoriesPage() {
             </div>
           ))}
         </List>
+        </ItemList>
       )}
 
       <Sheet open={adding} onClose={() => setAdding(false)} title="acc.new" wide>

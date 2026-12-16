@@ -3,11 +3,13 @@
  *  show (in every view) and the download / share carries the same fields. Both choices are kept on
  *  this device. */
 
-import { ArrowDown, ArrowUp, Columns3, LayoutGrid, List as ListIcon, RotateCcw, Rows3, Table2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, Columns3, Eye, LayoutGrid, List as ListIcon, RotateCcw, Rows3, Table2, Tag, TicketPercent } from 'lucide-react'
 import { useState } from 'react'
 import { BiButton, BiLabel, useLang } from '@/components/Bilingual'
 import Help from '@/components/Help'
+import { RowBtn } from '@/components/ListView'
 import { BtnText, Chip, MoneyText, Sheet } from '@/components/ui'
+import { useListView } from '@/lib/listView'
 import type { Device } from '@/lib/types'
 import { simTypeText } from '@/features/purchase/AppleVariant'
 import DeviceActions from './DeviceActions'
@@ -33,8 +35,12 @@ function save(key: string, v: unknown) {
   try { localStorage.setItem(key, typeof v === 'string' ? v : JSON.stringify(v)) } catch { /* private mode */ }
 }
 
-export const loadView = () => load<StockView>('stock.view', (v): v is StockView => VIEWS.some((x) => x.v === v), 'cards')
-export const saveView = (v: StockView) => save('stock.view', v)
+export const loadView = () => load<StockView>('stock.view', (v): v is StockView => VIEWS.some((x) => x.v === v), useListView.getState().mode)
+export const saveView = (v: StockView) => {
+  save('stock.view', v)
+  // ADR-183: cards or table is one choice for every list; the grid and the short list are the stock's own
+  if (v === 'cards' || v === 'table') useListView.getState().setMode(v)
+}
 
 /** every field a unit can show; `key` is shared with the server's stock export (`cols`) */
 export type FieldKey = 'shelf' | 'reserved' | 'source' | 'storage' | 'colour' | 'condition' | 'pta' | 'sim_time' | 'battery' | 'cycles' | 'region' | 'sim' | 'simlock' | 'grade' | 'ram' | 'imei' | 'imei2' | 'serial' | 'barcode' | 'days' | 'cost' | 'asking' | 'status' | 'verification'
@@ -142,7 +148,7 @@ export function FieldsButton({ value, onChange }: { value: FieldKey[]; onChange:
 export type ColSort = { key: FieldKey | 'name'; up: boolean } | null
 
 /** Excel-style: one row per unit, a column per picked field; tap a heading to sort, a row to open */
-export function StockTable({ rows, fields, by, onSort, onOpen, picked, onPick }: { rows: Device[]; fields: FieldKey[]; by: ColSort; onSort: (s: ColSort) => void; onOpen: (d: Device) => void; picked?: string[]; onPick?: (d: Device) => void }) {
+export function StockTable({ rows, fields, by, onSort, onOpen, picked, onPick, onSell, onLabel }: { rows: Device[]; fields: FieldKey[]; by: ColSort; onSort: (s: ColSort) => void; onOpen: (d: Device) => void; picked?: string[]; onPick?: (d: Device) => void; onSell?: (d: Device) => void; onLabel?: (d: Device) => void }) {
   const { pick } = useLang()
   const cols: (Field | { key: 'name'; label: string; get: (d: Device) => string; num?: false; money?: false; ltr?: false })[] = [
     { key: 'name', label: 'stock.col.device', get: (d) => `${d.brand_name} ${d.model_name}` },
@@ -170,7 +176,7 @@ export function StockTable({ rows, fields, by, onSort, onOpen, picked, onPick }:
                   </th>
                 )
               })}
-              {!onPick ? <th className="border-b border-s border-line" /> : null}
+              {!onPick ? <th className="border-b border-s border-line bg-ground px-3 text-start text-[12px] lg:sticky lg:end-0 lg:z-10 font-bold text-muted">{pick('lv.actions')}</th> : null}
             </tr>
           </thead>
           <tbody>
@@ -192,7 +198,14 @@ export function StockTable({ rows, fields, by, onSort, onOpen, picked, onPick }:
                       </td>
                     )
                   })}
-                  {!onPick ? <td className="border-b border-s border-line px-2" onClick={(e) => e.stopPropagation()}><DeviceActions d={d} small /></td> : null}
+                  {!onPick ? <td className={`border-b border-s border-line px-2 lg:sticky lg:end-0 ${i % 2 ? 'bg-ground' : 'bg-surface'}`} onClick={(e) => e.stopPropagation()}>
+                    <span className="flex items-center gap-1">
+                      <RowBtn Icon={Eye} label="lv.open" onClick={() => onOpen(d)} testid="lv-open" />
+                      {onSell && d.status === 'in_stock' ? <RowBtn Icon={TicketPercent} label="lv.sell" solid onClick={() => onSell(d)} testid="lv-sell" /> : null}
+                      {onLabel ? <RowBtn Icon={Tag} label="lv.sticker" onClick={() => onLabel(d)} testid="lv-sticker" /> : null}
+                      <DeviceActions d={d} />
+                    </span>
+                  </td> : null}
                 </tr>
               )
             })}

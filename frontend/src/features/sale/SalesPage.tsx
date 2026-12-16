@@ -15,6 +15,7 @@ import { useAuth } from '@/lib/auth'
 import { openPrintable } from '@/lib/files'
 import { useDocMutation, useSale, useSales } from '@/lib/queries'
 import type { Invoice, Party, PaymentDetail, ReturnDoc } from '@/lib/types'
+import ListView, { amt, type Col } from '@/components/ListView'
 import PartyPicker from '@/components/PartyPicker'
 import WaShare from '@/components/WaShare'
 
@@ -26,6 +27,19 @@ export function SalesPage() {
   const [status, setStatus] = useState<'all' | 'open' | 'partially_paid' | 'paid'>('all')
   const { data, isLoading } = useSales({ status: status === 'all' ? undefined : status })
   const listRole = useAuth((s) => s.me?.user.role)
+  const cols: Col<Invoice>[] = [
+    { key: 'person', label: 'lv.c.customer', get: (i) => i.party_name ?? pick('sale.cashCustomer') },
+    { key: 'no', label: 'lv.c.bill', get: (i) => i.no, ltr: true },
+    { key: 'date', label: 'lv.c.date', get: (i) => i.date, date: true },
+    { key: 'what', label: 'lv.c.what', get: (i) => i.lines.map((l) => `${l.device_label ?? l.description ?? ''}${l.qty > 1 ? ` × ${l.qty}` : ''}`).join(', ') },
+    { key: 'total', label: 'lv.c.total', get: (i) => amt(i.total), money: true },
+    { key: 'paid', label: 'lv.c.paid', get: (i) => amt(i.paid), money: true },
+    { key: 'left', label: 'lv.c.left', get: (i) => amt(i.balance_due), money: 'get' },
+    { key: 'profit', label: 'lv.c.profit', get: (i) => (i.status === 'void' ? null : amt(i.profit)), money: 'signed', auto: true },
+    { key: 'status', label: 'lv.c.status', get: (i) => pick(`sale.status.${i.status}`), cell: (i) => <Chip text={`sale.status.${i.status}`} tone={TONE[i.status]} /> },
+    { key: 'imei', label: 'lv.c.imei', get: (i) => i.lines.map((l) => l.imei1).filter(Boolean).join(', '), ltr: true, off: true },
+    { key: 'by', label: 'lv.c.by', get: (i) => i.created_by_name, off: true },
+  ]
   return (
     <div className="flex flex-col gap-3">
       <PageHeader
@@ -50,6 +64,15 @@ export function SalesPage() {
       ) : !data?.length ? (
         <Empty text="common.nothingFound" />
       ) : (
+        <ListView
+          id="sales"
+          rows={data}
+          cols={cols}
+          rowKey={(i) => i.id}
+          dim={(i) => i.status === 'void'}
+          onOpen={(i) => nav(`/sales/${i.id}`)}
+          actions={(i) => (i.status !== 'void' ? <><WaShare kind="sale" id={i.id} look="row" /><BillActions kind="sale" id={i.id} no={i.no} canDelete={listRole === 'owner' || listRole === 'manager'} /></> : null)}
+        >
         <List>
           {data.map((inv) => (
             <div key={inv.id} className="flex items-center">
@@ -75,6 +98,7 @@ export function SalesPage() {
             </div>
           ))}
         </List>
+        </ListView>
       )}
     </div>
   )

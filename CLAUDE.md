@@ -134,6 +134,10 @@ Owner / product decision-maker: **Abdur Rehman Afzal**.
 
 - The server's disk (ADR-182): read it before touching the clean-up in `deploy/deploy.sh`, what `backup.sh` keeps, or the log limits. Only this software's own images are ever removed (other apps share the server — never a general prune); the running release and the one before it stay; photo backups are thinned only after that night's off-server copy succeeded; no memory limit without measured figures (the deploy's log prints them).
 
+## Every list as cards or as a table (shopkeepers 2026-12-16, ADR-183)
+- Read ADR-183 before touching `components/ListView.tsx`, `lib/listView.ts`, `StockViews.tsx` or a list screen.
+- Rules: a new list is made with `ListView` (its columns, its row's buttons, its cards as `children`) — never a table or a switch of its own; cards stay the default and the choice is one for all lists; the row's buttons are the live ones and nothing is edited in place; the table adds nothing up; a cost / profit column shows only what the server sent (`auto`, or the screen's own cost rule); column names are `lv.c.*` in three languages; `e2e/list-table.spec.ts` pins it.
+
 ## A customer's data: full backup, clear, delete for ever, shops by city (owner 2026-12-06, ADR-171)
 - Read ADR-171 before touching `admin/shopdata.py`, the `data_wipes` table, `ShopDataCard.tsx` or the city chips of `AdminPage.tsx`.
 - Rules: super admin only and never the provider's own shop; nothing is removed before the full copy lies on the server (`_provider/wipes/`) — the copy, the delete and the `data_wipes` row stand or fall together; a clear keeps the shop, its logins, settings and fee record (`KEPT`), delete for ever is only for a customer in the bin; **a new table is put in `KEPT` or `GLOBAL`, or it is an entry a clear removes** (`tests/test_admin_shopdata.py`); a backup never holds a password / PIN hash, a sign-in key or the FBR token (`SECRET_COLUMNS`, `NO_COPY`); uploaded files are moved, never deleted; the city counts are the server's (`/admin/cities`) and one city is one `city_key`.

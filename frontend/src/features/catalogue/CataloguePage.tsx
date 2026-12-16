@@ -5,6 +5,7 @@ import { Pencil, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { BiButton, BiLabel, BiSegmented, useLang } from '@/components/Bilingual'
 import Help from '@/components/Help'
+import ListView, { RowBtn, type Col } from '@/components/ListView'
 import RemoveSheet from '@/components/RemoveSheet'
 import { BtnText, Chip, ErrorText, List, PageHeader, Sheet } from '@/components/ui'
 import { parseStorage, useBrands, useCatalogueEdit, useColours, useModels, useStorages, type CatalogueKind } from '@/lib/queries'
@@ -35,6 +36,12 @@ export default function CataloguePage() {
     setError(null)
     setRemoving(r)
   }
+
+  const cols: Col<RowData>[] = [
+    { key: 'name', label: 'lv.c.name', get: (r) => r.name },
+    ...(tab === 'brands' ? [{ key: 'models', label: 'catalogue.models', get: (r: RowData) => Number(r.sub ?? 0), num: true }] : []),
+    { key: 'made', label: 'lv.c.kind', get: (r) => pick(r.is_global ? 'catalogue.builtin' : 'lv.own') },
+  ]
 
   // one "?" on the first built-in row explains them all (docs/33)
   const firstBuiltin = rows.find((r) => r.is_global)?.id
@@ -84,6 +91,7 @@ export default function CataloguePage() {
       ) : null}
       <ErrorText error={error} />
       {rows.length ? (
+        <ListView id="catalogue" key={tab + brandId} rows={rows} cols={cols} rowKey={(r) => r.id} actions={(r) => (r.is_global ? null : <><RowBtn Icon={Pencil} label="catalogue.rename" tone="text-emerald-deep" onClick={() => setEditing(r)} /><RowBtn Icon={Trash2} label="catalogue.delete" tone="text-payable" onClick={() => remove(r)} /></>)}>
         <List>
           {rows.map((r) => (
             <div key={r.id} className="flex items-center gap-2 px-3 py-2.5">
@@ -99,6 +107,7 @@ export default function CataloguePage() {
             </div>
           ))}
         </List>
+        </ListView>
       ) : tab !== 'models' || brandId ? (
         <BiLabel text="common.nothingFound" size="md" tone="text-muted" align="center" className="py-4" />
       ) : null}

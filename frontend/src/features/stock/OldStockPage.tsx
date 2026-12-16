@@ -11,6 +11,7 @@ import { BiLabel, useLang } from '@/components/Bilingual'
 import DownloadButton from '@/components/DownloadButton'
 import Help from '@/components/Help'
 import { BtnText, Chip, Empty, Loading, MoneyText, PageHeader, SearchBox } from '@/components/ui'
+import ListView, { amt, RowBtn, type Col } from '@/components/ListView'
 import { useCan } from '@/lib/auth'
 import { useTrade } from '@/lib/modules'
 import { useGet } from '@/lib/queries'
@@ -69,6 +70,16 @@ export default function OldStockPage() {
   const { data, isLoading } = useGet<Data>(['old-stock', qs], trade.devices ? `/api/v1/devices/opening-stock/entries${qs ? `?${qs}` : ''}` : null)
   const kinds: [string, string][] = [['', 'ostk.kind.all'], ...(trade.mobiles ? [['phone', 'devcat.phone'], ['tablet', 'devcat.tablet'], ['watch', 'devcat.watch']] as [string, string][] : []), ...(trade.laptops ? [['laptop', 'devcat.laptop']] as [string, string][] : [])]
   const t = data?.totals
+  const cols: Col<Row>[] = [
+    { key: 'name', label: 'lv.c.phoneName', get: (r) => r.name },
+    { key: 'kind', label: 'lv.c.kind', get: (r) => pick(`devcat.${r.category}`) },
+    { key: 'imei', label: 'lv.c.imei', get: (r) => r.imei1 || r.serial || r.barcode, ltr: true },
+    { key: 'date', label: 'lv.c.date', get: (r) => r.date, date: true },
+    { key: 'state', label: 'lv.c.status', get: (r) => pick(`ostk.state.${r.state}`), cell: (r) => <Chip text={`ostk.state.${r.state}`} tone={TONE[r.state]} /> },
+    { key: 'cost', label: 'lv.c.cost', get: (r) => amt(r.cost_now), money: true, auto: true },
+    { key: 'was', label: 'ostk.costWas', get: (r) => (r.corrected ? amt(r.cost_entered) : null), money: true, auto: true },
+    { key: 'by', label: 'lv.c.by', get: (r) => r.entered_by },
+  ]
   const num = (n: number) => <span className="num text-2xl font-extrabold" dir="ltr">{n}</span>
 
   return (
@@ -110,6 +121,21 @@ export default function OldStockPage() {
       ) : !data.rows.length ? (
         <Empty text="ostk.none" />
       ) : (
+        <ListView
+          id="old-stock"
+          rows={data.rows}
+          cols={cols}
+          rowKey={(r) => r.device_id}
+          dim={(r) => r.state === 'removed'}
+          onOpen={(r) => nav(`/stock/${r.device_id}`)}
+          actions={(r) => (r.state === 'removed' ? null : (
+            <>
+              {r.can_fix_cost ? <RowBtn Icon={Wallet} label="ostk.act.cost" onClick={() => nav(`/stock/${r.device_id}?cost=1`)} /> : null}
+              <RowBtn Icon={Pencil} label="ostk.act.edit" tone="text-emerald-deep" onClick={() => nav(`/stock/${r.device_id}?edit=1`)} />
+              {r.can_remove ? <RowBtn Icon={Trash2} label="ostk.act.delete" tone="text-payable" onClick={() => nav(`/stock/${r.device_id}?delete=1`)} /> : null}
+            </>
+          ))}
+        >
         <div className="flex flex-col gap-2">
           {data.rows.map((r) => (
             <div key={r.device_id} className="card flex flex-col gap-2" data-testid="ostk-row">
@@ -143,9 +169,10 @@ export default function OldStockPage() {
               ) : null}
             </div>
           ))}
-          {data.more ? <span className="text-sm font-bold text-receivable">{pick('ostk.more').replace('{{n}}', String(data.more))}</span> : null}
         </div>
+        </ListView>
       )}
+      {data?.more ? <span className="text-sm font-bold text-receivable">{pick('ostk.more').replace('{{n}}', String(data.more))}</span> : null}
     </div>
   )
 }

@@ -22,6 +22,7 @@ import PeriodPicker, { periodOf, periodQuery, type Period } from '@/features/cou
 import { useAuth } from '@/lib/auth'
 import { withCur } from '@/lib/format'
 import { useModules } from '@/lib/modules'
+import ListView, { amt, type Col } from '@/components/ListView'
 import { useGet } from '@/lib/queries'
 
 type M = string
@@ -101,6 +102,20 @@ export function StockPeoplePage() {
   const [who, setWho] = useState<'all' | 'supplier' | 'customer'>('all')
   const { data } = useGet<PartyRow[]>(['stock-hub', 'parties'], '/api/v1/stock-hub/parties')
   const rows = (data ?? []).filter((r) => who === 'all' || r.party_kinds.includes(who))
+  const cols: Col<PartyRow>[] = [
+    { key: 'name', label: 'lv.c.name', get: (r) => (ur ? r.name_ur || r.name : r.name) },
+    { key: 'phone', label: 'lv.c.phone', get: (r) => r.phone, ltr: true },
+    { key: 'kind', label: 'lv.c.kind', get: (r) => r.party_kinds.map((k) => pick(`party.${k}`)).join(', ') },
+    { key: 'brands', label: 'lv.c.brand', get: (r) => r.brands.join(', ') },
+    { key: 'in', label: 'sth.inShop', get: (r) => r.in_shop, num: true },
+    { key: 'pieces', label: 'lv.c.itemPieces', get: (r) => r.pieces_in_shop, num: true },
+    { key: 'sold', label: 'sth.soldOut', get: (r) => r.sold, num: true },
+    { key: 'cost', label: 'sth.stockCost', get: (r) => amt(r.cost), money: true, auto: true },
+    { key: 'billed', label: 'sth.billed', get: (r) => amt(r.billed), money: true, auto: true },
+    { key: 'get', label: 'lv.c.toGet', get: (r) => (r.balance != null && num(r.balance) > 0 ? num(r.balance) : null), money: 'get', auto: true },
+    { key: 'give', label: 'lv.c.toGive', get: (r) => (r.balance != null && num(r.balance) < 0 ? -num(r.balance) : null), money: 'give', auto: true },
+    { key: 'models', label: 'lv.c.models', get: (r) => r.models.join(', '), off: true },
+  ]
   const tiny = ur ? cls('sm') : 'text-xs font-semibold'
   const chip = (on: boolean) => `tap h-10 shrink-0 rounded-full border-2 px-3.5 font-bold ${on ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'} ${ur ? cls('sm') : 'text-[13px]'}`
   const cell = (label: string, value: string, tone = 'text-ink') => <span className="flex flex-col rounded-xl bg-ground px-2 py-1.5"><span className={`text-muted ${tiny}`}>{pick(label)}</span><span className={`num text-sm leading-tight ${tone}`} dir="ltr">{value}</span></span>
@@ -113,6 +128,7 @@ export function StockPeoplePage() {
         {(['all', 'supplier', 'customer'] as const).map((w) => <button key={w} type="button" aria-pressed={who === w} onClick={() => setWho(w)} className={chip(who === w)} data-testid={`sth-who-${w}`}>{pick(w === 'all' ? 'common.all' : `party.${w}`)}</button>)}
       </div>
       {!data ? <Loading /> : !rows.length ? <Empty text="sth.empty" /> : (
+        <ListView id="stock-people" rows={rows} cols={cols} rowKey={(r) => r.party_id} onOpen={(r) => nav(`/parties/${r.party_id}?tab=phones`)}>
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
           {rows.map((r) => {
             const bal = num(r.balance)
@@ -145,6 +161,7 @@ export function StockPeoplePage() {
             )
           })}
         </div>
+        </ListView>
       )}
     </div>
   )

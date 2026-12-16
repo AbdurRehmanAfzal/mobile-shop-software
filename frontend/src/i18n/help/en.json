@@ -7170,5 +7170,12 @@
     "title": "Send on WhatsApp",
     "body": "The app writes the message for you: the items, the amounts and what is left. Choose its language, change anything you like, then open WhatsApp and tap send there. Nothing goes out by itself, and your cost and profit are never in a message to a customer.",
     "example": "Ahmed bought a phone for Rs. 50,000 and paid Rs. 20,000. His message says the phone, the IMEI, paid 20,000 and remaining 30,000."
+  },
+  "lists": {
+    "view": {
+      "title": "Cards or a table",
+      "body": "Choose how lists are shown. Cards are big and easy on a phone. A table shows one line for each entry with its columns, and the buttons (open, edit, delete and others) at the end of the line. Press a heading to sort by it. \"Fields\" chooses the columns. Your choice is used on every list and kept on this device.",
+      "example": "On the khata, choose Table and press \"To get\": the person who owes you most comes first or last, with the Receive button on the same line."
+    }
   }
 }

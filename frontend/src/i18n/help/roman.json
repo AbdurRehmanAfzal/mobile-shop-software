@@ -7170,5 +7170,12 @@
     "title": "WhatsApp par bhejein",
     "body": "App message khud likh deti hai: cheezein, raqam aur jo baqi hai. Zaban chunein, jo chahein badlein, phir WhatsApp khol kar wahan send dabayein. Khud se kuch nahi jata, aur gahak ke message mein aap ki cost aur munafa kabhi nahi hota.",
     "example": "Ahmed ne Rs. 50,000 ka phone liya aur Rs. 20,000 diye. Message mein phone, IMEI, ada 20,000 aur baqi 30,000 likha hoga."
+  },
+  "lists": {
+    "view": {
+      "title": "Cards ya table",
+      "body": "Chunein ke list kaise dikhe. Cards bare hote hain aur phone par aasan. Table mein har entry ki ek line aur us ke khane hote hain, aur line ke aakhir mein button (kholein, edit, delete waghera). Kisi khane ke naam par dabayein to usi tarteeb se lag jata hai. \"Fields\" se chunein ke kya dikhe. Aap ki pasand har list par lagti hai aur isi phone / computer par mehfooz rehti hai.",
+      "example": "Khata par Table chunein aur \"Lene hain\" par dabayein: jis se sab se zyada lene hain wo sab se upar ya neeche aa jayega, aur paise lene ka button usi line mein hoga."
+    }
   }
 }

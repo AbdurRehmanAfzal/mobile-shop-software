@@ -3,11 +3,12 @@
  *  v2 look (violet = stock): a summary card, one card per phone with the shop and a Call button,
  *  "give on amanat" from here (not only from a device page), confirm sheets, big buttons with icons. */
 
-import { Check, HandCoins, Pencil, Phone, Plus, RotateCcw, Smartphone, Store } from 'lucide-react'
+import { Check, FileText, HandCoins, Pencil, Phone, Plus, RotateCcw, Smartphone, Store } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { BiAlert, BiButton, BiInput, BiLabel, useLang } from '@/components/Bilingual'
 import Help from '@/components/Help'
+import ListView, { RowBtn, type Col } from '@/components/ListView'
 import PartyPicker from '@/components/PartyPicker'
 import { Chip, ErrorText, List, Loading, PageHeader, SearchBox, Sheet, fmtDate } from '@/components/ui'
 import { DeviceRow } from '@/features/stock/StockPage'
@@ -47,6 +48,22 @@ export default function LoansPage() {
   const sell = useDocMutation<{ id: string; price: number; paid: number }, Loan>('POST', (i) => `/api/v1/loans/${i.id}/sell`, (i) => ({ price: i.price, paid: i.paid }))
   const small = ur ? cls('sm') : 'text-xs font-semibold'
   const overdue = out?.filter((l) => l.overdue).length ?? 0
+  const startReturn = (l: Loan) => { ret.reset(); setReturning(l) }
+  const startSell = (l: Loan) => { sell.reset(); setSelling(l); setPrice(''); setPaid('') }
+  const startEdit = (l: Loan) => { change.reset(); setEditing(l); setEditDate(l.expected_back_at ?? ''); setEditNotes(l.notes ?? '') }
+  const cancel = (l: Loan) => <RowActions warn="loan" reason title="del.cancelLoan" name={l.device_label ?? l.party_name ?? ''} canDelete onDelete={async (why) => { await post(`/api/v1/loans/${l.id}/cancel`, { reason: why }); await inv('loans', 'devices', 'dashboard') }} />
+  const state = (l: Loan) => (l.status === 'out' ? (l.overdue ? 'loan.overdue' : 'loan.out') : l.status === 'sold' ? 'loan.sold' : l.status === 'cancelled' ? 'del.deleted' : 'loan.returned')
+  const cols: Col<Loan>[] = [
+    { key: 'phone', label: 'lv.c.phoneName', get: (l) => l.device_label },
+    { key: 'person', label: 'lv.c.withWhom', get: (l) => l.party_name },
+    { key: 'out', label: 'lv.c.given', get: (l) => l.out_at, date: true },
+    { key: 'days', label: 'lv.c.days', get: (l) => (l.status === 'out' ? daysSince(l.out_at) : null), num: true },
+    { key: 'back', label: 'lv.c.backBy', get: (l) => l.expected_back_at, date: true },
+    { key: 'status', label: 'lv.c.status', get: (l) => pick(state(l)), cell: (l) => <Chip text={state(l)} tone={l.overdue && l.status === 'out' ? 'bad' : l.status === 'returned' ? 'ok' : l.status === 'sold' ? 'ink' : 'muted'} /> },
+    { key: 'settled', label: 'lv.c.settledOn', get: (l) => l.settled_at, date: true, auto: true },
+    { key: 'imei', label: 'lv.c.imei', get: (l) => l.imei1, ltr: true },
+    { key: 'notes', label: 'lv.c.note', get: (l) => l.notes, off: true },
+  ]
 
   return (
     <div className="flex flex-col gap-3">
@@ -83,6 +100,28 @@ export default function LoansPage() {
           <BiLabel text="loan.none" size="md" align="center" tone="text-muted" />
         </div>
       ) : (
+        <ListView
+          id="loans"
+          rows={data}
+          cols={cols}
+          rowKey={(l) => l.id}
+          dim={(l) => l.status === 'cancelled'}
+          onOpen={(l) => nav(`/stock/${l.device_id}`)}
+          actions={(l) => (
+            <>
+              {l.status === 'out' ? (
+                <>
+                  <RowBtn Icon={RotateCcw} label="loan.markReturned" onClick={() => startReturn(l)} testid="lv-loan-back" />
+                  <RowBtn Icon={HandCoins} label="loan.sellToShop" solid onClick={() => startSell(l)} />
+                  <RowBtn Icon={Pencil} label="loan.edit" tone="text-emerald-deep" onClick={() => startEdit(l)} />
+                </>
+              ) : null}
+              {l.status === 'sold' && l.invoice_id ? <RowBtn Icon={FileText} label="exchange.viewBill" onClick={() => nav(`/sales/${l.invoice_id}`)} /> : null}
+              {l.status !== 'cancelled' ? <WaShare kind="loan" id={l.id} look="row" /> : null}
+              {l.status === 'out' && canVoid ? cancel(l) : null}
+            </>
+          )}
+        >
         <div className="flex flex-col gap-2">
           {data.map((l) => (
             <article key={l.id} className="card flex flex-col gap-3">
@@ -111,18 +150,19 @@ export default function LoansPage() {
               </div>
               {l.status === 'out' ? (
                 <div className="grid grid-cols-2 gap-2">
-                  <BiButton text="loan.markReturned" size="sm" variant="secondary" icon={<RotateCcw size={18} />} onClick={() => { ret.reset(); setReturning(l) }} />
-                  <BiButton text="loan.sellToShop" size="sm" icon={<HandCoins size={18} />} onClick={() => { sell.reset(); setSelling(l); setPrice(''); setPaid('') }} />
+                  <BiButton text="loan.markReturned" size="sm" variant="secondary" icon={<RotateCcw size={18} />} onClick={() => startReturn(l)} />
+                  <BiButton text="loan.sellToShop" size="sm" icon={<HandCoins size={18} />} onClick={() => startSell(l)} />
                 </div>
               ) : null}
               {/* ADR-177: the return date or the note typed wrongly is corrected while it is out */}
-              {l.status === 'out' ? <button type="button" onClick={() => { change.reset(); setEditing(l); setEditDate(l.expected_back_at ?? ''); setEditNotes(l.notes ?? '') }} className={`tap inline-flex min-h-10 items-center gap-1.5 self-start rounded-xl border border-line bg-surface px-3 font-bold ${small}`} data-testid="loan-edit"><Pencil size={15} />{pick('loan.edit')}</button> : null}
+              {l.status === 'out' ? <button type="button" onClick={() => startEdit(l)} className={`tap inline-flex min-h-10 items-center gap-1.5 self-start rounded-xl border border-line bg-surface px-3 font-bold ${small}`} data-testid="loan-edit"><Pencil size={15} />{pick('loan.edit')}</button> : null}
               {/* ADR-090: a loan entered by mistake is cancelled (the phone back in stock) */}
-              {l.status === 'out' && canVoid ? <span className="flex justify-end"><RowActions warn="loan" reason title="del.cancelLoan" name={l.device_label ?? l.party_name ?? ''} canDelete onDelete={async (why) => { await post(`/api/v1/loans/${l.id}/cancel`, { reason: why }); await inv('loans', 'devices', 'dashboard') }} /></span> : null}
+              {l.status === 'out' && canVoid ? <span className="flex justify-end">{cancel(l)}</span> : null}
               {l.status === 'sold' && l.invoice_id ? <BiButton text="exchange.viewBill" size="sm" variant="ghost" full onClick={() => nav(`/sales/${l.invoice_id}`)} /> : null}
             </article>
           ))}
         </div>
+        </ListView>
       )}
 
       <Sheet open={editing !== null} onClose={() => setEditing(null)} title="loan.edit">

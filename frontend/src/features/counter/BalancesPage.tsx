@@ -9,6 +9,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { BiLabel, useLang } from '@/components/Bilingual'
 import Help from '@/components/Help'
+import ListView, { RowBtn, type Col } from '@/components/ListView'
 import { Empty, Loading, PageHeader, SearchBox, Sheet, fmtDate } from '@/components/ui'
 import PaymentForm, { type Allocation } from '@/features/payments/PaymentForm'
 import { get } from '@/lib/api'
@@ -44,6 +45,16 @@ export default function BalancesPage() {
   const path = `/api/v1/balances?view=${view}${dir ? `&direction=${dir}` : ''}${q ? `&q=${encodeURIComponent(q)}` : ''}`
   const { data, isLoading } = useGet<Data>(['balances', view, dir, q], path)
   const small = ur ? cls('sm') : 'text-xs font-semibold'
+  const people = (g: Group) => g.parties.map((p) => p.name).join(', ')
+  const cols: Col<Group>[] = [
+    { key: 'name', label: view === 'imei' ? 'lv.c.imei' : 'lv.c.name', get: (g) => label(g) },
+    ...(view === 'imei'
+      ? [{ key: 'what', label: 'lv.c.phoneName', get: (g: Group) => g.sub }, { key: 'who', label: 'lv.c.person', get: people }]
+      : [{ key: 'phone', label: 'lv.c.phone', get: (g: Group) => g.sub, ltr: true }]),
+    { key: 'get', label: 'lv.c.toGet', get: (g) => (Number(g.get) ? Number(g.get) : null), money: 'get' },
+    { key: 'give', label: 'lv.c.toGive', get: (g) => (Number(g.give) ? Number(g.give) : null), money: 'give' },
+    { key: 'bills', label: 'lv.c.bills', get: (g) => g.items.length, num: true },
+  ]
   const label = (g: Group) => (g.key === 'unallocated' ? pick('bal.unallocated') : g.label)
 
   async function payFor(item: Item) {
@@ -94,6 +105,21 @@ export default function BalancesPage() {
       <div className="flex items-center gap-1"><div className="min-w-0 flex-1"><SearchBox value={q} onChange={setQ} placeholder="bal.search" /></div><Help term="common.search" size="sm" /></div>
 
       {isLoading ? <Loading /> : !data?.groups.length ? <Empty text="bal.none" /> : (
+        <ListView
+          id={view === 'imei' ? 'balances-imei' : 'balances'}
+          key={view === 'imei' ? 'imei' : 'people'}
+          rows={data.groups}
+          cols={cols}
+          rowKey={(g) => g.key}
+          onOpen={setOpen}
+          actions={(g) => (
+            <>
+              {/* one bill behind it: the money right here; more than one: the row opens them */}
+              {g.items.length === 1 ? <RowBtn Icon={g.items[0].direction === 'get' ? ArrowDown : ArrowUp} label={g.items[0].direction === 'get' ? 'bal.receive' : 'bal.pay'} solid={g.items[0].direction === 'get'} tone="text-payable" onClick={() => void payFor(g.items[0])} testid="lv-settle" /> : null}
+              {g.parties.length === 1 ? <WaShare kind="party" id={g.parties[0].id} look="row" /> : null}
+            </>
+          )}
+        >
         <div className="card divide-y divide-line p-0" data-testid="bal-list">
           {data.groups.map((g) => (
             <button key={g.key} type="button" onClick={() => setOpen(g)} className="tap flex w-full items-center gap-3 px-4 py-3 text-start" data-testid={`bal-row-${g.key}`}>
@@ -108,6 +134,7 @@ export default function BalancesPage() {
             </button>
           ))}
         </div>
+        </ListView>
       )}
 
       <Sheet open={!!open && !paying} onClose={() => setOpen(null)} title={open ? { en: label(open), ur: label(open), roman: label(open) } : 'bal.title'}>

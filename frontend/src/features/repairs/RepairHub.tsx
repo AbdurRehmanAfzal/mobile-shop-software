@@ -11,6 +11,7 @@ import { BiButton, BiLabel, BiSegmented, useLang } from '@/components/Bilingual'
 import Bars from '@/components/charts/Bars'
 import DownloadButton from '@/components/DownloadButton'
 import Help from '@/components/Help'
+import ListView, { amt, RowBtn, type Col } from '@/components/ListView'
 import { Masked } from '@/components/PrivacyLock'
 import { Empty, fmtDate, Loading, PageHeader, Pending, SearchBox, Sheet } from '@/components/ui'
 import WaShare, { WaTap } from '@/components/WaShare'
@@ -126,6 +127,24 @@ function JobsTab({ manager }: { manager: boolean }) {
   if (party) query.set('party_id', party)
   if (tech) query.set('technician_id', tech)
   const { data, error, refetch } = useGet<Board>(['repairs', 'board', query.toString()], `/api/v1/repairs/board?${query}`)
+  const nav = useNavigate()
+  const fault = useFaultName()
+  const cols: Col<BoardRow>[] = [
+    { key: 'device', label: 'lv.c.device', get: (j) => j.device_desc },
+    { key: 'person', label: 'lv.c.whose', get: (j) => j.party_name ?? pick('rhub.side.own') },
+    { key: 'no', label: 'lv.c.number', get: (j) => j.no, ltr: true },
+    { key: 'date', label: 'lv.c.cameOn', get: (j) => j.taken_on, date: true },
+    { key: 'fault', label: 'lv.c.fault', get: (j) => [...j.fault_codes.map(fault), j.fault_text].filter(Boolean).join(', ') },
+    { key: 'status', label: 'lv.c.status', get: (j) => j.status, cell: (j) => <StageChip status={j.status} overdue={j.overdue} /> },
+    { key: 'where', label: 'lv.c.where', get: (j) => (isOpen(j) ? whereOf(j, pick) : null) },
+    { key: 'bill', label: 'lv.c.total', get: (j) => amt(j.bill), money: true, cell: (j) => (Number(j.bill) ? `${j.estimated ? '≈ ' : ''}${n(j.bill)}` : null) },
+    { key: 'paid', label: 'lv.c.paid', get: (j) => amt(j.paid), money: true },
+    { key: 'due', label: 'lv.c.left', get: (j) => amt(j.due), money: 'get' },
+    { key: 'promised', label: 'lv.c.promised', get: (j) => j.promised_at, date: true },
+    { key: 'days', label: 'lv.c.days', get: (j) => j.days, num: true, off: true },
+    { key: 'phone', label: 'lv.c.phone', get: (j) => j.party_phone, ltr: true, off: true },
+    { key: 'imei', label: 'lv.c.imei', get: (j) => j.imei, ltr: true, off: true },
+  ]
   const chip = (on: boolean) => `tap inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 font-bold ${on ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'} ${ur ? cls('sm') : 'text-[13px]'}`
   return (
     <>
@@ -157,7 +176,21 @@ function JobsTab({ manager }: { manager: boolean }) {
       {!data ? <Pending error={error} retry={refetch} /> : !data.rows.length ? <Empty text={q ? 'rhub.noMatch' : `rhub.none.${view}`} /> : (
         <div className="flex flex-col gap-2" data-testid="repair-list">
           {view === 'ready' ? <BiLabel text="counter.readyCall" size="sm" bold tone="text-emerald-deep" /> : null}
-          {data.rows.map((j) => <JobRow key={j.id} j={j} manager={manager} />)}
+          <ListView
+            id="repairs"
+            rows={data.rows}
+            cols={cols}
+            rowKey={(j) => j.id}
+            onOpen={(j) => nav(`/repairs/${j.id}`)}
+            actions={(j) => (
+              <>
+                {j.side === 'customer' ? <WaShare kind="repair" id={j.id} look="row" /> : null}
+                {manager && isOpen(j) ? <BillActions kind="repair" id={j.id} no={j.no} canDelete /> : null}
+              </>
+            )}
+          >
+            {data.rows.map((j) => <JobRow key={j.id} j={j} manager={manager} />)}
+          </ListView>
           {data.total > data.rows.length ? <span className={`text-center text-muted ${small}`}>{pick('rhub.more').replace('{{n}}', String(data.total - data.rows.length))}</span> : null}
         </div>
       )}
@@ -165,17 +198,21 @@ function JobsTab({ manager }: { manager: boolean }) {
   )
 }
 
+const isOpen = (j: BoardRow) => !['delivered', 'returned_unrepaired', 'unclaimed', 'cancelled'].includes(j.status)
+/** where the unit is: at a lab (and how long), with one of the shop's people, or with nobody yet */
+const whereOf = (j: BoardRow, pick: (k: string) => string) => (j.at_lab
+  ? `${j.lab_name} · ${j.lab_days ? pick('rhub.daysThere').replace('{{n}}', String(j.lab_days)) : pick('rhub.today')}`
+  : j.technician_name ?? (j.lab_name ? `${j.lab_name} · ${pick('rhub.wasThere')}` : pick('rhub.nobody')))
+
 /** one repair: what it is, whose, what is wrong, where it is now and the money */
 export function JobRow({ j, manager }: { j: BoardRow; manager?: boolean }) {
   const { pick, ur, cls } = useLang()
   const small = useSmall()
   const fault = useFaultName()
   const Icon = TYPE_ICON[j.device_type ?? ''] ?? Wrench
-  const open = !['delivered', 'returned_unrepaired', 'unclaimed', 'cancelled'].includes(j.status)
+  const open = isOpen(j)
   const faults = [...j.fault_codes.map(fault), j.fault_text].filter(Boolean).join(', ')
-  const where = j.at_lab
-    ? `${j.lab_name} · ${j.lab_days ? pick('rhub.daysThere').replace('{{n}}', String(j.lab_days)) : pick('rhub.today')}`
-    : j.technician_name ?? (j.lab_name ? `${j.lab_name} · ${pick('rhub.wasThere')}` : pick('rhub.nobody'))
+  const where = whereOf(j, pick)
   return (
     <div className="card flex items-stretch gap-1 p-0" data-testid={`repair-row-${j.no}`}>
       <Link to={`/repairs/${j.id}`} className="tap flex min-w-0 flex-1 items-start gap-3 px-4 py-3">
@@ -205,11 +242,35 @@ function CustomersTab({ onJobs }: { onJobs: (id: string, name: string) => void }
   const nav = useNavigate()
   const [q, setQ] = useState('')
   const [open, setOpen] = useState<Cust | null>(null)
+  const cols: Col<Cust>[] = [
+    { key: 'name', label: 'lv.c.name', get: (c) => c.name },
+    { key: 'phone', label: 'lv.c.phone', get: (c) => c.phone, ltr: true },
+    { key: 'jobs', label: 'rhub.repairsN', get: (c) => c.jobs, num: true },
+    { key: 'open', label: 'lv.c.hereNow', get: (c) => c.open, num: true },
+    { key: 'billed', label: 'rhub.billed', get: (c) => amt(c.billed), money: true },
+    { key: 'due', label: 'rhub.leftRepairs', get: (c) => amt(c.due), money: 'get' },
+    { key: 'last', label: 'lv.c.lastDevice', get: (c) => c.last_device },
+    { key: 'on', label: 'lv.c.lastOn', get: (c) => c.last_on, date: true },
+  ]
   const { data, error, refetch } = useGet<Cust[]>(['repairs', 'customers', q], `/api/v1/repairs/customers${q.trim() ? `?q=${encodeURIComponent(q.trim())}` : ''}`)
   return (
     <>
       <div className="flex items-center gap-1"><div className="min-w-0 flex-1"><SearchBox value={q} onChange={setQ} placeholder="party.searchPlaceholder" /></div><Help term="repair.customers" size="sm" /></div>
       {!data ? <Pending error={error} retry={refetch} /> : !data.length ? <Empty text="rhub.noCustomers" /> : (
+        <ListView
+          id="repair-customers"
+          rows={data}
+          cols={cols}
+          rowKey={(c) => c.party_id}
+          onOpen={setOpen}
+          actions={(c) => (
+            <>
+              <RowBtn Icon={Plus} label="rhub.another" solid onClick={() => nav(`/repairs/new?for=customer&party=${c.party_id}`)} />
+              <RowBtn Icon={Receipt} label="rhub.khata" onClick={() => nav(`/parties/${c.party_id}`)} />
+              <WaShare kind="party" id={c.party_id} look="row" />
+            </>
+          )}
+        >
         <div className="card divide-y divide-line p-0" data-testid="repair-customers">
           {data.map((c) => (
             <button key={c.party_id} type="button" onClick={() => setOpen(c)} className="tap flex w-full items-center gap-3 px-4 py-3 text-start">
@@ -224,6 +285,7 @@ function CustomersTab({ onJobs }: { onJobs: (id: string, name: string) => void }
             </button>
           ))}
         </div>
+        </ListView>
       )}
       <Sheet open={!!open} onClose={() => setOpen(null)} title={open ? { en: open.name, ur: open.name, roman: open.name } : 'rhub.tab.customers'}>
         {open ? <CustomerSheet c={open} onJobs={() => onJobs(open.party_id, open.name)} onKhata={() => nav(`/parties/${open.party_id}`)} onNew={() => nav(`/repairs/new?for=customer&party=${open.party_id}`)} /> : null}
@@ -274,6 +336,16 @@ function PeopleTab({ onJobs, manager, canPay }: { onJobs: (id: string, name: str
   const [paying, setPaying] = useState<Lab | null>(null)
   const { data: labs, error, refetch } = useGet<Lab[]>(['repair-labs'], '/api/v1/repairs/labs')
   const { data: own } = useGet<Staff>(['repairs', 'staff'], '/api/v1/repairs/staff')
+  const cols: Col<Staff['people'][number]>[] = [
+    { key: 'name', label: 'lv.c.name', get: (p) => p.name },
+    { key: 'role', label: 'staff.role', get: (p) => (p.role ? pick(`staff.roles.${p.role}`) : null) },
+    { key: 'open', label: 'rhub.p.open', get: (p) => p.open, num: true },
+    { key: 'ready', label: 'rhub.p.ready', get: (p) => p.ready, num: true },
+    { key: 'late', label: 'rhub.view.late', get: (p) => p.late, num: true },
+    { key: 'done', label: 'rhub.p.done', get: (p) => p.done, num: true },
+    { key: 'bad', label: 'rhub.view.unfixed', get: (p) => p.not_fixed, num: true },
+    { key: 'all', label: 'rhub.repairsN', get: (p) => p.jobs, num: true, off: true },
+  ]
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -286,6 +358,7 @@ function PeopleTab({ onJobs, manager, canPay }: { onJobs: (id: string, name: str
       <span className="mt-2 flex items-center gap-1"><Wrench size={18} className="text-repair-fg" /><BiLabel text="rhub.ownPeople" size="md" bold /><Help term="repair.ownPeople" size="sm" /></span>
       {own?.nobody ? <span className={`rounded-2xl bg-expense px-4 py-2 text-expense-fg ${small}`} data-testid="repair-nobody">{pick('rhub.nobodyYet').replace('{{n}}', String(own.nobody))}</span> : null}
       {!own ? <Loading /> : (
+        <ListView id="repair-staff" bare={!!labs?.length} rows={own.people} cols={cols} rowKey={(p) => p.id} onOpen={(p) => onJobs(p.id, p.name)}>
         <div className="card divide-y divide-line p-0" data-testid="repair-staff">
           {own.people.map((p) => (
             <button key={p.id} type="button" onClick={() => onJobs(p.id, p.name)} className="tap flex w-full items-center gap-3 px-4 py-3 text-start">
@@ -297,6 +370,7 @@ function PeopleTab({ onJobs, manager, canPay }: { onJobs: (id: string, name: str
             </button>
           ))}
         </div>
+        </ListView>
       )}
       {manager ? <BiButton text="rhub.addStaff" icon={<Plus size={18} />} size="md" variant="ghost" onClick={() => nav('/more/staff')} /> : null}
 
@@ -315,6 +389,7 @@ function PeopleTab({ onJobs, manager, canPay }: { onJobs: (id: string, name: str
 
 function MoneyTab() {
   const { pick, ur, cls } = useLang()
+  const nav = useNavigate()
   const small = useSmall()
   const [period, setPeriod] = useState<Period>(() => periodOf('month'))
   const [side, setSide] = useState<'customer' | 'lab'>('customer')
@@ -329,12 +404,48 @@ function MoneyTab() {
       <span className="num text-2xl" dir="ltr">{n(amount)}</span>
     </button>
   )
+  const take = (o: Owed) => setPaying({ partyId: o.party_id, direction: side === 'lab' ? 'out' : 'in', amount: Number(o.left), allocation: side === 'lab' ? undefined : { document_type: 'repair', document_id: o.job_id, document_no: o.no ?? '', remaining: Number(o.left) } })
+  const owedCols: Col<Owed>[] = [
+    { key: 'name', label: 'lv.c.name', get: (o) => o.party_name },
+    { key: 'phone', label: 'lv.c.phone', get: (o) => o.party_phone, ltr: true },
+    { key: 'device', label: 'lv.c.device', get: (o) => o.device_desc },
+    { key: 'no', label: 'lv.c.number', get: (o) => o.no, ltr: true },
+    { key: 'date', label: 'lv.c.date', get: (o) => o.date, date: true },
+    { key: 'total', label: 'lv.c.total', get: (o) => amt(o.total), money: true },
+    { key: 'paid', label: 'lv.c.paid', get: (o) => amt(o.paid), money: true },
+    { key: 'left', label: 'lv.c.left', get: (o) => amt(o.left), money: side === 'lab' ? 'give' : 'get' },
+  ]
+  const entryCols: Col<Entry>[] = [
+    { key: 'name', label: 'lv.c.name', get: (e) => e.party_name ?? pick('rhub.side.own') },
+    { key: 'date', label: 'lv.c.date', get: (e) => e.at, date: true },
+    { key: 'kind', label: 'lv.c.what', get: (e) => `${pick(`rhub.k.${e.kind}`)}${e.undone ? ` · ${pick('rhub.undone')}` : ''}` },
+    { key: 'in', label: 'rhub.cameIn', get: (e) => (Number(e.amount) >= 0 ? Number(e.amount) : null), money: 'get' },
+    { key: 'out', label: 'rhub.wentOut', get: (e) => (Number(e.amount) < 0 ? -Number(e.amount) : null), money: 'give' },
+    { key: 'method', label: 'lv.c.method', get: (e) => `${method(e.method)}${e.bank ? ` · ${e.bank}` : ''}` },
+    { key: 'device', label: 'lv.c.device', get: (e) => e.device_desc },
+    { key: 'no', label: 'lv.c.number', get: (e) => e.no, ltr: true },
+    { key: 'ref', label: 'lv.c.reference', get: (e) => e.reference, ltr: true, off: true },
+  ]
   const method = (m: string) => pick(`rhub.m.${['cash', 'online', 'cheque', 'remittance', 'card', 'bank', 'easypaisa', 'jazzcash'].includes(m) ? m : 'other'}`)
   return (
     <>
       <span className="flex items-center gap-1"><BiLabel text="rhub.stillOpen" size="md" bold /><Help term="repair.owed" size="sm" /></span>
       <div className={`grid gap-2.5 ${labs ? 'grid-cols-2' : 'grid-cols-1'}`}>{hero('customer', d.to_get)}{labs ? hero('lab', d.to_give!) : null}</div>
       {!owed.length ? <Empty text={`rhub.noOwed.${side}`} /> : (
+        <ListView
+          id={`repair-owed-${side}`}
+          key={side}
+          rows={owed}
+          cols={owedCols}
+          rowKey={(o) => `${o.side}-${o.job_id}-${o.party_id}-${o.date}`}
+          onOpen={(o) => nav(`/repairs/${o.job_id}`)}
+          actions={(o) => (
+            <>
+              <RowBtn Icon={side === 'lab' ? ArrowUp : ArrowDown} label={side === 'lab' ? 'rhub.payLab' : 'rhub.take'} solid={side !== 'lab'} tone="text-payable" onClick={() => take(o)} testid={side === 'lab' ? 'repair-pay' : 'repair-take'} />
+              {side === 'customer' ? <WaShare kind="repair" id={o.job_id} look="row" /> : null}
+            </>
+          )}
+        >
         <div className="card divide-y divide-line p-0" data-testid="repair-owed-list">
           {owed.map((o) => (
             <div key={`${o.side}-${o.job_id}-${o.party_id}-${o.date}`} className="flex flex-col gap-2 px-4 py-3">
@@ -347,7 +458,7 @@ function MoneyTab() {
                 <span className={`num shrink-0 text-lg ${side === 'lab' ? 'text-payable' : 'text-receivable'}`} dir="ltr">{n(o.left)}</span>
               </div>
               <div className="flex items-center gap-2">
-                <button type="button" onClick={() => setPaying({ partyId: o.party_id, direction: side === 'lab' ? 'out' : 'in', amount: Number(o.left), allocation: side === 'lab' ? undefined : { document_type: 'repair', document_id: o.job_id, document_no: o.no ?? '', remaining: Number(o.left) } })} className={`tap flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl font-bold ${side === 'lab' ? 'border border-payable text-payable' : 'bg-emerald text-white'}`} data-testid={side === 'lab' ? 'repair-pay' : 'repair-take'}>
+                <button type="button" onClick={() => take(o)} className={`tap flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl font-bold ${side === 'lab' ? 'border border-payable text-payable' : 'bg-emerald text-white'}`} data-testid={side === 'lab' ? 'repair-pay' : 'repair-take'}>
                   {side === 'lab' ? <ArrowUp size={18} /> : <ArrowDown size={18} />}{pick(side === 'lab' ? 'rhub.payLab' : 'rhub.take')}
                 </button>
                 {o.party_phone ? <a href={`tel:${o.party_phone}`} aria-label={pick('counter.call')} className="tap inline-flex h-11 w-11 items-center justify-center rounded-xl border border-line"><Phone size={18} /></a> : null}
@@ -356,6 +467,7 @@ function MoneyTab() {
             </div>
           ))}
         </div>
+        </ListView>
       )}
 
       <span className="mt-2 flex items-center gap-1"><BiLabel text="rhub.paidHow" size="md" bold /><Help term="repair.paidHow" size="sm" /></span>
@@ -370,6 +482,7 @@ function MoneyTab() {
         </div>
       ) : null}
       {!d.entries.length ? <Empty text="rhub.noEntries" /> : (
+        <ListView id="repair-entries" bare={owed.length > 0} rows={d.entries} cols={entryCols} rowKey={(e) => String(d.entries.indexOf(e))} dim={(e) => e.undone} canOpen={(e) => !!(e.job_id || e.party_id)} onOpen={(e) => nav(e.job_id ? `/repairs/${e.job_id}` : `/parties/${e.party_id}`)}>
         <div className="card divide-y divide-line p-0" data-testid="repair-entries">
           {d.entries.map((e, i) => {
             const plus = Number(e.amount) >= 0
@@ -385,6 +498,7 @@ function MoneyTab() {
             )
           })}
         </div>
+        </ListView>
       )}
       <BiLabel text="rhub.khataNote" size="sm" tone="text-muted" />
       <PaySheet what={paying} onClose={() => setPaying(null)} />

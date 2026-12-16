@@ -11,6 +11,8 @@ import { BiLabel, useLang } from '@/components/Bilingual'
 import Help from '@/components/Help'
 import PartyPicker from '@/components/PartyPicker'
 import { BtnText, Empty, Loading, PageHeader, SearchBox, Sheet } from '@/components/ui'
+import ListView from '@/components/ListView'
+import { PartyActs, usePartyCols } from '@/features/parties/partyTable'
 import PartyForm from '@/features/parties/PartyForm'
 import PaymentForm from '@/features/payments/PaymentForm'
 import { useModules } from '@/lib/modules'
@@ -42,6 +44,7 @@ export default function KhataPage() {
   const getCount = (data ?? []).filter((p) => Number(p.balance) > 0).length
   const giveCount = (data ?? []).filter((p) => Number(p.balance) < 0).length
   const setF = (x: Filter) => setParams(x === 'all' ? {} : { f: x }, { replace: true })
+  const cols = usePartyCols()
   const small = ur ? cls('sm') : 'text-xs font-semibold'
 
   return (
@@ -94,6 +97,7 @@ export default function KhataPage() {
       </div>
 
       {isLoading ? <Loading /> : !rows.length ? <Empty text="counter.nobody" /> : (
+        <ListView id="khata" rows={rows} cols={cols} rowKey={(p) => p.id} onOpen={(p) => nav(`/parties/${p.id}`)} actions={(p) => <PartyActs p={p} onPay={(x, way) => { setWho(x); setPaying(way) }} />}>
         <div className="card divide-y divide-line p-0">
           {rows.map((p) => {
             const b = Number(p.balance)
@@ -119,6 +123,7 @@ export default function KhataPage() {
             )
           })}
         </div>
+        </ListView>
       )}
 
       <div className="sticky bottom-24 grid grid-cols-2 gap-2.5 lg:bottom-4">

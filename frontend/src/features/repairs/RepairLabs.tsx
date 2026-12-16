@@ -5,10 +5,11 @@
 import DownloadButton from '@/components/DownloadButton'
 import { AlertTriangle, ArrowRight, ArrowUp, CheckCircle2, FlaskConical, Phone, Undo2, XCircle } from 'lucide-react'
 import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { BiButton, BiInput, BiLabel, BiSegmented, useLang } from '@/components/Bilingual'
 import Help from '@/components/Help'
 import DeleteWarning from '@/components/DeleteWarning'
+import ListView, { amt, RowBtn, type Col } from '@/components/ListView'
 import PartyPicker from '@/components/PartyPicker'
 import { Empty, ErrorText, fmtDate, Loading, PageHeader, Section, Sheet } from '@/components/ui'
 import { newPay, PartPay, payInfo, payReady, type PayState } from '@/components/PayPicker'
@@ -159,7 +160,21 @@ function Stat({ k, v, help }: { k: string; v: string | number; help: string }) {
 export function LabCards({ labs, onPay }: { labs: Lab[]; onPay?: (l: Lab) => void }) {
   const { pick, ur, cls } = useLang()
   const small = ur ? cls('sm') : 'text-xs font-semibold'
+  const nav = useNavigate()
+  const cols: Col<Lab>[] = [
+    { key: 'name', label: 'lv.c.name', get: (l) => l.name },
+    { key: 'phone', label: 'lv.c.phone', get: (l) => l.phone, ltr: true },
+    { key: 'sent', label: 'rlab.sent', get: (l) => l.sent, num: true },
+    { key: 'there', label: 'rlab.atLabShort', get: (l) => l.at_lab, num: true },
+    { key: 'late', label: 'rhub.view.late', get: (l) => l.late, num: true },
+    { key: 'fixed', label: 'rlab.fixRate', get: (l) => l.fix_rate, num: true, cell: (l) => (l.fix_rate == null ? null : `${l.fix_rate}%`) },
+    { key: 'owe', label: 'rlab.owe', get: (l) => (Number(l.balance) < 0 ? -Number(l.balance) : null), money: 'give' },
+    { key: 'cost', label: 'lv.c.labCost', get: (l) => amt(l.cost), money: true },
+    { key: 'last', label: 'lv.c.lastSent', get: (l) => l.last_sent, date: true, off: true },
+    { key: 'address', label: 'lv.c.address', get: (l) => l.address, off: true },
+  ]
   return (
+    <ListView id="labs" rows={labs} cols={cols} rowKey={(l) => l.party_id} onOpen={(l) => nav(`/repairs/labs/${l.party_id}`)} actions={(l) => (onPay && Number(l.balance) < 0 ? <RowBtn Icon={ArrowUp} label="rhub.payLab" tone="text-payable" onClick={() => onPay(l)} testid="lab-pay" /> : null)}>
     <div className="flex flex-col gap-2" data-testid="labs">
       {labs.map((l) => (
         <div key={l.party_id} className="card flex flex-col gap-2">
@@ -180,6 +195,7 @@ export function LabCards({ labs, onPay }: { labs: Lab[]; onPay?: (l: Lab) => voi
         </div>
       ))}
     </div>
+    </ListView>
   )
 }
 
