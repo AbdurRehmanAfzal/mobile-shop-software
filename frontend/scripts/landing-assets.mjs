@@ -9,8 +9,8 @@ import { execFileSync } from 'node:child_process'
 import { copyFileSync, existsSync, mkdirSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 
-const WEB = 'http://localhost:5173'
-const API = 'http://localhost:8000/api/v1'
+const WEB = process.env.LANDING_WEB ?? 'http://localhost:5173'
+const API = process.env.LANDING_API ?? 'http://localhost:8000/api/v1'
 const OUT = join(process.cwd(), 'public', 'landing')
 mkdirSync(OUT, { recursive: true })
 const PHONE = `038${Math.floor(10_000_000 + Math.random() * 89_999_999)}`
@@ -118,6 +118,15 @@ async function seed() {
   await post('/payments', { party_id: tariq.id, direction: 'out', purpose: 'lending', amount: 25000, date: day(20), due_date: day(5), notes: "daughter's fee" })
   await post('/payments', { party_id: tariq.id, direction: 'in', purpose: 'lending', amount: 10000, date: day(4), notes: 'first part back' })
   await post('/payments', { party_id: usman.id, direction: 'in', purpose: 'lending', amount: 15000, date: day(10), notes: 'kept with the shop' })
+  // ADR-181: the repairs hub - a laptop ready, a phone given back with money left, one of the shop's own at a lab
+  const patch = (p, body) => fetch(`${API}${p}`, { method: 'PATCH', headers: h, body: JSON.stringify(body) })
+  const rj3 = await post('/repairs', { party_id: ali.id, device_desc: 'Dell Latitude 5490', device_type: 'laptop', fault_codes: ['battery'], estimate: 7500, advance: 2000, payment: { method: 'online', bank: 'Easypaisa' }, promised_at: day(0) }).catch((e) => console.log(e.message))
+  if (rj3) { await patch(`/repairs/${rj3.id}`, { labour: 7500 }); await post(`/repairs/${rj3.id}/status`, { status: 'repaired' }) }
+  await patch(`/repairs/${rj1.id}`, { labour: 6000 })
+  await post(`/repairs/${rj1.id}/status`, { status: 'repaired' }).catch((e) => console.log(e.message))
+  await post(`/repairs/${rj1.id}/deliver`, { paid: 3500 }).catch((e) => console.log(e.message))
+  const own = await post('/repairs', { device_id: pur?.lines?.[1]?.device_id, fault_codes: ['camera'], estimate: 2500 }).catch((e) => console.log(e.message))
+  if (own) await post(`/repairs/${own.id}/lab`, { lab_party_id: aliLab.id, problem: 'camera glass', quoted_cost: 2500, sent_on: day(2), expected_back: day(-1) })
   // owner 2026-11-08: the bill's QR page and the repair status page, opened from their signed links
   const statusToken = (await get(`/repairs/${rj2.id}`).catch(() => ({}))).status_token ?? ''
   let billToken = ''
@@ -168,6 +177,8 @@ async function shots(browser, locale) {
   // the newest round (2026-11-03): repair labs, len-den, the sales report, a "?" opened
   await take('repairjob', `/repairs/${seeded.repairId}`, async () => { await page.mouse.wheel(0, 380); await page.waitForTimeout(600) })
   await take('repairlab', `/repairs/labs/${seeded.labId}`)
+  await take('repairhub', '/repairs')
+  for (const [name, tab] of [['repairpeople', 'labs'], ['repairmoney', 'money'], ['repairstats', 'stats']]) await take(name, `/repairs?tab=${tab}`)
   await take('auditrepairs', '/audit/repairs?preset=this_month', async () => { await page.mouse.wheel(0, 330); await page.waitForTimeout(600) })
   await take('trade', '/audit/sales?preset=this_month', async () => { await page.mouse.wheel(0, 330); await page.waitForTimeout(600) })
   await take('lending', `/parties/${seeded.lendId}`, async () => { await page.getByTestId('party-lending').scrollIntoViewIfNeeded(); await page.mouse.wheel(0, -90); await page.waitForTimeout(600) })
@@ -284,6 +295,7 @@ async function webShots(browser, locale) {
   await take('bulk', '/more/bulk', async () => { await page.getByTestId('bulk-page').getByRole('button', { name: /Phones|موبائل/ }).first().click({ timeout: 5000 }).catch(() => undefined); await page.waitForTimeout(400) })
   await take('items', `/accessories/${seeded.itemId}`)
   await take('repairs', '/audit/repairs?preset=this_month')
+  await take('repairhub', '/repairs')
   await take('trade', '/audit/sales?preset=this_month')
   await take('repairlab', `/repairs/labs/${seeded.labId}`)
   // owner 2026-11-08: the balance sheet, the Appearance page and the Bold design of the dashboard
@@ -325,7 +337,7 @@ async function video(browser) {
   await page.goto(`${WEB}/reports`)
   await pause(2500)
   // the newest round: repair labs, a lab's record, the repairs audit, a "?" with its example
-  await page.goto(`${WEB}/repairs/labs`)
+  await page.goto(`${WEB}/repairs?tab=labs`)
   await pause(2200)
   await page.goto(`${WEB}/repairs/labs/${seeded.labId}`)
   await pause(2500)

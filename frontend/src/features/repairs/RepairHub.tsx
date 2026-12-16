@@ -184,7 +184,7 @@ export function JobRow({ j, manager }: { j: BoardRow; manager?: boolean }) {
           <span className="break-words text-[15px] font-extrabold leading-tight" dir="auto">{j.device_desc}</span>
           <span className={small}><span className={j.side === 'own' ? 'text-muted' : 'text-ink'}>{j.party_name ?? pick('rhub.side.own')}</span><span className="text-muted"> · <span dir="ltr">{j.no}</span> · <span dir="ltr">{fmtDate(j.taken_on)}</span></span></span>
           {faults ? <span className={`text-muted ${ur ? cls('sm') : 'text-xs'}`}>{faults}</span> : null}
-          {open ? <span className={`flex items-center gap-1 ${j.lab_late ? 'text-payable' : 'text-repair-fg'} ${small}`}>{j.at_lab ? <FlaskConical size={13} /> : <Wrench size={13} />}<span className="truncate">{where}</span></span> : null}
+          {open && (j.status !== 'repaired' || j.technician_name || j.lab_name) ? <span className={`flex items-center gap-1 ${j.lab_late ? 'text-payable' : 'text-repair-fg'} ${small}`}>{j.at_lab ? <FlaskConical size={13} /> : <Wrench size={13} />}<span className="truncate">{where}</span></span> : null}
         </span>
         <span className="flex shrink-0 flex-col items-end gap-1">
           <StageChip status={j.status} overdue={j.overdue} />

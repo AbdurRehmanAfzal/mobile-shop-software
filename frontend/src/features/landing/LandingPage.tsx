@@ -27,10 +27,16 @@ const BASICS: { key: string; Icon: LucideIcon; shot?: string }[] = [
   { key: 'hisaab', Icon: Receipt, shot: 'hisaab' }, { key: 'staff', Icon: Users, shot: 'staff' }, { key: 'imei', Icon: ScanLine, shot: 'history' }, { key: 'languages', Icon: Languages },
 ]
 /** owner 2026-11-08: "log text kam parhte hain, screen zyada dekhte hain" — a screen beside the text */
-const OPTIONAL_SHOT: Record<string, string> = { accessories: 'items', repairs: 'repairjob', expenses: 'expenses', reports: 'reports', exports: 'bulk' }
+const OPTIONAL_SHOT: Record<string, string> = { accessories: 'items', repairs: 'repairhub', expenses: 'expenses', reports: 'reports', exports: 'bulk' }
 const OPTIONAL: Record<string, LucideIcon> = { accessories: Headphones, repairs: Wrench, expenses: Wallet, held_sales: PauseCircle, tax: Receipt, exchange: ArrowLeftRight, reports: BarChart3, exports: Download, notifications: BellRing, loans: RotateCcw, installments: HandCoins, attendance: CalendarCheck, ai: Bot }
 /** what came in the last round (owner 2026-10-31): shown first, with its own screenshots */
 const NEW: { key: string; Icon: LucideIcon; shot?: string }[] = [
+  // owner 2026-12-16: the repairing module in one place (ADR-181)
+  { key: 'repairhub', Icon: Wrench, shot: 'repairhub' },
+  { key: 'repairpeople', Icon: FlaskConical, shot: 'repairpeople' },
+  { key: 'repairmoney', Icon: HandCoins, shot: 'repairmoney' },
+  { key: 'repairstats', Icon: BarChart3, shot: 'repairstats' },
+  { key: 'repairlabonly', Icon: Store, shot: 'repairjob' },
   // owner 2026-12-03: what was added from 1 to 3 December — the Return screen for both kinds, the two
   // return lists, the return slip, goods instead of money, delete with everything attached, the eye on
   // the screen, the khata statement's columns, the stock sheets tab, accessories-only shops, fee receipts
@@ -102,17 +108,17 @@ const NEW: { key: string; Icon: LucideIcon; shot?: string }[] = [
 const LATEST = 12
 /** who it is for; a kind of shop with its own page (topics.ts) links to it */
 const FOR: { key: string; topic?: Topic }[] = [{ key: 'used', topic: 'used' }, { key: 'new' }, { key: 'repair' }, { key: 'accessories', topic: 'accessories' }, { key: 'laptops', topic: 'laptops' }, { key: 'dealers' }]
-const FAQ = ['android', 'appUpdate', 'offline', 'verify', 'consent', 'hide', 'screenEye', 'returns', 'goodsPay', 'deleteAll', 'oldStock', 'partners', 'designs', 'accessoriesOnly', 'variants', 'laptops', 'reports', 'oldBalance', 'many', 'foreign', 'printers', 'priceCode', 'yearly', 'data', 'phone', 'scanner', 'staff', 'fbr', 'branches', 'cancel'] as const
+const FAQ = ['android', 'appUpdate', 'offline', 'verify', 'consent', 'repairs', 'repairLab', 'hide', 'screenEye', 'returns', 'goodsPay', 'deleteAll', 'oldStock', 'partners', 'designs', 'accessoriesOnly', 'variants', 'laptops', 'reports', 'oldBalance', 'many', 'foreign', 'printers', 'priceCode', 'yearly', 'data', 'phone', 'scanner', 'staff', 'fbr', 'branches', 'cancel'] as const
 /** in every plan, no extra charge (owner 2026-11-16) */
 const INCLUDED = ['app', 'users', 'langs', 'offline', 'whatsapp', 'backup', 'updates', 'support', 'contract'] as const
 const EXTRAS: { key: string; Icon: LucideIcon }[] = [{ key: 'offline', Icon: CloudOff }, { key: 'fingerprint', Icon: Fingerprint }, { key: 'cnic', Icon: ShieldCheck }, { key: 'whatsapp', Icon: MessageCircle }]
-const SHOTS = ['home', 'sale', 'bill', 'billcheck', 'stock', 'verify', 'repairjob', 'repairlink', 'lending', 'trade', 'books', 'items', 'tablet', 'audit', 'khata', 'history', 'finance', 'invoice', 'appearance'] as const
-const WEB_SHOTS = ['home', 'bold', 'audit', 'trade', 'books', 'repairs', 'repairlab', 'stock', 'items', 'finance', 'invoice', 'appearance'] as const
+const SHOTS = ['home', 'sale', 'bill', 'billcheck', 'stock', 'verify', 'repairhub', 'repairjob', 'repairmoney', 'repairlink', 'lending', 'trade', 'books', 'items', 'tablet', 'audit', 'khata', 'history', 'finance', 'invoice', 'appearance'] as const
+const WEB_SHOTS = ['home', 'bold', 'audit', 'trade', 'books', 'repairhub', 'repairs', 'repairlab', 'stock', 'items', 'finance', 'invoice', 'appearance'] as const
 /** owner 2026-11-03: every module explained twice — in shop words, and how it works inside */
 const GUIDE: { key: string; Icon: LucideIcon; shot?: string }[] = [
   { key: 'sale', Icon: Tag, shot: 'sale' }, { key: 'purchase', Icon: PackagePlus, shot: 'purchases' }, { key: 'stock', Icon: Smartphone, shot: 'stock' }, { key: 'verify', Icon: IdCard, shot: 'verify' },
   { key: 'khata', Icon: BookOpen, shot: 'khata' }, { key: 'lending', Icon: HandCoins, shot: 'lending' }, { key: 'payments', Icon: Wallet, shot: 'payments' }, { key: 'returns', Icon: Undo2 },
-  { key: 'repairs', Icon: Wrench, shot: 'repairjob' }, { key: 'items', Icon: Headphones, shot: 'items' }, { key: 'installments', Icon: CalendarCheck }, { key: 'expenses', Icon: Receipt, shot: 'expenses' },
+  { key: 'repairs', Icon: Wrench, shot: 'repairhub' }, { key: 'items', Icon: Headphones, shot: 'items' }, { key: 'installments', Icon: CalendarCheck }, { key: 'expenses', Icon: Receipt, shot: 'expenses' },
   { key: 'audit', Icon: LineChart, shot: 'audit' }, { key: 'staff', Icon: Users, shot: 'staff' }, { key: 'barcodes', Icon: ScanBarcode, shot: 'label' }, { key: 'help', Icon: CircleHelp, shot: 'help' },
   { key: 'devices', Icon: Monitor, shot: 'tablet' }, { key: 'security', Icon: ShieldCheck },
   { key: 'fbr', Icon: QrCode, shot: 'bill' }, { key: 'books', Icon: Scale, shot: 'books' }, { key: 'transfers', Icon: Building2 },

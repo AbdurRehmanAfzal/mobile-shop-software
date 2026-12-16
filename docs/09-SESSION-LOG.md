@@ -3196,3 +3196,12 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 - Verified: pytest for repairs, labs, payments, open balances, migrations, exports, share, shop data, returns and shop audit files (29 files) pass; ruff and tsc clean; vitest 81; Playwright `repairs-hub` (new; 360 px in three languages), `repair`, `repair-choice`, `repair-labs`, `repair-status`, `alerts-search`, `modules`, `accessories-only`, `trade-repairs`, `whatsapp-share` pass. `modules` had a stale selector.
 - Not verified: the migration on PostgreSQL and the full pytest suite (CI runs both).
 - Not pushed: waits for the owner's "push".
+
+## 2026-12-16 — Repairs on the landing page
+
+- #208 (ADR-181) merged; its Deploy succeeded, live build `366d94e0d08d`.
+- Owner: add the repairing module to the landing page. No new decision (ADR-115, ADR-181).
+- Done: five cards first in "New" (one place, who has what, udhaar and how it was paid, statistics, a repair lab on its own), two questions in the FAQ, the repairs module, guide and screens texts in three languages; `index.html` (`featureList`, `FAQPage`) and `llms.txt`; new demo screenshots in English and Urdu. `landing-assets.mjs` takes `LANDING_WEB` / `LANDING_API`.
+- Found while taking the screenshots and fixed: the shop's name was cut to a few letters in the header of phones up to 479 px (name and buttons now stand on two rows there, as they already did up to 379 px); a ready repair without a technician said "Nobody has it yet".
+- Verified: `tsc` clean; vitest 81; the page looked at in three languages at 360 and 1280 px; Playwright `landing`, `repairs-hub`, `appearance`, `responsive` pass. `responsive` failed once on iPhone SE (English): `/stock/summary` 3 px too wide; it passed in 4 further runs and also with the old header, and the cause was not found.
+- Not pushed: waits for the owner's "push".

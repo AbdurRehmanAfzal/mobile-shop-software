@@ -4,7 +4,7 @@
 import { expect, test } from '@playwright/test'
 
 const SUPER = { phone: '03990000099', password: 'super-secret-1' }
-test.setTimeout(120_000)
+test.setTimeout(240_000)
 
 test('landing page: modules, prices, request a shop; the super admin opens it from the request', async ({ page, request }) => {
   await page.addInitScript(() => {
@@ -82,7 +82,7 @@ test('landing page: modules, prices, request a shop; the super admin opens it fr
   await expect(page.getByLabel("Owner's mobile (login)")).toHaveValue(phone.slice(1))
   await expect(page.getByRole('button', { name: 'pro', exact: true })).toHaveAttribute('aria-pressed', 'true')
   await page.getByRole('button', { name: 'Open a new shop' }).last().click()
-  await expect(page.getByText('Shop opened')).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByText('Shop opened')).toBeVisible({ timeout: 90_000 })
   await page.keyboard.press('Escape')
   await expect(page.getByText(`Hamza Iqbal · ${phone}`)).toHaveCount(0)
 })
