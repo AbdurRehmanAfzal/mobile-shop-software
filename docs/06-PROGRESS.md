@@ -547,6 +547,7 @@ Plan, research, assumptions `docs/34-REPAIR-LABS-PLAN.md`, ADR-044.
 - [x] 2026-12-15 — a WhatsApp button with its own ready message on bills, purchases, payments and len-den, khata, returns, amanat, repairs, labs, instalments, items and every report, in three languages, with the PDF when wanted (ADR-180); the doubled / mixed totals on printed reports put right
 - [x] 2026-12-16 — Repairs in one place (ADR-181): a customer's unit or our own stock to start, where each unit is, customers, labs and the shop's people, len-den with how it was paid, statistics on the screen; udhaar of a repair taken against that repair; details of an open repair corrected; usable by a repair lab alone; migration `1c4e6a8b0d2f`
 - [x] 2026-12-16 — Repairs on the landing page: five cards, two questions, new screenshots, `index.html` and `llms.txt`; the shop's name no longer cut in the header on phones.
+- [x] 2026-12-16 — The server's disk (ADR-182): old releases' images removed after a deploy, photo backups 3 nights, container logs limited, disk and memory printed in the deploy's log; the backups card shows the newest files first.
 
 ## Owner side (open)
 Server env variables, server commands, manual testing and decisions: `docs/29-OWNER-PENDING.md` — none done yet (2026-11-01).

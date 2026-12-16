@@ -68,7 +68,7 @@ link the shopkeeper taps. To send by itself:
    row with the reason (More → Messages shows "Failed"). `SCHEDULER_ENABLED=false` turns it off.
 
 ## Backups
-`setup-vps.sh` installs a cron job (02:30): `pg_dump` + uploads to `/opt/mobileshop-backups`, kept 14 days (`deploy/backup.sh`). With `RCLONE_REMOTE` set in `/opt/mobileshop/.env`, the same job copies each night's files to Google Drive (kept 30 days there).
+`setup-vps.sh` installs a cron job (02:30): `pg_dump` + uploads to `/opt/mobileshop-backups` (`deploy/backup.sh`): the database is kept 14 days, photos the newest 3 nights once the off-server copy of that night is made (otherwise 14 days; ADR-182). With `RCLONE_REMOTE` set in `/opt/mobileshop/.env`, the same job copies each night's files to Google Drive (kept 30 days there).
 
 **One-time Google Drive setup (on the VPS, as root):**
 1. Install rclone: `curl https://rclone.org/install.sh | bash`

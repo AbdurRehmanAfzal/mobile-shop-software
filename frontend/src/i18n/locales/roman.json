@@ -1675,7 +1675,11 @@
       "nightly": "raat wala",
       "manual": "yahan se liya gaya",
       "download": "Download",
-      "all": "Tamam {{n}} dikhayein",
+      "older": "Purani backups ({{n}})",
+      "hideOlder": "Purani backups chhupayein",
+      "photos": "Tasveerein",
+      "dbShort": "Database",
+      "keep": "Purani files khud hat jati hain: database 14 raaton ka rehta hai, tasveerein aakhri 3 raaton ki. Server se bahar wali locked copy 30 din rehti hai.",
       "safe": "Ye files mehfooz aur private jagah rakhein: in mein har dukaan ka data hai. \"Abhi backup\" sirf database ka hai; tasveerein raat wali file mein hain."
     }
   },
