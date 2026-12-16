@@ -2344,8 +2344,8 @@
         "d": "Brand aur model se stock, box pack aur open box, PTA / Non-PTA / JV SIM time ke saath, bill par tax, aap ke logo wala bill."
       },
       "repair": {
-        "t": "Marammat ke counter",
-        "d": "Job sheet, parts aur labour, WhatsApp par status, bill ke saath hawalgi — aur ginti se accessories."
+        "t": "Repair counter aur repair labs",
+        "d": "Mobile, laptop aur watch: job ki parchi, kaun kya theek kar raha hai, labs, purze aur mazdoori, WhatsApp par status, bill aur khata."
       },
       "accessories": {
         "t": "Accessories ki dukaanein",
@@ -2420,7 +2420,7 @@
     },
     "optional": {
       "accessories": "Charger, cover, cable, watches ginti se, kam stock ke alert ke saath.",
-      "repairs": "Job sheet, parts, labour, WhatsApp par status, bill ke saath hawalgi.",
+      "repairs": "Customers ki cheezein aur apna stock, labs aur technician, purze aur mazdoori, repair ka udhaar, hisaab screen par.",
       "expenses": "Qisam ke lihaz se roz ke kharche, tankhwahein, aur din band karna.",
       "held_sales": "Bill rok kar agle customer ko nimtayein, baad mein dobara kholein.",
       "tax": "Customer ke kehne par bill par FBR sales tax.",
@@ -2488,7 +2488,9 @@
       "expenses": "Kharche",
       "hisaab": "Din ka hisaab",
       "staff": "Staff",
-      "bold": "Bold design"
+      "bold": "Bold design",
+      "repairhub": "Repair: kaun si cheez kahan hai",
+      "repairmoney": "Repair ka len-den"
     },
     "priceTitle": "Saada qeemat — mahana ya saalana",
     "priceSub": "{{n}} din muft se shuru karein. Mahina-war adaigi, koi contract nahi. Qeemat PKR mein fi dukaan.",
@@ -2639,6 +2641,14 @@
       "partners": {
         "q": "Dukaan do partner chalate hain. Kya dekh sakte hain ke kis ne kya kharch kiya aur kis ne kya liya?",
         "a": "Ji haan. Malik ek dafa partner shamil karta hai; phir har kharche par likha jata hai ke ye kis partner ka hai. Expenses → Partners mein har ek ke liye nazar aata hai ke us ne dukaan ke liye kitna kharch kiya aur apne liye kitna liya, us ke apne khate aur download ke sath. Ye kharche par sirf ek nishan hai: dukaan ka hisaab wohi rehta hai."
+      },
+      "repairs": {
+        "q": "Kya dekh sakta hoon kaun sa phone kis lab mein hai aur unhein kitna dena hai?",
+        "a": "Ji haan. Repair mein har cheez nazar aati hai ke kahan hai: dukaan mein, lab mein aur kitne din se, tayyar ya der se. Har lab aur har technician ka record hai, aur Len-den mein nazar aata hai ke customers se repair ke kitne lene hain, labs ko kitne dene hain aur har raqam kis tareeqe se di gayi. Apne stock ki cheez bhi repair par bhej sakte hain; kharcha usi cheez ki cost mein jur jata hai."
+      },
+      "repairLab": {
+        "q": "Meri sirf repair lab hai. Kya yeh mere liye hai?",
+        "a": "Ji haan. Customers, dukaanon aur dealers se cheezein lein, parchi aur sticker print karein, har kaam kisi technician ko dein, purzon aur mazdoori ka bill banayein aur har bande ka khata rakhein. Humein bata dein ke aap sirf repair karte hain to hum phone ki khareed o farokht band kar denge, taake sirf kaam ki cheez nazar aaye."
       }
     },
     "footer": "Pakistan mein, Pakistani mobile shops ke liye banaya gaya.",
@@ -3014,6 +3024,26 @@
       "partners": {
         "t": "Partner: kis ne kharch kiya, kis ne liya",
         "d": "Har kharche par likhein ke ye kis partner ka hai. Dekhein har ek ne dukaan ke liye kitna kharch kiya aur apne liye kitna liya, har ek ke apne khate ke sath."
+      },
+      "repairhub": {
+        "t": "Repair ka sara kaam ek jagah",
+        "d": "Shuru karne ke do button: customer ka mobile, laptop, tablet ya watch, ya apne stock ki cheez. Phir dekhein kya dukaan mein hai, kya lab mein, kya tayyar aur kis mein der ho gayi."
+      },
+      "repairpeople": {
+        "t": "Kis lab ke paas kya hai, kab se",
+        "d": "Bahar ki har lab aur apna har technician: abhi kis ke paas kya hai, kitni theek ki aur lab ko kitna dena hai."
+      },
+      "repairmoney": {
+        "t": "Repair ka udhaar aur kaise ada hua",
+        "d": "Customers se repair ke kitne lene hain aur labs ko kitne dene hain, har kaam alag. Usi line se lein ya dein: cash, online ya cheque."
+      },
+      "repairstats": {
+        "t": "Repair ka hisaab screen par",
+        "d": "Kamai, lab ka kharcha, munafa, zyada aane wali kharabiyan aur har lab ne kitne % theek ki, kisi bhi tareekh ka. PDF aur Excel sirf jab chahein."
+      },
+      "repairlabonly": {
+        "t": "Sirf repair lab ke liye bhi",
+        "d": "Sirf repair karte hain, phone nahi bechte? Customers, dukaanon aur dealers se cheezein lein, har ek ki parchi, sticker aur apne khate ke sath."
       }
     },
     "float": {
@@ -3126,7 +3156,7 @@
       },
       "repairs": {
         "t": "Repair aur repair labs",
-        "s": "Phone lein, khud theek karein ya market ki lab ko bhejein, sticker lagayein, bill ke sath wapas karein.",
+        "s": "Customer ki cheez lein ya apne stock se chunein, khud theek karein ya market ki lab ko bhejein, dekhein kaun si kahan hai, aur bill ke sath wapas karein.",
         "e": "Ahmed ke iPhone 11 ki screen: Rs. 3,000 advance, Zain Lab ko bheja (Rs. 8,500), theek ho kar aaya; Ahmed ko \"tayyar\" ka message gaya.",
         "x1": "Job ka status flow hai; lab ka har chakkar apni row hai (bheja, theek / nahi, mansookh) poori history ke sath.",
         "x2": "Lab ka charge us ke khate mein; customer ke phone par repair ki laagat, dukaan ke phone par us phone ki qeemat mein.",

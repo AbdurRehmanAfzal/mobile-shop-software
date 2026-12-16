@@ -2344,8 +2344,8 @@
         "d": "Stock by brand and model, box-pack and open-box, PTA / Non-PTA / JV with SIM time, tax on bills, invoices with your logo."
       },
       "repair": {
-        "t": "Repair counters",
-        "d": "Job sheets, parts and labour, status by WhatsApp, delivery with a bill — and accessories by count."
+        "t": "Repair counters and repair labs",
+        "d": "Mobiles, laptops and watches: job slips, who repairs what, labs, parts and work, status on WhatsApp, a bill and the khata."
       },
       "accessories": {
         "t": "Accessories shops",
@@ -2420,7 +2420,7 @@
     },
     "optional": {
       "accessories": "Chargers, covers, cables, watches by count, with low-stock alerts.",
-      "repairs": "Job sheets, parts, labour, status on WhatsApp, delivery with a bill.",
+      "repairs": "Customers' units and your own stock, labs and technicians, parts and work, repair udhaar, figures on the screen.",
       "expenses": "Daily expenses by category, salaries, and closing the day.",
       "held_sales": "Park a bill, serve the next customer, resume it later.",
       "tax": "FBR sales tax on bills when the customer asks.",
@@ -2488,7 +2488,9 @@
       "expenses": "Expenses",
       "hisaab": "Day's hisaab",
       "staff": "Staff",
-      "bold": "Bold design"
+      "bold": "Bold design",
+      "repairhub": "Repairs: where each one is",
+      "repairmoney": "Repair len-den"
     },
     "priceTitle": "Simple prices — monthly or yearly",
     "priceSub": "Start with {{n}} days free. Pay monthly, no contract. Prices in PKR per shop.",
@@ -2639,6 +2641,14 @@
       "partners": {
         "q": "Two partners run the shop. Can we see who spent what and who took what?",
         "a": "Yes. The owner adds the partners once; each expense is then marked with the partner whose it is. Expenses → Partners shows, for each one, what he spent for the shop and what he took for himself, with his own ledger and a download. It is a mark on the expense only: the shop's books stay the same."
+      },
+      "repairs": {
+        "q": "Can I see which phone is at which repair lab and what I owe them?",
+        "a": "Yes. Repairs shows every unit and where it is: in the shop, at a lab and for how many days, ready or late. Each lab and each technician has a record, and Len-den lists what customers owe for repairs, what you owe the labs and how each payment was made. Units of your own stock can be sent for repair too; the cost is added to that unit."
+      },
+      "repairLab": {
+        "q": "I only run a repair lab. Is it for me?",
+        "a": "Yes. Take units in from customers, shops and dealers, print the job slip and the sticker, give each job to a technician, make the bill with parts and work, and keep every person's khata. Tell us you only repair and we switch off the buying and selling of phones, so you see only what you use."
       }
     },
     "footer": "Made in Pakistan for Pakistani mobile shops.",
@@ -3014,6 +3024,26 @@
       "partners": {
         "t": "Partners: who spent, who took",
         "d": "Mark each expense with the partner whose it is. See what each one spent for the shop and took for himself, with a ledger for each."
+      },
+      "repairhub": {
+        "t": "Repairs, all in one place",
+        "d": "Two buttons to start: a customer's mobile, laptop, tablet or watch, or one from your own stock. Then see what is in the shop, at a lab, ready or late."
+      },
+      "repairpeople": {
+        "t": "Which lab has what, since when",
+        "d": "Every outside lab and every technician of your own: what each has now, how many they fixed, and what you owe the lab."
+      },
+      "repairmoney": {
+        "t": "Repair udhaar and how it was paid",
+        "d": "What customers owe for repairs and what you owe the labs, job by job. Take or pay from the same line: cash, online or cheque."
+      },
+      "repairstats": {
+        "t": "Repair figures on the screen",
+        "d": "Income, lab charges, profit, the commonest faults and each lab's fixed %, for any dates. PDF and Excel only when you want them."
+      },
+      "repairlabonly": {
+        "t": "For a repair lab on its own",
+        "d": "You only repair and sell no phones? Take units from customers, shops and dealers, each with a job slip, a sticker and their own khata."
       }
     },
     "float": {
@@ -3126,7 +3156,7 @@
       },
       "repairs": {
         "t": "Repairs and repair labs",
-        "s": "Take a phone in, fix it or send it to a lab in the market, print its sticker, give it back with the bill.",
+        "s": "Take in a customer's unit or pick one from your stock, fix it or send it to a lab in the market, see where each one is, and give it back with the bill.",
         "e": "Ahmed's iPhone 11 screen: you take Rs. 3,000 advance, send it to Zain Lab (Rs. 8,500), it comes back fixed; Ahmed gets a \"ready\" message.",
         "x1": "A job has a status flow; every lab trip is its own row (sent, back fixed / not fixed, cancelled) with full history.",
         "x2": "The lab's charge goes to its khata; on a customer's phone it is a cost of the repair, on the shop's phone it is added to that phone's cost.",

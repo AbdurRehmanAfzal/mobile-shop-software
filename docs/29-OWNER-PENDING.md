@@ -387,6 +387,7 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 | [ ] | Every link you post ends with `?utm_source=facebook` / `tiktok` / `youtube` / `whatsapp` / `instagram` / `google_ad` | each channel gets its own row |
 
 ### Repairs in one place (ADR-181, 2026-12-16)
+- [ ] The landing page in a private window → **New**: the five repair cards come first; tap a screen to see it bigger. On your phone, the app's header shows the whole shop name above the buttons.
 - [ ] Repair → **A customer's unit for repair**: take in a laptop with an advance paid online. Then **Our own stock for repair**: pick a phone from stock and send it to a lab.
 - [ ] The tiles: **At a lab** shows which unit is at which lab and for how many days.
 - [ ] **Labs & technicians** → **Add a lab / technician**; give a lab back part of its charge by Easypaisa, then see it under **Len-den** → Paid, and how.

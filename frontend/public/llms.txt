@@ -18,7 +18,7 @@
 - Mobile accessories shops: an accessories-only shop has no phone, IMEI or verification screens; items are bought by the dozen, box or carton and sold by the piece.
 - Laptop shops: new and used laptops by serial number with processor, generation, RAM, SSD / HDD and graphics card; 1,143 models of 15 brands built in, 228 of them gaming. With mobiles or laptops alone.
 - Dealers and wholesalers: several pieces of one model in one entry, one price for all on a sale, every shop's khata.
-- Repair counters: job sheets, own technician or outside lab, repair sticker, status link for the customer.
+- Repair counters and repair labs on their own: job sheets, own technician or outside lab, repair sticker, status link for the customer, bills and khata.
 
 ## What makes it different
 - Android app, online on any device, and offline. An offline sale is sent once the internet is back; a one-PC Windows install runs without internet. The Android app shows a card when a new version is ready.
@@ -43,7 +43,7 @@
 - Old stock: everything entered as stock from before the software has its own list with totals, filters and a download; a wrong cost is corrected on the unit with a reason and the old figure stays in its history.
 - Partners: the owner adds the shop's partners and each expense is marked with the partner whose it is; per partner what he spent for the shop and what he took for himself, his share, and a ledger with a download. A mark only: the books do not change.
 - Khata statement: the reader hides columns with an eye and the print and PDF follow. Stock sheets (tally sheet and others) on their own tab.
-- Repairs: take in, send to an outside repair lab, track every lab, repair sticker, give back with the bill.
+- Repairs, in one place: take in a customer's mobile, laptop, tablet or watch, or send a unit of the shop's own stock; see what is in the shop, at which lab and for how many days, ready or late; a record of every lab and technician; repair udhaar of customers and labs with the way each payment was made; figures on the screen for any dates (PDF and Excel too); repair sticker; give back with the bill.
 - Accessories: bought by the dozen or box, sold by the piece; FIFO or average cost; low-stock alerts.
 - Installments with guarantor and reminders.
 - Expenses by category; owner drawings kept apart.
