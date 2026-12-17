@@ -58,7 +58,7 @@ export default function TallySheetCard() {
   return (
     <div className="card flex flex-col gap-3" data-testid="tally-card">
       <div className="flex items-center gap-3">
-        <span className="well h-11 w-11 shrink-0 bg-stockt text-stockt-fg"><ClipboardCheck size={22} /></span>
+        <span className="well h-11 w-11 shrink-0 bg-stockt-soft text-stockt-icon"><ClipboardCheck size={20} /></span>
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="flex items-center gap-1"><BiLabel text="tally.title" size="md" bold /><Help term="tally.sheet" size="sm" /></span>
           <BiLabel text={full || !acc ? 'tally.hint' : 'tally.staffHint'} size="sm" tone="text-muted" />

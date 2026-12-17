@@ -32,6 +32,25 @@ Each job has three tokens: `--t-<job>` (tile), `--t-<job>-fg` (text on the tile)
 | tiles (`sell`, `buy`, `khata`, `stockt`, `repair`, `expense` + `-fg`) | #DDEFE3/#14482F, #DFE8F5/#173C6B, #F8EBD3/#6B4000, #E9E4F4/#432C78, #DCEEEE/#144A4A, #F6E2DF/#7E2219 | job colour: background / text+icon |
 Dark theme redefines every token (deep tinted tiles with light text). Light is default; dark/system under More → Appearance.
 
+## Colours by action and the icon standard (ADR-187, 2026-12-17)
+Source: `frontend/src/lib/actions.ts` (app), `backend/app/modules/exports/tones.py` (printed reports). Each colour has three Tailwind steps: `bg-<x>-fill` (button, white words), `text-<x>` (words, icons), `bg-<x>-tint` (soft background).
+
+| Name | Colour | Use |
+|---|---|---|
+| `in` | green | money received, sell, profit |
+| `out` | red | money paid, to give, expense, loss |
+| `get` | blue | still to get (lene hain) |
+| `add` | blue | new, add stock, buy |
+| `edit` | violet | edit |
+| `del` | red | delete |
+| `paper` | teal | print, download, share, stickers |
+| `undo` | orange | return, undo |
+| `ok` / `warn` / `wa` / `see` | green / orange / green / slate | fixed: done, take care, WhatsApp, only to look at |
+
+The first eight can be changed by the user. This table replaces the amber "receivable" below.
+
+Icons: Lucide outlines only, never filled, line width 2 everywhere; sizes 12, 14, 16, 18, 20, 24, 28, 34. One icon per action (`ICON_ACT`); a well is a soft tint with the icon in its colour.
+
 ## Components
 - `features/counter/jobs.ts`: the single list of jobs (route, label, icon, colour, F-key) used by Home and the side menu.
 - `DayPicker`: Today / Yesterday / Date chips (local YYYY-MM-DD).

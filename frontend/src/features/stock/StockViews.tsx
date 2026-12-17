@@ -3,7 +3,7 @@
  *  show (in every view) and the download / share carries the same fields. Both choices are kept on
  *  this device. */
 
-import { Columns3, LayoutGrid, List as ListIcon, RotateCcw, Rows3, Table2, Tag, TicketPercent } from 'lucide-react'
+import { Barcode, Columns3, LayoutGrid, List as ListIcon, RotateCcw, Rows3, Table2, TicketPercent } from 'lucide-react'
 import { useState } from 'react'
 import { BiButton, BiLabel, useLang } from '@/components/Bilingual'
 import Help from '@/components/Help'
@@ -99,7 +99,7 @@ export function ViewSwitch({ value, onChange }: { value: StockView; onChange: (v
           const on = value === v
           return (
             <button key={v} type="button" role="radio" aria-checked={on} onClick={() => onChange(v)} className={`tap flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-bold ${on ? 'bg-ink text-ground' : 'text-muted'}`} data-testid={`view-${v}`}>
-              <Icon size={17} />
+              <Icon size={18} />
               {pick(`stock.view.${v}`)}
             </button>
           )
@@ -173,7 +173,7 @@ export function StockTable({ rows, fields, by, onSort, onOpen, picked, onPick, o
       actions={onPick ? undefined : (d) => (
         <>
           {onSell && d.status === 'in_stock' ? <RowBtn Icon={TicketPercent} label="lv.sell" solid onClick={() => onSell(d)} testid="lv-sell" /> : null}
-          {onLabel ? <RowBtn Icon={Tag} label="lv.sticker" onClick={() => onLabel(d)} testid="lv-sticker" /> : null}
+          {onLabel ? <RowBtn Icon={Barcode} label="lv.sticker" onClick={() => onLabel(d)} testid="lv-sticker" /> : null}
           <DeviceActions d={d} />
         </>
       )}

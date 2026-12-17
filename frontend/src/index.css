@@ -1108,3 +1108,24 @@ select option:checked {
 .fit-table[data-fold] td:first-child, .fit-table[data-fold] td[colspan] { grid-column: 1 / -1; }
 .fit-table[data-fold] td:empty { display: none; }
 .fit-table[data-fold] td[data-label]:not([data-label=''])::before { content: attr(data-label); display: block; font-size: 10.5px; font-weight: 600; line-height: 1.3; color: rgb(var(--muted)); }
+
+/* ADR-187: one icon style — the same line everywhere, never filled — and one colour per action. The
+   variables come from lib/actions.ts; the icons named here are its ICON_ACT (the test compares them).
+   A white button's icon takes its action's colour; a button that is only an icon is a soft square of
+   that colour. Choices (tabs, pills that are on or off) are not actions and stay as they are. */
+.lucide { stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+:is(.lucide-plus, .lucide-package-plus) { --act: var(--a-add); }
+:is(.lucide-pencil) { --act: var(--a-edit); }
+:is(.lucide-trash2, .lucide-eraser) { --act: var(--a-del); }
+:is(.lucide-printer, .lucide-download, .lucide-file-spreadsheet, .lucide-share2, .lucide-barcode) { --act: var(--a-paper); }
+:is(.lucide-undo2) { --act: var(--a-undo); }
+:is(.lucide-message-circle) { --act: var(--a-wa); }
+:is(.lucide-eye) { --act: var(--a-see); }
+:is(button, a):is(.bg-surface, .border-line):not([aria-pressed], [aria-checked], [aria-selected], [aria-expanded], [role='tab']):not(.pills > *) svg:not(.well *):is(.lucide-plus, .lucide-package-plus, .lucide-pencil, .lucide-trash2, .lucide-eraser, .lucide-printer, .lucide-download, .lucide-file-spreadsheet, .lucide-share2, .lucide-barcode, .lucide-undo2, .lucide-message-circle, .lucide-eye) { color: rgb(var(--act)); }
+:is(button, a).bg-surface[aria-label]:not([aria-pressed], [aria-checked], [aria-selected], [aria-expanded], [role='tab']):not(.pills > *):has(> svg:only-child:is(.lucide-plus, .lucide-package-plus)) { background-color: rgb(var(--a-add-tint)); border-color: transparent; }
+:is(button, a).bg-surface[aria-label]:not([aria-pressed], [aria-checked], [aria-selected], [aria-expanded], [role='tab']):not(.pills > *):has(> svg:only-child:is(.lucide-pencil)) { background-color: rgb(var(--a-edit-tint)); border-color: transparent; }
+:is(button, a).bg-surface[aria-label]:not([aria-pressed], [aria-checked], [aria-selected], [aria-expanded], [role='tab']):not(.pills > *):has(> svg:only-child:is(.lucide-trash2, .lucide-eraser)) { background-color: rgb(var(--a-del-tint)); border-color: transparent; }
+:is(button, a).bg-surface[aria-label]:not([aria-pressed], [aria-checked], [aria-selected], [aria-expanded], [role='tab']):not(.pills > *):has(> svg:only-child:is(.lucide-printer, .lucide-download, .lucide-file-spreadsheet, .lucide-share2, .lucide-barcode)) { background-color: rgb(var(--a-paper-tint)); border-color: transparent; }
+:is(button, a).bg-surface[aria-label]:not([aria-pressed], [aria-checked], [aria-selected], [aria-expanded], [role='tab']):not(.pills > *):has(> svg:only-child:is(.lucide-undo2)) { background-color: rgb(var(--a-undo-tint)); border-color: transparent; }
+:is(button, a).bg-surface[aria-label]:not([aria-pressed], [aria-checked], [aria-selected], [aria-expanded], [role='tab']):not(.pills > *):has(> svg:only-child:is(.lucide-message-circle)) { background-color: rgb(var(--a-wa-tint)); border-color: transparent; }
+:is(button, a).bg-surface[aria-label]:not([aria-pressed], [aria-checked], [aria-selected], [aria-expanded], [role='tab']):not(.pills > *):has(> svg:only-child:is(.lucide-eye)) { background-color: rgb(var(--a-see-tint)); border-color: transparent; }

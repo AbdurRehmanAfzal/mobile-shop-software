@@ -31,6 +31,7 @@ from app.modules.auth.models import Shop
 from app.modules.catalogue.models import Brand, Model, Storage
 from app.modules.devices.models import Device
 from app.modules.devices.state import DeviceStatus
+from app.modules.exports import tones
 from app.modules.ledger.models import LedgerEntry, LedgerGroup
 from app.modules.ledger.service import money
 from app.modules.parties.models import Party
@@ -363,7 +364,7 @@ th, td {{ border: 1px solid #E6E2DA; padding: 4px 6px; vertical-align: top; over
 tr.grp td {{ background: #F6F4EF; font-weight: 800; font-size: 12px; }}
 tr.sub td {{ font-weight: 800; background: #FBFAF7; }}
 tr.grand td {{ font-weight: 800; font-size: 13px; border-top: 2px solid #1B1F24; }}
-.neg {{ color: #A1352B; }}
+{tones.CSS}.neg {{ color: {tones.OUT}; }}
 .foot {{ margin-top: 10px; border: 1px solid #1B1F24; padding: 8px 10px; font-size: 12px; display: flex; flex-wrap: wrap; gap: 4px 18px; justify-content: space-between; }}
 .foot b {{ font-family: Manrope, sans-serif; }} .say {{ margin-top: 6px; font-size: 13px; font-weight: 800; }}
 .stamp {{ margin-top: 8px; font-size: 10px; color: #5E646B; text-align: end; }}
@@ -388,7 +389,7 @@ def ledger_html(db: Session, shop_id: uuid.UUID, led: dict, ur: bool) -> str:
     )
 
     def bal(v: Decimal) -> str:
-        return f'<td class="n{" neg" if v < 0 else ""}">{_amount(v)}</td>'
+        return f'<td class="n{" neg" if v < 0 else " t-get" if v > 0 else ""}">{_amount(v)}</td>'
 
     trs = [
         f'<tr class="sub"><td></td><td colspan="5">{e(t["opening"])}</td>{bal(led["opening"])}</tr>'
@@ -404,8 +405,8 @@ def ledger_html(db: Session, shop_id: uuid.UUID, led: dict, ur: bool) -> str:
             f"<td>{e(typ)}</td>"
             f'<td class="d">{e(r["no"])}</td>'
             f'<td dir="auto">{part}</td>'
-            f'<td class="n">{_amount(r["debit"]) if r["debit"] else ""}</td>'
-            f'<td class="n">{_amount(r["credit"]) if r["credit"] else ""}</td>'
+            f'<td class="n t-out">{_amount(r["debit"]) if r["debit"] else ""}</td>'
+            f'<td class="n t-in">{_amount(r["credit"]) if r["credit"] else ""}</td>'
             f"{bal(r['balance'])}"
             "</tr>"
         )
@@ -424,7 +425,7 @@ def ledger_html(db: Session, shop_id: uuid.UUID, led: dict, ur: bool) -> str:
 <div class="meta"><span>{e(t["account"])}: <b>{e(name)}</b></span><span>{e(t["phone"])}: <b class="d">{e(p.phone or "—")}</b></span><span>{e(t["period"])}: <b class="d">{e(period)}</b></span></div>
 <table><thead><tr><th>{e(t["date"])}</th><th>{e(t["type"])}</th><th>{e(t["no"])}</th><th>{e(t["particular"])}</th><th class="n">{e(t["debit"])}</th><th class="n">{e(t["credit"])}</th><th class="n">{e(t["balance"])}</th></tr></thead>
 <tbody>{"".join(trs)}</tbody></table>
-<div class="foot"><span>{e(t["tot_debit"])}: <b>{_amount(led["debit"])}</b></span><span>{e(t["tot_credit"])}: <b>{_amount(led["credit"])}</b></span><span>{e(t["closing"])}: <b class="{"neg" if closing < 0 else ""}">{_amount(closing)}</b></span></div>
+<div class="foot"><span>{e(t["tot_debit"])}: <b>{_amount(led["debit"])}</b></span><span>{e(t["tot_credit"])}: <b>{_amount(led["credit"])}</b></span><span>{e(t["closing"])}: <b class="{"neg" if closing < 0 else "t-get" if closing > 0 else ""}">{_amount(closing)}</b></span></div>
 <div class="say" dir="auto">{e(say)}</div>"""
     return _page(shop, ur, t["ledger"], body)
 

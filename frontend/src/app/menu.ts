@@ -8,7 +8,7 @@ import { moduleFor, useModules, useTrade } from '@/lib/modules'
 import { jobsFor } from '@/features/counter/jobs'
 
 export interface ShopLink { to: string; key: string; Icon: LucideIcon; roles?: string[] }
-export interface Quick { id: string; to: string; label: string; Icon: LucideIcon; tone: string; ink: string; fkey: string; homeOnly?: boolean }
+export interface Quick { id: string; to: string; label: string; Icon: LucideIcon; tone: string; ink: string; soft: string; fkey: string; homeOnly?: boolean }
 
 const MANAGERS = ['owner', 'manager']
 const SHOP_LINKS: ShopLink[] = [
@@ -25,8 +25,8 @@ const SHOP_LINKS: ShopLink[] = [
  *  People & khata, Sale & purchase, return, stock — then the other jobs. */
 const FIRST = ['sell', 'addStock', 'people', 'trade', 'return', 'stock']
 const PAGES: Quick[] = [
-  { id: 'people', to: '/parties', label: 'party.title', Icon: Users, tone: 'bg-khata text-khata-fg', ink: 'text-khata-icon', fkey: '' },
-  { id: 'trade', to: '/sale-purchase', label: 'nav.trade', Icon: ArrowLeftRight, tone: 'bg-sell text-sell-fg', ink: 'text-sell-icon', fkey: '' },
+  { id: 'people', to: '/parties', label: 'party.title', Icon: Users, tone: 'bg-khata text-khata-fg', ink: 'text-khata-icon', soft: 'bg-khata-soft text-khata-icon', fkey: '' },
+  { id: 'trade', to: '/sale-purchase', label: 'nav.trade', Icon: ArrowLeftRight, tone: 'bg-khata text-khata-fg', ink: 'text-sell-icon', soft: 'bg-sell-soft text-sell-icon', fkey: '' },
 ]
 
 /** `jobs` holds the home-only ones too (the phone has room for them; the side panel leaves them out) */

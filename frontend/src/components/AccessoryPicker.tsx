@@ -48,7 +48,7 @@ export function AccessoryPicker({ mode, value, onChange, category = 'phone' }: {
               <div className="flex gap-1.5">
                 {choice(k, 'no', 'accx.no', <X size={16} />, 'border-ink bg-ink text-ground')}
                 {choice(k, 'now', mode === 'buy' ? 'accx.nowBuy' : 'accx.nowSell', <Check size={16} />, 'border-emerald bg-emerald-tint text-emerald-deep')}
-                {choice(k, 'later', mode === 'buy' ? 'accx.laterBuy' : 'accx.laterSell', <CalendarClock size={16} />, 'border-receivable bg-receivable-tint text-receivable')}
+                {choice(k, 'later', mode === 'buy' ? 'accx.laterBuy' : 'accx.laterSell', <CalendarClock size={16} />, 'border-warn bg-warn-tint text-warn')}
               </div>
               {v?.state === 'later' ? (
                 <label className="flex items-center gap-2">

@@ -118,7 +118,7 @@ export default function FeesPage() {
               </div>
             ))}
           </div>
-          <div className={`flex items-center justify-between rounded-2xl px-4 py-3 ${owed > 0 ? 'bg-payable-tint text-payable' : 'bg-emerald-tint text-emerald-deep'}`}>
+          <div className={`flex items-center justify-between rounded-2xl px-4 py-3 ${owed > 0 ? 'bg-payable-tint text-payable' : 'bg-ok-tint text-ok'}`}>
             <BiLabel text={owed > 0 ? 'fees.due.left' : 'fees.due.allPaid'} size="sm" bold tone="text-current" />
             {owed > 0 ? <span className="num text-lg font-extrabold" dir="ltr" data-testid="fees-due-left">{withCur(owed.toLocaleString('en-US'))}</span> : null}
           </div>

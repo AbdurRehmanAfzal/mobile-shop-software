@@ -28,6 +28,7 @@ from app.modules.devices.models import Device
 from app.modules.devices.router import multi_filters
 from app.modules.devices.types import cpid_label, lock_text, pta_out
 from app.modules.expenses.models import Expense, ExpenseCategory
+from app.modules.exports import tones
 from app.modules.ledger.service import party_statement
 from app.modules.parties.models import Party
 from app.modules.purchases.models import Purchase
@@ -298,7 +299,7 @@ def _printable(
         cards = (
             '<div class="stats">'
             + "".join(
-                f'<div class="st"><span>{e(str(k))}</span><b class="n{" neg" if v < 0 else ""}">{e(a4._s(v))}</b></div>'
+                f'<div class="st"><span>{e(str(k))}</span><b class="{a4._cell(v, tones.column(k, title), False)}">{e(a4._s(v))}</b></div>'
                 for k, v in picked
             )
             + "</div>"

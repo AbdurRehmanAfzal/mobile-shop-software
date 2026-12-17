@@ -42,16 +42,6 @@ interface Dash {
   sales_7d?: { date: string; total: string }[]
 }
 
-/** each smaller job gets its own colour, so the grid reads at a glance (same in light and dark) */
-const ACCENT: Partial<Record<Job['id'], string>> = {
-  khata: 'bg-[#F59E0B]/15 text-[#D97706]',
-  stock: 'bg-[#3B82F6]/15 text-[#3B82F6]',
-  repair: 'bg-[#14B8A6]/15 text-[#0D9488]',
-  return: 'bg-[#F43F5E]/15 text-[#E11D48]',
-  invoices: 'bg-[#6366F1]/15 text-[#6366F1]',
-  expense: 'bg-[#F97316]/15 text-[#EA580C]',
-}
-
 /** the "?" for the two big jobs (docs/33) */
 const JOB_HELP: Partial<Record<Job['id'], { helpKey: string }>> = {
   sell: { helpKey: 'counter.job.sell' },
@@ -87,8 +77,8 @@ export default function HomePage() {
   // ADR-184: a phone's home holds the same work pages as the laptop's side panel, then Reports and all options
   const small: Quick[] = [
     ...menu.jobs.filter((j) => j.id !== 'sell' && j.id !== 'addStock'),
-    ...menu.links.filter((l) => l.to === '/reports').map((l) => ({ id: 'reports', to: l.to, label: l.key, Icon: l.Icon, tone: 'bg-buy text-buy-fg', ink: 'text-buy-icon', fkey: '' })),
-    { id: 'all', to: '/more', label: 'nav.allOptions', Icon: LayoutGrid, tone: 'bg-hero text-hero-text', ink: 'text-ink', fkey: '' },
+    ...menu.links.filter((l) => l.to === '/reports').map((l) => ({ id: 'reports', to: l.to, label: l.key, Icon: l.Icon, tone: 'bg-buy text-buy-fg', ink: 'text-buy-icon', soft: 'bg-see-tint text-see', fkey: '' })),
+    { id: 'all', to: '/more', label: 'nav.allOptions', Icon: LayoutGrid, tone: 'bg-hero text-hero-text', ink: 'text-ink', soft: 'bg-emerald-tint text-emerald-deep', fkey: '' },
   ]
   const firstName = (me?.user.name ?? '').trim().split(/\s+/)[0]
   const hisaab = `/hisaab?from=${period.from}&to=${period.to}`
@@ -128,12 +118,12 @@ export default function HomePage() {
       </div>
 
       <form onSubmit={search} className="-mt-1 flex min-h-14 items-center gap-2 rounded-2xl border border-line bg-surface pe-1.5 ps-4 shadow-[0_8px_24px_-18px_rgba(27,31,36,.35)]">
-        <Search size={20} strokeWidth={1.75} className="shrink-0 text-muted" />
+        <Search size={20} className="shrink-0 text-muted" />
         <input value={q} onChange={(e) => setQ(e.target.value)} aria-label={pick('common.search')} placeholder={pick(trade.mobiles ? 'counter.search' : 'goods.search')} className={`min-w-0 flex-1 bg-transparent font-medium text-ink placeholder:text-muted/70 focus:outline-none ${ur ? 'ur text-[15px]' : ''}`} />
         <Help term="counter.search" size="sm" />
         {trade.mobiles ? <ScanButton size="sm" onImei={(imei) => nav(`/stock?q=${imei}`)} /> : null}
         <button type="submit" aria-label={pick('common.search')} className="tap flex min-h-12 min-w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl bg-ink px-1.5 py-1 text-ground">
-          <ScanLine size={20} strokeWidth={1.75} />
+          <ScanLine size={20} />
           <BtnText k="common.search" />
         </button>
       </form>
@@ -157,12 +147,12 @@ export default function HomePage() {
       {manager && canProfit ? (
         <div className="grid grid-cols-2 gap-2.5" data-testid="home-big-reports">
           <Link to="/overview" data-testid="home-overview" className={`tap flex min-h-[124px] flex-col justify-between gap-2 rounded-3xl bg-hero p-4 text-hero-text shadow-hero ${has('reports') ? '' : 'col-span-2'}`}>
-            <span className="flex items-center justify-between"><span className="well h-12 w-12 bg-surface text-emerald"><LayoutDashboard size={24} strokeWidth={2} /></span><ChevronRight size={20} className="opacity-80 rtl:rotate-180" /></span>
+            <span className="flex items-center justify-between"><span className="well h-12 w-12 bg-surface text-emerald"><LayoutDashboard size={24} /></span><ChevronRight size={20} className="opacity-80 rtl:rotate-180" /></span>
             <span className="flex flex-col"><BiLabel text="ov.title" size="lg" bold tone="text-current" /><BiLabel text="home.ovHint" size="sm" tone="text-current opacity-80" /></span>
           </Link>
           {has('reports') ? (
             <Link to={`/audit?${glanceQuery}`} data-testid="home-audit" className="tap flex min-h-[124px] flex-col justify-between gap-2 rounded-3xl bg-emerald p-4 text-white shadow-cta">
-              <span className="flex items-center justify-between"><span className="well h-12 w-12 bg-surface text-emerald"><ClipboardCheck size={24} strokeWidth={2} /></span><ChevronRight size={20} className="opacity-80 rtl:rotate-180" /></span>
+              <span className="flex items-center justify-between"><span className="well h-12 w-12 bg-surface text-emerald"><ClipboardCheck size={24} /></span><ChevronRight size={20} className="opacity-80 rtl:rotate-180" /></span>
               <span className="flex flex-col"><BiLabel text="audit.title" size="lg" bold tone="text-current" /><BiLabel text="home.auditHint" size="sm" tone="text-current opacity-80" /></span>
             </Link>
           ) : null}
@@ -176,19 +166,19 @@ export default function HomePage() {
         {manager ? <PeriodPicker value={period} onChange={setPeriod} size="sm" /> : null}
         {manager && !canProfit && lockedProfit ? <div><Masked label="home.profit" testid="home-profit-locked" /></div> : null}
         <GlanceSet layout={layout} items={[
-          { id: 'sales', to: hisaab, help: 'counter.glance.sales', icon: <Tag size={16} />, tone: 'bg-sell text-sell-fg', label: 'home.sales', value: rep?.sales_total, sub: trade.devices ? pick('home.phonesSold').replace('{{n}}', String(rep?.phones_sold ?? 0)) : undefined },
-          ...(manager && canProfit ? [{ id: 'profit', to: `/audit/finance?${glanceQuery}`, help: 'counter.glance.profit', icon: Number(rep?.profit ?? 0) < 0 ? <TrendingDown size={16} /> : <TrendingUp size={16} />, tone: Number(rep?.profit ?? 0) < 0 ? 'bg-payable-tint text-payable' : 'bg-emerald-tint text-emerald-deep', label: 'home.profit', value: rep?.profit, why: whyOf('profit'), neg: Number(rep?.profit ?? 0) < 0, sub: glance ? `${pick('audit.vsPrevious')} ${fmt(glance.previous.net_profit)}` : undefined }] : []),
-          { id: 'inHand', to: hisaab, help: 'inHand', icon: <Wallet size={16} />, tone: 'bg-emerald-tint text-emerald-deep', label: 'counter.inHand', value: rep?.cash_net, why: whyOf('in_hand'), neg: cashNeg, sub: glance ? `${pick('audit.moneyIn')} ${fmt(glance.money.inflows)} · ${pick('audit.moneyOut')} ${fmt(glance.money.outflows)}` : undefined },
+          { id: 'sales', to: hisaab, help: 'counter.glance.sales', icon: <Tag size={16} />, tone: 'bg-sell-soft text-sell-icon', label: 'home.sales', value: rep?.sales_total, sub: trade.devices ? pick('home.phonesSold').replace('{{n}}', String(rep?.phones_sold ?? 0)) : undefined },
+          ...(manager && canProfit ? [{ id: 'profit', to: `/audit/finance?${glanceQuery}`, help: 'counter.glance.profit', icon: Number(rep?.profit ?? 0) < 0 ? <TrendingDown size={16} /> : <TrendingUp size={16} />, tone: Number(rep?.profit ?? 0) < 0 ? 'bg-payable-tint text-payable' : 'bg-ok-tint text-ok', label: 'home.profit', value: rep?.profit, why: whyOf('profit'), neg: Number(rep?.profit ?? 0) < 0, sub: glance ? `${pick('audit.vsPrevious')} ${fmt(glance.previous.net_profit)}` : undefined }] : []),
+          { id: 'inHand', to: hisaab, help: 'inHand', icon: <Wallet size={16} />, tone: 'bg-ok-tint text-ok', label: 'counter.inHand', value: rep?.cash_net, why: whyOf('in_hand'), neg: cashNeg, sub: glance ? `${pick('audit.moneyIn')} ${fmt(glance.money.inflows)} · ${pick('audit.moneyOut')} ${fmt(glance.money.outflows)}` : undefined },
           manager
-            ? { id: 'cashBank', to: '/more/cash', help: 'counter.glance.cashBank', icon: <Landmark size={16} />, tone: 'bg-khata text-khata-fg', label: 'audit.cashBank', value: dash?.cash_in_hand ?? undefined, why: whyOf('cash_bank'), neg: Number(dash?.cash_in_hand ?? 0) < 0, sub: pick('audit.now') }
-            : { id: 'cashBank', to: hisaab, help: 'counter.glance.todayCashBank', icon: <Landmark size={16} />, tone: 'bg-khata text-khata-fg', label: 'home.todayCash', value: dash?.today_cash, neg: Number(dash?.today_cash ?? 0) < 0, sub: `${pick('home.todayBank')} ${fmt(dash?.today_bank ?? 0)}` },
-          { id: 'toGet', to: '/khata?f=get', help: 'counter.glance.toGet', icon: <ArrowDownLeft size={16} />, tone: 'bg-receivable-tint text-receivable', label: 'counter.toGet', value: dash?.receivable, sub: glance ? `${pick('audit.receivedInPeriod')} ${fmt(glance.debt.received_in_period)}` : undefined },
+            ? { id: 'cashBank', to: '/more/cash', help: 'counter.glance.cashBank', icon: <Landmark size={16} />, tone: 'bg-khata-soft text-khata-icon', label: 'audit.cashBank', value: dash?.cash_in_hand ?? undefined, why: whyOf('cash_bank'), neg: Number(dash?.cash_in_hand ?? 0) < 0, sub: pick('audit.now') }
+            : { id: 'cashBank', to: hisaab, help: 'counter.glance.todayCashBank', icon: <Landmark size={16} />, tone: 'bg-khata-soft text-khata-icon', label: 'home.todayCash', value: dash?.today_cash, neg: Number(dash?.today_cash ?? 0) < 0, sub: `${pick('home.todayBank')} ${fmt(dash?.today_bank ?? 0)}` },
+          { id: 'toGet', to: '/khata?f=get', help: 'counter.glance.toGet', icon: <ArrowDownLeft size={16} />, tone: 'bg-get-tint text-get', label: 'counter.toGet', value: dash?.receivable, sub: glance ? `${pick('audit.receivedInPeriod')} ${fmt(glance.debt.received_in_period)}` : undefined },
           { id: 'toGive', to: '/khata?f=give', help: 'counter.glance.toGive', icon: <ArrowUpRight size={16} />, tone: 'bg-payable-tint text-payable', label: 'counter.toGive', value: dash?.payable },
           trade.devices
-            ? { id: 'inStock', to: '/stock/summary', help: 'counter.glance.inStock', icon: <Smartphone size={16} />, tone: 'bg-stockt text-stockt-fg', label: 'home.inStock', value: dash?.stock_count, plain: true, sub: worth ? `${pick('home.worth')} ${fmt(worth)}` : undefined }
-            : { id: 'inStock', to: '/accessories', help: 'counter.glance.inStock', icon: <Boxes size={16} />, tone: 'bg-stockt text-stockt-fg', label: 'goods.inStock', value: itemsNow?.items.on_hand, plain: true, sub: worth ? `${pick('home.worth')} ${fmt(worth)}` : undefined },
-          { id: 'returns', to: '/returns', help: 'ret.home', icon: <Undo2 size={16} />, tone: 'bg-ret text-ret-fg', label: trade.devices ? 'ret.homeLabel' : 'goods.returned', value: dash?.returns_month ?? 0, plain: true, sub: pick('ret.homeToday').replace('{{n}}', String(dash?.returns_today ?? 0)) },
-          { id: 'expenses', to: '/expenses', help: 'counter.glance.expenses', icon: <Receipt size={16} />, tone: 'bg-expense text-expense-fg', label: 'home.expenses', value: rep?.expenses },
+            ? { id: 'inStock', to: '/stock/summary', help: 'counter.glance.inStock', icon: <Smartphone size={16} />, tone: 'bg-stockt-soft text-stockt-icon', label: 'home.inStock', value: dash?.stock_count, plain: true, sub: worth ? `${pick('home.worth')} ${fmt(worth)}` : undefined }
+            : { id: 'inStock', to: '/accessories', help: 'counter.glance.inStock', icon: <Boxes size={16} />, tone: 'bg-stockt-soft text-stockt-icon', label: 'goods.inStock', value: itemsNow?.items.on_hand, plain: true, sub: worth ? `${pick('home.worth')} ${fmt(worth)}` : undefined },
+          { id: 'returns', to: '/returns', help: 'ret.home', icon: <Undo2 size={16} />, tone: 'bg-ret-soft text-ret-icon', label: trade.devices ? 'ret.homeLabel' : 'goods.returned', value: dash?.returns_month ?? 0, plain: true, sub: pick('ret.homeToday').replace('{{n}}', String(dash?.returns_today ?? 0)) },
+          { id: 'expenses', to: '/expenses', help: 'counter.glance.expenses', icon: <Receipt size={16} />, tone: 'bg-expense-soft text-expense-icon', label: 'home.expenses', value: rep?.expenses },
         ]} />
         {sec?.pending ? (
           <Link to="/more/security" data-testid="home-device-asks" className={`tap flex min-h-12 items-center gap-2 rounded-2xl bg-gold/15 px-3 font-bold text-gold-text ${ur ? cls('sm') : 'text-sm'}`}>
@@ -229,14 +219,14 @@ export default function HomePage() {
       {/* ADR-179: staff write what they paid from their own pocket; the owner sees what waits */}
       {!manager && has('expenses') ? (
         <Link to="/my-expenses" className="card tap flex items-center gap-3" data-testid="home-my-expenses">
-          <span className="well h-11 w-11 shrink-0 rounded-2xl bg-expense text-expense-fg"><Wallet size={20} /></span>
+          <span className="well h-11 w-11 shrink-0 bg-expense-soft text-expense-icon"><Wallet size={20} /></span>
           <span className="flex min-w-0 flex-1 flex-col"><BiLabel text="stx.mine" size="md" bold /><BiLabel text="stx.mineShort" size="sm" tone="text-muted" /></span>
           <ChevronRight size={18} className="shrink-0 text-muted rtl:rotate-180" />
         </Link>
       ) : null}
       {ai?.configured ? (
         <Link to="/assistant" className="card tap flex items-center gap-3">
-          <span className="well h-11 w-11 shrink-0 rounded-2xl bg-hero text-hero-text"><Bot size={22} /></span>
+          <span className="well h-11 w-11 shrink-0 bg-hero text-hero-text"><Bot size={20} /></span>
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="flex items-center gap-1"><BiLabel text="ai.homeTitle" size="md" bold /><Help term="counter.ai" size="sm" /></span>
             <span className={`text-muted ${ur ? cls('sm') : 'text-xs font-semibold'}`}>{pick('ai.homeHint')}</span>
@@ -250,7 +240,7 @@ export default function HomePage() {
         <div className="relative">
           <Link to="/reports?tab=profit" className="tap relative isolate flex items-center gap-3 overflow-hidden rounded-3xl bg-sell p-4 pe-10 text-sell-fg">
             <span aria-hidden className="pointer-events-none absolute -end-10 -top-12 -z-10 h-36 w-36 rounded-full bg-white/15 blur-2xl" />
-            <span className="well h-11 w-11 shrink-0 rounded-2xl bg-surface text-sell-icon"><TrendingUp size={22} strokeWidth={2} /></span>
+            <span className="well h-11 w-11 shrink-0 bg-sell-soft text-sell-icon"><TrendingUp size={20} /></span>
             <span className="flex min-w-0 flex-1 flex-col">
               <BiLabel text="counter.reportTitle" size="md" bold tone="text-current" />
               <span className={`opacity-85 ${ur ? cls('sm') : 'text-xs font-semibold'}`}>{pick('counter.reportHint')}</span>
@@ -284,7 +274,7 @@ function Glance({ to, icon, tone, label, value, sub, neg = false, plain = false,
   const { ur, cls } = useLang()
   return (
     <Link to={to} className="card tap flex min-w-0 flex-col gap-1.5 !p-3">
-      <span className="flex items-center gap-2"><span className={`well h-7 w-7 shrink-0 rounded-lg ${tone}`}>{icon}</span><BiLabel text={label} size="sm" tone="text-muted" bold className="min-w-0 truncate" />{help ? <Help term={help} size="sm" /> : null}</span>
+      <span className="flex items-center gap-2"><span className={`well h-7 w-7 shrink-0 ${tone}`}>{icon}</span><BiLabel text={label} size="sm" tone="text-muted" bold className="min-w-0 truncate" />{help ? <Help term={help} size="sm" /> : null}</span>
       <span className={`num truncate text-[22px] leading-none ${neg ? 'text-payable' : 'text-ink'}`} dir="ltr">{neg ? '−' : ''}{plain ? String(value ?? 0) : fmt(value)}</span>
       {sub ? <span className={`truncate text-muted ${ur ? cls('sm') : 'text-[11px] font-semibold'}`}>{sub}</span> : null}
       {why ? <WhyFigure {...why} minus={neg} /> : null}
@@ -306,7 +296,7 @@ function GlanceSet({ items, layout }: { items: GlanceItem[]; layout: Layout }) {
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-4" data-testid="glance" data-layout="tiles">
         {items.map((it) => (
           <Link key={it.id} to={it.to} className={`tap flex min-h-[112px] min-w-0 flex-col justify-between gap-2 rounded-3xl p-3.5 ${it.tone}`}>
-            <span className="flex items-center gap-2"><span className="well h-8 w-8 shrink-0 rounded-xl bg-surface/80">{it.icon}</span><BiLabel text={it.label} size="sm" tone="text-current" bold className="min-w-0 truncate" />{it.help ? <span className="ms-auto [&_button]:text-current"><Help term={it.help} size="sm" /></span> : null}</span>
+            <span className="flex items-center gap-2"><span className="well h-8 w-8 shrink-0 bg-surface/80">{it.icon}</span><BiLabel text={it.label} size="sm" tone="text-current" bold className="min-w-0 truncate" />{it.help ? <span className="ms-auto [&_button]:text-current"><Help term={it.help} size="sm" /></span> : null}</span>
             <span className="num truncate text-[26px] leading-none" dir="ltr">{show(it)}</span>
             {it.sub ? <span className={`truncate opacity-80 ${ur ? cls('sm') : 'text-[11px] font-semibold'}`}>{it.sub}</span> : <span />}
             {it.why ? <WhyFigure {...it.why} minus={!!it.neg} /> : null}
@@ -320,7 +310,7 @@ function GlanceSet({ items, layout }: { items: GlanceItem[]; layout: Layout }) {
       <div className="card grid grid-cols-1 gap-x-6 !py-1 lg:grid-cols-2" data-testid="glance" data-layout="simple">
         {items.map((it) => (
           <Link key={it.id} to={it.to} className="tap flex min-h-[58px] min-w-0 items-center gap-3 border-b border-line py-2 last:border-b-0 lg:[&:nth-last-child(2):nth-child(odd)]:border-b-0">
-            <span className={`well h-9 w-9 shrink-0 rounded-xl ${it.tone}`}>{it.icon}</span>
+            <span className={`well h-9 w-9 shrink-0 ${it.tone}`}>{it.icon}</span>
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="flex items-center gap-1"><BiLabel text={it.label} size="sm" bold className="min-w-0 truncate" />{it.help ? <Help term={it.help} size="sm" /> : null}</span>
               {it.sub ? <span className={`truncate text-muted ${ur ? cls('sm') : 'text-[11px] font-semibold'}`}>{it.sub}</span> : null}
@@ -343,7 +333,7 @@ function GlanceSet({ items, layout }: { items: GlanceItem[]; layout: Layout }) {
           <div className="hero relative isolate flex flex-col gap-4 overflow-hidden p-5">
             <span aria-hidden className="pointer-events-none absolute -end-16 -top-20 -z-10 h-56 w-56 rounded-full bg-emerald/40 blur-3xl" />
             <Link to={lead.to} className="tap flex flex-col gap-1">
-              <span className="flex items-center gap-2"><span className="well h-8 w-8 rounded-xl bg-white/15">{lead.icon}</span><BiLabel text={lead.label} size="sm" bold tone="text-current opacity-85" /><span className="[&_button]:text-current">{lead.help ? <Help term={lead.help} size="sm" /> : null}</span></span>
+              <span className="flex items-center gap-2"><span className="well h-8 w-8 bg-white/15">{lead.icon}</span><BiLabel text={lead.label} size="sm" bold tone="text-current opacity-85" /><span className="[&_button]:text-current">{lead.help ? <Help term={lead.help} size="sm" /> : null}</span></span>
               <span className="num text-[38px] leading-none" dir="ltr">{show(lead)}</span>
               {lead.sub ? <span className={`opacity-75 ${ur ? cls('sm') : 'text-xs font-semibold'}`}>{lead.sub}</span> : null}
             </Link>
@@ -381,7 +371,7 @@ function OtherJobs({ jobs, layout }: { jobs: Quick[]; layout: Layout }) {
       <div className="grid grid-cols-3 gap-2 lg:hidden" data-testid="fast-actions">
         {jobs.map((j) => (
           <Link key={j.id} to={j.to} className={`tap flex min-h-[84px] flex-col items-center justify-center gap-1.5 rounded-3xl p-2 text-center ${j.tone}`}>
-            <span className={`well h-10 w-10 rounded-2xl bg-surface ${j.ink}`}><j.Icon size={20} strokeWidth={2} /></span>
+            <span className={`well h-10 w-10 bg-surface ${j.ink}`}><j.Icon size={20} strokeWidth={2} /></span>
             <span className={`line-clamp-2 font-bold leading-tight ${ur ? cls('sm') : 'text-[12px]'}`}>{pick(j.label)}</span>
           </Link>
         ))}
@@ -393,7 +383,7 @@ function OtherJobs({ jobs, layout }: { jobs: Quick[]; layout: Layout }) {
       <div className="-mx-1 flex gap-3 overflow-x-auto px-1 pb-1 lg:hidden" data-testid="fast-actions">
         {jobs.map((j) => (
           <Link key={j.id} to={j.to} className="tap flex w-[68px] shrink-0 flex-col items-center gap-1 text-center">
-            <span className={`well h-14 w-14 rounded-full ${j.tone}`}><j.Icon size={22} strokeWidth={2} /></span>
+            <span className={`well h-14 w-14 rounded-full ${j.soft}`}><j.Icon size={22} strokeWidth={2} /></span>
             <span className={`line-clamp-2 font-bold leading-tight text-ink ${ur ? cls('sm') : 'text-[11px]'}`}>{pick(j.label)}</span>
           </Link>
         ))}
@@ -407,7 +397,7 @@ function OtherJobs({ jobs, layout }: { jobs: Quick[]; layout: Layout }) {
       <div className="grid grid-cols-4 gap-2">
         {jobs.map((j) => (
           <Link key={j.id} to={j.to} className="tap flex min-h-[82px] min-w-0 flex-col items-center justify-center gap-1.5 rounded-2xl border border-line bg-surface p-1 text-center">
-            <span className={`well h-9 w-9 shrink-0 ${layout === 'simple' ? `bg-ground ${j.ink}` : ACCENT[j.id as Job['id']] ?? j.tone}`}><j.Icon size={18} strokeWidth={2.1} /></span>
+            <span className={`well h-9 w-9 shrink-0 ${layout === 'simple' ? `bg-ground ${j.ink}` : j.soft}`}><j.Icon size={18} strokeWidth={2.1} /></span>
             <span className={`line-clamp-2 w-full font-bold leading-tight text-ink ${ur ? cls('sm') + ' !leading-snug' : 'text-[11.5px]'}`}>{pick(j.label)}</span>
           </Link>
         ))}
@@ -428,7 +418,7 @@ function fmt(v: string | number | null | undefined): string {
 function Chevron({ className = '' }: { className?: string }) {
   const { ur } = useLang()
   const C = ur ? ChevronLeft : ChevronRight
-  return <C size={18} strokeWidth={2.4} className={className} />
+  return <C size={18} className={className} />
 }
 
 /** a section's title, with "See all ›" when the section has its own screen */
@@ -454,7 +444,7 @@ function Attention({ to, icon, n, text, help }: { to: string; icon: ReactNode; n
   const { pick, ur, cls } = useLang()
   return (
     <Link to={to} className="tap flex items-center gap-3 rounded-2xl border border-[#F59E0B]/40 bg-[#F59E0B]/10 px-4 py-3">
-      <span className="well h-9 w-9 rounded-xl bg-[#F59E0B]/20 text-[#D97706]">{icon}</span>
+      <span className="well h-9 w-9 bg-[#F59E0B]/20 text-[#D97706]">{icon}</span>
       <span className={`flex-1 ${ur ? cls('sm') : 'text-sm font-semibold'}`}><span className="num">{n}</span> {pick(text)}</span>
       {help ? <Help term={help} size="sm" /> : null}
       <AlertTriangle size={16} className="shrink-0 text-[#D97706]" />

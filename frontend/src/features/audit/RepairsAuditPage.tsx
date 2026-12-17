@@ -103,7 +103,7 @@ export function RepairFigures({ d }: { d: Repairs }) {
             <div className="card divide-y divide-line p-0" data-testid="repairs-labs">
               {d.labs.map((l) => (
                 <Link key={l.party_id} to={`/repairs/labs/${l.party_id}`} className="tap flex items-center gap-3 px-4 py-2.5">
-                  <span className="well h-9 w-9 shrink-0 bg-repair text-repair-fg"><FlaskConical size={18} /></span>
+                  <span className="well h-9 w-9 shrink-0 bg-repair-soft text-repair-icon"><FlaskConical size={18} /></span>
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="truncate font-bold">{l.name}</span>
                     <span className={`text-muted ${small}`}>{pick('rlab.sent')} <span className="num">{l.sent}</span> · {pick('rlab.o.fixed')} <span className="num">{l.fixed}</span> · {pick('rlab.o.not_fixed')} <span className="num">{l.not_fixed}</span>{l.avg_days != null ? <> · {pick('rlab.avgDays')} <span className="num">{l.avg_days}</span></> : null}{l.at_lab ? <> · {pick('rlab.atLabShort')} <span className="num">{l.at_lab}</span></> : null}</span>

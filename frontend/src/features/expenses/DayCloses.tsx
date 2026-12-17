@@ -33,7 +33,7 @@ export default function DayCloses({ canChange }: { canChange: boolean }) {
           <div key={c.id} className="flex flex-col gap-2 px-3 py-2.5" data-testid="day-close-row">
             <div className="flex items-center justify-between gap-2">
               <span className="num font-bold" dir="ltr">{fmtDate(c.date)}</span>
-              <span className={`font-bold ${Number(c.difference) === 0 ? 'text-emerald-deep' : 'text-payable'} ${small}`}>{pick('expense.difference')}: <MoneyText value={c.difference} tone="ink" size="sm" signed /></span>
+              <span className={`font-bold ${Number(c.difference) === 0 ? 'text-in' : 'text-payable'} ${small}`}>{pick('expense.difference')}: <MoneyText value={c.difference} tone="ink" size="sm" signed /></span>
             </div>
             <div className={`flex flex-wrap gap-x-4 gap-y-1 text-muted ${small}`}>
               <span>{pick('expense.expected')}: <span className="num font-bold text-ink" dir="ltr">{Number(c.expected).toLocaleString('en-US')}</span></span>
@@ -42,8 +42,8 @@ export default function DayCloses({ canChange }: { canChange: boolean }) {
             </div>
             {canChange ? (
               <div className="flex flex-wrap gap-2">
-                <button type="button" onClick={() => { recount.reset(); setCounted(String(Number(c.counted))); setNotes(c.notes ?? ''); setEdit(c) }} className="tap inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-line bg-surface px-3 text-sm font-bold" data-testid="day-recount"><Pencil size={15} />{pick('dayc.recount')}</button>
-                <button type="button" onClick={() => setReopen(c)} className="tap inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-line bg-surface px-3 text-sm font-bold text-payable" data-testid="day-reopen"><RotateCcw size={15} />{pick('dayc.reopen')}</button>
+                <button type="button" onClick={() => { recount.reset(); setCounted(String(Number(c.counted))); setNotes(c.notes ?? ''); setEdit(c) }} className="tap inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-line bg-surface px-3 text-sm font-bold" data-testid="day-recount"><Pencil size={16} />{pick('dayc.recount')}</button>
+                <button type="button" onClick={() => setReopen(c)} className="tap inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-line bg-surface px-3 text-sm font-bold text-payable" data-testid="day-reopen"><RotateCcw size={16} />{pick('dayc.reopen')}</button>
               </div>
             ) : null}
           </div>

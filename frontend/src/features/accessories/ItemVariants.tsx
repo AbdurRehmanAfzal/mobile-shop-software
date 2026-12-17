@@ -88,7 +88,7 @@ export function VariantPicker({ by, onBy, value, onChange, suggest, withQty, qty
       ) : null}
       <div className={`flex items-end gap-2 ${by === 'both' ? 'hidden' : ''}`}>
         <div className="min-w-0 flex-1"><BiInput label="var.own" help={null} value={own} onChange={(e) => setOwn(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add() } }} maxLength={60} placeholder={pick(`var.ownPh.${by}`)} data-testid="var-own" /></div>
-        <button type="button" onClick={add} disabled={!own.trim()} aria-label={pick('var.add')} className="tap mb-0.5 flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-ink text-ground disabled:opacity-40" data-testid="var-add"><Plus size={20} /></button>
+        <button type="button" onClick={add} disabled={!own.trim()} aria-label={pick('var.add')} className="tap mb-0.5 flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-add-fill text-white disabled:opacity-40" data-testid="var-add"><Plus size={20} /></button>
       </div>
       {withQty && value.length ? (
         <div className="flex flex-col divide-y divide-line rounded-2xl border border-line bg-surface" data-testid="var-rows">
@@ -131,7 +131,7 @@ function BothPicker({ value, onChange }: { value: Variant[]; onChange: (v: Varia
         {[...new Set([...usual, ...list])].map((x) => <button key={x} type="button" role="checkbox" aria-checked={list.includes(x)} onClick={() => flip(list, set, x, which)} className={chip(list.includes(x))}>{list.includes(x) ? <Check size={14} /> : null}{x}</button>)}
         <span className="flex items-center gap-1">
           <input aria-label={`${pick('var.own')} · ${pick(title)}`} value={own} onChange={(e) => setOwn(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && own.trim()) { e.preventDefault(); flip(list, set, own.trim().replace(/\s+/g, ' '), which); setOwn('') } }} maxLength={40} placeholder={pick('var.own')} className="h-10 w-32 rounded-full border-2 border-dashed border-line bg-surface px-3 text-[13px] font-semibold" />
-          <button type="button" disabled={!own.trim()} aria-label={`${pick('var.add')} · ${pick(title)}`} onClick={() => { flip(list, set, own.trim().replace(/\s+/g, ' '), which); setOwn('') }} className="tap flex h-10 w-10 items-center justify-center rounded-full bg-ink text-ground disabled:opacity-40"><Plus size={16} /></button>
+          <button type="button" disabled={!own.trim()} aria-label={`${pick('var.add')} · ${pick(title)}`} onClick={() => { flip(list, set, own.trim().replace(/\s+/g, ' '), which); setOwn('') }} className="tap flex h-10 w-10 items-center justify-center rounded-full bg-add-fill text-white disabled:opacity-40"><Plus size={16} /></button>
         </span>
       </div>
     </div>

@@ -113,10 +113,10 @@ function LogoCard({ Card, p }: { Card: CardT; p: Profile }) {
     } catch (e) { setErr(e) } finally { setBusy(false) }
   }
   return (
-    <Card icon={<Building2 size={22} />} tone="bg-sell text-sell-fg" title="biz.title" hint="biz.hint" help="biz.card">
+    <Card icon={<Building2 size={20} />} tone="bg-sell text-sell-fg" title="biz.title" hint="biz.hint" help="biz.card">
       <div className="flex items-center gap-3" data-testid="logo-box">
         <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-line bg-ground">
-          {logo ? <img src={logo} alt="" className="max-h-full max-w-full object-contain" data-testid="logo-img" /> : <ImagePlus size={26} className="text-muted" />}
+          {logo ? <img src={logo} alt="" className="max-h-full max-w-full object-contain" data-testid="logo-img" /> : <ImagePlus size={24} className="text-muted" />}
         </div>
         <div className="flex flex-1 flex-col gap-2">
           <BiButton text={p.logo_path ? 'biz.changeLogo' : 'biz.uploadLogo'} icon={<ImagePlus size={18} />} variant="secondary" loading={busy} onClick={() => input.current?.click()} />
@@ -178,7 +178,7 @@ function OwnerCard({ Card, p }: { Card: CardT; p: Profile }) {
   const [f, setF] = useState({ owner_name: p.owner_name ?? '', owner_cnic: p.owner_cnic ?? '' })
   const { m, ok, setOk } = useSave()
   return (
-    <Card icon={<UserRound size={22} />} tone="bg-khata text-khata-fg" title="biz.owner" hint="biz.ownerHint" help="biz.owner">
+    <Card icon={<UserRound size={20} />} tone="bg-khata text-khata-fg" title="biz.owner" hint="biz.ownerHint" help="biz.owner">
       <BiInput label="biz.ownerName" value={f.owner_name} onChange={(e) => { setOk(false); setF({ ...f, owner_name: e.target.value }) }} maxLength={120} help={<Help term="biz.ownerName" size="sm" />} />
       <CnicInput label="biz.ownerCnic" value={f.owner_cnic} onChange={(owner_cnic) => { setOk(false); setF({ ...f, owner_cnic }) }} help={<Help term="biz.ownerCnic" size="sm" />} />
       <ErrorText error={m.error} />
@@ -192,7 +192,7 @@ function TaxCard({ Card, p }: { Card: CardT; p: Profile }) {
   const { m, ok, setOk } = useSave()
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => { setOk(false); setF({ ...f, [k]: e.target.value }) }
   return (
-    <Card icon={<FileText size={22} />} tone="bg-expense text-expense-fg" title="biz.taxTitle" hint="biz.taxHint" help="biz.taxCard">
+    <Card icon={<FileText size={20} />} tone="bg-expense text-expense-fg" title="biz.taxTitle" hint="biz.taxHint" help="biz.taxCard">
       <div className="grid grid-cols-2 gap-2">
         <BiInput label="settings.ntn" value={f.ntn} onChange={set('ntn')} dir="ltr" placeholder="1234567-8" className="num" help={<Help term="biz.ntn" size="sm" />} />
         <BiInput label="settings.strn" value={f.strn} onChange={set('strn')} dir="ltr" placeholder="13 digits" className="num" help={<Help term="biz.strn" size="sm" />} />
@@ -211,7 +211,7 @@ function CurrencyCard({ Card, p }: { Card: CardT; p: Profile }) {
   const sample = `45,000${c.decimals === 2 ? '.00' : ''}`
   const preview = c.position === 'after' ? `${sample} ${c.symbol}` : `${c.symbol} ${sample}`
   return (
-    <Card icon={<Banknote size={22} />} tone="bg-stockt text-stockt-fg" title="biz.currency" hint="biz.currencyHint" help="biz.currency">
+    <Card icon={<Banknote size={20} />} tone="bg-stockt text-stockt-fg" title="biz.currency" hint="biz.currencyHint" help="biz.currency">
       <Lbl text="biz.symbol" help="biz.symbol" />
       <div className="pills flex flex-wrap gap-1.5" data-testid="currency-symbols">{SYMBOLS.map((s) => <button key={s} type="button" aria-pressed={c.symbol === s} onClick={() => { setOk(false); setC({ ...c, symbol: s }) }} className={chip(c.symbol === s)}>{s}</button>)}</div>
       <Lbl text="biz.position" help="biz.position" />
@@ -233,7 +233,7 @@ function PrintCard({ Card, Toggle, p }: { Card: CardT; Toggle: ToggleT; p: Profi
   const { m, ok, setOk } = useSave()
   const set = (k: keyof typeof t) => (e: { target: { value: string } }) => { setOk(false); setT({ ...t, [k]: e.target.value }) }
   return (
-    <Card icon={<Receipt size={22} />} tone="bg-expense text-expense-fg" title="biz.printTitle" hint="biz.printHint" help="biz.printCard">
+    <Card icon={<Receipt size={20} />} tone="bg-expense text-expense-fg" title="biz.printTitle" hint="biz.printHint" help="biz.printCard">
       {PRINT.map(({ key: k, help }) => <Toggle key={k} on={!!pp[k]} onChange={(v) => { setOk(false); setPp({ ...pp, [k]: v }) }} text={`biz.print.${k}`} help={help} />)}
       <BiInput label="biz.terms" value={t.terms} onChange={set('terms')} maxLength={1000} placeholder="No return after 7 days. Warranty by the company." help={<Help term="biz.terms" size="sm" />} />
       <BiInput label="biz.termsUr" value={t.terms_ur} onChange={set('terms_ur')} maxLength={1000} dir="rtl" className="ur" help={<Help term="biz.termsUr" size="sm" />} />

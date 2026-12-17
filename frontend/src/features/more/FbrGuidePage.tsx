@@ -47,7 +47,7 @@ export default function FbrGuidePage() {
       <header className="sticky top-0 z-10 border-b border-line bg-ground print:hidden">
         <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-2 px-4 py-2.5">
           <button type="button" onClick={() => (window.history.length > 1 ? nav(-1) : nav(signedIn ? '/more/settings' : '/welcome'))} className={`tap flex min-h-11 items-center gap-1.5 rounded-xl border border-line bg-surface px-3 font-bold ${ur ? cls('sm') : 'text-sm'}`} data-testid="fg-back"><ArrowLeft size={18} className="rtl:rotate-180" />{pick('fguide.back')}</button>
-          <span className="well h-9 w-9 shrink-0 rounded-xl bg-ink text-ground"><Landmark size={18} /></span>
+          <span className="well h-9 w-9 shrink-0 bg-emerald-tint text-emerald-deep"><Landmark size={18} /></span>
           <span className={`min-w-[8rem] flex-1 ${ur ? cls('md') : 'text-base font-extrabold'}`}>{pick('fguide.title')}</span>
           <div className="flex gap-0.5 rounded-full bg-surface p-0.5" dir="ltr">
             {LOCALES.map((l) => <button key={l} type="button" aria-pressed={l === locale} onClick={() => setLocale(l)} className={`tap h-8 rounded-full px-2.5 text-[12px] font-bold ${l === locale ? 'bg-ink text-ground' : 'text-ink'} ${l === 'ur' ? 'ur' : ''}`}>{LANG[l]}</button>)}
@@ -101,7 +101,7 @@ export default function FbrGuidePage() {
                   <span className="flex min-w-0 flex-1 flex-col gap-1">
                     <span className="flex flex-wrap items-center gap-2">
                       <span className={ur ? cls('md') : 'text-[15px] font-extrabold'}>{pick(`fguide.s5.r.${r}.2`)}</span>
-                      <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 ${tone} ${ur ? cls('sm') : 'text-[11px] font-bold'}`}><Icon size={13} />{pick(`fguide.who.${who}`)}</span>
+                      <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 ${tone} ${ur ? cls('sm') : 'text-[11px] font-bold'}`}><Icon size={14} />{pick(`fguide.who.${who}`)}</span>
                     </span>
                     <span className={`text-muted ${small}`}>{pick(`fguide.s5.r.${r}.3`)}</span>
                   </span>

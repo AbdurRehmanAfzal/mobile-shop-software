@@ -52,7 +52,7 @@ export default function PinResets({ on }: { on: boolean }) {
         <div className="card divide-y divide-line p-0">
           {data.map((r) => (
             <div key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
-              <span className="well h-10 w-10 shrink-0 bg-khata text-khata-fg"><ShieldCheck size={18} /></span>
+              <span className="well h-10 w-10 shrink-0 bg-khata-soft text-khata-icon"><ShieldCheck size={18} /></span>
               <span className="flex min-w-0 flex-1 basis-[calc(100%-3.25rem)] flex-col">
                 <span className="truncate text-[15px] font-bold">{r.name} · {r.shop_name}</span>
                 <span className="text-xs text-muted" dir="ltr">{r.phone} · {fmtDate(r.requested_at)}</span>

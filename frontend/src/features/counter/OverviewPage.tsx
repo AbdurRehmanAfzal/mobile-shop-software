@@ -103,22 +103,22 @@ export default function OverviewPage() {
             <Card title="ov.sales" help="ov.sales" to="/sales" testid="ov-sales">
               <div className="grid grid-cols-2 gap-2">
                 <Fig k="ov.total" v={rs(o.sales.total)} sub={`${o.sales.count} ${pick('ov.bills')} · ${o.sales.phones} ${pick('ov.phones')}`} />
-                {o.show_cost ? <Fig k="ov.profit" v={rs(o.sales.profit)} tone={Number(o.sales.profit ?? 0) < 0 ? 'text-payable' : 'text-emerald-deep'} /> : <Fig k="ov.phonesSold" v={o.sales.phones} />}
-                <Fig k="ov.paidNow" v={rs(o.sales.paid)} tone="text-emerald-deep" />
-                <Fig k="ov.onCredit" v={rs(o.sales.credit)} tone="text-receivable" />
+                {o.show_cost ? <Fig k="ov.profit" v={rs(o.sales.profit)} tone={Number(o.sales.profit ?? 0) < 0 ? 'text-payable' : 'text-in'} /> : <Fig k="ov.phonesSold" v={o.sales.phones} />}
+                <Fig k="ov.paidNow" v={rs(o.sales.paid)} tone="text-in" />
+                <Fig k="ov.onCredit" v={rs(o.sales.credit)} tone="text-get" />
               </div>
             </Card>
             <Card title="ov.purchases" help="ov.purchases" to="/purchases" testid="ov-purchases">
               <div className="grid grid-cols-2 gap-2">
                 <Fig k="ov.total" v={rs(o.purchases.total)} sub={`${o.purchases.count} ${pick('ov.bills')} · ${o.purchases.phones} ${pick('ov.phones')}`} />
                 <Fig k="ov.phonesBought" v={o.purchases.phones} />
-                <Fig k="ov.paidNow" v={rs(o.purchases.paid)} tone="text-emerald-deep" />
+                <Fig k="ov.paidNow" v={rs(o.purchases.paid)} tone="text-in" />
                 <Fig k="ov.onCredit" v={rs(o.purchases.credit)} tone="text-payable" />
               </div>
             </Card>
             <Card title="ov.money" help="ov.money" to="/payments" testid="ov-money">
               <div className="grid grid-cols-2 gap-2">
-                <Fig k="ov.received" v={rs(o.payments.in.total)} tone="text-emerald-deep" sub={`${o.payments.in.people_count} ${pick('ov.people')}`} />
+                <Fig k="ov.received" v={rs(o.payments.in.total)} tone="text-in" sub={`${o.payments.in.people_count} ${pick('ov.people')}`} />
                 <Fig k="ov.paidOut" v={rs(o.payments.out.total)} tone="text-payable" sub={`${o.payments.out.people_count} ${pick('ov.people')}`} />
                 <Fig k="ov.udhaarGiven" v={rs(o.udhaar_given)} />
                 <Fig k="ov.udhaarCollected" v={rs(o.udhaar_collected)} />
@@ -139,7 +139,7 @@ export default function OverviewPage() {
               <div className="grid grid-cols-2 gap-2">
                 <Fig k="ov.salesMonth" v={rs(o.month.sales)} />
                 <Fig k="ov.expensesMonth" v={rs(o.month.expenses)} tone="text-payable" />
-                {o.show_cost ? <Fig k="ov.profitMonth" v={rs(o.month.profit)} tone={Number(o.month.profit ?? 0) < 0 ? 'text-payable' : 'text-emerald-deep'} /> : null}
+                {o.show_cost ? <Fig k="ov.profitMonth" v={rs(o.month.profit)} tone={Number(o.month.profit ?? 0) < 0 ? 'text-payable' : 'text-in'} /> : null}
               </div>
             </Card>
             {/* owner 2026-11-15 (ADR-087): the period's repairs */}
@@ -150,7 +150,7 @@ export default function OverviewPage() {
                   <Fig k="ov.rDelivered" v={o.repairs.delivered} />
                   <Fig k="ov.rOpen" v={o.repairs.open} sub={`${o.repairs.at_lab} ${pick('ov.rAtLab')}`} />
                   <Fig k="ov.rIncome" v={rs(o.repairs.income)} tone="text-emerald-deep" />
-                  {o.show_cost ? <Fig k="ov.rProfit" v={rs(o.repairs.profit)} tone={Number(o.repairs.profit ?? 0) < 0 ? 'text-payable' : 'text-emerald-deep'} /> : null}
+                  {o.show_cost ? <Fig k="ov.rProfit" v={rs(o.repairs.profit)} tone={Number(o.repairs.profit ?? 0) < 0 ? 'text-payable' : 'text-in'} /> : null}
                 </div>
               </Card>
             ) : null}
@@ -158,7 +158,7 @@ export default function OverviewPage() {
               <div className="grid grid-cols-2 gap-2">
                 <Fig k="ov.customers" v={o.people.customers} sub={`+${o.people.new_customers} ${pick('ov.new')}`} />
                 <Fig k="ov.dealers" v={o.people.dealers} sub={`+${o.people.new_dealers} ${pick('ov.new')}`} />
-                <Fig k="ov.customerDue" v={rs(o.dues.to_get)} tone="text-receivable" sub={`${o.dues.to_get_count} ${pick('ov.people')}`} />
+                <Fig k="ov.customerDue" v={rs(o.dues.to_get)} tone="text-get" sub={`${o.dues.to_get_count} ${pick('ov.people')}`} />
                 <Fig k="ov.weOwe" v={rs(o.dues.to_give)} tone="text-payable" sub={`${o.dues.to_give_count} ${pick('ov.people')}`} />
               </div>
             </Card>
@@ -177,7 +177,7 @@ export default function OverviewPage() {
               </div>
             </Card>
             <Card title="ov.remindGet" help="ov.remind" to="/khata?f=get" testid="ov-get">
-              <People rows={o.dues.to_get_list} empty="ov.nobody" tone="text-receivable" />
+              <People rows={o.dues.to_get_list} empty="ov.nobody" tone="text-get" />
             </Card>
             <Card title="ov.remindGive" help="ov.remind" to="/khata?f=give" testid="ov-give">
               <People rows={o.dues.to_give_list} empty="ov.nobody" tone="text-payable" />
@@ -194,7 +194,7 @@ export default function OverviewPage() {
                   {o.top_sold.map((r) => (
                     <div key={r.name} className="flex items-center justify-between gap-2 py-2">
                       <span className="min-w-0 truncate font-bold">{r.name} <span className="font-medium text-muted" dir="ltr">× {r.qty}</span></span>
-                      <span className="flex shrink-0 flex-col items-end"><span className="num font-bold" dir="ltr">{rs(r.amount)}</span>{r.profit != null ? <span className={`num ${small} ${Number(r.profit) < 0 ? 'text-payable' : 'text-emerald-deep'}`} dir="ltr">{pick('ov.profit')} {n(r.profit)}</span> : null}</span>
+                      <span className="flex shrink-0 flex-col items-end"><span className="num font-bold" dir="ltr">{rs(r.amount)}</span>{r.profit != null ? <span className={`num ${small} ${Number(r.profit) < 0 ? 'text-out' : 'text-in'}`} dir="ltr">{pick('ov.profit')} {n(r.profit)}</span> : null}</span>
                     </div>
                   ))}
                 </div>

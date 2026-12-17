@@ -81,7 +81,7 @@ export default function DeviceSheetPreview({ deviceId, format, name }: { deviceI
           const on = fields.includes(f)
           return (
             <button key={f} type="button" role="checkbox" aria-checked={on} onClick={() => toggle(f)} className={`tap inline-flex h-9 items-center gap-1.5 rounded-full border px-3 font-bold ${ur ? cls('sm') : 'text-[13px]'} ${on ? 'border-emerald bg-emerald-tint text-emerald-deep' : 'border-line bg-surface text-muted'}`} data-testid={`dsheet-f-${f}`}>
-              <span className={`flex h-4 w-4 items-center justify-center rounded border ${on ? 'border-emerald bg-emerald text-white' : 'border-line'}`}>{on ? <Check size={11} strokeWidth={3} /> : null}</span>
+              <span className={`flex h-4 w-4 items-center justify-center rounded border ${on ? 'border-emerald bg-emerald text-white' : 'border-line'}`}>{on ? <Check size={12} /> : null}</span>
               {pick(`dsheet.f.${f}`)}
             </button>
           )

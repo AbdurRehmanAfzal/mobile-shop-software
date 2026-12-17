@@ -32,7 +32,7 @@ const TONE: Record<string, string> = {
   day: 'bg-hero text-hero-text', tally: 'bg-stockt text-stockt-fg', khata: 'bg-khata text-khata-fg', sales: 'bg-sell text-sell-fg', purchases: 'bg-buy text-buy-fg',
   lending: 'bg-khata text-khata-fg', cash: 'bg-emerald-tint text-emerald-deep', expenses: 'bg-expense text-expense-fg', returns: 'bg-ret text-ret-fg',
 }
-const GROUP_TONE: Record<Group, string> = { daily: '', sales: 'bg-sell text-sell-fg', stock: 'bg-stockt text-stockt-fg', people: 'bg-khata text-khata-fg', money: 'bg-emerald-tint text-emerald-deep', staff: 'bg-ground text-ink' }
+const GROUP_TONE: Record<Group, string> = { daily: '', sales: 'bg-sell-soft text-sell-icon', stock: 'bg-stockt-soft text-stockt-icon', people: 'bg-khata-soft text-khata-icon', money: 'bg-emerald-tint text-emerald-deep', staff: 'bg-ground text-ink' }
 
 const ITEM_LINES = new Set(['returns', 'balances'])
 
@@ -57,7 +57,7 @@ export default function ReportsHub() {
       <PageHeader title="hub.title" help={<Help term="hub.page" />} />
       <BiLabel text="hub.hint" size="sm" tone="text-muted" />
       <label className="flex min-h-14 items-center gap-2 rounded-2xl border border-line bg-surface px-4 shadow-[0_8px_24px_-18px_rgba(27,31,36,.35)]">
-        <Search size={20} strokeWidth={1.75} className="shrink-0 text-muted" />
+        <Search size={20} className="shrink-0 text-muted" />
         <input value={q} onChange={(e) => setQ(e.target.value)} aria-label={pick('hub.search')} placeholder={pick('hub.search')} className={`min-w-0 flex-1 bg-transparent font-medium text-ink placeholder:text-muted/70 focus:outline-none ${ur ? 'ur text-base' : 'text-base'}`} data-testid="hub-search" />
       </label>
       <div className="flex flex-col gap-1.5">
@@ -83,7 +83,7 @@ export default function ReportsHub() {
                   return (
                     <div key={r.id} className={`relative flex min-h-[112px] flex-col rounded-3xl ${TONE[r.id] ?? 'bg-surface text-ink'}`} data-testid={`hub-r-${r.id}`}>
                       <Link to={r.to(period)} className="tap flex flex-1 flex-col justify-between gap-2 p-3.5">
-                        <span className="well h-10 w-10 shrink-0 rounded-xl bg-white/20 text-current"><Icon size={20} strokeWidth={1.9} /></span>
+                        <span className="well h-10 w-10 shrink-0 bg-white/20 text-current"><Icon size={20} /></span>
                         <span className="flex flex-col gap-0.5 pe-10">
                           <span className={`leading-tight ${ur ? cls('md') : 'text-[15px] font-extrabold'}`}>{name(r)}</span>
                           <span className={`leading-snug opacity-80 ${small}`}>{line(r)}</span>
@@ -101,7 +101,7 @@ export default function ReportsHub() {
                   return (
                     <div key={r.id} className="flex items-center gap-2 pe-2" data-testid={`hub-r-${r.id}`}>
                       <Link to={r.to(period)} className="tap flex min-h-16 min-w-0 flex-1 items-center gap-3 px-3.5 py-2.5">
-                        <span className={`well h-10 w-10 shrink-0 rounded-xl ${GROUP_TONE[g]}`}><Icon size={19} strokeWidth={1.9} /></span>
+                        <span className={`well h-10 w-10 shrink-0 ${GROUP_TONE[g]}`}><Icon size={20} /></span>
                         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                           <span className={`leading-tight ${ur ? cls('md') : 'text-[15px] font-bold'}`}>{name(r)}</span>
                           <span className={`leading-snug text-muted ${small}`}>{line(r)}</span>

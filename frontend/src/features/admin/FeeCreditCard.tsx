@@ -88,13 +88,13 @@ export default function FeeCreditCard<S extends ShopLite>({ shop, onSaved }: { s
               </div>
             ))}
           </div>
-          <div className={`flex items-center justify-between rounded-2xl px-4 py-3 ${left > 0 ? 'bg-payable-tint text-payable' : 'bg-emerald-tint text-emerald-deep'}`}>
+          <div className={`flex items-center justify-between rounded-2xl px-4 py-3 ${left > 0 ? 'bg-payable-tint text-payable' : 'bg-ok-tint text-ok'}`}>
             <BiLabel text={left > 0 ? 'fees.due.left' : 'fees.due.allPaid'} size="sm" bold tone="text-current" />
             {left > 0 ? <span className="num text-lg font-extrabold" dir="ltr" data-testid="credit-left">{rs(left)}</span> : null}
           </div>
           <div className="grid grid-cols-2 gap-2">
             <button type="button" onClick={() => void openPrintable(`/api/v1/admin/shops/${shop.id}/fee-invoice`)} className="tap flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line font-bold"><Printer size={18} /> {pick('fees.due.invoice')}</button>
-            <a href={wa} target="_blank" rel="noopener noreferrer" className="tap flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald font-bold text-white" data-testid="credit-wa"><MessageCircle size={18} /> {pick('admin.credit.send')}</a>
+            <a href={wa} target="_blank" rel="noopener noreferrer" className="tap flex min-h-11 items-center justify-center gap-2 rounded-xl bg-wa-fill font-bold text-white" data-testid="credit-wa"><MessageCircle size={18} /> {pick('admin.credit.send')}</a>
           </div>
         </div>
       ) : null}

@@ -62,7 +62,7 @@ export default function BooksTab() {
   )
 
   const Check = ({ ok }: { ok: boolean }) => (
-    <div className={`flex items-center gap-2 rounded-2xl px-4 py-3 ${ok ? 'bg-emerald-tint text-emerald-deep' : 'bg-payable-tint text-payable'}`} data-testid="books-check">
+    <div className={`flex items-center gap-2 rounded-2xl px-4 py-3 ${ok ? 'bg-ok-tint text-ok' : 'bg-payable-tint text-payable'}`} data-testid="books-check">
       {ok ? <CheckCircle2 size={18} /> : <AlertTriangle size={18} />}
       <BiLabel text={ok ? 'books.ok' : 'books.bad'} size="sm" bold tone="text-current" />
       <Help term="books.check" size="sm" />

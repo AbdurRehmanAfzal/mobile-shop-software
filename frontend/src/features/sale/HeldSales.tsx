@@ -33,7 +33,7 @@ export function HeldButton({ count, onClick }: { count: number; onClick: () => v
   return (
     <div className="flex items-center gap-1">
       <button type="button" onClick={onClick} className={`tap flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-2xl bg-khata px-4 font-bold text-khata-fg ${ur ? cls('md') : 'text-[15px]'}`}>
-        <CirclePause size={22} className="shrink-0 text-khata-icon" />
+        <CirclePause size={20} className="shrink-0 text-khata-icon" />
         <span className="flex-1 text-start">{pick('hold.list')}</span>
         <span className="num rounded-full bg-ink px-2.5 py-0.5 text-sm text-ground">{count}</span>
       </button>

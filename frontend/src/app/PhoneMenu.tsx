@@ -30,11 +30,11 @@ export default function PhoneMenu({ open, onClose, shopName }: { open: boolean; 
   const words = `line-clamp-2 w-full font-bold leading-tight [overflow-wrap:anywhere] ${ur ? cls('sm') + ' !leading-snug' : 'text-[12px]'}`
   const tile = (to: string, label: string, Icon: LucideIcon, tone: string, end = false) => (
     <NavLink key={to} to={to} end={end} onClick={onClose} className={({ isActive }) => `tap flex min-h-[84px] min-w-0 flex-col items-center justify-center gap-1.5 rounded-2xl border p-1.5 text-center text-ink ${isActive ? 'border-ink bg-ground ring-1 ring-ink' : 'border-line bg-surface'}`}>
-      <span className={`well h-10 w-10 shrink-0 ${tone}`}><Icon size={20} strokeWidth={2} /></span>
+      <span className={`well h-10 w-10 shrink-0 ${tone}`}><Icon size={20} /></span>
       <span className={words}>{pick(label)}</span>
     </NavLink>
   )
-  const plain = 'border border-line bg-ground text-ink'
+  const plain = 'bg-see-tint text-see'
   return createPortal(
     <div className="fixed inset-0 z-30 flex bg-ink/50 backdrop-blur-sm print:hidden lg:hidden" dir={dir} onClick={onClose} data-testid="phone-menu-back">
       <div role="dialog" aria-modal="true" aria-label={pick('nav.menu')} onClick={(e) => e.stopPropagation()} className="flex h-full w-[min(360px,92vw)] flex-col gap-3 overflow-y-auto bg-ground px-3 pb-[max(20px,env(safe-area-inset-bottom))] pt-[max(12px,env(safe-area-inset-top))] shadow-hero" data-testid="phone-menu">
@@ -43,13 +43,13 @@ export default function PhoneMenu({ open, onClose, shopName }: { open: boolean; 
           <button type="button" aria-label={pick('common.close')} onClick={onClose} className="tap phone-head flex shrink-0 flex-col gap-0.5 items-center justify-center rounded-2xl border border-line bg-surface" data-testid="phone-menu-close"><X size={18} /><BtnText k="common.close" /></button>
         </div>
         <nav className="grid grid-cols-3 gap-2" aria-label={pick('nav.menu')}>
-          {tile('/', 'nav.dashboard', Home, 'bg-hero text-hero-text', true)}
-          {jobs.map((j) => tile(j.to, j.label, j.Icon, j.tone))}
+          {tile('/', 'nav.dashboard', Home, 'bg-see-tint text-see', true)}
+          {jobs.map((j) => tile(j.to, j.label, j.Icon, j.soft))}
         </nav>
         <BiLabel text="nav.shopSection" size="sm" bold tone="text-muted" />
         <nav className="grid grid-cols-3 gap-2" aria-label={pick('nav.shopSection')}>
           {links.map((l) => tile(l.to, l.key, l.Icon, plain))}
-          {tile('/more', 'nav.allOptions', LayoutGrid, 'bg-emerald text-white', true)}
+          {tile('/more', 'nav.allOptions', LayoutGrid, 'bg-emerald-tint text-emerald-deep', true)}
           {tile('/more/appearance', 'look.title', Palette, plain)}
         </nav>
         <span className="flex items-center gap-1.5 text-muted"><Languages size={16} /><BiLabel text="more.language" size="sm" bold tone="text-muted" /></span>

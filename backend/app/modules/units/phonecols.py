@@ -137,7 +137,19 @@ def columns(
     e = html.escape
     ltr = lambda v: f'<span class="l">{e(str(v))}</span>'
 
+    # ADR-187: the meaning colours — where the phone stands, what is paid, left and earned
     def text(u: dict, p: str) -> str:
+        t, v = plain(u, p), value(u, p, ur)
+        if p == "state" and t:
+            tone = {"in_shop": "t-in", "returned": "t-warn", "other": ""}.get(u["state"], "t-get")
+        elif p in ("paid", "left", "profit") and t and Decimal(v):
+            left = "t-get" if u["state"] == "sold_to" else "t-out"
+            tone = left if p == "left" else "t-out" if Decimal(v) < 0 else "t-in"
+        else:
+            tone = ""
+        return f'<span class="{tone}">{t}</span>' if tone else t
+
+    def plain(u: dict, p: str) -> str:
         v = value(u, p, ur)
         if v is None or v == "":
             return ""

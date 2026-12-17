@@ -144,19 +144,19 @@ export function StockPeoplePage() {
                   {canCost && r.balance != null ? (
                     <span className="flex shrink-0 flex-col items-end" data-testid="sth-party-balance">
                       <span className={`text-muted ${tiny}`}>{pick(bal < 0 ? 'sth.dene' : bal > 0 ? 'sth.lene' : 'sth.clear')}</span>
-                      <span className={`num text-base ${bal < 0 ? 'text-payable' : bal > 0 ? 'text-receivable' : 'text-muted'}`} dir="ltr">{rs(r.balance)}</span>
+                      <span className={`num text-base ${bal < 0 ? 'text-payable' : bal > 0 ? 'text-get' : 'text-muted'}`} dir="ltr">{rs(r.balance)}</span>
                     </span>
                   ) : null}
                 </div>
                 <div className={`grid gap-1.5 ${canCost ? 'grid-cols-4' : 'grid-cols-2'}`}>
-                  {cell('sth.inShop', `${r.in_shop}${r.pieces_in_shop ? ` + ${r.pieces_in_shop}` : ''}`, 'text-receivable')}
+                  {cell('sth.inShop', `${r.in_shop}${r.pieces_in_shop ? ` + ${r.pieces_in_shop}` : ''}`, 'text-ok')}
                   {cell('sth.soldOut', String(r.sold), 'text-emerald-deep')}
                   {canCost ? cell('sth.stockCost', rs(r.cost)) : null}
                   {canCost ? cell('sth.billed', rs(r.billed)) : null}
                 </div>
                 <div className="flex items-center justify-between gap-2">
                   <span className={`min-w-0 truncate text-muted ${tiny}`} dir="auto">{r.models.join(' · ')}</span>
-                  <button type="button" onClick={() => nav(`/parties/${r.party_id}?tab=phones`)} className="tap inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl bg-ink px-3 font-bold text-ground" data-testid="sth-party-open"><BookOpen size={15} /><span className={tiny}>{pick('sth.partyStock')}</span></button>
+                  <button type="button" onClick={() => nav(`/parties/${r.party_id}?tab=phones`)} className="tap inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl bg-ink px-3 font-bold text-ground" data-testid="sth-party-open"><BookOpen size={16} /><span className={tiny}>{pick('sth.partyStock')}</span></button>
                 </div>
               </section>
             )
@@ -223,10 +223,10 @@ export function StockLedgerPage() {
       {!data ? <Loading /> : (
         <>
           <div className={`grid grid-cols-2 gap-2 ${canCost ? 'lg:grid-cols-4' : ''}`} data-testid="sth-l-figures">
-            {figure('sth.l.in', `+${data.in_units}`, canCost ? rs(data.in_cost) : pick('sth.unitsWord'), 'text-emerald-deep', 'sth-l-in')}
+            {figure('sth.l.in', `+${data.in_units}`, canCost ? rs(data.in_cost) : pick('sth.unitsWord'), 'text-in', 'sth-l-in')}
             {figure('sth.l.out', `−${data.out_units}`, rs(data.out_value), 'text-ink', 'sth-l-out')}
-            {canCost ? figure('sth.l.returns', rs(data.returned_value), t('sth.l.returnsN', { n: data.returned_count }), 'text-receivable', 'sth-l-ret') : null}
-            {canCost ? figure('sth.l.profit', `${num(data.profit) < 0 ? '−' : '+'}${rs(data.profit)}`, pick('sth.l.profitSub'), num(data.profit) < 0 ? 'text-payable' : 'text-emerald-deep', 'sth-l-profit') : null}
+            {canCost ? figure('sth.l.returns', rs(data.returned_value), t('sth.l.returnsN', { n: data.returned_count }), 'text-warn', 'sth-l-ret') : null}
+            {canCost ? figure('sth.l.profit', `${num(data.profit) < 0 ? '−' : '+'}${rs(data.profit)}`, pick('sth.l.profitSub'), num(data.profit) < 0 ? 'text-out' : 'text-in', 'sth-l-profit') : null}
           </div>
           <BiLabel text={{ en: t('sth.l.title', { n: data.total_rows }), ur: t('sth.l.title', { n: data.total_rows }) }} size="sm" tone="text-muted" bold />
           {!data.rows.length ? <Empty text="sth.l.none" /> : (
@@ -243,17 +243,17 @@ export function StockLedgerPage() {
                       <td className="px-3 py-2.5"><Chip text={`sth.l.k.${r.kind}`} tone={MOVE_TONE(r.kind)} /></td>
                       <td className="px-3 py-2.5"><div className="font-bold text-ink" dir="auto">{r.label}</div><div className={`text-muted ${tiny}`}><span>{pick(r.category === 'items' ? 'ihub.items' : `devcat.${r.category}`)}</span>{r.code ? <span dir="ltr"> · {r.code}</span> : null}</div></td>
                       <td className="px-3 py-2.5 text-ink" dir="auto">{r.party_name ?? '—'}</td>
-                      <td className={`num whitespace-nowrap px-3 py-2.5 text-end ${r.qty > 0 ? 'text-emerald-deep' : 'text-payable'}`} dir="ltr">{r.qty > 0 ? <ArrowDownLeft size={13} className="inline" /> : <ArrowUpRight size={13} className="inline" />}{r.qty > 0 ? '+' : ''}{r.qty}</td>
+                      <td className={`num whitespace-nowrap px-3 py-2.5 text-end ${r.qty > 0 ? 'text-in' : 'text-out'}`} dir="ltr">{r.qty > 0 ? <ArrowDownLeft size={14} className="inline" /> : <ArrowUpRight size={14} className="inline" />}{r.qty > 0 ? '+' : ''}{r.qty}</td>
                       {canCost ? <td className="num px-3 py-2.5 text-end" dir="ltr">{r.unit_cost == null ? '—' : rs(r.unit_cost)}</td> : null}
                       <td className="num px-3 py-2.5 text-end" dir="ltr">{r.price == null ? '—' : rs(r.price)}</td>
-                      {canCost ? <><td className={`num px-3 py-2.5 text-end ${num(r.profit) < 0 ? 'text-payable' : 'text-emerald-deep'}`} dir="ltr">{r.profit == null ? '—' : `${num(r.profit) < 0 ? '−' : '+'}${rs(r.profit)}`}</td><td className="num px-3 py-2.5 text-end text-ink" dir="ltr">{rs(r.worth_after)}</td></> : null}
+                      {canCost ? <><td className={`num px-3 py-2.5 text-end ${num(r.profit) < 0 ? 'text-out' : 'text-in'}`} dir="ltr">{r.profit == null ? '—' : `${num(r.profit) < 0 ? '−' : '+'}${rs(r.profit)}`}</td><td className="num px-3 py-2.5 text-end text-ink" dir="ltr">{rs(r.worth_after)}</td></> : null}
                     </tr>
                   ))}
                 </tbody>
               </table>
             </FitTable>
           )}
-          {data.total_rows > data.rows.length ? <span className={`font-bold text-receivable ${tiny}`}>{t('sth.partial', { n: data.rows.length, t: data.total_rows })}</span> : null}
+          {data.total_rows > data.rows.length ? <span className={`font-bold text-warn ${tiny}`}>{t('sth.partial', { n: data.rows.length, t: data.total_rows })}</span> : null}
         </>
       )}
     </div>

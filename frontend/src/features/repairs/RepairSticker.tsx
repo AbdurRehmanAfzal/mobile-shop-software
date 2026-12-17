@@ -79,7 +79,7 @@ export default function RepairSticker({ ids, open, onClose }: { ids: string[]; o
           </div>
         </div>
         <ErrorText error={err} />
-        <BiButton text="label.print" icon={<Printer size={22} />} full disabled={!p.fields.length} onClick={print} />
+        <BiButton text="label.print" icon={<Printer size={20} />} full disabled={!p.fields.length} onClick={print} />
         <DocActions path={path} name="repair-sticker" title={pick('rlab.sticker')} picker={false} />
       </div>
     </Sheet>

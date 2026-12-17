@@ -56,16 +56,16 @@ export default function KhataPage() {
           // five buttons do not fit one row on a 320 px phone: they wrap (found 2026-11-19)
           <div className="flex flex-wrap justify-end gap-2">
             {canBalances ? <button type="button" aria-label={pick('bal.title')} onClick={() => nav('/balances')} className="tap flex min-h-14 min-w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl border border-line bg-surface px-1.5 py-1 text-ink" data-testid="khata-balances">
-              <Scale size={20} strokeWidth={1.75} />
+              <Scale size={20} />
               <BtnText k="bal.short" />
             </button> : null}
             <DownloadButton path="/api/v1/exports/khata" name="udhaar-khata" />
             {has('notifications') ? <button type="button" aria-label={pick('remind.title')} onClick={() => nav('/khata/reminders')} className="tap flex min-h-14 min-w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl border border-line bg-surface px-1.5 py-1 text-ink">
-              <BellRing size={20} strokeWidth={1.75} />
+              <BellRing size={20} />
               <BtnText k="remind.short" />
             </button> : null}
-            <button type="button" onClick={() => setAdding(true)} className="tap flex min-h-14 min-w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl bg-ink px-2 py-1 text-ground">
-              <Plus size={20} strokeWidth={2.2} />
+            <button type="button" onClick={() => setAdding(true)} className="tap flex min-h-14 min-w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl bg-add-fill px-2 py-1 text-white">
+              <Plus size={20} />
               <BtnText k="counter.newPerson" />
             </button>
           </div>
@@ -74,20 +74,20 @@ export default function KhataPage() {
 
       <div className="grid grid-cols-2 gap-2.5">
         <div className="relative">
-          <button type="button" aria-pressed={f === 'get'} onClick={() => setF(f === 'get' ? 'all' : 'get')} className={`tap flex w-full flex-col rounded-3xl border-[3px] bg-khata px-4 py-3 text-start text-khata-fg ${f === 'get' ? 'border-khata-fg' : 'border-transparent'}`}>
+          <button type="button" aria-pressed={f === 'get'} onClick={() => setF(f === 'get' ? 'all' : 'get')} className={`tap flex w-full flex-col rounded-3xl border-[3px] bg-get-tint px-4 py-3 text-start text-get ${f === 'get' ? 'border-get' : 'border-transparent'}`}>
             <BiLabel text="counter.toGet" size="sm" bold tone="text-current" />
             <span className="num text-2xl" dir="ltr">{n(dash?.receivable)}</span>
             {!q ? <span className={small}><span className="num">{getCount}</span> {pick('counter.people')}</span> : null}
           </button>
-          <span className="absolute end-2 top-2 text-khata-fg [&_button]:text-current"><Help term="counter.glance.toGet" size="sm" /></span>
+          <span className="absolute end-2 top-2 text-get [&_button]:text-current"><Help term="counter.glance.toGet" size="sm" /></span>
         </div>
         <div className="relative">
-          <button type="button" aria-pressed={f === 'give'} onClick={() => setF(f === 'give' ? 'all' : 'give')} className={`tap flex w-full flex-col rounded-3xl border-[3px] bg-expense px-4 py-3 text-start text-expense-fg ${f === 'give' ? 'border-expense-fg' : 'border-transparent'}`}>
+          <button type="button" aria-pressed={f === 'give'} onClick={() => setF(f === 'give' ? 'all' : 'give')} className={`tap flex w-full flex-col rounded-3xl border-[3px] bg-out-tint px-4 py-3 text-start text-out ${f === 'give' ? 'border-out' : 'border-transparent'}`}>
             <BiLabel text="counter.toGive" size="sm" bold tone="text-current" />
             <span className="num text-2xl" dir="ltr">{n(dash?.payable)}</span>
             {!q ? <span className={small}><span className="num">{giveCount}</span> {pick('counter.people')}</span> : null}
           </button>
-          <span className="absolute end-2 top-2 text-expense-fg [&_button]:text-current"><Help term="counter.glance.toGive" size="sm" /></span>
+          <span className="absolute end-2 top-2 text-out [&_button]:text-current"><Help term="counter.glance.toGive" size="sm" /></span>
         </div>
       </div>
 
@@ -101,11 +101,11 @@ export default function KhataPage() {
         <div className="card divide-y divide-line p-0">
           {rows.map((p) => {
             const b = Number(p.balance)
-            const tone = b > 0 ? 'text-receivable' : b < 0 ? 'text-payable' : 'text-muted'
+            const tone = b > 0 ? 'text-get' : b < 0 ? 'text-payable' : 'text-muted'
             return (
               <div key={p.id} className="flex items-center">
               <button type="button" onClick={() => nav(`/parties/${p.id}`)} className="tap flex min-w-0 flex-1 items-center gap-2.5 px-3 py-3 lg:gap-3 lg:px-4 text-start">
-                <span className={`well h-10 w-10 shrink-0 lg:h-11 lg:w-11 rounded-full text-base font-extrabold ${b > 0 ? 'bg-khata text-khata-fg' : b < 0 ? 'bg-expense text-expense-fg' : 'bg-ground text-muted'}`}>{p.name.slice(0, 1).toUpperCase()}</span>
+                <span className={`well h-10 w-10 shrink-0 lg:h-11 lg:w-11 rounded-full text-base font-extrabold ${b > 0 ? 'bg-get-tint text-get' : b < 0 ? 'bg-out-tint text-out' : 'bg-ground text-muted'}`}>{p.name.slice(0, 1).toUpperCase()}</span>
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="line-clamp-2 text-[15px] font-bold lg:truncate">{p.name}</span>
                   <span className="text-xs text-muted" dir="ltr">{p.phone}</span>
@@ -127,8 +127,8 @@ export default function KhataPage() {
       )}
 
       <MoneyDock buttons={[
-        { title: 'counter.gotMoney', say: 'say.gotShort', tone: 'get', icon: <ArrowDown size={20} strokeWidth={2.4} />, onClick: () => { setWho(null); setPaying('in') } },
-        { title: 'counter.gaveMoney', say: 'say.gaveShort', tone: 'give', icon: <ArrowUp size={20} strokeWidth={2.4} />, onClick: () => { setWho(null); setPaying('out') } },
+        { title: 'counter.gotMoney', say: 'say.gotShort', tone: 'get', icon: <ArrowDown size={20} />, onClick: () => { setWho(null); setPaying('in') } },
+        { title: 'counter.gaveMoney', say: 'say.gaveShort', tone: 'give', icon: <ArrowUp size={20} />, onClick: () => { setWho(null); setPaying('out') } },
       ]} />
 
       <Sheet open={adding} onClose={() => setAdding(false)} title="counter.newPerson">

@@ -44,7 +44,7 @@ export default function CnicScanButton({ onRead }: { onRead: (d: CnicData, photo
   return (
     <div className="flex flex-col gap-2">
       <button type="button" onClick={() => file.current?.click()} disabled={progress !== null} className="tap flex min-h-14 items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-emerald bg-emerald-tint/40 px-4 font-bold text-emerald-deep disabled:opacity-60">
-        <IdCard size={22} />
+        <IdCard size={20} />
         <span className={ur ? cls('md') : ''}>{progress === null ? pick('cnicScan.button') : `${pick('cnicScan.reading')} ${Math.round(progress * 100)}%`}</span>
       </button>
       <input ref={file} type="file" accept="image/*" capture="environment" className="hidden" data-testid="cnic-photo" onChange={(e) => { const f = e.target.files?.[0]; if (f) void read(f) }} />

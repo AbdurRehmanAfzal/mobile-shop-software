@@ -45,7 +45,7 @@ export default function TradeUnits({ tab, query }: { tab: 'sales' | 'purchases';
   return (
     <div className="flex flex-col gap-3" data-testid="trade-units">
       <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={pick(tab === 'sales' ? 'autr.searchSales' : 'autr.searchPurchases')} aria-label={pick('common.search')} className={`h-11 rounded-2xl border border-line bg-surface px-3 text-ink ${ur ? 'ur' : 'text-sm'}`} data-testid="trade-units-q" />
-      {live.data.truncated ? <span className={`font-bold text-receivable ${tiny}`}>{live.data.notes.join(' ')}</span> : null}
+      {live.data.truncated ? <span className={`font-bold text-warn ${tiny}`}>{live.data.notes.join(' ')}</span> : null}
       {/* ADR-174: old stock is not a purchase, so it is not among the models below */}
       <OldStockHits q={q} />
       {!shown.length ? <Empty text="common.nothingFound" /> : tab === 'sales'
@@ -105,11 +105,11 @@ function SoldCard({ m }: { m: SoldModel }) {
       <Head brand={m.brand} label={m.label}
         chips={<Chip text={{ en: `${m.units} ${pick('autr.unitsSold')}`, ur: `${m.units} ${pick('autr.unitsSold')}` }} tone="ok" />}
         line={<>{pick('autr.totalSales')}: <span className="num text-ink" dir="ltr">{withCur(n(m.revenue))}</span>{m.cost != null ? <> · {pick('autr.totalCost')}: <span className="num text-ink" dir="ltr">{withCur(n(m.cost))}</span></> : null}</>}
-        right={<span className="flex items-center gap-3">{m.profit != null ? <span className="flex flex-col items-end"><span className={`text-muted ${tiny}`}>{pick('autr.modelProfit')}</span><span className={`num text-lg ${Number(m.profit) < 0 ? 'text-payable' : 'text-emerald-deep'}`} dir="ltr" data-testid="trade-model-profit">{signed(m.profit)}</span></span> : null}{m.rows.length > PREVIEW ? <More all={all} count={m.units} onClick={() => setAll(!all)} /> : null}</span>}
+        right={<span className="flex items-center gap-3">{m.profit != null ? <span className="flex flex-col items-end"><span className={`text-muted ${tiny}`}>{pick('autr.modelProfit')}</span><span className={`num text-lg ${Number(m.profit) < 0 ? 'text-out' : 'text-in'}`} dir="ltr" data-testid="trade-model-profit">{signed(m.profit)}</span></span> : null}{m.rows.length > PREVIEW ? <More all={all} count={m.units} onClick={() => setAll(!all)} /> : null}</span>}
       />
       {m.highest_profit && m.lowest_cost ? (
         <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-          <PickBox title="autr.highestProfit" unit={m.highest_profit} badge={signed(m.highest_profit.profit)} tone="text-emerald-deep" testid="trade-best">{pick('autr.from')}: <Who name={m.highest_profit.supplier} id={m.highest_profit.supplier_id} fallback="—" /> → {pick('autr.to')}: <Who name={m.highest_profit.buyer} id={m.highest_profit.buyer_id} fallback={walkIn} /></PickBox>
+          <PickBox title="autr.highestProfit" unit={m.highest_profit} badge={signed(m.highest_profit.profit)} tone="text-in" testid="trade-best">{pick('autr.from')}: <Who name={m.highest_profit.supplier} id={m.highest_profit.supplier_id} fallback="—" /> → {pick('autr.to')}: <Who name={m.highest_profit.buyer} id={m.highest_profit.buyer_id} fallback={walkIn} /></PickBox>
           <PickBox title="autr.lowestCost" unit={m.lowest_cost} badge={withCur(n(m.lowest_cost.cost))} tone="text-ink" testid="trade-cheapest">{pick('autr.from')}: <Who name={m.lowest_cost.supplier} id={m.lowest_cost.supplier_id} fallback="—" /> → {pick('autr.to')}: <Who name={m.lowest_cost.buyer} id={m.lowest_cost.buyer_id} fallback={walkIn} /></PickBox>
         </div>
       ) : null}
@@ -127,9 +127,9 @@ function SoldCard({ m }: { m: SoldModel }) {
                 <td className="px-3 py-2.5"><Who name={u.supplier} id={u.supplier_id} fallback="—" /><div className={`text-muted ${tiny}`}><span dir="ltr">{u.purchase_no ?? ''}</span>{u.cost != null ? <> · {pick('autr.cost')} <span className="num" dir="ltr">{n(u.cost)}</span></> : null}</div></td>
                 <td className="px-3 py-2.5"><Who name={u.buyer} id={u.buyer_id} fallback={walkIn} /></td>
                 <td className="num px-3 py-2.5 text-end" dir="ltr">{n(u.price)}</td>
-                <td className="num px-3 py-2.5 text-end text-emerald-deep" dir="ltr">{n(u.bill_paid)}</td>
-                {m.profit != null ? <td className={`num px-3 py-2.5 text-end ${Number(u.profit) < 0 ? 'text-payable' : 'text-emerald-deep'}`} dir="ltr">{signed(u.profit)}</td> : null}
-                <td className="px-3 py-2.5 text-end"><Chip text={`audit.trade.st.${u.pay_status}`} tone={TONE[u.pay_status]} />{Number(u.bill_due) > 0 ? <div className={`num text-receivable ${tiny}`} dir="ltr">{n(u.bill_due)}</div> : null}</td>
+                <td className="num px-3 py-2.5 text-end text-in" dir="ltr">{n(u.bill_paid)}</td>
+                {m.profit != null ? <td className={`num px-3 py-2.5 text-end ${Number(u.profit) < 0 ? 'text-out' : 'text-in'}`} dir="ltr">{signed(u.profit)}</td> : null}
+                <td className="px-3 py-2.5 text-end"><Chip text={`audit.trade.st.${u.pay_status}`} tone={TONE[u.pay_status]} />{Number(u.bill_due) > 0 ? <div className={`num text-get ${tiny}`} dir="ltr">{n(u.bill_due)}</div> : null}</td>
               </tr>
             ))}
           </tbody>
@@ -149,12 +149,12 @@ function BoughtCard({ m }: { m: BoughtModel }) {
     <section className="card flex flex-col gap-3" data-testid="trade-model">
       <Head brand={m.brand} label={m.label}
         chips={<><Chip text={{ en: `${m.units} ${pick('autr.unitsBought')}`, ur: `${m.units} ${pick('autr.unitsBought')}` }} tone="ink" /><Chip text={{ en: `${m.sold} ${pick('autr.soldN')}`, ur: `${m.sold} ${pick('autr.soldN')}` }} tone="ok" /><Chip text={{ en: `${m.in_stock} ${pick('autr.inShop')}`, ur: `${m.in_stock} ${pick('autr.inShop')}` }} tone="warn" /></>}
-        line={<>{pick('autr.invested')}: <span className="num text-ink" dir="ltr">{withCur(n(m.invested))}</span> · {pick('autr.profitSoFar')}: <span className={`num ${Number(m.profit) < 0 ? 'text-payable' : 'text-emerald-deep'}`} dir="ltr">{signed(m.profit)}</span></>}
+        line={<>{pick('autr.invested')}: <span className="num text-ink" dir="ltr">{withCur(n(m.invested))}</span> · {pick('autr.profitSoFar')}: <span className={`num ${Number(m.profit) < 0 ? 'text-out' : 'text-in'}`} dir="ltr">{signed(m.profit)}</span></>}
         right={m.rows.length > PREVIEW ? <More all={all} count={m.units} onClick={() => setAll(!all)} /> : null}
       />
       <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
         <PickBox title="autr.cheapestDeal" unit={m.lowest_cost} badge={withCur(n(m.lowest_cost.cost))} tone="text-emerald-deep" testid="trade-cheapest">{pick('autr.supplier')}: <Who name={m.lowest_cost.supplier} id={m.lowest_cost.supplier_id} fallback="—" /> · <span dir="ltr">{fmtDate(m.lowest_cost.date)}</span> · {now(m.lowest_cost)}</PickBox>
-        <PickBox title="autr.dearestDeal" unit={m.highest_cost} badge={withCur(n(m.highest_cost.cost))} tone="text-receivable" testid="trade-dearest">{pick('autr.supplier')}: <Who name={m.highest_cost.supplier} id={m.highest_cost.supplier_id} fallback="—" /> · <span dir="ltr">{fmtDate(m.highest_cost.date)}</span> · {now(m.highest_cost)}</PickBox>
+        <PickBox title="autr.dearestDeal" unit={m.highest_cost} badge={withCur(n(m.highest_cost.cost))} tone="text-warn" testid="trade-dearest">{pick('autr.supplier')}: <Who name={m.highest_cost.supplier} id={m.highest_cost.supplier_id} fallback="—" /> · <span dir="ltr">{fmtDate(m.highest_cost.date)}</span> · {now(m.highest_cost)}</PickBox>
       </div>
       <FitTable className="rounded-2xl border border-line">
         <table className="w-full border-collapse text-sm" data-testid="trade-unit-rows">
@@ -171,7 +171,7 @@ function BoughtCard({ m }: { m: BoughtModel }) {
                 <td className="num px-3 py-2.5 text-end" dir="ltr">{n(u.cost)}</td>
                 <td className="px-3 py-2.5 text-end"><Chip text={`audit.trade.st.${u.pay_status}`} tone={TONE[u.pay_status]} />{Number(u.bill_owed) > 0 ? <div className={`num text-payable ${tiny}`} dir="ltr">{n(u.bill_owed)}</div> : null}</td>
                 <td className="px-3 py-2.5"><span className="font-bold text-ink">{now(u)}</span>{u.sold ? <div className={`text-muted ${tiny}`}><Who name={u.buyer} id={u.buyer_id} fallback={pick('sale.cashCustomer')} />{u.sold_for != null ? <> · <span className="num" dir="ltr">{n(u.sold_for)}</span></> : null}</div> : null}</td>
-                <td className={`num px-3 py-2.5 text-end ${Number(u.profit) < 0 ? 'text-payable' : 'text-emerald-deep'}`} dir="ltr">{u.sold ? signed(u.profit) : '—'}</td>
+                <td className={`num px-3 py-2.5 text-end ${Number(u.profit) < 0 ? 'text-out' : 'text-in'}`} dir="ltr">{u.sold ? signed(u.profit) : '—'}</td>
               </tr>
             ))}
           </tbody>

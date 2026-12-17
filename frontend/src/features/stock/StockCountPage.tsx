@@ -44,7 +44,7 @@ export default function StockCountPage() {
       <BiLabel text="count.hint" size="sm" tone="text-muted" />
       <TallySheetCard />
       <div className="card flex items-center gap-3">
-        <span className="well h-12 w-12 shrink-0 bg-stockt text-stockt-fg"><ScanLine size={22} /></span>
+        <span className="well h-12 w-12 shrink-0 bg-stockt-soft text-stockt-icon"><ScanLine size={20} /></span>
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="num text-3xl font-extrabold" dir="ltr">{codes.length}</span>
           <span className={`flex items-center gap-1 text-muted ${small}`}>{pick('count.scanned')}<Help term="stock.countScanned" size="sm" /></span>
@@ -61,7 +61,7 @@ export default function StockCountPage() {
           <div className="grid grid-cols-3 gap-2" data-testid="count-result">
             <Tile n={res.found_devices.length} label="count.found" help="stock.countFound" tone="bg-emerald-tint text-emerald-deep" />
             <Tile n={res.missing.length} label="count.missing" help="stock.countMissing" tone="bg-payable-tint text-payable" />
-            <Tile n={res.unexpected.length} label="count.unexpected" help="stock.countUnexpected" tone="bg-receivable-tint text-receivable" />
+            <Tile n={res.unexpected.length} label="count.unexpected" help="stock.countUnexpected" tone="bg-warn-tint text-warn" />
           </div>
           <span className={`flex items-center gap-1 text-muted ${small}`}>{pick('count.inStock').replace('{{n}}', String(res.in_stock))}<Help term="stock.countInStock" size="sm" /></span>
           {res.missing.length ? (

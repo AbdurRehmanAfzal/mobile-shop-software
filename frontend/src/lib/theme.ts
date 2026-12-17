@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { actVars, type Acts } from './actions'
 
 export type Theme = 'light' | 'dark' | 'system'
 /** the colours: Modern (Stripe x Google, default), Professional, Navy, the earlier Colorful tiles,
@@ -22,9 +23,11 @@ export interface Look {
   text: TextSize
   corners: Corners
   font: Font
+  /** ADR-187: the actions whose colour the user changed; an action that is not here keeps its own */
+  acts: Acts
 }
 
-export const DEFAULT_LOOK: Look = { theme: 'light', palette: 'modern', layout: 'classic', accent: 'auto', text: 'normal', corners: 'auto', font: 'auto' }
+export const DEFAULT_LOOK: Look = { theme: 'light', palette: 'modern', layout: 'classic', accent: 'auto', text: 'normal', corners: 'auto', font: 'auto', acts: {} }
 
 /** RGB triplets for --emerald / --emerald-deep / --emerald-tint, light then dark */
 export const ACCENTS: Record<Exclude<Accent, 'auto'>, { light: [string, string, string]; dark: [string, string, string]; swatch: string }> = {
@@ -54,6 +57,7 @@ export function apply(look: Partial<Look>) {
   set('--emerald', acc?.[0] ?? null)
   set('--emerald-deep', acc?.[1] ?? null)
   set('--emerald-tint', acc?.[2] ?? null)
+  for (const [k, v] of Object.entries(actVars(l.acts ?? {}, dark, root.dataset.palette))) set(k, v)
   const c = l.corners !== 'auto' ? CORNERS[l.corners] : null
   set('--r-btn', c?.[0] ?? null)
   set('--r-card', c?.[1] ?? null)
@@ -70,7 +74,7 @@ interface ThemeState extends Look {
   reset: () => void
 }
 
-const pickLook = (s: Look): Look => ({ theme: s.theme, palette: s.palette, layout: s.layout, accent: s.accent, text: s.text, corners: s.corners, font: s.font })
+const pickLook = (s: Look): Look => ({ theme: s.theme, palette: s.palette, layout: s.layout, accent: s.accent, text: s.text, corners: s.corners, font: s.font, acts: s.acts })
 
 export const useTheme = create<ThemeState>()(
   persist(

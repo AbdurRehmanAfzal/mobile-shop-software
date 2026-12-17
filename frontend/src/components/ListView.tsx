@@ -57,7 +57,7 @@ const none = (v: Value) => v === null || v === undefined || v === ''
 export function RowBtn({ Icon, label, onClick, tone = 'text-ink', solid = false, testid }: { Icon: LucideIcon; label: string; onClick: () => void; tone?: string; solid?: boolean; testid?: string }) {
   const { pick } = useLang()
   return (
-    <button type="button" aria-label={pick(label)} title={pick(label)} onClick={(e) => { e.stopPropagation(); onClick() }} className={`tap inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${solid ? 'bg-emerald text-white' : `border border-line bg-surface ${tone}`}`} data-testid={testid}>
+    <button type="button" aria-label={pick(label)} title={pick(label)} onClick={(e) => { e.stopPropagation(); onClick() }} className={`tap inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${solid ? 'bg-in-fill text-white' : `border border-line bg-surface ${tone}`}`} data-testid={testid}>
       <Icon size={16} />
     </button>
   )
@@ -180,7 +180,7 @@ export function Table<T>({ id, rows, cols, rowKey, onOpen, canOpen, actions, dim
     const v = c.get(r)
     if (none(v)) return <span className="text-muted">—</span>
     if (c.date) return <span dir="ltr">{fmtDate(String(v))}</span>
-    if (c.money === 'get' || c.money === 'give') return <span className={Number(v) ? (c.money === 'get' ? '[&>span]:!text-receivable' : '[&>span]:!text-payable') : ''}><MoneyText value={v} tone={Number(v) ? 'ink' : 'muted'} size="sm" /></span>
+    if (c.money === 'get' || c.money === 'give') return <span className={Number(v) ? (c.money === 'get' ? '[&>span]:!text-get' : '[&>span]:!text-out') : ''}><MoneyText value={v} tone={Number(v) ? 'ink' : 'muted'} size="sm" /></span>
     if (c.money) return <MoneyText value={v} tone={c.money === 'signed' ? 'auto' : 'ink'} signed={c.money === 'signed'} size="sm" />
     return v
   }
@@ -203,7 +203,7 @@ export function Table<T>({ id, rows, cols, rowKey, onOpen, canOpen, actions, dim
               {cols.map((c) => <option key={c.key} value={c.key}>{pick(c.label)}</option>)}
             </select>
           </label>
-          {by ? <button type="button" aria-label={pick('lv.turn')} title={pick('lv.turn')} onClick={() => { setBy({ key: by.key, up: !by.up }); setAt(0) }} className="tap inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line bg-surface text-ink" data-testid="lv-turn">{by.up ? <ArrowUp size={15} /> : <ArrowDown size={15} />}</button> : null}
+          {by ? <button type="button" aria-label={pick('lv.turn')} title={pick('lv.turn')} onClick={() => { setBy({ key: by.key, up: !by.up }); setAt(0) }} className="tap inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line bg-surface text-ink" data-testid="lv-turn">{by.up ? <ArrowUp size={16} /> : <ArrowDown size={16} />}</button> : null}
         </div>
       ) : null}
       <div ref={box} className={measuring ? 'overflow-hidden' : 'overflow-x-clip'}>

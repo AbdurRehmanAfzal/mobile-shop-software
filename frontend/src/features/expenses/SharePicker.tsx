@@ -86,7 +86,7 @@ export default function SharePicker({ partners, value, onChange, amount, drawing
               />
             </label>
           ))}
-          <span className={`font-bold ${left === 0 && num(amount) > 0 ? 'text-emerald-deep' : 'text-payable'} ${ur ? cls('sm') : 'text-sm'}`} data-testid="exp-split-left">
+          <span className={`font-bold ${left === 0 && num(amount) > 0 ? 'text-in' : 'text-out'} ${ur ? cls('sm') : 'text-sm'}`} data-testid="exp-split-left">
             {!num(amount) ? pick('exst.split.needAmount') : left === 0 ? pick('exst.split.ok') : <>{pick(left > 0 ? 'exst.split.left' : 'exst.split.over')} <span className="num" dir="ltr">{(Math.abs(left) / 100).toLocaleString('en-US')}</span></>}
           </span>
           <BiLabel text="exst.split.hint" size="sm" tone="text-muted" />

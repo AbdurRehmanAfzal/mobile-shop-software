@@ -349,7 +349,7 @@ export default function DeviceDetailPage() {
           {soldNow ? <span data-testid="cost-sold-note"><BiAlert text="ostk.fix.sold" kind="info" /></span> : null}
           <BiInput label="purchase.costFix.new" help={<Help term="purchase.costFix" size="sm" />} type="number" inputMode="decimal" min={0} value={newCost.cost} onChange={(e) => setNewCost({ ...newCost, cost: e.target.value })} className="num" autoFocus data-testid="cost-new" />
           {oldMode && costDiff !== 0 ? (
-            <div className={`rounded-2xl px-4 py-3 text-sm font-bold ${costDiff > 0 ? 'bg-payable-tint text-payable' : 'bg-emerald-tint text-emerald-deep'}`} data-testid="cost-effect">
+            <div className={`rounded-2xl px-4 py-3 text-sm font-bold ${costDiff > 0 ? 'bg-payable-tint text-payable' : 'bg-ok-tint text-ok'}`} data-testid="cost-effect">
               {pick(costDiff > 0 ? 'ostk.fix.more' : 'ostk.fix.less').replace('{{n}}', withCur(Math.abs(costDiff).toLocaleString('en-US')))}
             </div>
           ) : null}
@@ -367,7 +367,7 @@ export default function DeviceDetailPage() {
             </div>
           ) : null}
           {!oldMode && costDiff !== 0 && newCost.mode ? (
-            <div className={`rounded-2xl px-4 py-3 text-sm font-bold ${(newCost.mode === 'khata' ? costDiff > 0 : costDiff > 0) ? 'bg-payable-tint text-payable' : 'bg-emerald-tint text-emerald-deep'}`} data-testid="cost-effect">
+            <div className={`rounded-2xl px-4 py-3 text-sm font-bold ${(newCost.mode === 'khata' ? costDiff > 0 : costDiff > 0) ? 'bg-payable-tint text-payable' : 'bg-ok-tint text-ok'}`} data-testid="cost-effect">
               {pick(newCost.mode === 'khata' ? (costDiff > 0 ? 'purchase.costFix.more' : 'purchase.costFix.less') : (costDiff > 0 ? 'purchase.costFix.cashOut' : 'purchase.costFix.cashBack')).replace('{{n}}', withCur(Math.abs(costDiff).toLocaleString('en-US'))).replace('{{who}}', d.source_party_name ?? '')}
             </div>
           ) : null}

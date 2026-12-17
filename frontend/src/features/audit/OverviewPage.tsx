@@ -67,14 +67,14 @@ export default function OverviewPage() {
     const a = Number(now), b = Number(before)
     if (!b) return null
     const pct = Math.round(((a - b) / Math.abs(b)) * 100)
-    return <span className={`num ${pct >= 0 ? 'text-emerald-deep' : 'text-payable'}`} dir="ltr">{pct >= 0 ? '+' : ''}{pct}%</span>
+    return <span className={`num ${pct >= 0 ? 'text-in' : 'text-out'}`} dir="ltr">{pct >= 0 ? '+' : ''}{pct}%</span>
   }
 
   return (
     <AuditLayout right={<SectionDownload sections={['summary', 'insights']} name="overview" />}>
       {/* owner 2026-11-15 (ADR-084): the complete shop audit report, every section in detail, on A4 */}
       <section className="card flex flex-wrap items-center gap-3" data-testid="audit-full-report">
-        <span className="well h-11 w-11 shrink-0 bg-emerald-tint text-emerald-deep"><FileText size={22} /></span>
+        <span className="well h-11 w-11 shrink-0 bg-paper-tint text-paper"><FileText size={20} /></span>
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="flex items-center gap-1"><BiLabel text="audit.fullReport" size="md" bold /><Help term="audit.fullReport" size="sm" /></span>
           <BiLabel text="audit.fullReportHint" size="sm" tone="text-muted" />
@@ -101,7 +101,7 @@ export default function OverviewPage() {
 
           {data.attention && (data.attention.verification_pending + data.attention.verification_flagged + data.attention.alerts_total + data.attention.installments_overdue + data.attention.installments_due_today + (data.attention.lending_late ?? 0) + (data.attention.lending_we_owe_due ?? 0)) > 0 ? (
             <section className="card flex flex-col gap-2" data-testid="audit-attention">
-              <div className="flex items-center gap-2"><AlertTriangle size={18} className="text-receivable" /><BiLabel text="audit.att.title" size="md" bold /><Help term="audit.overview.attention" size="sm" /></div>
+              <div className="flex items-center gap-2"><AlertTriangle size={18} className="text-warn" /><BiLabel text="audit.att.title" size="md" bold /><Help term="audit.overview.attention" size="sm" /></div>
               <div className="flex flex-wrap gap-1.5">
                 {data.attention.verification_pending + data.attention.verification_flagged ? <Link to="/audit/stock?tab=verification" className="tap rounded-full border border-line bg-surface px-3 py-1.5"><span className={`inline-flex items-center gap-1 ${small}`}>{pick('audit.att.idChecks')} <span className="num">{data.attention.verification_pending + data.attention.verification_flagged}</span>{data.attention.verification_flagged ? <span className="text-payable"> · {pick('stock.verification.flagged')} <span className="num">{data.attention.verification_flagged}</span></span> : null}<Help term="audit.overview.att.idChecks" size="sm" /></span></Link> : null}
                 {Object.entries(data.attention.alerts).map(([k, v]) => <Link key={k} to="/audit/stock?tab=ageing" className="tap rounded-full border border-line bg-surface px-3 py-1.5"><span className={`inline-flex items-center gap-1 ${small}`}>{pick(`audit.alert.${k}`)} <span className="num">{v}</span>{alertHelp(k) ? <Help term={alertHelp(k) as string} size="sm" /> : null}</span></Link>)}
@@ -118,7 +118,7 @@ export default function OverviewPage() {
           <section className="grid grid-cols-2 gap-2 lg:grid-cols-4">
             <Tile to={`/invoices?kind=purchase&${range}`} icon={Package} tone="bg-buy text-buy-fg" label="audit.purchases" help="audit.overview.purchases" value={n(data.purchases.purchases_net)} sub={<><span className="num">{data.purchases.purchases}</span> {pick('audit.bills')}{trade.devices ? <> · <span className="num">{data.purchases.phones_bought}</span> {pick('audit.phones')}</> : null}</>} testid="kpi-purchases" />
             <Tile to="/expenses" icon={Wallet} tone="bg-expense text-expense-fg" label="audit.expenses" help="audit.overview.expenses" value={n(data.expenses.total)} sub={delta(data.expenses.total, data.previous.total_expenses) ?? <span>{pick('audit.vsPrevious')}: <span className="num" dir="ltr">{n(data.previous.total_expenses)}</span></span>} testid="kpi-expenses" />
-            <Tile to="/more/cash" icon={ArrowDownLeft} tone="bg-emerald-tint text-emerald-deep" label="audit.moneyIn" help="audit.overview.moneyIn" value={n(data.money.inflows)} sub={<span>{pick('audit.vsPrevious')}: <span className="num" dir="ltr">{n(data.previous.inflows)}</span></span>} testid="kpi-inflows" />
+            <Tile to="/more/cash" icon={ArrowDownLeft} tone="bg-ok-tint text-ok" label="audit.moneyIn" help="audit.overview.moneyIn" value={n(data.money.inflows)} sub={<span>{pick('audit.vsPrevious')}: <span className="num" dir="ltr">{n(data.previous.inflows)}</span></span>} testid="kpi-inflows" />
             <Tile to="/more/cash" icon={ArrowUpRight} tone="bg-payable-tint text-payable" label="audit.moneyOut" help="audit.overview.moneyOut" value={n(data.money.outflows)} sub={<span>{pick('audit.vsPrevious')}: <span className="num" dir="ltr">{n(data.previous.outflows)}</span></span>} testid="kpi-outflows" />
           </section>
           {Number(data.money.transfers) ? <span className="flex items-center gap-1"><BiLabel text={{ en: `${pick('audit.transfersNote')} ${withCur(n(data.money.transfers))}`, ur: `${pick('audit.transfersNote')} ${withCur(n(data.money.transfers))}` }} size="sm" tone="text-muted" /><Help term="audit.overview.transfers" size="sm" /></span> : null}
@@ -130,7 +130,7 @@ export default function OverviewPage() {
               extra={<div className={`flex flex-wrap gap-x-3 ${small}`}>{data.money.accounts.map((a) => <span key={a.cash_account_id}>{ur && a.name_ur ? a.name_ur : a.name} <span className="num" dir="ltr">{n(asOf ? a.as_of : a.closing)}</span></span>)}</div>} />
             <BalanceCard to="/stock/summary" icon={Smartphone} tone="bg-stockt text-stockt-fg" label={trade.devices ? 'audit.stock' : 'goods.inStock'} help="audit.overview.stock" bal={{ opening: String(data.stock.opening.count), closing: String(data.stock.closing.count), as_of: String(data.stock.as_of.count), current: String(data.stock.current.count) }} asOf={asOf} unit={trade.devices ? pick('audit.phones') : undefined} testid="kpi-stock"
               extra={<div className={small}>{canCost && data.stock.current.cost_value != null ? <>{pick('audit.atCost')} <span className="num" dir="ltr">{n((asOf ? data.stock.as_of : data.stock.closing).cost_value)}</span> · </> : null}{pick('audit.atAsking')} <span className="num" dir="ltr">{n((asOf ? data.stock.as_of : data.stock.closing).asking_value)}</span></div>} />
-            <BalanceCard to="/khata?f=get" icon={BookOpen} tone="bg-receivable-tint text-receivable" label="audit.receivable" help="audit.overview.receivable" bal={data.debt.receivable} asOf={asOf} testid="kpi-receivable"
+            <BalanceCard to="/khata?f=get" icon={BookOpen} tone="bg-get-tint text-get" label="audit.receivable" help="audit.overview.receivable" bal={data.debt.receivable} asOf={asOf} testid="kpi-receivable"
               extra={<div className={small}>{pick('audit.receivedInPeriod')} <span className="num" dir="ltr">{n(data.debt.received_in_period)}</span> · <span className="num">{data.debt.receivable.parties}</span> {pick('audit.people')}</div>} />
             <BalanceCard to="/khata?f=give" icon={Receipt} tone="bg-payable-tint text-payable" label="audit.payable" help="audit.overview.payable" bal={data.debt.payable} asOf={asOf} testid="kpi-payable"
               extra={<div className={small}>{pick('audit.paidInPeriod')} <span className="num" dir="ltr">{n(data.debt.paid_in_period)}</span> · <span className="num">{data.debt.payable.parties}</span> {pick('audit.people')}</div>} />
@@ -145,10 +145,10 @@ export default function OverviewPage() {
           {/* the books prove themselves */}
           {rc ? (
             <section className="card flex flex-col gap-2" data-testid="audit-checks">
-              <div className="flex items-center gap-2"><ShieldCheck size={18} className={rc.ok ? 'text-emerald-deep' : 'text-payable'} /><BiLabel text={rc.ok ? 'audit.checksOk' : 'audit.checksFail'} size="md" bold /><Help term="audit.overview.checks" size="sm" /></div>
+              <div className="flex items-center gap-2"><ShieldCheck size={18} className={rc.ok ? 'text-ok' : 'text-payable'} /><BiLabel text={rc.ok ? 'audit.checksOk' : 'audit.checksFail'} size="md" bold /><Help term="audit.overview.checks" size="sm" /></div>
               <div className={`flex flex-wrap gap-x-4 gap-y-1 ${small}`}>
                 {rc.checks.map((c, i) => (
-                  <span key={i} className={`inline-flex items-center gap-1 ${c.ok ? 'text-muted' : 'text-payable'}`}>{c.ok ? <CheckCircle2 size={13} /> : <XCircle size={13} />}{pick(`audit.check.${c.key}`)}{c.name ? ` · ${c.name}` : ''}{!c.ok ? <span className="num" dir="ltr"> ({String(c.diff)})</span> : null}</span>
+                  <span key={i} className={`inline-flex items-center gap-1 ${c.ok ? 'text-muted' : 'text-payable'}`}>{c.ok ? <CheckCircle2 size={14} /> : <XCircle size={14} />}{pick(`audit.check.${c.key}`)}{c.name ? ` · ${c.name}` : ''}{!c.ok ? <span className="num" dir="ltr"> ({String(c.diff)})</span> : null}</span>
                 ))}
               </div>
             </section>

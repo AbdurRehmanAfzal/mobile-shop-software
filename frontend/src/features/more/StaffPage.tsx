@@ -70,7 +70,7 @@ function StaffList() {
   ]
   return (
     <>
-      <BiButton text="staff.new" icon={<Plus size={22} />} full onClick={() => setAdding(true)} />
+      <BiButton text="staff.new" icon={<Plus size={20} />} full onClick={() => setAdding(true)} />
       {data?.length ? (
       <ListView id="staff" rows={data} cols={cols} rowKey={(u) => u.id} canOpen={mayEdit} onOpen={(u) => { setEditing(u); setPw('') }}>
       <List>
@@ -90,7 +90,7 @@ function StaffList() {
           <span className="flex items-center gap-1"><BiLabel text="staff.role" size="md" tone="text-muted" /><Help term="staff.role" size="sm" /></span>
           <BiSegmented<Role> value={f.role} onChange={(role) => setF({ ...f, role })} options={[{ value: 'salesman', text: 'staff.roles.salesman' }, { value: 'technician', text: 'staff.roles.technician' }, { value: 'manager', text: 'staff.roles.manager' }]} />
           <ErrorText error={create.error} />
-          <BiButton text="common.save" icon={<Check size={22} />} full loading={create.isPending} disabled={!f.name || f.password.length < 6 || !f.phone} onClick={async () => { await create.mutateAsync({ name: f.name, phone: normalisePhone(f.phone), password: f.password, pin: f.pin || undefined, role: f.role }); setAdding(false); setF({ name: '', phone: '', password: '', pin: '', role: 'salesman' }) }} />
+          <BiButton text="common.save" icon={<Check size={20} />} full loading={create.isPending} disabled={!f.name || f.password.length < 6 || !f.phone} onClick={async () => { await create.mutateAsync({ name: f.name, phone: normalisePhone(f.phone), password: f.password, pin: f.pin || undefined, role: f.role }); setAdding(false); setF({ name: '', phone: '', password: '', pin: '', role: 'salesman' }) }} />
         </div>
       </Sheet>
 
@@ -166,7 +166,7 @@ function HazriTab() {
           {data.map((s) => (
             <button key={s.user_id} type="button" onClick={() => openDay(s)} className="card tap flex flex-col gap-2 text-start">
               <div className="flex items-center gap-3">
-                <span className="well h-11 w-11 shrink-0 rounded-full bg-khata text-khata-fg text-base font-extrabold">{s.user_name.slice(0, 1).toUpperCase()}</span>
+                <span className="well h-11 w-11 shrink-0 rounded-full bg-khata-soft text-khata-icon text-base font-extrabold">{s.user_name.slice(0, 1).toUpperCase()}</span>
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate text-[15px] font-bold">{s.user_name}</span>
                   <span className={`text-muted ${small}`}>{pick(`staff.roles.${s.role}`)} · {pick('hazri.hours').replace('{{h}}', String(s.hours))}</span>
@@ -196,7 +196,7 @@ function HazriTab() {
               <div className="flex items-center gap-1"><div className="min-w-0 flex-1"><BiSegmented<St> value={st} onChange={setSt} options={ST.map((s) => ({ value: s, text: `hazri.st.${s}` }))} /></div><Help term="staff.hazriStatus" size="sm" /></div>
               <BiInput label="common.notes" value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} help={<Help term="common.notes" size="sm" />} />
               <ErrorText error={mark.error} />
-              <BiButton text="common.save" icon={<Check size={22} />} full loading={mark.isPending} disabled={!day} onClick={async () => { await mark.mutateAsync({ status: st, note: note || null }); inv('hazri-summary', 'hazri-rows', 'hazri-today', 'staff-activity') }} />
+              <BiButton text="common.save" icon={<Check size={20} />} full loading={mark.isPending} disabled={!day} onClick={async () => { await mark.mutateAsync({ status: st, note: note || null }); inv('hazri-summary', 'hazri-rows', 'hazri-today', 'staff-activity') }} />
             </div>
             {days?.length ? (
               <List>
@@ -256,7 +256,7 @@ function ActivityTab() {
           {data.map((a) => (
             <button key={a.user_id} type="button" onClick={() => setWho(a)} className="card tap flex flex-col gap-2 text-start">
               <div className="flex items-center gap-3">
-                <span className="well h-11 w-11 shrink-0 rounded-full bg-sell text-sell-fg text-base font-extrabold">{a.user_name.slice(0, 1).toUpperCase()}</span>
+                <span className="well h-11 w-11 shrink-0 rounded-full bg-sell-soft text-sell-icon text-base font-extrabold">{a.user_name.slice(0, 1).toUpperCase()}</span>
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate text-[15px] font-bold">{a.user_name}{!a.is_active ? <span className="text-muted"> · {pick('staff.disabled')}</span> : null}</span>
                   <span className={`text-muted ${small}`}>{pick(`staff.roles.${a.role}`)} · {a.last_login_at ? `${pick('activity.lastLogin')} ${fmtDate(a.last_login_at)} ${tm(a.last_login_at)}` : pick('activity.never')}</span>

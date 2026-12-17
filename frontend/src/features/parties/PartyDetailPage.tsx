@@ -84,16 +84,16 @@ export default function PartyDetailPage() {
         }
       />
 
-      {party.balance === null ? null : <section className={`flex flex-col gap-2 rounded-3xl p-5 ${bal > 0 ? 'bg-khata text-khata-fg' : bal < 0 ? 'bg-expense text-expense-fg' : 'border border-line bg-surface text-ink'}`}>
+      {party.balance === null ? null : <section className={`flex flex-col gap-2 rounded-3xl p-5 ${bal > 0 ? 'bg-get-tint text-get' : bal < 0 ? 'bg-out-tint text-out' : 'border border-line bg-surface text-ink'}`}>
         <span className="flex items-center gap-1 [&_button]:text-current"><BiLabel text={bal > 0 ? 'counter.toGet' : bal < 0 ? 'counter.toGive' : 'party.clear'} size="md" bold tone="text-current" /><Help term="party.balance" size="sm" /></span>
         <div className="num text-[34px] leading-none" dir="ltr">
           {bal === 0 ? '0' : `${withCur(Math.abs(bal).toLocaleString('en-US'))}`}
         </div>
         {units && (Number(units.receivable) > 0 || Number(units.payable ?? 0) > 0 || Number(units.other ?? 0) !== 0) ? (
           <div className="mt-1 grid grid-cols-3 gap-2" data-testid="party-split">
-            <div className="flex flex-col rounded-2xl bg-white/15 px-3 py-2"><span className="flex items-center gap-1 text-xs font-semibold opacity-80 [&_button]:text-current">{pick('unit.theyOweTotal')}<Help term="party.unitsReceivable" size="sm" /></span><span className="num text-lg" dir="ltr">{Number(units.receivable).toLocaleString('en-US')}</span></div>
-            {units.payable != null ? <div className="flex flex-col rounded-2xl bg-white/15 px-3 py-2"><span className="flex items-center gap-1 text-xs font-semibold opacity-80 [&_button]:text-current">{pick('unit.weOweTotal')}<Help term="party.unitsPayable" size="sm" /></span><span className="num text-lg" dir="ltr">{Number(units.payable).toLocaleString('en-US')}</span></div> : null}
-            {units.other != null && Number(units.other) !== 0 ? <div className="flex flex-col rounded-2xl bg-white/15 px-3 py-2"><span className="flex items-center gap-1 text-xs font-semibold opacity-80 [&_button]:text-current">{pick('unit.other')}<Help term="party.other" size="sm" /></span><span className="num text-lg" dir="ltr">{Number(units.other).toLocaleString('en-US')}</span></div> : null}
+            <div className="flex flex-col rounded-2xl bg-surface/70 px-3 py-2"><span className="flex items-center gap-1 text-xs font-semibold opacity-80 [&_button]:text-current">{pick('unit.theyOweTotal')}<Help term="party.unitsReceivable" size="sm" /></span><span className="num text-lg" dir="ltr">{Number(units.receivable).toLocaleString('en-US')}</span></div>
+            {units.payable != null ? <div className="flex flex-col rounded-2xl bg-surface/70 px-3 py-2"><span className="flex items-center gap-1 text-xs font-semibold opacity-80 [&_button]:text-current">{pick('unit.weOweTotal')}<Help term="party.unitsPayable" size="sm" /></span><span className="num text-lg" dir="ltr">{Number(units.payable).toLocaleString('en-US')}</span></div> : null}
+            {units.other != null && Number(units.other) !== 0 ? <div className="flex flex-col rounded-2xl bg-surface/70 px-3 py-2"><span className="flex items-center gap-1 text-xs font-semibold opacity-80 [&_button]:text-current">{pick('unit.other')}<Help term="party.other" size="sm" /></span><span className="num text-lg" dir="ltr">{Number(units.other).toLocaleString('en-US')}</span></div> : null}
           </div>
         ) : null}
         <div className="mt-1 flex flex-wrap gap-1.5">
@@ -120,16 +120,16 @@ export default function PartyDetailPage() {
         {/* ADR-113: big filled buttons with an icon, the line and an arrow — one per row on a phone */}
         {/* ADR-185: on a phone they are fixed at the foot of the screen; on the len-den tab its own two are */}
         {dock ? null : <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-          <ActionButton tone="get" icon={<ArrowDown size={24} strokeWidth={2.4} />} title="counter.gotMoney" say="say.got" onClick={() => setPaying('in')} testid="party-got" help={<Help term="party.gotMoney" size="sm" />} />
-          <ActionButton tone="give" icon={<ArrowUp size={24} strokeWidth={2.4} />} title="counter.gaveMoney" say="say.gave" onClick={() => setPaying('out')} testid="party-gave" help={<Help term="party.gaveMoney" size="sm" />} />
+          <ActionButton tone="get" icon={<ArrowDown size={24} />} title="counter.gotMoney" say="say.got" onClick={() => setPaying('in')} testid="party-got" help={<Help term="party.gotMoney" size="sm" />} />
+          <ActionButton tone="give" icon={<ArrowUp size={24} />} title="counter.gaveMoney" say="say.gave" onClick={() => setPaying('out')} testid="party-gave" help={<Help term="party.gaveMoney" size="sm" />} />
         </div>}
         {closed ? null : <KhataButtons party={party} kh={kh} canCost={canCost}>
           <button type="button" onClick={() => jump('lenden', 'party-lending')} className="tap flex min-h-16 items-center gap-2.5 rounded-2xl border border-line bg-surface px-3 text-start text-ink" data-testid="party-act-lenden">
-            <span className="well h-10 w-10 shrink-0 rounded-xl bg-receivable-tint text-receivable"><HandCoins size={18} /></span>
+            <span className="well h-10 w-10 shrink-0 bg-get-tint text-get"><HandCoins size={18} /></span>
             <span className={`min-w-0 font-extrabold ${ur ? cls('sm') : 'text-sm'}`}>{pick('pkh.t.actLenden')}</span>
           </button>
           <button type="button" onClick={() => jump('lenden', 'old-balance')} className="tap flex min-h-16 items-center gap-2.5 rounded-2xl border border-line bg-surface px-3 text-start text-ink" data-testid="party-act-old">
-            <span className="well h-10 w-10 shrink-0 rounded-xl bg-khata text-khata-fg"><History size={18} /></span>
+            <span className="well h-10 w-10 shrink-0 bg-khata-soft text-khata-icon"><History size={18} /></span>
             <span className={`min-w-0 font-extrabold ${ur ? cls('sm') : 'text-sm'}`}>{pick('pkh.t.actOld')}</span>
           </button>
         </KhataButtons>}
@@ -204,8 +204,8 @@ export default function PartyDetailPage() {
           them with every entry of theirs, after the list and a copy of the ledger */}
       {tab === 'summary' ? <div className="mt-2" data-testid="party-force"><ForceDelete kind="party" id={party.id} name={party.name} onDone={() => { void inv('parties'); nav('/parties', { replace: true }) }} /></div> : null}
       {dock ? <MoneyDock buttons={[
-        { title: 'counter.gotMoney', say: 'say.gotShort', tone: 'get', icon: <ArrowDown size={20} strokeWidth={2.4} />, onClick: () => setPaying('in'), testid: 'party-got' },
-        { title: 'counter.gaveMoney', say: 'say.gaveShort', tone: 'give', icon: <ArrowUp size={20} strokeWidth={2.4} />, onClick: () => setPaying('out'), testid: 'party-gave' },
+        { title: 'counter.gotMoney', say: 'say.gotShort', tone: 'get', icon: <ArrowDown size={20} />, onClick: () => setPaying('in'), testid: 'party-got' },
+        { title: 'counter.gaveMoney', say: 'say.gaveShort', tone: 'give', icon: <ArrowUp size={20} />, onClick: () => setPaying('out'), testid: 'party-gave' },
       ]} /> : null}
       <Sheet open={paying !== null} onClose={() => setPaying(null)} title={paying === 'out' ? 'counter.gaveMoney' : 'counter.gotMoney'}>
         {paying ? <PaymentForm party={party} direction={paying} onDone={() => setPaying(null)} /> : null}

@@ -28,7 +28,7 @@ export default function KeyPage() {
         {LOCALES.map((l) => <button key={l} type="button" aria-pressed={locale === l} onClick={() => setLocale(l)} className={`tap rounded-full border px-3 py-1 text-xs font-bold ${locale === l ? 'border-ink bg-ink text-ground' : 'border-line bg-surface'}`}>{LANG[l]}</button>)}
       </div>
       <div className="flex flex-col items-center gap-2 text-center">
-        <span className="well h-14 w-14 bg-emerald-tint text-emerald-deep"><KeyRound size={26} /></span>
+        <span className="well h-14 w-14 bg-emerald-tint text-emerald-deep"><KeyRound size={24} /></span>
         <span className="flex items-center gap-1"><BiLabel text="keypage.title" size="lg" bold align="center" /><Help term="key.pageWhat" size="sm" /></span>
       </div>
       {gone ? <BiAlert text="keypage.expired" /> : !data ? <Loading /> : (

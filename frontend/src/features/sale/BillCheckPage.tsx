@@ -2,6 +2,7 @@
  *  shop, number, date, items, total, paid and what is left — so they keep a copy and know it is
  *  genuine. Never their name or phone, the full IMEI, a cost or their khata balance. */
 
+import WarrantyChip from '@/components/WarrantyChip'
 import { BadgeCheck, Phone, Receipt } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
@@ -20,9 +21,9 @@ interface Bill {
 const LANG: Record<Locale, string> = { ur: 'اردو', roman: 'Roman', en: 'English' }
 const n = (v: string | number) => withCur(Number(v).toLocaleString('en-US', { maximumFractionDigits: 0 }))
 const TONE: Record<Bill['state'], string> = {
-  paid: 'bg-emerald-tint text-emerald-deep',
-  partial: 'bg-khata text-khata-fg',
-  unpaid: 'bg-khata text-khata-fg',
+  paid: 'bg-ok-tint text-ok',
+  partial: 'bg-warn-tint text-warn',
+  unpaid: 'bg-payable-tint text-payable',
   void: 'bg-payable-tint text-payable',
   returned: 'bg-ret text-ret-fg',
 }
@@ -60,7 +61,7 @@ export default function BillCheckPage() {
             {data.shop.city ? <span className={`text-muted ${small}`}>{data.shop.city}</span> : null}
           </div>
           <section className={`flex flex-col gap-1 rounded-3xl px-5 py-4 ${TONE[data.state]}`} data-testid="bill-state">
-            <span className="flex items-center gap-2"><BadgeCheck size={22} /><BiLabel text="billcheck.genuine" size="md" bold tone="text-current" /></span>
+            <span className="flex items-center gap-2"><BadgeCheck size={20} /><BiLabel text="billcheck.genuine" size="md" bold tone="text-current" /></span>
             <span className="flex items-center gap-2"><Receipt size={18} /><span className="num text-base" dir="ltr">{data.no}</span><span className={`opacity-80 ${small}`} dir="ltr">· {fmtDate(data.date)}</span></span>
             <BiLabel text={`billcheck.state.${data.state}`} size="sm" bold tone="text-current" />
           </section>
@@ -73,7 +74,7 @@ export default function BillCheckPage() {
                   <span className="text-xs text-muted" dir="ltr">
                     {ln.qty} × {n(ln.unit_price)}{ln.imei_last4 ? ` · ••••${ln.imei_last4}` : ''}
                   </span>
-                  {ln.warranty_days ? <BiLabel text={{ en: pick('billcheck.warranty').replace('{{n}}', String(ln.warranty_days)), ur: pick('billcheck.warranty').replace('{{n}}', String(ln.warranty_days)) }} size="sm" tone="text-muted" /> : null}
+                  {ln.warranty_days ? <span className="flex flex-wrap items-center gap-1.5"><BiLabel text={{ en: pick('billcheck.warranty').replace('{{n}}', String(ln.warranty_days)), ur: pick('billcheck.warranty').replace('{{n}}', String(ln.warranty_days)) }} size="sm" tone="text-muted" />{data.state !== 'void' && data.state !== 'returned' ? <WarrantyChip from={data.date} days={ln.warranty_days} /> : null}</span> : null}
                 </span>
                 <span className="num shrink-0 font-bold" dir="ltr">{n(ln.line_total)}</span>
               </div>

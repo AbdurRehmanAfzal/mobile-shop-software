@@ -225,7 +225,7 @@ export default function AdminPage() {
         title="admin.title"
         help={<Help term="admin.page" />}
         right={
-          <button type="button" aria-label={pick('admin.newShop')} onClick={() => { setMade(null); setF(EMPTY); create.reset(); setOpen(true) }} className="tap flex min-h-14 min-w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl bg-ink px-2 py-1 text-ground">
+          <button type="button" aria-label={pick('admin.newShop')} onClick={() => { setMade(null); setF(EMPTY); create.reset(); setOpen(true) }} className="tap flex min-h-14 min-w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl bg-add-fill px-2 py-1 text-white">
             <Plus size={20} />
             <BtnText k="admin.newShop" />
           </button>
@@ -235,7 +235,7 @@ export default function AdminPage() {
       {/* docs/28: the business view — income, channels, time left, usage, keys */}
       <div className="flex items-center gap-1">
         <button type="button" onClick={() => nav('/control/business')} className="tap hero flex flex-1 items-center gap-3 px-5 py-4 text-start" data-testid="open-business">
-          <span className="well h-11 w-11 shrink-0 bg-white/15"><BarChart3 size={22} /></span>
+          <span className="well h-11 w-11 shrink-0 bg-white/15"><BarChart3 size={20} /></span>
           <span className="flex-1 text-base font-extrabold">{pick('prov.open')}</span>
           <ChevronRight size={20} className="rtl:rotate-180" />
         </button>
@@ -354,7 +354,7 @@ export default function AdminPage() {
                   {r.source ? <span className="text-xs font-semibold text-emerald-deep" data-testid="req-source">{pick('admin.reqFrom')} <span dir="ltr">{r.source}{r.landing && r.landing !== '/welcome' ? ` · ${r.landing}` : ''}</span></span> : null}
                 </span>
                 <button type="button" onClick={() => { setMade(null); setF({ ...EMPTY, shop_name: r.shop_name, city: r.city ?? '', owner_name: r.name, phone: r.phone.replace(/^0/, ''), plan: (r.plan as (typeof PLANS)[number]) || 'trial', password: PASSWORD() }); setFromReq(r.id); create.reset(); setOpen(true) }} className="tap ms-[3.25rem] rounded-full bg-ink px-3 py-1.5 text-xs font-bold text-ground">{pick('admin.newShop')}</button>
-                <a href={`https://wa.me/${waNumber(r.phone)}`} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="tap flex h-9 w-9 items-center justify-center rounded-full bg-emerald text-white"><MessageCircle size={16} /></a>
+                <a href={`https://wa.me/${waNumber(r.phone)}`} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="tap flex h-9 w-9 items-center justify-center rounded-full bg-wa-fill text-white"><MessageCircle size={16} /></a>
                 <button type="button" aria-label={pick('admin.markDone')} onClick={async () => { await api('POST', `/api/v1/admin/shop-requests/${r.id}/done`); create.reset() }} className="tap flex h-9 w-9 items-center justify-center rounded-full border border-line text-emerald"><Check size={16} /></button>
               </div>
             ))}
@@ -462,7 +462,7 @@ export default function AdminPage() {
               <div className="flex flex-col gap-2 rounded-2xl bg-sell p-3 text-sell-fg">
                 <span className="text-sm font-bold">{pick('admin.pwSet')}</span>
                 <span className="num" dir="ltr">{pwDone.phone} · {pwDone.password}</span>
-                <a href={`https://wa.me/${waNumber(pwDone.phone)}?text=${encodeURIComponent(`${sel.name}\nMobile Shop\nLogin: ${pwDone.phone}\nNew password: ${pwDone.password}\n${SITE}`)}`} target="_blank" rel="noopener noreferrer" className="tap flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald font-bold text-white">
+                <a href={`https://wa.me/${waNumber(pwDone.phone)}?text=${encodeURIComponent(`${sel.name}\nMobile Shop\nLogin: ${pwDone.phone}\nNew password: ${pwDone.password}\n${SITE}`)}`} target="_blank" rel="noopener noreferrer" className="tap flex min-h-11 items-center justify-center gap-2 rounded-xl bg-wa-fill font-bold text-white">
                   <MessageCircle size={18} /> {pick('admin.sendWhatsapp')}
                 </a>
               </div>
@@ -480,7 +480,7 @@ export default function AdminPage() {
               <div className="flex flex-col gap-2 rounded-2xl bg-sell p-3 text-sell-fg" data-testid="login-phone-done">
                 <span className="text-sm font-bold">{pick('admin.loginPhone.done')}</span>
                 <span className="num" dir="ltr">{phoneDone.name} · {phoneDone.phone}</span>
-                <a href={`https://wa.me/${waNumber(phoneDone.phone)}?text=${encodeURIComponent(`${sel.name}\nMobile Shop\nLogin: ${phoneDone.phone}\n${SITE}`)}`} target="_blank" rel="noopener noreferrer" className="tap flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald font-bold text-white">
+                <a href={`https://wa.me/${waNumber(phoneDone.phone)}?text=${encodeURIComponent(`${sel.name}\nMobile Shop\nLogin: ${phoneDone.phone}\n${SITE}`)}`} target="_blank" rel="noopener noreferrer" className="tap flex min-h-11 items-center justify-center gap-2 rounded-xl bg-wa-fill font-bold text-white">
                   <MessageCircle size={18} /> {pick('admin.sendWhatsapp')}
                 </a>
               </div>
@@ -567,7 +567,7 @@ export default function AdminPage() {
               <div className="flex flex-col gap-2 rounded-2xl bg-sell p-3 text-sell-fg">
                 <span className="text-sm font-bold">{pick('admin.codeMade')}</span>
                 <span className="num break-all text-xs" dir="ltr" data-testid="renewal-code-out">{codeOut}</span>
-                <a href={`https://wa.me/${waNumber((sel.owner_phone ?? ''))}?text=${encodeURIComponent(`${sel.name}\nMobile Shop renewal code (${codeMonths} month):\n${codeOut}\nMore → Software fees → Renewal code`)}`} target="_blank" rel="noopener noreferrer" className="tap flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald font-bold text-white"><MessageCircle size={18} /> {pick('admin.sendCode')}</a>
+                <a href={`https://wa.me/${waNumber((sel.owner_phone ?? ''))}?text=${encodeURIComponent(`${sel.name}\nMobile Shop renewal code (${codeMonths} month):\n${codeOut}\nMore → Software fees → Renewal code`)}`} target="_blank" rel="noopener noreferrer" className="tap flex min-h-11 items-center justify-center gap-2 rounded-xl bg-wa-fill font-bold text-white"><MessageCircle size={18} /> {pick('admin.sendCode')}</a>
               </div>
             ) : null}
 
@@ -588,7 +588,7 @@ export default function AdminPage() {
         {made ? (
           <div className="flex flex-col gap-3">
             <div className="flex flex-col items-center gap-1 rounded-3xl bg-sell px-4 py-5 text-sell-fg">
-              <CheckCircle2 size={32} />
+              <CheckCircle2 size={28} />
               <span className="text-lg font-extrabold">{made.shop.name}</span>
             </div>
             <span className="flex items-center gap-1"><BiLabel text="admin.giveDetails" size="md" bold /><Help term="admin.giveDetails" size="sm" /></span>
@@ -598,7 +598,7 @@ export default function AdminPage() {
               <span className="mt-2 text-sm text-muted">{pick('auth.password')}</span>
               <span className="num text-xl">{made.password}</span>
             </div>
-            <a href={share} target="_blank" rel="noopener noreferrer" className="tap flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-emerald font-bold text-white">
+            <a href={share} target="_blank" rel="noopener noreferrer" className="tap flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-wa-fill font-bold text-white">
               <MessageCircle size={20} /> {pick('admin.sendWhatsapp')}
             </a>
             <BiButton text="admin.another" icon={<Plus size={20} />} variant="secondary" full onClick={() => { setMade(null); setF(EMPTY); create.reset() }} />

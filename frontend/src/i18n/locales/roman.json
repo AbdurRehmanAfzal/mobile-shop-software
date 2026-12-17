@@ -4798,7 +4798,55 @@
       "manrope": "Manrope",
       "system": "Phone wala"
     },
-    "reset": "Pehle jaisa karein"
+    "reset": "Pehle jaisa karein",
+    "acts": {
+      "title": "Buttons ke rang",
+      "hint": "Har kaam ka poore software mein ek hi rang hai. Rang badalna ho to us line ko dabayen.",
+      "in": {
+        "t": "Paise aaye, farokht",
+        "d": "Hara: jo paise aa gaye"
+      },
+      "out": {
+        "t": "Paise diye",
+        "d": "Laal: jo paise gaye, ya jo dene hain"
+      },
+      "get": {
+        "t": "Lene hain",
+        "d": "Neela: jo paise logon se abhi lene hain"
+      },
+      "add": {
+        "t": "Naya daalein, khareed",
+        "d": "Naya daalna, stock daalna"
+      },
+      "edit": {
+        "t": "Theek karein",
+        "d": "Entry ki durusti"
+      },
+      "del": {
+        "t": "Delete",
+        "d": "Entry delete karna"
+      },
+      "paper": {
+        "t": "Print, download",
+        "d": "Print, PDF, Excel, sticker"
+      },
+      "undo": {
+        "t": "Wapsi",
+        "d": "Wapsi, ya kaam wapas lena"
+      }
+    },
+    "hues": {
+      "green": "Hara",
+      "red": "Laal",
+      "blue": "Neela",
+      "violet": "Jamni",
+      "teal": "Feroza",
+      "orange": "Narangi",
+      "pink": "Gulabi",
+      "indigo": "Gehra neela",
+      "brown": "Bhoora",
+      "slate": "Surmai"
+    }
   },
   "billcheck": {
     "gone": "Ye bill nahi mila. Dukaan se rabta karein.",
@@ -8407,5 +8455,10 @@
     },
     "sortBy": "Tarteeb",
     "turn": "Tarteeb ulat dein"
+  },
+  "warr": {
+    "left": "Warranty: {{n}} din baqi",
+    "soon": "Warranty: aakhri {{n}} din",
+    "over": "Warranty khatam"
   }
 }

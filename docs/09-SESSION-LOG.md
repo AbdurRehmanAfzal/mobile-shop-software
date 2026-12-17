@@ -3252,3 +3252,12 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 - Found from the owner's PDF: printed times were five hours behind (UTC); fixed on every report that prints a time. The brand bars of the tally sheet printed pale; fixed.
 - Verified: `tsc` clean; vitest 86; server tests of the khata, tally, share messages, access, PIN, screen hide and units; Playwright `party-tally` (new) and `party-khata-full`; both A4 pages looked at with every fact shown.
 - Not run: the full server suite (the pull request's checks run it).
+
+## 2026-12-17 — One colour per action, one icon style (ADR-187)
+
+- #214 merged and live (Deploy run succeeded).
+- Shopkeepers: buttons coloured by action and changeable, words / reports / stock / warranty by meaning, one icon standard.
+- Done: `lib/actions.ts` (the scheme, ten colours), the colour of a button from its icon, one CSS block for icons, "Colours of the buttons" under Appearance, `WarrantyChip`, about 150 screens moved to the scheme, `exports/tones.py` for printed reports, design system updated.
+- Verified: `tsc` and `ruff` clean; vitest 93; server tests of the reports, khata, tally, units and share messages; Playwright `action-colours` (new), `appearance`, `look-sets`, `phone-view`; the related browser tests (see the pull request); pictures looked at in light, dark, Urdu, phone and laptop.
+- Not run: the full server suite (the pull request's checks run it).
+- Open: customised colours stay on the device and do not reach printed reports.

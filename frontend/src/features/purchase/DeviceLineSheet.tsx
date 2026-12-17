@@ -298,7 +298,7 @@ export default function DeviceLineSheet({ initial, onSave, edit = false, again =
             const on = category === c
             return (
               <button key={c} type="button" aria-pressed={on} data-testid={`devcat-${c}`} onClick={() => setD((x) => ({ ...x, category: c, brand_id: '', brand_name: '', model_id: '', model_name: '', cellular: false, size_mm: '', battery_health: '', imei2: '', storage_id: c === 'watch' ? '' : x.storage_id, condition: x.condition === 'patched' && c !== 'phone' ? 'used' : x.condition, pta_status: c === 'phone' ? x.pta_status : 'pta_approved', accessories: [] }))} className={`tap flex min-h-[64px] flex-col items-center justify-center gap-1 rounded-2xl border-2 font-bold ${on ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'}`}>
-                <Icon size={22} />
+                <Icon size={20} />
                 <span className="text-[13px] leading-tight">{pick(`devcat.${c}`)}</span>
               </button>
             )
@@ -511,8 +511,8 @@ export default function DeviceLineSheet({ initial, onSave, edit = false, again =
       {showPta ? (
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-1">
-            <button type="button" role="switch" aria-checked={!!d.pta_tax_paid} onClick={() => set('pta_tax_paid', !d.pta_tax_paid)} className={`tap inline-flex min-h-11 items-center gap-2 rounded-full border-2 px-3.5 text-sm font-bold ${d.pta_tax_paid ? 'border-emerald bg-emerald-tint text-emerald-deep' : 'border-line bg-surface text-ink'}`} data-testid="pta-tax-paid">
-              <span className={`flex h-5 w-5 items-center justify-center rounded-md border-2 ${d.pta_tax_paid ? 'border-emerald bg-emerald text-white' : 'border-line'}`}>{d.pta_tax_paid ? <Check size={13} strokeWidth={3} /> : null}</span>{pick('stx.ptaPaidPill')}
+            <button type="button" role="switch" aria-checked={!!d.pta_tax_paid} onClick={() => set('pta_tax_paid', !d.pta_tax_paid)} className={`tap inline-flex min-h-11 items-center gap-2 rounded-full border-2 px-3.5 text-sm font-bold ${d.pta_tax_paid ? 'border-emerald bg-ok-tint text-ok' : 'border-line bg-surface text-ink'}`} data-testid="pta-tax-paid">
+              <span className={`flex h-5 w-5 items-center justify-center rounded-md border-2 ${d.pta_tax_paid ? 'border-emerald bg-emerald text-white' : 'border-line'}`}>{d.pta_tax_paid ? <Check size={14} /> : null}</span>{pick('stx.ptaPaidPill')}
             </button>
             <Help term="device.ptaTax" size="sm" />
           </div>

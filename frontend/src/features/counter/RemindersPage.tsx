@@ -64,7 +64,7 @@ export default function RemindersPage() {
         <div className="flex flex-col gap-2">
           <BiAlert text={auto ? { en: pick('remind.sentN').replace('{{n}}', String(done.sent)), ur: pick('remind.sentN').replace('{{n}}', String(done.sent)), roman: pick('remind.sentN').replace('{{n}}', String(done.sent)) } : 'remind.openEach'} kind="success" />
           {done.links.map((m) => (
-            <a key={m.id} href={m.link!} target="_blank" rel="noopener noreferrer" onClick={() => void api('POST', `/api/v1/notifications/${m.id}/mark-sent`).catch(() => undefined)} className="tap flex min-h-12 items-center gap-2 rounded-2xl bg-emerald px-4 font-bold text-white">
+            <a key={m.id} href={m.link!} target="_blank" rel="noopener noreferrer" onClick={() => void api('POST', `/api/v1/notifications/${m.id}/mark-sent`).catch(() => undefined)} className="tap flex min-h-12 items-center gap-2 rounded-2xl bg-wa-fill px-4 font-bold text-white">
               <MessageCircle size={18} /> <span dir="ltr">{m.recipient}</span>
             </a>
           ))}
@@ -87,7 +87,7 @@ export default function RemindersPage() {
                     {r.last_reminded_at ? <> · {pick('remind.lastSent')} <span dir="ltr">{fmtDate(r.last_reminded_at)}</span></> : null}
                   </span>
                 </div>
-                <span className="num text-lg text-receivable" dir="ltr">{n(r.balance)}</span>
+                <span className="num text-lg text-get" dir="ltr">{n(r.balance)}</span>
                 <button type="button" aria-label={`${pick('remind.send')} ${r.name}`} disabled={!!busy || !r.phone} onClick={() => send([r.party_id])} className="tap flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald text-white disabled:opacity-40">
                   {busy === r.party_id ? <Check size={18} /> : <MessageCircle size={18} />}
                 </button>

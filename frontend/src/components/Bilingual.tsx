@@ -5,6 +5,7 @@
  * Numbers are always Latin digits. Tap targets ≥ 44px.
  */
 
+import { actOf, FILL, type AnyAct } from '@/lib/actions'
 import { forwardRef, type ButtonHTMLAttributes, type CSSProperties, type InputHTMLAttributes, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { both } from '@/i18n'
@@ -83,7 +84,7 @@ type Variant = 'primary' | 'secondary' | 'danger' | 'ghost' | 'gold'
 const variantCls: Record<Variant, string> = {
   primary: 'bg-emerald text-white shadow-cta',
   secondary: 'bg-surface text-ink border border-line',
-  danger: 'bg-payable text-white',
+  danger: 'bg-del-fill text-white',
   // was a bare green text link; shopkeepers did not see it as a button (owner, 2026-10-26)
   ghost: 'border border-line bg-surface text-emerald-deep',
   gold: 'bg-gold text-[#0E1613]',
@@ -96,6 +97,8 @@ export interface BiButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonEleme
   full?: boolean
   loading?: boolean
   icon?: ReactNode
+  /** ADR-187: what the button does; without it the icon says it, and a plain one keeps the main colour */
+  act?: AnyAct
 }
 
 export function BiButton({
@@ -105,16 +108,19 @@ export function BiButton({
   full = false,
   loading = false,
   icon,
+  act,
   className = '',
   disabled,
   ...rest
 }: BiButtonProps) {
   const { pick, cls, dir, ur } = useLang()
+  const does = act ?? actOf(icon)
+  const look = variant === 'primary' && does ? FILL[does] : variantCls[variant]
   return (
     <button
       {...rest}
       disabled={disabled || loading}
-      className={`tap inline-flex min-h-14 items-center justify-center gap-3 rounded-2xl px-5 py-2 font-semibold disabled:opacity-40 disabled:shadow-none ${variantCls[variant]} ${full ? 'w-full' : ''} ${className}`}
+      className={`tap inline-flex min-h-14 items-center justify-center gap-3 rounded-2xl px-5 py-2 font-semibold disabled:opacity-40 disabled:shadow-none ${look} ${full ? 'w-full' : ''} ${className}`}
     >
       {icon ? <span className="shrink-0">{icon}</span> : null}
       <span className={`leading-tight ${cls(size)}`} dir={dir} lang={ur ? 'ur' : 'en'}>

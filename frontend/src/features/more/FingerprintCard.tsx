@@ -45,7 +45,7 @@ export default function FingerprintCard() {
   return (
     <section className="card flex flex-col gap-3">
       <div className="flex items-center gap-3">
-        <span className="well h-10 w-10 shrink-0 bg-emerald-tint text-emerald-deep"><Fingerprint size={22} /></span>
+        <span className="well h-10 w-10 shrink-0 bg-emerald-tint text-emerald-deep"><Fingerprint size={20} /></span>
         <span className="flex items-center gap-1"><BiLabel text="fp.title" size="lg" bold /><Help term="more.fingerprint" size="sm" /></span>
       </div>
       {!data ? null : !data.allowed ? (
@@ -60,7 +60,7 @@ export default function FingerprintCard() {
       ) : (
         <>
           <BiLabel text="fp.explain" size="sm" tone="text-muted" />
-          <BiButton text="fp.turnOn" icon={<Fingerprint size={22} />} full loading={busy} onClick={() => run(turnOnHere)} />
+          <BiButton text="fp.turnOn" icon={<Fingerprint size={20} />} full loading={busy} onClick={() => run(turnOnHere)} />
         </>
       )}
       {err === 'cancelled' ? <BiAlert text="fp.cancelled" /> : <ErrorText error={err} />}

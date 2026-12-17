@@ -158,7 +158,7 @@ export default function Shell() {
       <PlanBar />
       <header className="print:hidden flex flex-wrap items-center gap-x-2 gap-y-1 bg-ground/90 px-5 pb-2 pt-[max(10px,env(safe-area-inset-top))] backdrop-blur max-[479px]:px-4 max-[359px]:px-3 lg:pt-[max(14px,env(safe-area-inset-top))]">
           <button type="button" aria-label={pick('nav.menu')} aria-haspopup="dialog" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)} className="tap phone-head flex shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl bg-ink text-ground lg:hidden" data-testid="phone-menu-button">
-            <Menu size={20} strokeWidth={2} />
+            <Menu size={20} />
             <BtnText k={'nav.menu'} />
           </button>
         {/* on a phone the clock goes to a thin line of its own, so the name keeps its room */}
@@ -172,16 +172,16 @@ export default function Shell() {
           {/* ADR-167: hide cost, khata, balances or asking prices while someone looks on */}
           <ScreenHide />
           <button type="button" aria-label={pick('more.language')} onClick={() => setLangOpen(true)} className="tap hidden min-h-14 min-w-[52px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl border border-line bg-surface px-1.5 py-1 text-ink lg:flex">
-            <Languages size={20} strokeWidth={1.75} />
+            <Languages size={20} />
             <BtnText k={locale === 'roman' ? { en: 'Roman', ur: 'Roman', roman: 'Roman' } : LANG_NAMES[locale]} />
           </button>
           {/* shows the mode it switches to: a moon to go dark, a sun to go light */}
           <button type="button" aria-label={pick(dark ? 'more.themeLight' : 'more.themeDark')} onClick={() => setTheme(dark ? 'light' : 'dark')} className="tap hidden min-h-14 min-w-[52px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl border border-line bg-surface px-1.5 py-1 text-ink lg:flex">
-            {dark ? <Sun size={20} strokeWidth={1.75} /> : <Moon size={20} strokeWidth={1.75} />}
+            {dark ? <Sun size={20} /> : <Moon size={20} />}
             <BtnText k={dark ? 'more.themeLight' : 'more.themeDark'} />
           </button>
           <button type="button" aria-label={pick('counter.messages')} onClick={() => nav('/more/notifications')} className="tap phone-head flex min-h-14 min-w-[52px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl border border-line bg-surface px-1.5 py-1 text-ink">
-            <Bell size={20} strokeWidth={1.75} />
+            <Bell size={20} />
             <BtnText k={'counter.messages'} />
           </button>
           <ProfileMenu onLanguage={() => setLangOpen(true)} />
@@ -208,7 +208,7 @@ export default function Shell() {
                 {({ isActive }) => (
                   <>
                     <span className={`flex h-8 w-14 items-center justify-center rounded-full transition-colors ${isActive ? 'bg-emerald-tint text-emerald-deep' : ''}`}>
-                      <Icon size={22} strokeWidth={isActive ? 2.1 : 1.75} />
+                      <Icon size={20} strokeWidth={isActive ? 2.1 : 1.75} />
                     </span>
                     <span className={`leading-none ${ur ? cls('sm') : 'text-[11px] font-semibold'}`} dir={dir}>{pick(key)}</span>
                   </>
@@ -225,7 +225,7 @@ export default function Shell() {
           {LOCALES.map((l) => (
             <button key={l} type="button" aria-pressed={l === locale} onClick={() => { setLocale(l); setLangOpen(false) }} className={`tap flex min-h-16 items-center justify-between rounded-3xl border-2 px-5 ${l === locale ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'}`}>
               <BiLabel text={LANG_NAMES[l]} size="xl" bold tone="text-current" className={l === 'ur' ? 'ur' : ''} />
-              {l === locale ? <Check size={22} /> : null}
+              {l === locale ? <Check size={20} /> : null}
             </button>
           ))}
         </div>

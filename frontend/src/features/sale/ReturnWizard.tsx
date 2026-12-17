@@ -266,11 +266,11 @@ export default function ReturnWizard() {
               <div className="grid grid-cols-3 gap-2">
                 {accounts?.map((a) => (
                   <button key={a.id} type="button" aria-pressed={from?.kind === 'account' && from.id === a.id} onClick={() => setFrom({ kind: 'account', id: a.id })} className={chip(from?.kind === 'account' && from.id === a.id)}>
-                    {a.id === cashId ? <Banknote size={22} /> : <Wallet size={22} />}
+                    {a.id === cashId ? <Banknote size={20} /> : <Wallet size={20} />}
                     <span className="block max-w-full truncate">{a.id === cashId ? pick('counter.cash') : ur && a.name_ur ? a.name_ur : a.name}</span>
                   </button>
                 ))}
-                {!walkIn ? <button type="button" aria-pressed={toKhata} onClick={() => setFrom({ kind: 'khata' })} className={chip(toKhata)}><BookOpen size={22} />{pick('counter.toKhata')}</button> : null}
+                {!walkIn ? <button type="button" aria-pressed={toKhata} onClick={() => setFrom({ kind: 'khata' })} className={chip(toKhata)}><BookOpen size={20} />{pick('counter.toKhata')}</button> : null}
               </div>
               {!toKhata ? (
                 <>
@@ -279,8 +279,8 @@ export default function ReturnWizard() {
                     <>
                       <span className="flex items-center gap-1"><BiLabel text="counter.restGoes" size="md" bold /><Help term="sale.restGoes" size="sm" /></span>
                       <div className="grid grid-cols-2 gap-2">
-                        <button type="button" aria-pressed={rest === 'khata'} onClick={() => setRest('khata')} className={chip(rest === 'khata')} data-testid="rest-khata"><BookOpen size={22} />{pick('counter.restKhata')}</button>
-                        <button type="button" aria-pressed={rest === 'cut'} onClick={() => setRest('cut')} className={chip(rest === 'cut')} data-testid="rest-cut"><Wallet size={22} />{pick('counter.restCut')}</button>
+                        <button type="button" aria-pressed={rest === 'khata'} onClick={() => setRest('khata')} className={chip(rest === 'khata')} data-testid="rest-khata"><BookOpen size={20} />{pick('counter.restKhata')}</button>
+                        <button type="button" aria-pressed={rest === 'cut'} onClick={() => setRest('cut')} className={chip(rest === 'cut')} data-testid="rest-cut"><Wallet size={20} />{pick('counter.restCut')}</button>
                       </div>
                     </>
                   ) : null}
@@ -312,19 +312,19 @@ export default function ReturnWizard() {
             <>
               <BiLabel text="ret.cond.title" size="md" bold />
               <div className="grid grid-cols-2 gap-2" data-testid="return-cond">
-                <button type="button" aria-pressed={cond === 'ok'} onClick={() => setCond('ok')} className={chip(cond === 'ok')} data-testid="cond-ok"><Check size={22} />{pick('ret.cond.ok')}</button>
-                <button type="button" aria-pressed={cond === 'damaged'} onClick={() => setCond('damaged')} className={chip(cond === 'damaged')} data-testid="cond-damaged"><Wrench size={22} />{pick('ret.cond.damaged')}</button>
+                <button type="button" aria-pressed={cond === 'ok'} onClick={() => setCond('ok')} className={chip(cond === 'ok')} data-testid="cond-ok"><Check size={20} />{pick('ret.cond.ok')}</button>
+                <button type="button" aria-pressed={cond === 'damaged'} onClick={() => setCond('damaged')} className={chip(cond === 'damaged')} data-testid="cond-damaged"><Wrench size={20} />{pick('ret.cond.damaged')}</button>
               </div>
             </>
           ) : null}
           <ErrorText error={confirm ? null : m.error} />
-          <BiButton text="counter.returnBtn" icon={<Undo2 size={22} />} full disabled={!ok} onClick={() => { m.reset(); setChanged(false); setConfirm(true) }} />
+          <BiButton text="counter.returnBtn" icon={<Undo2 size={20} />} full disabled={!ok} onClick={() => { m.reset(); setChanged(false); setConfirm(true) }} />
           {/* ADR-101: one look at what will happen, then Confirm */}
           <Sheet open={confirm} onClose={() => setConfirm(false)} title="ret.cf.title">
             <div className="flex flex-col gap-3" data-testid="return-confirm">
               <ReturnPreview pv={pv.data} loading={pv.loading} error={pv.error} changed={changed} />
               <ErrorText error={isStale(m.error) ? null : m.error} />
-              <BiButton text="ret.cf.confirm" icon={<Check size={22} />} full loading={m.isPending} disabled={!ok || !pv.data || pv.loading} onClick={submit} data-testid="return-confirm-btn" />
+              <BiButton text="ret.cf.confirm" icon={<Check size={20} />} full loading={m.isPending} disabled={!ok || !pv.data || pv.loading} onClick={submit} data-testid="return-confirm-btn" />
               <BiButton text="ret.pv.back" full variant="ghost" onClick={() => setConfirm(false)} data-testid="return-confirm-back" />
             </div>
           </Sheet>
@@ -334,7 +334,7 @@ export default function ReturnWizard() {
       {step === 2 && done ? (
         <div className="flex flex-col gap-3">
           <div className="flex flex-col items-center gap-1 rounded-3xl bg-ret px-5 py-7 text-ret-fg">
-            <span className="well mb-1 h-16 w-16 rounded-full bg-ink text-ground"><Check size={34} strokeWidth={2.6} /></span>
+            <span className="well mb-1 h-16 w-16 rounded-full bg-ink text-ground"><Check size={34} /></span>
             <BiLabel text="counter.returnDone" size="lg" bold tone="text-current" align="center" />
             {Number(done.refund_amount) > 0 ? <span className={small}>{pick('counter.giveBack')}: <span className="num" dir="ltr">{n(done.refund_amount)}</span></span> : null}
             {Number(done.kept_amount) > 0 ? <span className={small}>{pick('counter.cut')}: <span className="num" dir="ltr">{n(done.kept_amount)}</span></span> : null}
@@ -344,11 +344,11 @@ export default function ReturnWizard() {
           {/* ADR-161: the slip to hand to whoever brought it back */}
           <ReturnSlip id={done.id} big />
           {/* ADR-097: what usually comes next — he takes another phone; a faulty one gets its fault written */}
-          {(inv?.party_id ?? who?.id) ? <BiButton text="ret.sellAnother" icon={<Tag size={22} />} full onClick={() => nav(`/sale/new?party=${inv?.party_id ?? who?.id}`)} data-testid="return-sell-another" /> : null}
-          {why === 'fault' && returnedDevice ? <BiButton text="ret.markFaulty" icon={<Wrench size={22} />} full variant="secondary" onClick={() => nav(`/stock/${returnedDevice}`)} data-testid="return-mark-faulty" /> : null}
-          <BiButton text="counter.newReturn" icon={<Undo2 size={22} />} full variant="secondary" onClick={() => { setInvoiceId(undefined); setSelected([]); setWho(null); setReason(''); setWhy(null); setCond('ok'); setOld(null); setFixWhy(''); setRefund(null); setDone(null); setStep(0); m.reset() }} />
-          <BiButton text="ret.seeAll" icon={<ListChecks size={22} />} full variant="ghost" onClick={() => nav('/returns')} data-testid="return-see-all" />
-          <BiButton text="nav.home" icon={<Home size={22} />} full variant="ghost" onClick={() => nav('/')} />
+          {(inv?.party_id ?? who?.id) ? <BiButton text="ret.sellAnother" icon={<Tag size={20} />} full onClick={() => nav(`/sale/new?party=${inv?.party_id ?? who?.id}`)} data-testid="return-sell-another" /> : null}
+          {why === 'fault' && returnedDevice ? <BiButton text="ret.markFaulty" icon={<Wrench size={20} />} full variant="secondary" onClick={() => nav(`/stock/${returnedDevice}`)} data-testid="return-mark-faulty" /> : null}
+          <BiButton text="counter.newReturn" icon={<Undo2 size={20} />} full variant="secondary" onClick={() => { setInvoiceId(undefined); setSelected([]); setWho(null); setReason(''); setWhy(null); setCond('ok'); setOld(null); setFixWhy(''); setRefund(null); setDone(null); setStep(0); m.reset() }} />
+          <BiButton text="ret.seeAll" icon={<ListChecks size={20} />} full variant="ghost" onClick={() => nav('/returns')} data-testid="return-see-all" />
+          <BiButton text="nav.home" icon={<Home size={20} />} full variant="ghost" onClick={() => nav('/')} />
         </div>
       ) : null}
     </div>

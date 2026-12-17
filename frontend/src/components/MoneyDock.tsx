@@ -15,7 +15,7 @@ export default function MoneyDock({ buttons }: { buttons: [DockButton, DockButto
       <div className="h-14 lg:hidden" aria-hidden />
       <div dir={dir} className="money-dock fixed inset-x-0 z-10 mx-auto grid max-w-md grid-cols-2 gap-2 border-t border-line bg-ground px-4 py-2 print:hidden lg:sticky lg:bottom-0 lg:mx-0 lg:max-w-none lg:px-0 lg:py-3" data-testid="money-dock">
         {buttons.map((b) => (
-          <button key={b.title} type="button" onClick={b.onClick} data-testid={b.testid} className={`tap flex min-h-12 items-center justify-center gap-2 rounded-2xl px-2 py-1 text-center lg:min-h-14 ${b.tone === 'get' ? 'bg-emerald text-white' : 'bg-ink text-ground'}`}>
+          <button key={b.title} type="button" onClick={b.onClick} data-testid={b.testid} className={`tap flex min-h-12 items-center justify-center gap-2 rounded-2xl px-2 py-1 text-center lg:min-h-14 ${b.tone === 'get' ? 'bg-in-fill text-white' : 'bg-out-fill text-white'}`}>
             <span className="shrink-0">{b.icon}</span>
             <span className="flex min-w-0 flex-col">
               <span className={ur ? `${cls('sm')} !leading-snug` : 'text-[13.5px] font-bold leading-tight lg:text-base'}><Glossed text={pick(b.title)} /></span>

@@ -103,14 +103,14 @@ export function StatusCards({ kind, mode, onMode, canCost }: { kind: Kind; mode:
   return (
     <div className="flex items-center gap-1">
       <div className="grid min-w-0 flex-1 grid-cols-2 gap-2 sm:grid-cols-[repeat(auto-fill,minmax(132px,1fr))]" data-testid="stock-cards">
-        {card('available', CheckCircle2, 'stock.card.available', u.available, 'bg-emerald-tint text-emerald-deep', mode === 'sellable', () => toggle('sellable'), `${pick('stock.card.onHand')} ${u.on_hand}`)}
+        {card('available', CheckCircle2, 'stock.card.available', u.available, 'bg-ok-tint text-ok', mode === 'sellable', () => toggle('sellable'), `${pick('stock.card.onHand')} ${u.on_hand}`)}
         {card('reserved', Bookmark, 'stock.card.reserved', u.reserved, 'bg-gold-tint text-ink', mode === 'reserved', () => toggle('reserved'), !kind && data.items.reserved ? pick('stock.card.itemsHeld').replace('{{n}}', String(data.items.reserved)) : undefined)}
         {card('approval', UserCheck, 'stock.card.approval', u.approval, 'bg-surface text-ink', mode === 'with_customer_for_approval', () => toggle('with_customer_for_approval'))}
         {card('inspection', Search, 'stock.card.inspection', u.inspection, 'bg-gold-tint text-ink', mode === 'inspection', () => toggle('inspection'))}
         {card('repair', Wrench, 'stock.card.repair', u.in_repair, 'bg-surface text-ink', mode === 'in_repair', () => toggle('in_repair'))}
         {card('faulty', AlertTriangle, 'stock.card.faulty', u.faulty, 'bg-payable-tint text-payable', mode === 'faulty', () => toggle('faulty'))}
         {u.locked || mode === 'locked' ? card('locked', Lock, 'stock.card.locked', u.locked ?? 0, 'bg-payable-tint text-payable', mode === 'locked', () => toggle('locked')) : null}
-        {!kind ? card('low', Clock, 'stock.card.low', data.items.low, 'bg-khata text-khata-fg', false, () => nav('/accessories?tab=low')) : null}
+        {!kind ? card('low', Clock, 'stock.card.low', data.items.low, 'bg-warn-tint text-warn', false, () => nav('/accessories?tab=low')) : null}
         {!kind ? card('out', PackageX, 'stock.card.out', data.items.out, 'bg-expense text-expense-fg', false, () => nav('/accessories?out=1')) : null}
         {canCost && data.value_cost != null ? card('value', Wallet, 'stock.card.value', Number(kind ? data.units_value_cost : data.value_cost).toLocaleString('en-US', { maximumFractionDigits: 0 }), 'bg-surface text-ink', false, () => undefined) : null}
       </div>
@@ -151,7 +151,7 @@ export function ItemsInStock({ q = '', table = false }: { q?: string; /** ADR-18
   return (
     <section className="flex flex-col rounded-2xl border-2 border-line bg-surface" data-testid="stock-items">
       <button type="button" onClick={() => nav(to)} className="tap flex min-h-16 items-center gap-3 px-4 py-3 text-start" data-testid="stock-items-card">
-        <span className="well h-11 w-11 shrink-0 rounded-2xl bg-khata text-khata-fg"><Headphones size={22} /></span>
+        <span className="well h-11 w-11 shrink-0 bg-khata-soft text-khata-icon"><Headphones size={20} /></span>
         <span className="flex min-w-0 flex-1 flex-col">
           <span className={ur ? cls('md') : 'text-[15px] font-extrabold'}>{pick('stock.itemsCard.t')}</span>
           <span className={`text-muted ${small}`}>{pick('stock.itemsCard.sub').replace('{{n}}', String(i.on_hand)).replace('{{low}}', String(i.low)).replace('{{out}}', String(i.out))}</span>

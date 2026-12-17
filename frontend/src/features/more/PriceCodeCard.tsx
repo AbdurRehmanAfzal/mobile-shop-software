@@ -61,7 +61,7 @@ export default function PriceCodeCard({ Card, current }: { Card: CardT; current:
   const small = ur ? cls('sm') : 'text-xs font-bold'
 
   return (
-    <Card icon={<KeyRound size={22} />} tone="bg-stockt text-stockt-fg" title="pcode.title" hint="pcode.hint" help="settings.priceCode">
+    <Card icon={<KeyRound size={20} />} tone="bg-stockt text-stockt-fg" title="pcode.title" hint="pcode.hint" help="settings.priceCode">
       <button type="button" role="switch" aria-checked={on} onClick={() => { setOk(false); setOn(!on) }} className="tap flex min-h-14 items-center gap-3 rounded-2xl border border-line bg-ground px-4 py-2 text-start" data-testid="pcode-on">
         <span className="flex min-w-0 flex-1 flex-col"><BiLabel text="pcode.use" size="md" bold /><BiLabel text={on ? 'pcode.useOn' : 'pcode.useOff'} size="sm" tone="text-muted" /></span>
         <span className={`flex h-7 w-12 shrink-0 items-center rounded-full p-1 transition-colors ${on ? 'bg-emerald' : 'bg-line'}`}><span className={`h-5 w-5 rounded-full bg-white shadow transition-transform ${on ? 'translate-x-5 rtl:-translate-x-5' : ''}`} /></span>

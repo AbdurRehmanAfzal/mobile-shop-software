@@ -4798,7 +4798,55 @@
       "manrope": "Manrope",
       "system": "Phone's own"
     },
-    "reset": "Back to default"
+    "reset": "Back to default",
+    "acts": {
+      "title": "Colours of the buttons",
+      "hint": "Each job has one colour in the whole software. Tap a line to give it another colour.",
+      "in": {
+        "t": "Money received, sell",
+        "d": "Green: money that came in"
+      },
+      "out": {
+        "t": "Money paid, given",
+        "d": "Red: money that went out, or that you have to give"
+      },
+      "get": {
+        "t": "To get (lene hain)",
+        "d": "Blue: money people still have to give you"
+      },
+      "add": {
+        "t": "Add, buy",
+        "d": "Add new, add stock"
+      },
+      "edit": {
+        "t": "Edit",
+        "d": "Correct an entry"
+      },
+      "del": {
+        "t": "Delete",
+        "d": "Delete or take back"
+      },
+      "paper": {
+        "t": "Print, download",
+        "d": "Print, PDF, Excel, stickers"
+      },
+      "undo": {
+        "t": "Return",
+        "d": "A return, or undo"
+      }
+    },
+    "hues": {
+      "green": "Green",
+      "red": "Red",
+      "blue": "Blue",
+      "violet": "Purple",
+      "teal": "Teal",
+      "orange": "Orange",
+      "pink": "Pink",
+      "indigo": "Indigo",
+      "brown": "Brown",
+      "slate": "Grey"
+    }
   },
   "billcheck": {
     "gone": "This bill could not be found. Ask the shop for help.",
@@ -8407,5 +8455,10 @@
     },
     "sortBy": "Order by",
     "turn": "Turn the order round"
+  },
+  "warr": {
+    "left": "Warranty: {{n}} days left",
+    "soon": "Warranty: last {{n}} days",
+    "over": "Warranty over"
   }
 }

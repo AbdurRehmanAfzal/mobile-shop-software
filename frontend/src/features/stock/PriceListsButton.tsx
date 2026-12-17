@@ -20,7 +20,7 @@ function Copy({ path, copy, name }: { path: string; copy: 'staff' | 'customer'; 
       <span className="flex items-center gap-1"><BiLabel text={`plist.${copy}`} size="md" bold /><Help term={`plist.${copy}`} size="sm" /></span>
       <BiLabel text={`plist.${copy}Hint`} size="sm" tone="text-muted" />
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" onClick={() => openPrintable(withDocLang(`${url}&format=pdf`))} className={`tap inline-flex min-h-14 items-center gap-2 rounded-2xl bg-ink px-4 font-bold text-ground ${ur ? cls('sm') : 'text-sm'}`}>
+        <button type="button" onClick={() => openPrintable(withDocLang(`${url}&format=pdf`))} className={`tap inline-flex min-h-14 items-center gap-2 rounded-2xl bg-paper-fill px-4 font-bold text-white ${ur ? cls('sm') : 'text-sm'}`}>
           <Printer size={20} />{pick('tally.print')}
         </button>
         <DownloadButton path={url} name={name} />
@@ -34,7 +34,7 @@ export default function PriceListsButton({ path }: { path: string }) {
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} className="tap flex min-h-14 min-w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl border border-line bg-surface px-1.5 py-1" data-testid="price-lists">
-        <ListChecks size={20} strokeWidth={1.75} />
+        <ListChecks size={20} />
         <BtnText k="plist.button" />
       </button>
       <Sheet open={open} onClose={() => setOpen(false)} title="plist.title">

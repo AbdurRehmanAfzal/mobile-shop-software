@@ -57,7 +57,7 @@ export default function LendingAuditPage() {
         <>
           <span className="flex items-center gap-1"><BiLabel text="audit.lend.hint" size="sm" tone="text-muted" /><Help term="audit.lending.what" size="sm" /></span>
           <section className="grid gap-2 sm:grid-cols-2">
-            {([['owed_to_shop', 'audit.lend.owedToShop', 'bg-receivable-tint text-receivable', ArrowDownLeft], ['shop_owes', 'audit.lend.shopOwes', 'bg-payable-tint text-payable', ArrowUpRight]] as const).map(([k, t, tone, Icon]) => {
+            {([['owed_to_shop', 'audit.lend.owedToShop', 'bg-get-tint text-get', ArrowDownLeft], ['shop_owes', 'audit.lend.shopOwes', 'bg-payable-tint text-payable', ArrowUpRight]] as const).map(([k, t, tone, Icon]) => {
               const v = asOf ? d.as_of[k] : d[k]
               return (
                 <div key={k} className={`flex flex-col gap-1 rounded-3xl px-5 py-4 ${tone}`} data-testid={`lend-${k}`}>
@@ -103,12 +103,12 @@ export default function LendingAuditPage() {
               <div className="card divide-y divide-line p-0" data-testid="lend-due">
                 {d.due.map((r) => (
                   <Link key={r.party_id} to={`/parties/${r.party_id}?tab=lenden`} className="tap flex items-center gap-3 px-4 py-2.5">
-                    <span className={`shrink-0 rounded-full px-2.5 py-1 ${small} ${r.status === 'late' ? 'bg-payable-tint text-payable' : r.status === 'later' ? 'bg-ground text-muted' : 'bg-receivable-tint text-receivable'}`}>{pick(`audit.lend.st.${r.status}`)}</span>
+                    <span className={`shrink-0 rounded-full px-2.5 py-1 ${small} ${r.status === 'late' ? 'bg-payable-tint text-payable' : r.status === 'later' ? 'bg-ground text-muted' : 'bg-warn-tint text-warn'}`}>{pick(`audit.lend.st.${r.status}`)}</span>
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="truncate font-bold">{r.name ?? '—'}</span>
                       <span className={`text-muted ${small}`}>{pick(r.side === 'we_owe' ? 'lending.weOwe' : 'lending.theyOwe')} · <span dir="ltr">{fmtDate(r.due_date)}</span>{r.days_late ? <> · {pick('lending.lateBy').replace('{{n}}', String(r.days_late))}</> : null}</span>
                     </span>
-                    <span className={`num font-bold ${r.side === 'we_owe' ? 'text-payable' : 'text-receivable'}`} dir="ltr">{n(r.amount)}</span>
+                    <span className={`num font-bold ${r.side === 'we_owe' ? 'text-payable' : 'text-get'}`} dir="ltr">{n(r.amount)}</span>
                   </Link>
                 ))}
               </div>
@@ -127,7 +127,7 @@ export default function LendingAuditPage() {
                       <span className={`text-muted ${small}`}>{pick('lending.lent')} <span className="num" dir="ltr">{n(r.lent)}</span> · {pick('lending.borrowed')} <span className="num" dir="ltr">{n(r.borrowed)}</span> · {pick('audit.lend.khata')} <span className="num" dir="ltr">{n(r.khata)}</span>{r.last_date ? <> · <span dir="ltr">{fmtDate(r.last_date)}</span></> : null}</span>
                     </span>
                     <span className="flex flex-col items-end">
-                      <span className={`num font-bold ${o > 0 ? 'text-receivable' : o < 0 ? 'text-payable' : 'text-muted'}`} dir="ltr">{n(Math.abs(o))}</span>
+                      <span className={`num font-bold ${o > 0 ? 'text-get' : o < 0 ? 'text-payable' : 'text-muted'}`} dir="ltr">{n(Math.abs(o))}</span>
                       <span className={`text-muted ${small}`}>{pick(o > 0 ? 'lending.theyOwe' : o < 0 ? 'lending.weOwe' : 'lending.clear')}</span>
                     </span>
                   </Link>
@@ -145,7 +145,7 @@ export default function LendingAuditPage() {
                     <span className="truncate font-semibold">{e.party_name ?? '—'} · {pick(e.direction === 'out' ? 'lending.lent' : 'lending.borrowed')}</span>
                     <span className={`text-muted ${small}`}><span dir="ltr">{e.no} · {fmtDate(e.date)}</span>{e.by ? ` · ${e.by}` : ''}{e.notes ? ` · ${e.notes}` : ''}</span>
                   </span>
-                  <span className={`num font-bold ${e.direction === 'out' ? 'text-payable' : 'text-emerald-deep'}`} dir="ltr">{e.direction === 'out' ? '-' : '+'}{n(e.amount)}</span>
+                  <span className={`num font-bold ${e.direction === 'out' ? 'text-out' : 'text-in'}`} dir="ltr">{e.direction === 'out' ? '-' : '+'}{n(e.amount)}</span>
                 </Link>
               ))}
             </div>

@@ -2,6 +2,7 @@
  *  the customer opens it without logging in and sees the progress, the promised day and what is
  *  left to pay. Never the phone number, the full IMEI, the lock, the lab or any cost. */
 
+import WarrantyChip from '@/components/WarrantyChip'
 import { CheckCircle2, Copy, MessageCircle, Phone, Share2, Wrench } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
@@ -38,7 +39,7 @@ export function StatusLinkSheet({ open, onClose, token, phone, name, device, no 
       <div className="flex flex-col gap-3" data-testid="status-link-sheet">
         <span className="flex items-start gap-1"><BiLabel text="rstatus.sendHint" size="sm" tone="text-muted" /><Help term="rstatus.link" size="sm" /></span>
         <span className="num select-all break-all rounded-xl bg-ground px-3 py-3 text-sm" dir="ltr" data-testid="status-link">{url}</span>
-        <a href={wa} target="_blank" rel="noopener noreferrer" className="tap flex min-h-14 items-center justify-center gap-3 rounded-2xl bg-emerald px-5 font-semibold text-white">
+        <a href={wa} target="_blank" rel="noopener noreferrer" className="tap flex min-h-14 items-center justify-center gap-3 rounded-2xl bg-wa-fill px-5 font-semibold text-white">
           <MessageCircle size={20} /> <span>{pick('rstatus.whatsapp')}</span>
         </a>
         <BiButton text={copied ? 'rstatus.copied' : 'rstatus.copy'} icon={<Copy size={18} />} variant="secondary" full onClick={async () => { try { await navigator.clipboard.writeText(url) } catch { /* the link above can be selected */ } setCopied(true) }} />
@@ -92,7 +93,7 @@ export default function RepairStatusPage() {
             {data.shop.city ? <span className={`text-muted ${small}`}>{data.shop.city}</span> : null}
           </div>
           <section className={`flex flex-col gap-1 rounded-3xl px-5 py-4 ${ready ? 'bg-emerald-tint text-emerald-deep' : 'bg-repair text-repair-fg'}`}>
-            <span className="flex items-center gap-2">{ready ? <CheckCircle2 size={22} /> : <Wrench size={22} />}<BiLabel text={`repair.status.${data.status}`} size="lg" bold tone="text-current" /></span>
+            <span className="flex items-center gap-2">{ready ? <CheckCircle2 size={20} /> : <Wrench size={20} />}<BiLabel text={`repair.status.${data.status}`} size="lg" bold tone="text-current" /></span>
             <span className="text-base font-bold"><bdi>{data.device}</bdi>{data.imei_last4 ? <span className="font-medium opacity-75"> · <bdi dir="ltr">••••{data.imei_last4}</bdi></span> : null}</span>
             <span className={`opacity-80 ${small}`} dir="ltr">{data.no}</span>
             {data.at_workshop && !data.closed ? <BiLabel text="rstatus.atWorkshop" size="sm" tone="text-current" /> : null}
@@ -122,7 +123,7 @@ export default function RepairStatusPage() {
             <div className="flex items-center justify-between"><BiLabel text={data.final ? 'rstatus.bill' : 'rstatus.estimate'} size="sm" tone="text-muted" /><span className="num font-bold" dir="ltr">{withCur(n(data.bill))}</span></div>
             <div className="flex items-center justify-between"><BiLabel text="rstatus.paid" size="sm" tone="text-muted" /><span className="num font-bold" dir="ltr">{withCur(n(data.paid))}</span></div>
             {Number(data.left) > 0 ? <div className="flex items-center justify-between"><BiLabel text="rstatus.left" size="sm" bold /><span className="num text-lg font-extrabold" dir="ltr">{withCur(n(data.left))}</span></div> : null}
-            {data.status === 'delivered' && data.warranty_days ? <BiLabel text={{ en: pick('rstatus.warranty').replace('{{n}}', String(data.warranty_days)), ur: pick('rstatus.warranty').replace('{{n}}', String(data.warranty_days)) }} size="sm" tone="text-muted" /> : null}
+            {data.status === 'delivered' && data.warranty_days ? <span className="flex flex-wrap items-center gap-1.5"><BiLabel text={{ en: pick('rstatus.warranty').replace('{{n}}', String(data.warranty_days)), ur: pick('rstatus.warranty').replace('{{n}}', String(data.warranty_days)) }} size="sm" tone="text-muted" /><WarrantyChip from={data.delivered_at} days={data.warranty_days} /></span> : null}
           </div>
 
           {data.shop.phone ? (

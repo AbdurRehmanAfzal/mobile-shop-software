@@ -41,7 +41,7 @@ export default function OfflineBar() {
   const failed = queue.filter((x) => x.error).length
   if (online && !queue.length && !justQueued) return null
   const small = ur ? cls('sm') : 'text-sm font-semibold'
-  const tone = justQueued ? 'bg-emerald-tint text-emerald-deep' : !online ? 'bg-[#F59E0B]/15 text-[#92400E]' : failed ? 'bg-payable-tint text-payable' : 'bg-khata text-khata-fg'
+  const tone = justQueued ? 'bg-ok-tint text-ok' : !online ? 'bg-[#F59E0B]/15 text-[#92400E]' : failed ? 'bg-payable-tint text-payable' : 'bg-khata text-khata-fg'
   const text = justQueued ? pick('offline.queued') : !online ? pick('offline.noNet') : sending ? pick('offline.sending') : failed ? pick('offline.failedN').replace('{{n}}', String(failed)) : pick('offline.pendingN').replace('{{n}}', String(queue.length))
   return (
     <>

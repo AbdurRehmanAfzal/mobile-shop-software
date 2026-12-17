@@ -129,10 +129,10 @@ export default function PartyLending({ party }: { party: Party }) {
           <span className="flex items-center gap-1"><BiLabel text="lending.title" size="md" bold /><Help term="lending.title" size="sm" /></span>
           <BiLabel text={open > 0 ? 'lending.theyOwe' : open < 0 ? 'lending.weOwe' : 'lending.clear'} size="sm" tone="text-muted" />
         </span>
-        <span className={`num text-xl font-bold ${open > 0 ? 'text-receivable' : open < 0 ? 'text-payable' : 'text-muted'}`} dir="ltr" data-testid="lending-open">{open === 0 ? '0' : withCur(n(Math.abs(open)))}</span>
+        <span className={`num text-xl font-bold ${open > 0 ? 'text-get' : open < 0 ? 'text-payable' : 'text-muted'}`} dir="ltr" data-testid="lending-open">{open === 0 ? '0' : withCur(n(Math.abs(open)))}</span>
       </div>
       {due ? (
-        <div className={`flex items-center gap-2 rounded-2xl px-3 py-2 ${due.status === 'late' ? 'bg-payable-tint text-payable' : due.status === 'later' ? 'bg-ground text-ink' : 'bg-receivable-tint text-receivable'}`} data-testid="lending-due">
+        <div className={`flex items-center gap-2 rounded-2xl px-3 py-2 ${due.status === 'late' ? 'bg-payable-tint text-payable' : due.status === 'later' ? 'bg-ground text-ink' : 'bg-warn-tint text-warn'}`} data-testid="lending-due">
           <CalendarClock size={16} className="shrink-0" />
           <span className={`flex-1 font-bold ${small}`}>{dueText}</span>
           {due.reminded_at ? <span className={`opacity-80 ${small}`}>{pick('lending.lastReminded').replace('{{date}}', fmtDate(due.reminded_at))}</span> : null}
@@ -152,11 +152,11 @@ export default function PartyLending({ party }: { party: Party }) {
         </div>
       ) : null}
       {phone ? <MoneyDock buttons={[
-        { title: 'lending.take', say: 'say.lendIn', tone: 'get', icon: <ArrowDownLeft size={20} strokeWidth={2.4} />, onClick: () => setGiving('in'), testid: 'lending-take' },
-        { title: 'lending.give', say: 'say.lendOut', tone: 'give', icon: <ArrowUpRight size={20} strokeWidth={2.4} />, onClick: () => setGiving('out'), testid: 'lending-give' },
+        { title: 'lending.take', say: 'say.lendIn', tone: 'get', icon: <ArrowDownLeft size={20} />, onClick: () => setGiving('in'), testid: 'lending-take' },
+        { title: 'lending.give', say: 'say.lendOut', tone: 'give', icon: <ArrowUpRight size={20} />, onClick: () => setGiving('out'), testid: 'lending-give' },
       ]} /> : <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-        <ActionButton tone="out" icon={<ArrowUpRight size={24} strokeWidth={2.4} />} title="lending.give" say="say.lendOut" onClick={() => setGiving('out')} testid="lending-give" help={<Help term="lending.give" size="sm" />} />
-        <ActionButton tone="in" icon={<ArrowDownLeft size={24} strokeWidth={2.4} />} title="lending.take" say="say.lendIn" onClick={() => setGiving('in')} testid="lending-take" help={<Help term="lending.take" size="sm" />} />
+        <ActionButton tone="out" icon={<ArrowUpRight size={24} />} title="lending.give" say="say.lendOut" onClick={() => setGiving('out')} testid="lending-give" help={<Help term="lending.give" size="sm" />} />
+        <ActionButton tone="in" icon={<ArrowDownLeft size={24} />} title="lending.take" say="say.lendIn" onClick={() => setGiving('in')} testid="lending-take" help={<Help term="lending.take" size="sm" />} />
       </div>}
       {canSettle ? (
         <div className="flex flex-col gap-2 rounded-2xl bg-khata px-4 py-3 text-khata-fg" data-testid="lending-settle">
@@ -168,7 +168,7 @@ export default function PartyLending({ party }: { party: Party }) {
           <BiButton text="lending.settle" variant="secondary" loading={busy} onClick={settle} />
         </div>
       ) : null}
-      {done ? <span className={`font-bold text-emerald-deep ${small}`} data-testid="lending-settled">{done}</span> : null}
+      {done ? <span className={`font-bold text-in ${small}`} data-testid="lending-settled">{done}</span> : null}
       <ErrorText error={err} />
       {data.entries.length ? (
         <div className="flex flex-col divide-y divide-line" data-testid="lending-entries">
@@ -180,11 +180,11 @@ export default function PartyLending({ party }: { party: Party }) {
                 <span className={`text-muted ${small}`}><span dir="ltr">{e.no} · {fmtDate(e.date)}</span>{e.notes ? ` · ${e.notes}` : ''}</span>
                 {e.status === 'posted' && Number(e.open) > 0 ? (
                   <button type="button" onClick={() => { setDating(e); setNewDate(e.due_date ?? '') }} className={`relative z-10 mt-1 flex min-h-8 items-center gap-1 self-start text-emerald-deep underline ${small}`} data-testid="lending-date">
-                    <CalendarClock size={13} />{e.due_date ? pick('lending.dueOn').replace('{{date}}', fmtDate(e.due_date)) : pick('lending.changeDate')}
+                    <CalendarClock size={14} />{e.due_date ? pick('lending.dueOn').replace('{{date}}', fmtDate(e.due_date)) : pick('lending.changeDate')}
                   </button>
                 ) : null}
               </span>
-              <span className={`num font-bold ${e.direction === 'out' ? 'text-payable' : 'text-emerald-deep'}`} dir="ltr">{e.direction === 'out' ? '-' : '+'}{n(e.amount)}</span>
+              <span className={`num font-bold ${e.direction === 'out' ? 'text-out' : 'text-in'}`} dir="ltr">{e.direction === 'out' ? '-' : '+'}{n(e.amount)}</span>
               {/* ADR-090: correct the amount / date / note in place */}
               {canCancel && e.status === 'posted' ? <button type="button" onClick={() => setEditing({ ...e, purpose: 'lending' })} className={`tap min-h-9 shrink-0 rounded-xl border border-line px-2 font-bold text-emerald-deep ${small}`} data-testid="lending-edit">{pick('del.rowEdit')}</button> : null}
               {canCancel && e.status === 'posted' ? <button type="button" onClick={() => { setWhy(''); setErr(null); setCancelling(e) }} className={`tap min-h-9 shrink-0 rounded-xl border border-line px-2 font-bold text-payable ${small}`} data-testid="lending-cancel">{pick('lending.cancel')}</button> : null}

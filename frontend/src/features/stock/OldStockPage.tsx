@@ -30,7 +30,7 @@ interface Data {
 }
 
 const STATES: State[] = ['held', 'sold', 'left', 'removed']
-const TONE: Record<State, 'ok' | 'muted' | 'warn' | 'bad'> = { held: 'ok', sold: 'muted', left: 'warn', removed: 'bad' }
+const TONE: Record<State, 'ok' | 'muted' | 'warn' | 'bad' | 'info'> = { held: 'ok', sold: 'info', left: 'warn', removed: 'bad' }
 
 function Pick<T extends string>({ value, options, onChange, label, testid }: { value: T | ''; options: [T | '', string][]; onChange: (v: T | '') => void; label: string; testid: string }) {
   const { pick, ur, cls } = useLang()
@@ -91,7 +91,7 @@ export default function OldStockPage() {
           <span className="flex items-center gap-2">
             <DownloadButton path={`/api/v1/exports/old-stock-entries${qs ? `?${qs}` : ''}`} name="old-stock-entries" compact />
             {cost ? (
-              <button type="button" onClick={() => nav('/stock/opening')} className="tap flex min-h-14 min-w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl bg-ink px-2 py-1 text-ground" data-testid="old-stock-add">
+              <button type="button" onClick={() => nav('/stock/opening')} className="tap flex min-h-14 min-w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl bg-add-fill px-2 py-1 text-white" data-testid="old-stock-add">
                 <Plus size={18} />
                 <BtnText k="ostk.add" />
               </button>
@@ -162,9 +162,9 @@ export default function OldStockPage() {
               ) : null}
               {r.state !== 'removed' ? (
                 <div className="flex flex-wrap gap-2">
-                  <button type="button" onClick={() => nav(`/stock/${r.device_id}?edit=1`)} className="tap inline-flex min-h-11 items-center gap-1.5 rounded-2xl border border-line bg-surface px-3 text-sm font-bold" data-testid="ostk-edit"><Pencil size={15} />{pick('ostk.act.edit')}</button>
-                  {r.can_fix_cost ? <button type="button" onClick={() => nav(`/stock/${r.device_id}?cost=1`)} className="tap inline-flex min-h-11 items-center gap-1.5 rounded-2xl border border-line bg-surface px-3 text-sm font-bold" data-testid="ostk-cost-fix"><Wallet size={15} />{pick('ostk.act.cost')}</button> : null}
-                  {r.can_remove ? <button type="button" onClick={() => nav(`/stock/${r.device_id}?delete=1`)} className="tap inline-flex min-h-11 items-center gap-1.5 rounded-2xl border border-line bg-surface px-3 text-sm font-bold text-payable" data-testid="ostk-delete"><Trash2 size={15} />{pick('ostk.act.delete')}</button> : null}
+                  <button type="button" onClick={() => nav(`/stock/${r.device_id}?edit=1`)} className="tap inline-flex min-h-11 items-center gap-1.5 rounded-2xl border border-line bg-surface px-3 text-sm font-bold" data-testid="ostk-edit"><Pencil size={16} />{pick('ostk.act.edit')}</button>
+                  {r.can_fix_cost ? <button type="button" onClick={() => nav(`/stock/${r.device_id}?cost=1`)} className="tap inline-flex min-h-11 items-center gap-1.5 rounded-2xl border border-line bg-surface px-3 text-sm font-bold" data-testid="ostk-cost-fix"><Wallet size={16} />{pick('ostk.act.cost')}</button> : null}
+                  {r.can_remove ? <button type="button" onClick={() => nav(`/stock/${r.device_id}?delete=1`)} className="tap inline-flex min-h-11 items-center gap-1.5 rounded-2xl border border-line bg-surface px-3 text-sm font-bold text-payable" data-testid="ostk-delete"><Trash2 size={16} />{pick('ostk.act.delete')}</button> : null}
                 </div>
               ) : null}
             </div>
@@ -172,7 +172,7 @@ export default function OldStockPage() {
         </div>
         </ListView>
       )}
-      {data?.more ? <span className="text-sm font-bold text-receivable">{pick('ostk.more').replace('{{n}}', String(data.more))}</span> : null}
+      {data?.more ? <span className="text-sm font-bold text-warn">{pick('ostk.more').replace('{{n}}', String(data.more))}</span> : null}
     </div>
   )
 }

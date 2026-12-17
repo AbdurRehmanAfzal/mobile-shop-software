@@ -76,7 +76,7 @@ export function InstallmentsPage() {
         <div className="card divide-y divide-line p-0">
           {data.map((r) => (
             <button key={r.id} type="button" onClick={() => nav(`/installments/${r.id}`)} className="tap flex w-full items-center gap-3 px-4 py-3 text-start">
-              <span className={`well h-11 w-11 shrink-0 rounded-2xl ${r.overdue_count ? 'bg-payable-tint text-payable' : 'bg-khata text-khata-icon'}`}><HandCoins size={20} /></span>
+              <span className={`well h-11 w-11 shrink-0 ${r.overdue_count ? 'bg-payable-tint text-payable' : 'bg-khata text-khata-icon'}`}><HandCoins size={20} /></span>
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate text-[15px] font-bold">{r.party_name}{r.item ? <span className="font-medium text-muted"> · {r.item}</span> : null}</span>
                 <span className={`text-muted ${small}`} dir="ltr">{r.invoice_no} · {r.paid_count}/{r.months} · {pick('inst.remaining')} {n(r.remaining)}</span>
@@ -155,7 +155,7 @@ export function InstallmentDetailPage() {
         <div className="card divide-y divide-line p-0">
           {p.schedule.map((s) => (
             <div key={s.seq} className="flex items-center gap-3 px-4 py-2.5">
-              <span className={`well h-9 w-9 shrink-0 rounded-xl ${s.status === 'paid' ? 'bg-emerald-tint text-emerald-deep' : s.status === 'late' ? 'bg-payable-tint text-payable' : 'bg-ground text-muted'}`}>{s.status === 'paid' ? <Check size={16} /> : <span className="num text-sm">{s.seq}</span>}</span>
+              <span className={`well h-9 w-9 shrink-0 ${s.status === 'paid' ? 'bg-ok-tint text-ok' : s.status === 'late' ? 'bg-payable-tint text-payable' : 'bg-ground text-muted'}`}>{s.status === 'paid' ? <Check size={16} /> : <span className="num text-sm">{s.seq}</span>}</span>
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="text-sm font-bold" dir="ltr">{fmtDate(s.due_date)}</span>
                 {s.status === 'partial' ? <span className={`text-muted ${small}`}>{pick('inst.partial').replace('{{n}}', n(s.paid))}</span> : null}
@@ -171,7 +171,7 @@ export function InstallmentDetailPage() {
         <div className="card flex flex-col gap-2">
           <div className="flex items-center gap-3">
             <span className="flex min-w-0 flex-1 flex-col"><span className="font-bold">{p.party_name}</span><span className="text-xs text-muted" dir="ltr">{p.party_phone}</span></span>
-            {p.party_phone ? <><a href={`tel:${p.party_phone}`} aria-label="call" className="tap flex h-10 w-10 items-center justify-center rounded-full border border-line"><Phone size={16} /></a><a href={`https://wa.me/${waNumber(p.party_phone)}`} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="tap flex h-10 w-10 items-center justify-center rounded-full bg-emerald text-white"><MessageCircle size={16} /></a></> : null}
+            {p.party_phone ? <><a href={`tel:${p.party_phone}`} aria-label="call" className="tap flex h-10 w-10 items-center justify-center rounded-full border border-line"><Phone size={16} /></a><a href={`https://wa.me/${waNumber(p.party_phone)}`} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="tap flex h-10 w-10 items-center justify-center rounded-full bg-wa-fill text-white"><MessageCircle size={16} /></a></> : null}
           </div>
           {p.guarantor_name ? (
             <div className="flex items-center gap-3 border-t border-line pt-2">

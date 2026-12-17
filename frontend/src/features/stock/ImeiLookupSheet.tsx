@@ -24,7 +24,7 @@ export default function ImeiLookupSheet({ onOpenDevice, onBuy }: { onOpenDevice:
           {!data.luhn_ok ? <Chip text="stock.luhnBad" tone="warn" /> : null}
           {data.found && data.device ? (
             <>
-              <span className="flex items-center gap-1"><BiLabel text="stock.seenBefore" size="md" bold tone="text-receivable" /><Help term="stock.seenBefore" size="sm" /></span>
+              <span className="flex items-center gap-1"><BiLabel text="stock.seenBefore" size="md" bold tone="text-warn" /><Help term="stock.seenBefore" size="sm" /></span>
               <div className="text-sm text-muted">{t('stock.timesBought', { n: data.times_bought })}</div>
               <div className="card p-0">
                 <DeviceRow d={data.device} onClick={() => onOpenDevice(data.device!.id)} />

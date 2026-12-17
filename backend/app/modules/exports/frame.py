@@ -9,6 +9,7 @@ each page and a row, a card or a heading is never split across two pages."""
 import html
 
 from app.core.clock import now as shop_now
+from app.modules.exports import tones
 
 PRINT_SAFE = (
     "thead{display:table-header-group}tfoot{display:table-row-group}"
@@ -50,7 +51,7 @@ th, td {{ border: 1px solid #ccc; padding: 4px 6px; vertical-align: top; text-al
 td.k {{ white-space: nowrap; }}
 th {{ background: #f1f1f1; font-size: 0.92em; font-weight: 800; }}
 td.n {{ text-align: {other}; white-space: nowrap; }}
-.neg {{ color: #B42318; }}
+{tones.CSS}.neg {{ color: {tones.OUT}; }}
 tbody tr:nth-child(even) td {{ background: #FAFAF8; }}
 tbody tr.tot td {{ background: #f1f1f1; font-weight: 800; border-top: 2px solid #111; }}
 .notes {{ color: #555; font-size: 9.5px; margin: 4px 0 0; padding-inline-start: 16px; }} .muted {{ color: #666; }}

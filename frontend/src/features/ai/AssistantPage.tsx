@@ -50,7 +50,7 @@ export default function AssistantPage() {
     <div className="flex min-h-[70dvh] flex-col gap-3">
       <PageHeader title="ai.title" />
       <div className="flex items-center gap-3 rounded-3xl bg-hero p-4 text-hero-text shadow-hero">
-        <span className="well h-12 w-12 shrink-0 rounded-2xl bg-white/15 text-current"><Bot size={24} /></span>
+        <span className="well h-12 w-12 shrink-0 bg-white/15 text-current"><Bot size={24} /></span>
         <span className="flex min-w-0 flex-1 flex-col">
           <BiLabel text="ai.hint" size="sm" tone="text-current" className="opacity-90" />
           {status.configured ? <span className={`opacity-75 ${small}`} dir="ltr">{pick('ai.usedToday').replace('{{n}}', String(status.used_today)).replace('{{m}}', String(status.limit))}</span> : null}

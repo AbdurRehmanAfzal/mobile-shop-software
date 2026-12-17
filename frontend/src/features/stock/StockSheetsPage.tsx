@@ -20,7 +20,7 @@ function SheetCard({ icon: Icon, title, hint, children, testid }: { icon: Lucide
   return (
     <section className="card flex flex-col gap-3" data-testid={testid}>
       <div className="flex items-center gap-3">
-        <span className="well h-11 w-11 shrink-0 bg-stockt text-stockt-fg"><Icon size={22} /></span>
+        <span className="well h-11 w-11 shrink-0 bg-stockt-soft text-stockt-icon"><Icon size={20} /></span>
         <span className="flex min-w-0 flex-1 flex-col"><BiLabel text={title} size="md" bold /><BiLabel text={hint} size="sm" tone="text-muted" /></span>
       </div>
       <div className="flex flex-wrap items-center gap-2">{children}</div>

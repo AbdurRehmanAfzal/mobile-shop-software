@@ -49,7 +49,7 @@ export default function UnitMoney({ deviceId, historyOnly, noTiles }: { deviceId
     const rem = Number(side.remaining ?? 0)
     return (
       // shopkeepers 2026-11-20: a calm card — white, with a coloured edge that says bought or sold
-      <div className={`flex flex-col gap-2 rounded-3xl border border-line bg-surface p-4 text-ink shadow-[0_8px_24px_-20px_rgba(27,31,36,.5)] ${bought ? 'border-s-4 border-s-payable' : 'border-s-4 border-s-emerald'}`} data-testid={bought ? 'unit-bought' : 'unit-sold'}>
+      <div className={`flex flex-col gap-2 rounded-3xl border border-line bg-surface p-4 text-ink shadow-[0_8px_24px_-20px_rgba(27,31,36,.5)] ${bought ? 'border-s-4 border-s-payable' : 'border-s-4 border-s-in'}`} data-testid={bought ? 'unit-bought' : 'unit-sold'}>
         <div className="flex items-start justify-between gap-2">
           <span className="flex min-w-0 flex-col">
             <span className="flex items-center gap-1"><BiLabel text={bought ? 'unit.boughtFrom' : 'unit.soldTo'} size="sm" tone="text-muted" />{bought ? <Help term="stock.unit.bought" size="sm" /> : <Help term="stock.unit.sold" size="sm" />}</span>
@@ -84,7 +84,7 @@ export default function UnitMoney({ deviceId, historyOnly, noTiles }: { deviceId
           </div>
         ) : null}
         {!side.returned_at && rem > 0 && side.party_id ? (
-          <button type="button" onClick={() => setPaying({ side, direction: bought ? 'out' : 'in' })} className={`tap flex min-h-12 items-center justify-center gap-2 rounded-2xl font-extrabold shadow-cta active:translate-y-0.5 ${bought ? 'bg-ink text-ground' : 'bg-emerald text-white'} ${ur ? cls('md') : ''}`}>
+          <button type="button" onClick={() => setPaying({ side, direction: bought ? 'out' : 'in' })} className={`tap flex min-h-12 items-center justify-center gap-2 rounded-2xl font-extrabold shadow-cta active:translate-y-0.5 ${bought ? 'bg-out-fill text-white' : 'bg-in-fill text-white'} ${ur ? cls('md') : ''}`}>
             {bought ? <ArrowUp size={18} /> : <ArrowDown size={18} />}
             {pick(bought ? 'unit.payForThis' : 'unit.receiveForThis')}
           </button>
@@ -103,8 +103,8 @@ export default function UnitMoney({ deviceId, historyOnly, noTiles }: { deviceId
             { k: 'unit.askingNow', v: s.asking_price, tone: 'text-ink', help: 'stock.unit.askingNow' },
             s.original_asking != null && s.original_asking !== s.asking_price ? { k: 'unit.askingFirst', v: s.original_asking, tone: 'text-muted', help: 'stock.unit.askingFirst' } : null,
             { k: 'unit.soldFor', v: s.sold_for, tone: 'text-ink', help: 'stock.unit.soldFor' },
-            { k: 'unit.stillToGet', v: s.sold_for != null ? s.receivable : null, tone: Number(s.receivable) > 0 ? 'text-receivable' : 'text-ink', help: 'stock.unit.stillToGet' },
-            canCost && s.margin != null ? { k: 'unit.margin', v: s.margin, tone: Number(s.margin) >= 0 ? 'text-emerald-deep' : 'text-payable', help: 'stock.unit.margin' } : null,
+            { k: 'unit.stillToGet', v: s.sold_for != null ? s.receivable : null, tone: Number(s.receivable) > 0 ? 'text-get' : 'text-ink', help: 'stock.unit.stillToGet' },
+            canCost && s.margin != null ? { k: 'unit.margin', v: s.margin, tone: Number(s.margin) >= 0 ? 'text-in' : 'text-payable', help: 'stock.unit.margin' } : null,
           ].filter(Boolean) as { k: string; v: string | null; tone: string; help: string }[]).map(({ k, v, tone, help }) => (
             <div key={k} className="flex flex-col rounded-2xl bg-ground px-3 py-2">
               <span className={`flex items-center gap-1 text-muted ${small}`}>{pick(k)}<Help term={help} size="sm" /></span>
@@ -135,7 +135,7 @@ function TimelineRow({ t, first, canCost }: { t: Record<string, unknown>; first:
   const kind = t.kind as string
   const small = ur ? cls('sm') : 'text-xs font-semibold'
   const icon = kind === 'purchase' ? <Tag size={16} /> : kind === 'sale' ? <Receipt size={16} /> : kind === 'payment_out' ? <ArrowUp size={16} /> : kind === 'payment_in' ? <ArrowDown size={16} /> : kind.startsWith('return') ? <RotateCcw size={16} /> : <Wallet size={16} />
-  const tone = kind === 'purchase' ? 'bg-buy text-buy-fg' : kind === 'sale' ? 'bg-sell text-sell-fg' : kind === 'payment_out' ? 'bg-payable-tint text-payable' : kind === 'payment_in' ? 'bg-emerald-tint text-emerald-deep' : kind.startsWith('return') ? 'bg-receivable-tint text-receivable' : 'bg-ground text-muted'
+  const tone = kind === 'purchase' ? 'bg-buy text-buy-fg' : kind === 'sale' ? 'bg-sell text-sell-fg' : kind === 'payment_out' ? 'bg-payable-tint text-payable' : kind === 'payment_in' ? 'bg-ok-tint text-ok' : kind.startsWith('return') ? 'bg-warn-tint text-warn' : 'bg-ground text-muted'
   const title = kind === 'event' ? pick(`stock.events.${t.event as string}`) : pick(`unit.k.${kind}`)
   const amount = t.amount as string | null | undefined
   const after = kind === 'payment_out' || kind === 'purchase' ? (t.payable_after as string | undefined) : kind === 'payment_in' || kind === 'sale' ? (t.receivable_after as string | undefined) : undefined

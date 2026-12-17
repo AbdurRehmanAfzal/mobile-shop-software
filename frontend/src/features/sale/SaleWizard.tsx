@@ -408,7 +408,7 @@ export default function SaleWizard() {
           {devCat === 'items' ? null : (<>
           <div className="flex items-center gap-1">
             <button type="button" role="switch" aria-checked={multi} onClick={() => { setMulti(!multi); setPicked([]) }} className={`tap inline-flex h-10 items-center gap-2 rounded-full border-2 px-3.5 font-bold ${multi ? 'border-emerald bg-emerald-tint text-emerald-deep' : 'border-line bg-surface text-ink'} ${ur ? cls('sm') : 'text-[13px]'}`} data-testid="sale-multi">
-              <span className={`flex h-4 w-4 items-center justify-center rounded border ${multi ? 'border-emerald bg-emerald text-white' : 'border-line'}`}>{multi ? <Check size={11} strokeWidth={3} /> : null}</span>{pick('sale.multi')}
+              <span className={`flex h-4 w-4 items-center justify-center rounded border ${multi ? 'border-emerald bg-emerald text-white' : 'border-line'}`}>{multi ? <Check size={12} /> : null}</span>{pick('sale.multi')}
             </button>
             <Help term="sale.multiPick" size="sm" />
           </div>
@@ -418,7 +418,7 @@ export default function SaleWizard() {
             <List>
               {stock.map((d) => multi ? (
                 <div key={d.id} className={`flex items-center ${picked.includes(d.id) ? 'bg-emerald-tint/50' : ''}`} data-testid="sale-pick-row">
-                  <span className={`ms-3 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 ${picked.includes(d.id) ? 'border-emerald bg-emerald text-white' : 'border-line bg-surface'}`}>{picked.includes(d.id) ? <Check size={15} strokeWidth={3} /> : null}</span>
+                  <span className={`ms-3 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 ${picked.includes(d.id) ? 'border-emerald bg-emerald text-white' : 'border-line bg-surface'}`}>{picked.includes(d.id) ? <Check size={16} /> : null}</span>
                   <div className="min-w-0 flex-1"><DeviceRow d={d} onClick={() => setPicked((p) => (p.includes(d.id) ? p.filter((x) => x !== d.id) : [...p, d.id]))} /></div>
                 </div>
               ) : <DeviceRow key={d.id} d={d} onClick={() => pickDevice(d)} />)}
@@ -427,9 +427,9 @@ export default function SaleWizard() {
             <BiLabel text={devCat === 'items' ? 'items.noneSell' : 'counter.noStock'} size="md" tone="text-muted" align="center" className="py-6" />
           )}
           <SaleItemHits items={shownItems} heading={devCat !== 'items'} onPick={async (it) => { await addItem(it); setStep(1) }} />
-          {multi && picked.length ? <BiButton text={{ en: pick('sale.addPicked').replace('{{n}}', String(picked.length)), ur: pick('sale.addPicked').replace('{{n}}', String(picked.length)), roman: pick('sale.addPicked').replace('{{n}}', String(picked.length)) }} icon={<Check size={22} />} full onClick={() => pickMany((stock ?? []).filter((x) => picked.includes(x.id)))} data-testid="sale-add-picked" /> : null}
+          {multi && picked.length ? <BiButton text={{ en: pick('sale.addPicked').replace('{{n}}', String(picked.length)), ur: pick('sale.addPicked').replace('{{n}}', String(picked.length)), roman: pick('sale.addPicked').replace('{{n}}', String(picked.length)) }} icon={<Check size={20} />} full onClick={() => pickMany((stock ?? []).filter((x) => picked.includes(x.id)))} data-testid="sale-add-picked" /> : null}
           </>) : <BiLabel text="goods.tapItem" size="md" tone="text-muted" />}
-          {has('accessories') ? <BiButton text={trade.devices ? 'items.sellButton' : 'goods.sellItem'} icon={<Watch size={22} />} variant={trade.devices ? 'secondary' : 'primary'} full onClick={() => setPickingItem(true)} data-testid="sell-item" /> : null}
+          {has('accessories') ? <BiButton text={trade.devices ? 'items.sellButton' : 'goods.sellItem'} icon={<Watch size={20} />} variant={trade.devices ? 'secondary' : 'primary'} full onClick={() => setPickingItem(true)} data-testid="sell-item" /> : null}
           <div className="flex items-center gap-1">
             <IconChip icon={<Headphones size={18} />} text="counter.otherItem" onClick={() => { setMisc([{ key: uid(), description: '', qty: '1', unit_price: '' }]); setStep(1) }} />
             <Help term="sale.items" size="sm" />
@@ -439,7 +439,7 @@ export default function SaleWizard() {
 
       {step === 1 || (laptop && step !== 2) ? (
         <div className="flex flex-col gap-3">
-          {laptop && !lines.length && !misc.length ? <div className="card flex items-center gap-3 border-dashed"><Smartphone size={22} className="shrink-0 text-muted" /><BiLabel text={trade.devices ? 'counter.tapPhone' : 'goods.tapItem'} size="md" tone="text-muted" /></div> : null}
+          {laptop && !lines.length && !misc.length ? <div className="card flex items-center gap-3 border-dashed"><Smartphone size={20} className="shrink-0 text-muted" /><BiLabel text={trade.devices ? 'counter.tapPhone' : 'goods.tapItem'} size="md" tone="text-muted" /></div> : null}
           {/* several of one model on the bill: one price typed once for all of them */}
           {Object.entries(lines.reduce<Record<string, number>>((m, l) => ({ ...m, [groupOf(l.device)]: (m[groupOf(l.device)] ?? 0) + 1 }), {})).filter(([, c]) => c >= 2).map(([g, c]) => (
             <div key={g} className="flex flex-wrap items-end gap-2 rounded-2xl border-2 border-dashed border-emerald/50 bg-emerald-tint/30 p-3" data-testid="sale-group">
@@ -469,7 +469,7 @@ export default function SaleWizard() {
                   <Help term="asking" size="sm" />
                   <label className="tap inline-flex cursor-pointer items-center gap-2"><input type="checkbox" checked={!!l.revise} onChange={(e) => setLine(l, { revise: e.target.checked, new_asking: e.target.checked ? String(Number(l.device.asking_price)) : '' })} className="h-5 w-5 accent-[rgb(var(--emerald))]" /><span className={`font-bold ${ur ? cls('sm') : 'text-xs'}`}>{pick('confirm.reviseAsking')}</span></label>
                   <Help term="sale.reviseAsking" size="sm" />
-                  {Number(l.price) > 0 && Number(l.price) < Number(l.revise && l.new_asking ? l.new_asking : l.device.asking_price) ? <span className={`text-receivable ${ur ? cls('sm') : 'text-xs font-semibold'}`}>{pick('confirm.underAskingShort')}</span> : null}
+                  {Number(l.price) > 0 && Number(l.price) < Number(l.revise && l.new_asking ? l.new_asking : l.device.asking_price) ? <span className={`text-warn ${ur ? cls('sm') : 'text-xs font-semibold'}`}>{pick('confirm.underAskingShort')}</span> : null}
                 </div>
               ) : null}
               {l.revise ? (
@@ -650,15 +650,15 @@ export default function SaleWizard() {
 
           {flaggedLine ? (
             <div className="flex flex-col gap-2 rounded-3xl bg-expense p-3 text-expense-fg">
-              <div className="flex items-center gap-2"><ShieldAlert size={22} /><BiLabel text="counter.flaggedSale" size="md" bold tone="text-current" /><span className="[&_button]:text-current"><Help term="sale.flagged" size="sm" /></span></div>
+              <div className="flex items-center gap-2"><ShieldAlert size={20} /><BiLabel text="counter.flaggedSale" size="md" bold tone="text-current" /><span className="[&_button]:text-current"><Help term="sale.flagged" size="sm" /></span></div>
               {isOwner ? <BiInput label="sale.override" help={<Help term="sale.override" size="sm" />} value={overrideReason} onChange={(e) => setOverrideReason(e.target.value)} /> : null}
             </div>
           ) : pendingLine ? (
             <div className="flex flex-col gap-2 rounded-3xl bg-khata p-3 text-khata-fg">
-              <div className="flex items-center gap-2"><ShieldAlert size={22} /><BiLabel text="counter.pendingSale" size="md" bold tone="text-current" /><span className="[&_button]:text-current"><Help term="sale.pendingCheck" size="sm" /></span></div>
+              <div className="flex items-center gap-2"><ShieldAlert size={20} /><BiLabel text="counter.pendingSale" size="md" bold tone="text-current" /><span className="[&_button]:text-current"><Help term="sale.pendingCheck" size="sm" /></span></div>
               <div className="grid grid-cols-2 gap-2">
-                <button type="button" onClick={() => nav(`/stock/${pendingLine.device.id}/verify`)} className={chip(false)}><ShieldCheck size={22} />{pick('counter.checkNow')}</button>
-                <button type="button" aria-pressed={!!overrideReason} onClick={() => setOverrideReason(overrideReason ? '' : pick('purchase.skipReason'))} className={chip(!!overrideReason)}><UserCheck size={22} />{pick('counter.skipAndSell')}</button>
+                <button type="button" onClick={() => nav(`/stock/${pendingLine.device.id}/verify`)} className={chip(false)}><ShieldCheck size={20} />{pick('counter.checkNow')}</button>
+                <button type="button" aria-pressed={!!overrideReason} onClick={() => setOverrideReason(overrideReason ? '' : pick('purchase.skipReason'))} className={chip(!!overrideReason)}><UserCheck size={20} />{pick('counter.skipAndSell')}</button>
               </div>
             </div>
           ) : null}
@@ -682,8 +682,8 @@ export default function SaleWizard() {
           </div>
           {notSellableErr ? <Chip text="sale.notSellable" tone="bad" /> : null}
           <ErrorText error={m.error ?? rep.error} />
-          <BiButton text="sale.complete" icon={<Check size={22} />} full loading={(m.isPending || rep.isPending) && !confirming} disabled={!canSave || (!!replaceId && replaceWhy.trim().length < 3)} onClick={() => { if (lines.length) { m.reset(); setConfirming(true) } else void submit() }} />
-          {(lines.length || misc.length) && has('held_sales') ? <BiButton text="hold.button" icon={<CirclePause size={22} />} full variant="secondary" onClick={() => { setHoldName(party?.name ?? ''); hold.reset(); setHolding(true) }} /> : null}
+          <BiButton text="sale.complete" icon={<Check size={20} />} full loading={(m.isPending || rep.isPending) && !confirming} disabled={!canSave || (!!replaceId && replaceWhy.trim().length < 3)} onClick={() => { if (lines.length) { m.reset(); setConfirming(true) } else void submit() }} />
+          {(lines.length || misc.length) && has('held_sales') ? <BiButton text="hold.button" icon={<CirclePause size={20} />} full variant="secondary" onClick={() => { setHoldName(party?.name ?? ''); hold.reset(); setHolding(true) }} /> : null}
           {!lines.length && !misc.length && !laptop ? <BiButton text="counter.whichPhone" variant="secondary" full onClick={() => setStep(0)} /> : null}
         </div>
       ) : null}
@@ -692,7 +692,7 @@ export default function SaleWizard() {
       {step === 2 && result ? (
         <div className="flex flex-col gap-3 lg:mx-auto lg:w-full lg:max-w-xl">
           <div className="flex flex-col items-center gap-1 rounded-3xl bg-sell px-5 py-7 text-sell-fg">
-            <span className="well mb-1 h-16 w-16 rounded-full bg-emerald text-white"><Check size={34} strokeWidth={2.6} /></span>
+            <span className="well mb-1 h-16 w-16 rounded-full bg-emerald text-white"><Check size={34} /></span>
             <BiLabel text="sale.created" size="lg" bold tone="text-current" align="center" />
             <span className="num text-[34px]" dir="ltr">{withCur(Number(result.total).toLocaleString('en-US'))}</span>
             <span className="num text-sm opacity-80" dir="ltr">{result.no}</span>
@@ -701,12 +701,12 @@ export default function SaleWizard() {
             ) : null}
           </div>
           <DocLangPicker />
-          <BiButton text="sale.printThermal" icon={<Printer size={22} />} full onClick={() => openPrintable(`/api/v1/sales/${result.id}/receipt?format=thermal`)} />
-          <BiButton text="sale.printA4" icon={<FileText size={22} />} full variant="secondary" onClick={() => openPrintable(`/api/v1/sales/${result.id}/receipt?format=a4`)} />
+          <BiButton text="sale.printThermal" icon={<Printer size={20} />} full onClick={() => openPrintable(`/api/v1/sales/${result.id}/receipt?format=thermal`)} />
+          <BiButton text="sale.printA4" icon={<FileText size={20} />} full variant="secondary" onClick={() => openPrintable(`/api/v1/sales/${result.id}/receipt?format=a4`)} />
           <WaShare kind="sale" id={result.id} />
           <DocActions path={`/api/v1/sales/${result.id}/receipt?format=a4`} name={`invoice-${result.no}`} title={result.no} picker={false} />
-          <BiButton text="counter.newSale" icon={<Plus size={22} />} full variant="ghost" onClick={() => { resetCart(); setResult(null); setHoldMsg(null); setStep(0); m.reset() }} />
-          <BiButton text="sale.viewSale" icon={<Receipt size={22} />} full variant="ghost" onClick={() => nav(`/sales/${result.id}`)} />
+          <BiButton text="counter.newSale" icon={<Plus size={20} />} full variant="ghost" onClick={() => { resetCart(); setResult(null); setHoldMsg(null); setStep(0); m.reset() }} />
+          <BiButton text="sale.viewSale" icon={<Receipt size={20} />} full variant="ghost" onClick={() => nav(`/sales/${result.id}`)} />
         </div>
       ) : null}
 
@@ -735,7 +735,7 @@ export default function SaleWizard() {
           <BiLabel text="hold.explain" size="sm" tone="text-muted" />
           <BiInput label="hold.name" help={<Help term="sale.held" size="sm" />} value={holdName} onChange={(e) => setHoldName(e.target.value)} maxLength={80} />
           <ErrorText error={hold.error} />
-          <BiButton text="hold.save" icon={<CirclePause size={22} />} full loading={hold.isPending} onClick={holdSale} />
+          <BiButton text="hold.save" icon={<CirclePause size={20} />} full loading={hold.isPending} onClick={holdSale} />
         </div>
       </Sheet>
 

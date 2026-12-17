@@ -66,7 +66,7 @@ export default function StockSummaryPage() {
           <div className="flex gap-2">
             {!kind || cards.length === 1 ? <DownloadButton path="/api/v1/exports/stock-summary" name="stock-worth" /> : null}
             <Link to={kind === 'items' ? '/accessories' : device ? `/stock?category=${device}` : '/stock'} aria-label={pick('counter.seeList')} className="tap flex min-h-14 min-w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-1.5 py-1 border border-line bg-surface" data-testid="summary-list">
-              <ListIcon size={20} strokeWidth={1.75} />
+              <ListIcon size={20} />
               <BtnText k={kind ? 'ssum.seeList' : 'counter.seeList'} /></Link>
           </div>
         }
@@ -93,7 +93,7 @@ export default function StockSummaryPage() {
                 <Link key={k} to={`/stock/summary?kind=${k}`} className={`tap card flex min-w-0 flex-col gap-1 border-2 border-line p-3 text-start ${count ? '' : 'opacity-60'}`} data-testid={`kind-card-${k}`}>
                   {/* the name on its own line: "Smartwatches" does not fit beside the icon on a phone */}
                   <span className="flex items-center justify-between gap-2">
-                    <span className="well h-10 w-10 shrink-0 rounded-2xl bg-stockt text-stockt-fg"><Icon size={20} strokeWidth={1.75} /></span>
+                    <span className="well h-10 w-10 shrink-0 bg-stockt-soft text-stockt-icon"><Icon size={20} /></span>
                     <Next size={18} className="shrink-0 text-muted" />
                   </span>
                   <span className={`min-w-0 break-words ${ur ? cls('md') : 'text-[15px] font-extrabold'}`}>{pick(`stock.kind.${k}`)}</span>
@@ -116,7 +116,7 @@ export default function StockSummaryPage() {
               <div className="card divide-y divide-line p-0" data-testid="item-kinds">
                 {items.kinds.map((g) => (
                   <Link key={g.key} to={`/accessories?category=${encodeURIComponent(g.key)}`} className="tap flex w-full items-center gap-3 px-4 py-3 text-start" data-testid="item-kind-row">
-                    <span className="well h-11 w-11 shrink-0 bg-stockt text-sm font-extrabold text-stockt-fg"><Headphones size={18} /></span>
+                    <span className="well h-11 w-11 shrink-0 bg-stockt-soft text-sm font-extrabold text-stockt-icon"><Headphones size={18} /></span>
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className={`min-w-0 break-words ${ur ? cls('md') : 'text-base font-extrabold'}`} dir="auto">{kindLabel(pick, g.key)}</span>
                       <span className={`text-muted ${small}`}>{pick('ssum.pieces').replace('{{n}}', String(g.pieces))} · {pick('ssum.itemsN').replace('{{n}}', String(g.items))}</span>
@@ -141,7 +141,7 @@ export default function StockSummaryPage() {
                   return (
                     <div key={b.brand_id}>
                       <button type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : b.brand_id)} className={`tap flex w-full items-center gap-3 px-4 py-3 text-start ${isOpen ? 'bg-stockt/40' : ''}`}>
-                        <span className="well h-11 w-11 shrink-0 bg-stockt text-sm font-extrabold text-stockt-fg">{b.name.slice(0, 2).toUpperCase()}</span>
+                        <span className="well h-11 w-11 shrink-0 bg-stockt-soft text-sm font-extrabold text-stockt-icon">{b.name.slice(0, 2).toUpperCase()}</span>
                         <span className="flex min-w-0 flex-1 flex-col">
                           <span className="truncate text-base font-extrabold">{b.name}</span>
                           <span className={`text-muted ${small}`}>{units(kind as DeviceKind, b.count)}</span>

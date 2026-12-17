@@ -90,7 +90,7 @@ export default function PayPicker({ value, onChange, remittance = false, udhaar 
           // the "?" sits beside the button (not inside it), in its corner (docs/33)
           <div key={m} className="relative">
             <button type="button" aria-pressed={value.method === m} onClick={() => set({ method: m })} className={`${big(value.method === m)} w-full`}>
-              <Icon size={22} />
+              <Icon size={20} />
               <span className="leading-tight">{pick(t)}</span>
             </button>
             <span className={`absolute end-0.5 top-0.5 ${value.method === m ? '[&_button]:text-ground' : ''}`}><Help term={help} size="sm" /></span>
@@ -99,7 +99,7 @@ export default function PayPicker({ value, onChange, remittance = false, udhaar 
         {goods ? (
           <div className="relative">
             <button type="button" aria-pressed={goodsOn} onClick={goods} className={`${big(goodsOn)} w-full`} data-testid="pay-goods">
-              <ArrowLeftRight size={22} />
+              <ArrowLeftRight size={20} />
               <span className="leading-tight">{pick('gpay.tile')}</span>
             </button>
             <span className={`absolute end-0.5 top-0.5 ${goodsOn ? '[&_button]:text-ground' : ''}`}><Help term="gpay" size="sm" /></span>

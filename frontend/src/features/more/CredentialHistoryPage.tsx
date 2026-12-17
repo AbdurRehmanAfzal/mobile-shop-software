@@ -26,7 +26,7 @@ export function CredList({ rows }: { rows: CredRow[] }) {
     <div className="card divide-y divide-line p-0" data-testid="cred-list">
       {rows.map((r) => (
         <div key={r.id} className="flex items-center gap-3 px-4 py-3">
-          <span className={`well h-10 w-10 shrink-0 ${r.kind === 'pin' ? 'bg-khata text-khata-fg' : 'bg-emerald-tint text-emerald-deep'}`}><KeyRound size={18} /></span>
+          <span className={`well h-10 w-10 shrink-0 ${r.kind === 'pin' ? 'bg-khata-soft text-khata-icon' : 'bg-emerald-tint text-emerald-deep'}`}><KeyRound size={18} /></span>
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="truncate font-bold">{r.user_name} <span className={`font-medium text-muted ${small}`}>· {pick(`staff.roles.${r.role}`)}</span></span>
             <span className={small}>{pick(`cred.kind.${r.kind}`)} — {pick(`cred.action.${r.action}`)} · {r.by_kind === 'owner' && r.by_name ? `${pick('cred.by.owner')} (${r.by_name})` : pick(`cred.by.${r.by_kind}`)}</span>

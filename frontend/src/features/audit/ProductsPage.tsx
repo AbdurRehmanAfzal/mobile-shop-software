@@ -35,7 +35,7 @@ export default function ProductsPage() {
   const setParam = (k: string, v: string) => { const o = new URLSearchParams(sp); o.set(k, v); setSp(o, { replace: true }) }
   const { data, isLoading, error, refetch } = useGet<Products>(['audit-products', query, group], `/api/v1/shop-audit/products?${query}&group=${group}`)
   const small = ur ? cls('sm') : 'text-xs font-semibold'
-  const tone = (p: Row['performance']) => (p === 'top' ? 'bg-emerald-tint text-emerald-deep' : p === 'low' ? 'bg-payable-tint text-payable' : 'bg-ground text-muted')
+  const tone = (p: Row['performance']) => (p === 'top' ? 'bg-ok-tint text-ok' : p === 'low' ? 'bg-payable-tint text-payable' : 'bg-ground text-muted')
   const rows = data ? data.rows.filter((r) => cls_ === 'all' || r.performance === cls_) : []
   return (
     <AuditLayout right={<SectionDownload sections={['products']} name="products" />}>
@@ -54,7 +54,7 @@ export default function ProductsPage() {
           <section className="card" data-testid="prod-series">
             <span className="flex items-center gap-1"><BiLabel text="audit.prod.soldVsBought" size="sm" tone="text-muted" bold /><Help term="audit.products.soldVsBought" size="sm" /></span>
             <Bars data={data.series.map((s) => ({ label: label(s.bucket, data.granularity), value: s.units, hint: `${pick('audit.prod.bought')} ${s.bought_units} · ${withCur(n(s.revenue))}`, key: s.bucket }))} tone="rgb(var(--emerald))" height={110} empty="audit.noData" />
-            <Bars data={data.series.map((s) => ({ label: label(s.bucket, data.granularity), value: s.bought_units, key: `b${s.bucket}` }))} tone="rgb(var(--receivable))" height={60} empty="audit.noData" />
+            <Bars data={data.series.map((s) => ({ label: label(s.bucket, data.granularity), value: s.bought_units, key: `b${s.bucket}` }))} tone="rgb(var(--a-get-fill))" height={60} empty="audit.noData" />
           </section>
           <div className="flex flex-wrap items-center gap-1.5">
             <Help term="audit.products.classFilter" size="sm" />

@@ -28,7 +28,7 @@ const toggle = (list: string[], v: string) => (list.includes(v) ? list.filter((x
 function Tick({ on, label, count, onClick, testid }: { on: boolean; label: ReactNode; count?: number; onClick: () => void; testid?: string }) {
   return (
     <button type="button" role="checkbox" aria-checked={on} onClick={onClick} className={`tap flex min-h-12 items-center gap-3 rounded-2xl border px-3 text-start ${on ? 'border-emerald bg-emerald-tint' : 'border-line bg-surface'}`} data-testid={testid}>
-      <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 ${on ? 'border-emerald bg-emerald text-white' : 'border-line bg-surface'}`}>{on ? <Check size={16} strokeWidth={3} /> : null}</span>
+      <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 ${on ? 'border-emerald bg-emerald text-white' : 'border-line bg-surface'}`}>{on ? <Check size={16} /> : null}</span>
       <span className="min-w-0 flex-1 truncate text-sm font-bold text-ink">{label}</span>
       {count != null ? <span className="num shrink-0 rounded-full bg-ground px-2 py-0.5 text-xs font-bold text-muted">{count}</span> : null}
     </button>

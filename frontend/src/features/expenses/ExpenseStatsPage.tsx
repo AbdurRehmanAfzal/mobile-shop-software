@@ -133,7 +133,7 @@ export default function ExpenseStatsPage() {
 
           {!data.count ? (
             <div className="flex flex-col items-center gap-2 py-8 text-muted">
-              <span className="well h-14 w-14 rounded-2xl bg-expense text-expense-icon"><Wallet size={26} /></span>
+              <span className="well h-14 w-14 rounded-2xl bg-expense-soft text-expense-icon"><Wallet size={24} /></span>
               <BiLabel text="exst.none" size="md" align="center" tone="text-muted" />
             </div>
           ) : (

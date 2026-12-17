@@ -51,7 +51,7 @@ export function JobLabs({ jobId, open, trips, atLab }: { jobId: string; open: bo
       {atLab ? (
         <section className={`flex flex-col gap-2 rounded-3xl border p-4 ${atLab.late ? 'border-payable/40 bg-payable-tint' : 'border-line bg-surface'}`} data-testid="at-lab">
           <div className="flex items-center gap-2">
-            <span className="well h-10 w-10 shrink-0 bg-repair text-repair-fg"><FlaskConical size={20} /></span>
+            <span className="well h-10 w-10 shrink-0 bg-repair-soft text-repair-icon"><FlaskConical size={20} /></span>
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="flex items-center gap-1"><BiLabel text="rlab.atLab" size="sm" tone="text-muted" /><Help term="rlab.atLab" size="sm" /></span>
               <Link to={`/repairs/labs/${atLab.lab_party_id}`} className="truncate text-base font-extrabold underline">{atLab.lab_name}</Link>
@@ -83,7 +83,7 @@ export function JobLabs({ jobId, open, trips, atLab }: { jobId: string; open: bo
           <div className="card divide-y divide-line p-0" data-testid="lab-trips">
             {past.map((t) => (
               <Link key={t.id} to={`/repairs/labs/${t.lab_party_id}`} className="tap flex items-center gap-3 px-4 py-2.5">
-                <span className={`well h-8 w-8 shrink-0 ${t.status === 'cancelled' ? 'bg-ground text-muted' : t.outcome === 'fixed' ? 'bg-sell text-sell-fg' : 'bg-payable-tint text-payable'}`}>
+                <span className={`well h-8 w-8 shrink-0 ${t.status === 'cancelled' ? 'bg-ground text-muted' : t.outcome === 'fixed' ? 'bg-sell-soft text-sell-icon' : 'bg-payable-tint text-payable'}`}>
                   {t.status === 'cancelled' ? <XCircle size={16} /> : t.outcome === 'fixed' ? <CheckCircle2 size={16} /> : <XCircle size={16} />}
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col">
@@ -123,7 +123,7 @@ export function JobLabs({ jobId, open, trips, atLab }: { jobId: string; open: bo
             <BiInput label="rlab.charge" help={<Help term="rlab.charge" size="sm" />} type="number" inputMode="numeric" min={0} value={b.cost} onChange={(e) => setB({ ...b, cost: e.target.value })} />
             <BiInput label="rlab.paidNow" help={<Help term="rlab.paidNow" size="sm" />} type="number" inputMode="numeric" min={0} value={b.paid} onChange={(e) => setB({ ...b, paid: e.target.value })} />
           </div>
-          {Number(b.cost || 0) > Number(b.paid || 0) ? <BiLabel text={{ en: pick('rlab.toKhata').replace('{{n}}', n(Number(b.cost) - Number(b.paid || 0))), ur: pick('rlab.toKhata').replace('{{n}}', n(Number(b.cost) - Number(b.paid || 0))), roman: pick('rlab.toKhata').replace('{{n}}', n(Number(b.cost) - Number(b.paid || 0))) }} size="sm" tone="text-receivable" /> : null}
+          {Number(b.cost || 0) > Number(b.paid || 0) ? <BiLabel text={{ en: pick('rlab.toKhata').replace('{{n}}', n(Number(b.cost) - Number(b.paid || 0))), ur: pick('rlab.toKhata').replace('{{n}}', n(Number(b.cost) - Number(b.paid || 0))), roman: pick('rlab.toKhata').replace('{{n}}', n(Number(b.cost) - Number(b.paid || 0))) }} size="sm" tone="text-get" /> : null}
           <PartPay value={how} onChange={setHow} amount={Number(b.paid || 0)} />
           <BiInput label="common.notes" help={<Help term="common.notes" size="sm" />} value={b.note} onChange={(e) => setB({ ...b, note: e.target.value })} />
           <ErrorText error={back.error} />
@@ -180,7 +180,7 @@ export function LabCards({ labs, onPay }: { labs: Lab[]; onPay?: (l: Lab) => voi
         <div key={l.party_id} className="card flex flex-col gap-2">
           <Link to={`/repairs/labs/${l.party_id}`} className="tap flex flex-col gap-2">
             <span className="flex items-center gap-2">
-              <span className="well h-10 w-10 shrink-0 bg-repair text-repair-fg"><FlaskConical size={20} /></span>
+              <span className="well h-10 w-10 shrink-0 bg-repair-soft text-repair-icon"><FlaskConical size={20} /></span>
               <span className="flex min-w-0 flex-1 flex-col"><span className="truncate font-extrabold">{l.name}</span><span className={`text-muted ${small}`} dir="ltr">{l.phone}</span></span>
               {l.late ? <span className={`rounded-full bg-payable-tint px-2.5 py-1 font-bold text-payable ${small}`}>{pick('rlab.lateN').replace('{{n}}', String(l.late))}</span> : null}
             </span>
@@ -241,7 +241,7 @@ export function LabDetailPage() {
                   <span className={`text-muted ${small}`}><span dir="ltr">{t.job_no} · {fmtDate(t.sent_on)}{t.back_on ? ` → ${fmtDate(t.back_on)}` : ''}</span> · <span className="num">{t.days}</span> {pick('audit.days')}{t.problem ? ` · ${t.problem}` : ''}</span>
                 </span>
                 <span className="flex flex-col items-end">
-                  <span className={`font-bold ${small} ${t.status === 'at_lab' ? (t.late ? 'text-payable' : 'text-receivable') : t.outcome === 'fixed' ? 'text-emerald-deep' : 'text-muted'}`}>{pick(t.status === 'at_lab' ? 'rlab.atLabShort' : t.status === 'cancelled' ? 'rlab.cancelled' : `rlab.o.${t.outcome}`)}</span>
+                  <span className={`font-bold ${small} ${t.status === 'at_lab' ? (t.late ? 'text-payable' : 'text-warn') : t.outcome === 'fixed' ? 'text-in' : 'text-muted'}`}>{pick(t.status === 'at_lab' ? 'rlab.atLabShort' : t.status === 'cancelled' ? 'rlab.cancelled' : `rlab.o.${t.outcome}`)}</span>
                   {Number(t.final_cost) ? <span className="num text-sm" dir="ltr">{n(t.final_cost)}</span> : null}
                 </span>
               </Link>

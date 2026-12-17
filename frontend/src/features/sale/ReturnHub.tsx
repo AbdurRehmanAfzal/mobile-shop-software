@@ -96,7 +96,7 @@ export default function ReturnHub() {
     const k = m === 'sale' ? 'sale' : 'buy'
     return (
       <button type="button" aria-pressed={on} onClick={() => setMode(m)} data-testid={`ret-mode-${m}`} className={`tap flex items-start gap-3 rounded-3xl border-2 p-4 text-start ${on ? 'border-ink bg-ret text-ret-fg' : 'border-line bg-surface text-ink'}`}>
-        <span className={`well h-12 w-12 shrink-0 rounded-2xl ${on ? 'bg-ink text-ground' : 'bg-ground text-muted'}`}><Icon size={26} strokeWidth={2.4} /></span>
+        <span className={`well h-12 w-12 shrink-0 ${on ? 'bg-ink text-ground' : 'bg-ground text-muted'}`}><Icon size={24} /></span>
         <span className="flex min-w-0 flex-col gap-1">
           <span className={ur ? cls('lg') : 'text-lg font-extrabold leading-tight'}>{pick(`ret.hub.${k}.t`)}</span>
           <Say k={`${m === 'sale' ? 'say.retSale' : 'say.retBuy'}${trade.devices ? '' : 'Items'}`} className="opacity-85" />
@@ -204,7 +204,7 @@ function Picked({ r, side, onGo }: { r: Candidate; side: 'sale' | 'buy'; onGo: (
       {r.party_id ? <Khata partyId={r.party_id} kind={r.party_kind} /> : null}
 
       <div className="flex flex-col gap-2">
-        <BiButton text={`ret.hub.go.${side}`} icon={<Undo2 size={22} />} full onClick={onGo} data-testid="ret-hub-go" />
+        <BiButton text={`ret.hub.go.${side}`} icon={<Undo2 size={20} />} full onClick={onGo} data-testid="ret-hub-go" />
         <BiLabel text="ret.hub.next" size="sm" tone="text-muted" align="center" />
       </div>
     </>

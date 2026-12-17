@@ -78,7 +78,7 @@ export default function LoginActivityPage() {
             {rows.map((r) => (
               <div key={r.id} className={`flex flex-col gap-2 px-4 py-3 ${r.ended_at ? 'opacity-60' : ''}`} data-testid="login-row">
                 <div className="flex items-center gap-3">
-                  <span className={`well h-10 w-10 shrink-0 rounded-xl ${r.online ? 'bg-emerald-tint text-emerald-deep' : 'bg-ground text-muted'}`}>{/Android|iPhone|iPad/i.test(r.user_agent ?? '') ? <Smartphone size={18} /> : <Monitor size={18} />}</span>
+                  <span className={`well h-10 w-10 shrink-0 ${r.online ? 'bg-emerald-tint text-emerald-deep' : 'bg-ground text-muted'}`}>{/Android|iPhone|iPad/i.test(r.user_agent ?? '') ? <Smartphone size={18} /> : <Monitor size={18} />}</span>
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="truncate text-[15px] font-bold">{r.user_name} <span className="font-medium text-muted">· {pick(`staff.roles.${r.role}`)}</span></span>
                     <span className={`truncate text-muted ${small}`}>{deviceText(r.user_agent, pick)}{r.ip ? <span dir="ltr"> · {r.ip}</span> : null}</span>
