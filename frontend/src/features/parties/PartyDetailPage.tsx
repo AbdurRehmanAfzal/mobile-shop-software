@@ -18,6 +18,8 @@ import PartyJourney from './PartyJourney'
 import PartyLending from './PartyLending'
 import OldBalance from './OldBalance'
 import ActionButton from '@/components/ActionButton'
+import MoneyDock from '@/components/MoneyDock'
+import { useLaptop } from '@/lib/useMedia'
 import { KhataBook, KhataButtons, KhataCards, OpenPeople, PartyFacts, usePartyKhata } from './PartyKhataFull'
 import {withCur } from '@/lib/format'
 
@@ -53,7 +55,11 @@ export default function PartyDetailPage() {
   const inv = useInvalidate()
   const canDelete = useAuth((s) => s.me?.user.role === 'owner' || s.me?.user.role === 'manager')
 
+  const phone = !useLaptop()
+
   if (isLoading || !party) return <Loading />
+  // ADR-185: the len-den tab puts its own two buttons at the foot
+  const dock = phone && (closed || tab !== 'lenden')
   const bal = Number(party.balance)
   const canCost = canDelete
   // an action that lives in another section: open that section and bring its card into view
@@ -112,10 +118,11 @@ export default function PartyDetailPage() {
         <BiLabel text="pkh.t.actions" size="sm" tone="text-muted" bold />
         {/* owner 2026-11-19 (ADR-112): each money button says underneath what it is for */}
         {/* ADR-113: big filled buttons with an icon, the line and an arrow — one per row on a phone */}
-        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+        {/* ADR-185: on a phone they are fixed at the foot of the screen; on the len-den tab its own two are */}
+        {dock ? null : <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
           <ActionButton tone="get" icon={<ArrowDown size={24} strokeWidth={2.4} />} title="counter.gotMoney" say="say.got" onClick={() => setPaying('in')} testid="party-got" help={<Help term="party.gotMoney" size="sm" />} />
           <ActionButton tone="give" icon={<ArrowUp size={24} strokeWidth={2.4} />} title="counter.gaveMoney" say="say.gave" onClick={() => setPaying('out')} testid="party-gave" help={<Help term="party.gaveMoney" size="sm" />} />
-        </div>
+        </div>}
         {closed ? null : <KhataButtons party={party} kh={kh} canCost={canCost}>
           <button type="button" onClick={() => jump('lenden', 'party-lending')} className="tap flex min-h-16 items-center gap-2.5 rounded-2xl border border-line bg-surface px-3 text-start text-ink" data-testid="party-act-lenden">
             <span className="well h-10 w-10 shrink-0 rounded-xl bg-receivable-tint text-receivable"><HandCoins size={18} /></span>
@@ -130,7 +137,7 @@ export default function PartyDetailPage() {
 
       {/* the rest of the page, one section at a time */}
       {closed ? null : <>
-      <div className="pills pill-tabs -mx-1 flex gap-1.5 lg:sticky lg:top-0 lg:z-10 overflow-x-auto bg-ground px-1 py-1.5" role="tablist" data-testid="party-tabs">
+      <div className="pills pill-tabs -mx-1 flex gap-1.5 lg:sticky lg:top-0 lg:z-10 flex-wrap bg-ground px-1 py-1.5" role="tablist" data-testid="party-tabs">
         {TABS.map(([k, label, Icon]) => {
           const count = k === 'ledger' ? st?.rows.length : k === 'phones' ? units?.rows.length : undefined
           return (
@@ -196,6 +203,10 @@ export default function PartyDetailPage() {
       {/* ADR-165: a person with bills or a balance cannot simply be deleted — the owner may delete
           them with every entry of theirs, after the list and a copy of the ledger */}
       {tab === 'summary' ? <div className="mt-2" data-testid="party-force"><ForceDelete kind="party" id={party.id} name={party.name} onDone={() => { void inv('parties'); nav('/parties', { replace: true }) }} /></div> : null}
+      {dock ? <MoneyDock buttons={[
+        { title: 'counter.gotMoney', say: 'say.gotShort', tone: 'get', icon: <ArrowDown size={20} strokeWidth={2.4} />, onClick: () => setPaying('in'), testid: 'party-got' },
+        { title: 'counter.gaveMoney', say: 'say.gaveShort', tone: 'give', icon: <ArrowUp size={20} strokeWidth={2.4} />, onClick: () => setPaying('out'), testid: 'party-gave' },
+      ]} /> : null}
       <Sheet open={paying !== null} onClose={() => setPaying(null)} title={paying === 'out' ? 'counter.gaveMoney' : 'counter.gotMoney'}>
         {paying ? <PaymentForm party={party} direction={paying} onDone={() => setPaying(null)} /> : null}
       </Sheet>

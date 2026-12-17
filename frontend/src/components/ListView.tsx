@@ -2,15 +2,17 @@
  *  heading, pick the columns, 25 rows a page, and at the end of every row the buttons that list has —
  *  open, edit, delete and its own. `children` are the list's cards, drawn as they always were.
  *
+ *  A table never slides sideways (ADR-185): what does not fit beside the name stands under its row.
  *  A table shows what the server sent and adds nothing up; its buttons are the live ones (`RowActions`,
  *  `BillActions`, …), never a second way to edit or delete. One choice for every list (`useListView`). */
 
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Columns3, Eye, RotateCcw, Rows3, Table2, type LucideIcon } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { BiButton, BiLabel, useLang } from './Bilingual'
 import Help from './Help'
 import { MoneyText, Sheet, fmtDate } from './ui'
-import { loadCols, pageOf, saveCols, SIZES, sortBy, useListView } from '@/lib/listView'
+import { formatMoney } from '@/lib/format'
+import { fitCols, loadCols, pageOf, saveCols, SIZES, sortBy, useListView } from '@/lib/listView'
 
 type Value = string | number | null | undefined
 export interface Col<T> {
@@ -28,7 +30,10 @@ export interface Col<T> {
   off?: boolean
   /** left out altogether while no row has a value: cost and profit a login is not given */
   auto?: boolean
+  /** how early it is kept beside the name on a narrow screen: 0 first (see `rankOf`) */
+  main?: number
 }
+export type SortBy = { key: string; up: boolean } | null
 
 interface TableProps<T> {
   /** names the list: its ticked columns are kept under it */
@@ -107,19 +112,68 @@ function Bar<T>({ id, cols, ticks, onTicks, fixed }: { id: string; cols: Col<T>[
   )
 }
 
-function Table<T>({ id, rows, cols, rowKey, onOpen, canOpen, actions, dim, sel }: TableProps<T>) {
+/** how early a column is kept beside the name when the screen is narrow: the list's own word, else
+ *  money, then counts and the state, then the rest */
+const rankOf = <T,>(c: Col<T>) => c.main ?? (c.money ? 1 : c.num || c.key === 'status' ? 2 : 3)
+const plain = <T,>(c: Col<T>, r: T) => { const v = c.get(r); return none(v) ? '' : c.money ? formatMoney(v) : String(v) }
+
+/** The table itself (ADR-185). It never slides sideways: the columns that fit stand beside the name,
+ *  the others under the row with their names over them, so every detail of a row is seen at once. */
+export function Table<T>({ id, rows, cols, rowKey, onOpen, canOpen, actions, dim, sel, sort, foot, testid }: TableProps<T> & { sort?: { by: SortBy; set: (s: SortBy) => void }; foot?: ReactNode; testid?: string }) {
   const { pick, ur, cls } = useLang()
   const { size, setSize } = useListView()
-  const [by, setBy] = useState<{ key: string; up: boolean } | null>(null)
+  const own = useState<SortBy>(null)
+  const [by, setBy] = sort ? [sort.by, sort.set] : own
   const [at, setAt] = useState(0)
   const col = by ? cols.find((c) => c.key === by.key) : undefined
   const page = pageOf(col ? sortBy(rows, col.get, by!.up) : rows, at, size)
   const head = ur ? cls('sm') : 'text-[12px] font-bold'
   const small = ur ? cls('sm') : 'text-[13px] font-semibold'
+  const tiny = ur ? 'ur text-[11px] !leading-snug' : 'text-[10.5px] font-semibold leading-tight'
   const right = (c: Col<T>) => !!(c.money || c.num)
   const opens = (r: T) => !!onOpen && (canOpen ? canOpen(r) : true)
   const Prev = ur ? ChevronRight : ChevronLeft
   const Next = ur ? ChevronLeft : ChevronRight
+  const acts = !!(onOpen || actions)
+
+  // one pass with every column on one line gives each column's own width; what fits is worked out from it
+  const box = useRef<HTMLDivElement>(null)
+  const [width, setWidth] = useState(0)
+  const [fonts, setFonts] = useState(0)
+  const [seen, setSeen] = useState<{ key: string; w: Record<string, number> } | null>(null)
+  const long = cols.map((c) => page.rows.reduce((m, r) => Math.max(m, plain(c, r).length), 0))
+  const key = `${fonts}|${ur}|${acts}|${page.rows.length}|${cols.map((c, i) => `${pick(c.label)}:${long[i]}`).join('|')}`
+  const measuring = seen?.key !== key
+  useLayoutEffect(() => {
+    const el = box.current
+    if (!el) return
+    setWidth(el.clientWidth)
+    let on = true
+    void document.fonts?.ready.then(() => { if (on) setFonts(1) })
+    if (typeof ResizeObserver === 'undefined') return () => { on = false }
+    const ro = new ResizeObserver(() => setWidth(el.clientWidth))
+    ro.observe(el)
+    return () => { on = false; ro.disconnect() }
+  }, [])
+  useLayoutEffect(() => {
+    if (!measuring || !box.current) return
+    const w: Record<string, number> = {}
+    box.current.querySelectorAll<HTMLElement>('th[data-w]').forEach((th) => { w[th.dataset.w!] = Math.ceil(th.getBoundingClientRect().width) })
+    setSeen({ key, w })
+  }, [measuring, key])
+
+  const w = seen?.w ?? {}
+  const name = Math.min(w[cols[0].key] ?? 0, width < 480 ? 128 : 210)
+  const free = width - name - (sel ? 40 : 0) - 2
+  const fits = (n: number) => fitCols(cols.slice(1).map((c) => ({ key: c.key, rank: rankOf(c), width: w[c.key] ?? 0 })), n)
+  // the buttons keep a column of their own while enough of the row is left for the figures
+  const side = acts && (measuring || !width || free - (w._acts ?? 0) >= 300 || fits(free - (w._acts ?? 0)).size === cols.length - 1)
+  const keep = measuring || !width ? null : fits(free - (side ? w._acts ?? 0 : 0))
+  const beside = keep ? cols.filter((c, i) => !i || keep.has(c.key)) : cols
+  // what went under the row; a column empty on the whole page says nothing there
+  const under = keep ? cols.filter((c, i) => i && !keep.has(c.key) && long[i]) : []
+  const span = beside.length + (sel ? 1 : 0) + (side ? 1 : 0)
+  const turn = (k: string) => { setBy(by?.key === k ? (by.up ? { key: k, up: false } : null) : { key: k, up: true }); setAt(0) }
 
   function value(c: Col<T>, r: T): ReactNode {
     if (c.cell) return c.cell(r) ?? <span className="text-muted">—</span>
@@ -130,57 +184,92 @@ function Table<T>({ id, rows, cols, rowKey, onOpen, canOpen, actions, dim, sel }
     if (c.money) return <MoneyText value={v} tone={c.money === 'signed' ? 'auto' : 'ink'} signed={c.money === 'signed'} size="sm" />
     return v
   }
+  const buttons = (r: T) => (
+    <span className="flex flex-wrap items-center gap-1" data-testid="lv-actions" onClick={(e) => e.stopPropagation()}>
+      {opens(r) ? <RowBtn Icon={Eye} label="lv.open" onClick={() => onOpen!(r)} testid="lv-open" /> : null}
+      {actions?.(r)}
+    </span>
+  )
 
   return (
-    <div className="card overflow-hidden p-0" data-testid={`lv-table-${id}`}>
-      <div className="max-h-[75vh] overflow-auto">
-        <table className="w-full border-collapse text-sm">
-          <thead className="sticky top-0 z-10 bg-ground">
+    <div className="card overflow-hidden p-0" data-testid={testid ?? `lv-table-${id}`}>
+      {under.length ? (
+        // a heading sorts; what stands under the rows is sorted from here
+        <div className={`flex items-center gap-1.5 border-b border-line bg-ground px-3 py-1.5 text-muted ${small}`}>
+          <label className="flex min-w-0 items-center gap-1.5">
+            <span className="shrink-0">{pick('lv.sortBy')}</span>
+            <select value={by?.key ?? ''} onChange={(e) => { setBy(e.target.value ? { key: e.target.value, up: true } : null); setAt(0) }} className="min-h-9 min-w-0 rounded-xl border border-line bg-surface px-2 font-bold text-ink" data-testid="lv-sortby">
+              <option value="">—</option>
+              {cols.map((c) => <option key={c.key} value={c.key}>{pick(c.label)}</option>)}
+            </select>
+          </label>
+          {by ? <button type="button" aria-label={pick('lv.turn')} title={pick('lv.turn')} onClick={() => { setBy({ key: by.key, up: !by.up }); setAt(0) }} className="tap inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line bg-surface text-ink" data-testid="lv-turn">{by.up ? <ArrowUp size={15} /> : <ArrowDown size={15} />}</button> : null}
+        </div>
+      ) : null}
+      <div ref={box} className={measuring ? 'overflow-hidden' : 'overflow-x-clip'}>
+        <table className={`border-collapse text-sm ${measuring ? 'w-max' : 'w-full'}`}>
+          <thead className="bg-ground">
             <tr>
-              {sel ? <th className="border-b border-line px-2" /> : null}
-              {cols.map((c, i) => {
+              {sel ? <th className="w-10 border-b border-line px-2" /> : null}
+              {beside.map((c, i) => {
                 const on = by?.key === c.key
                 return (
-                  <th key={c.key} aria-sort={on ? (by!.up ? 'ascending' : 'descending') : undefined} className={`border-b border-line p-0 ${i ? 'border-s' : 'sticky start-0 z-10 bg-ground'}`}>
-                    <button type="button" onClick={() => { setBy(on ? (by!.up ? { key: c.key, up: false } : null) : { key: c.key, up: true }); setAt(0) }} className={`tap flex min-h-11 w-full items-center gap-1 whitespace-nowrap px-3 ${right(c) ? 'justify-end' : 'justify-start'} ${on ? 'text-emerald-deep' : 'text-muted'} ${head}`} data-testid={`lv-sort-${c.key}`}>
+                  <th key={c.key} data-w={c.key} aria-sort={on ? (by!.up ? 'ascending' : 'descending') : undefined} className={`border-b border-line p-0 ${i ? 'border-s' : ''}`}>
+                    <button type="button" onClick={() => turn(c.key)} className={`tap flex min-h-11 w-full items-center gap-1 whitespace-nowrap px-2.5 ${right(c) ? 'justify-end' : 'justify-start'} ${on ? 'text-emerald-deep' : 'text-muted'} ${head}`} data-testid={`lv-sort-${c.key}`}>
                       {pick(c.label)}
                       {on ? by!.up ? <ArrowUp size={12} /> : <ArrowDown size={12} /> : null}
                     </button>
                   </th>
                 )
               })}
-              {onOpen || actions ? <th className={`border-b border-s border-line bg-ground px-3 text-start text-muted lg:sticky lg:end-0 lg:z-10 ${head}`}>{pick('lv.actions')}</th> : null}
+              {side ? <th data-w="_acts" className={`border-b border-s border-line px-2.5 text-start text-muted ${head}`}>{pick('lv.actions')}</th> : null}
             </tr>
           </thead>
-          <tbody>
-            {page.rows.map((r, i) => {
-              const picked = sel?.has(r)
-              const bg = picked ? 'bg-emerald-tint' : i % 2 ? 'bg-ground' : 'bg-surface'
-              return (
-                <tr key={rowKey(r)} onClick={opens(r) ? () => onOpen!(r) : undefined} className={`${bg} ${opens(r) ? 'cursor-pointer hover:bg-emerald-tint' : ''}`} data-testid="lv-row">
-                  {sel ? <td className="border-b border-line px-2 text-center" onClick={(e) => e.stopPropagation()}><input type="checkbox" aria-label={pick('lv.pick')} checked={!!picked} onChange={() => sel.toggle(r)} className="h-5 w-5 accent-[rgb(var(--emerald))]" /></td> : null}
-                  {cols.map((c, j) => (
-                    <td key={c.key} className={`whitespace-nowrap border-b border-line px-3 py-2 ${j ? 'border-s' : `sticky start-0 font-bold text-ink ${bg}`} ${right(c) ? 'num text-end' : ''} ${dim?.(r) ? 'opacity-60' : ''}`} data-col={c.key}>
+          {page.rows.map((r, i) => {
+            const picked = sel?.has(r)
+            const below = under.length > 0 || (acts && !side)
+            const line = below ? '' : 'border-b border-line'
+            return (
+              // one person / bill / unit: its line, and under it the details that did not fit beside
+              <tbody key={rowKey(r)} onClick={opens(r) ? () => onOpen!(r) : undefined} className={`${picked ? 'bg-emerald-tint' : i % 2 ? 'bg-ground' : 'bg-surface'} ${opens(r) ? 'cursor-pointer hover:bg-emerald-tint' : ''}`} data-testid="lv-row">
+                <tr>
+                  {sel ? <td rowSpan={below ? 2 : 1} className="border-b border-line px-2 text-center" onClick={(e) => e.stopPropagation()}><input type="checkbox" aria-label={pick('lv.pick')} checked={!!picked} onChange={() => sel.toggle(r)} className="h-5 w-5 accent-[rgb(var(--emerald))]" /></td> : null}
+                  {beside.map((c, j) => (
+                    <td key={c.key} className={`px-2.5 py-2 ${line} ${j ? `whitespace-nowrap ${below ? '' : 'border-s'}` : 'font-bold text-ink'} ${right(c) ? 'num text-end' : ''} ${dim?.(r) ? 'opacity-60' : ''}`} data-col={c.key}>
                       {j === 0 ? (
-                        <span className="flex items-center gap-2">
+                        <span className="flex items-baseline gap-2">
                           <span className="num text-[11px] font-semibold text-muted">{page.from + i + 1}</span>
-                          <span className={`block max-w-[36vw] truncate sm:max-w-[280px] ${dim?.(r) ? 'line-through' : ''}`} dir="auto">{value(c, r)}</span>
+                          <span className={`${measuring ? 'block max-w-[220px] truncate' : 'line-clamp-2 min-w-0 [overflow-wrap:anywhere]'} ${dim?.(r) ? 'line-through' : ''}`} dir="auto">{value(c, r)}</span>
                         </span>
-                      ) : right(c) || c.ltr ? <span dir="ltr">{value(c, r)}</span> : <span className="inline-block max-w-[240px] truncate align-middle" dir="auto">{value(c, r)}</span>}
+                      ) : right(c) || c.ltr ? <span dir="ltr">{value(c, r)}</span> : <span className="inline-block max-w-[200px] truncate align-middle" dir="auto">{value(c, r)}</span>}
                     </td>
                   ))}
-                  {onOpen || actions ? (
-                    <td className={`border-b border-s border-line px-2 py-1.5 lg:sticky lg:end-0 ${bg}`} onClick={(e) => e.stopPropagation()}>
-                      <span className="flex items-center gap-1" data-testid="lv-actions">
-                        {opens(r) ? <RowBtn Icon={Eye} label="lv.open" onClick={() => onOpen!(r)} testid="lv-open" /> : null}
-                        {actions?.(r)}
-                      </span>
-                    </td>
-                  ) : null}
+                  {side ? <td className={`border-s border-line px-2 py-1.5 ${line}`}>{buttons(r)}</td> : null}
                 </tr>
-              )
-            })}
-          </tbody>
+                {below ? (
+                  <tr>
+                    <td colSpan={span - (sel ? 1 : 0)} className="border-b border-line px-2.5 pb-2.5 pt-0">
+                      {under.length ? (
+                        <span className={`grid grid-flow-row-dense grid-cols-[repeat(auto-fill,minmax(88px,1fr))] gap-x-2.5 gap-y-1.5 rounded-xl bg-ink/[0.035] px-2.5 py-2 lg:grid-cols-[repeat(auto-fill,minmax(104px,1fr))] ${dim?.(r) ? 'opacity-60' : ''}`} data-testid="lv-under">
+                          {under.map((c) => {
+                            const n = long[cols.indexOf(c)]
+                            return (
+                              <span key={c.key} className={`flex min-w-0 flex-col ${n > 34 ? 'col-span-full' : n > 13 ? 'col-span-2' : ''}`} data-col={c.key}>
+                                <span className={`text-muted ${tiny}`}>{pick(c.label)}</span>
+                                <span className="text-[13px] font-semibold leading-snug text-ink [overflow-wrap:anywhere]" dir={right(c) || c.ltr ? 'ltr' : 'auto'}><span className={right(c) || c.ltr ? 'block text-start rtl:text-end' : ''}>{value(c, r)}</span></span>
+                              </span>
+                            )
+                          })}
+                        </span>
+                      ) : null}
+                      {acts && !side ? <span className="mt-2 block">{buttons(r)}</span> : null}
+                    </td>
+                  </tr>
+                ) : null}
+              </tbody>
+            )
+          })}
+          {foot ? <tfoot className="bg-ground"><tr><td colSpan={span} className="px-3 py-2.5 font-extrabold text-ink">{foot}</td></tr></tfoot> : null}
         </table>
       </div>
       <div className={`flex flex-wrap items-center justify-between gap-2 border-t border-line px-3 py-2 text-muted ${small}`}>

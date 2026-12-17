@@ -9,6 +9,7 @@
 
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import FitTable from '@/components/FitTable'
 import { BiLabel, useLang } from '@/components/Bilingual'
 import { Chip, Empty, fmtDate, Pending } from '@/components/ui'
 import OldStockHits from '@/features/stock/OldStockHits'
@@ -112,7 +113,7 @@ function SoldCard({ m }: { m: SoldModel }) {
           <PickBox title="autr.lowestCost" unit={m.lowest_cost} badge={withCur(n(m.lowest_cost.cost))} tone="text-ink" testid="trade-cheapest">{pick('autr.from')}: <Who name={m.lowest_cost.supplier} id={m.lowest_cost.supplier_id} fallback="—" /> → {pick('autr.to')}: <Who name={m.lowest_cost.buyer} id={m.lowest_cost.buyer_id} fallback={walkIn} /></PickBox>
         </div>
       ) : null}
-      <div className="overflow-x-auto rounded-2xl border border-line">
+      <FitTable className="rounded-2xl border border-line">
         <table className="w-full border-collapse text-sm" data-testid="trade-unit-rows">
           <thead><tr className={`border-b border-line text-muted ${tiny}`}>
             <th className="px-3 py-2 text-start">{pick('autr.dateBill')}</th><th className="px-3 py-2 text-start">{pick('autr.imeiSpecs')}</th><th className="px-3 py-2 text-start">{pick('autr.supplier')}</th><th className="px-3 py-2 text-start">{pick('autr.buyer')}</th>
@@ -133,7 +134,7 @@ function SoldCard({ m }: { m: SoldModel }) {
             ))}
           </tbody>
         </table>
-      </div>
+      </FitTable>
     </section>
   )
 }
@@ -155,7 +156,7 @@ function BoughtCard({ m }: { m: BoughtModel }) {
         <PickBox title="autr.cheapestDeal" unit={m.lowest_cost} badge={withCur(n(m.lowest_cost.cost))} tone="text-emerald-deep" testid="trade-cheapest">{pick('autr.supplier')}: <Who name={m.lowest_cost.supplier} id={m.lowest_cost.supplier_id} fallback="—" /> · <span dir="ltr">{fmtDate(m.lowest_cost.date)}</span> · {now(m.lowest_cost)}</PickBox>
         <PickBox title="autr.dearestDeal" unit={m.highest_cost} badge={withCur(n(m.highest_cost.cost))} tone="text-receivable" testid="trade-dearest">{pick('autr.supplier')}: <Who name={m.highest_cost.supplier} id={m.highest_cost.supplier_id} fallback="—" /> · <span dir="ltr">{fmtDate(m.highest_cost.date)}</span> · {now(m.highest_cost)}</PickBox>
       </div>
-      <div className="overflow-x-auto rounded-2xl border border-line">
+      <FitTable className="rounded-2xl border border-line">
         <table className="w-full border-collapse text-sm" data-testid="trade-unit-rows">
           <thead><tr className={`border-b border-line text-muted ${tiny}`}>
             <th className="px-3 py-2 text-start">{pick('autr.dateBill')}</th><th className="px-3 py-2 text-start">{pick('autr.imeiSpecs')}</th><th className="px-3 py-2 text-start">{pick('autr.supplier')}</th>
@@ -175,7 +176,7 @@ function BoughtCard({ m }: { m: BoughtModel }) {
             ))}
           </tbody>
         </table>
-      </div>
+      </FitTable>
     </section>
   )
 }

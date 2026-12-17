@@ -2,7 +2,7 @@
  *  people with a balance, and two big buttons for money received / paid. `?f=get|give` preselects. */
 
 import DownloadButton from '@/components/DownloadButton'
-import Say from '@/components/Say'
+import MoneyDock from '@/components/MoneyDock'
 import { ArrowDown, ArrowUp, BellRing, Plus, Scale } from 'lucide-react'
 import { useAuth } from '@/lib/auth'
 import { useState } from 'react'
@@ -126,16 +126,10 @@ export default function KhataPage() {
         </ListView>
       )}
 
-      <div className="sticky bottom-24 grid grid-cols-2 gap-2.5 lg:bottom-4">
-        <button type="button" onClick={() => { setWho(null); setPaying('in') }} className="tap flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-2xl bg-emerald px-2 py-1.5 text-center text-white shadow-cta">
-          <span className="flex items-center gap-2"><ArrowDown size={20} strokeWidth={2.2} /><span className={ur ? cls('md') : 'text-sm font-bold leading-tight lg:text-base'}>{pick('counter.gotMoney')}</span></span>
-          <Say k="say.gotShort" className="opacity-90" />
-        </button>
-        <button type="button" onClick={() => { setWho(null); setPaying('out') }} className="tap flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-2xl border border-line bg-surface px-2 py-1.5 text-center text-ink">
-          <span className="flex items-center gap-2"><ArrowUp size={20} strokeWidth={2.2} className="text-payable" /><span className={ur ? cls('md') : 'text-sm font-bold leading-tight lg:text-base'}>{pick('counter.gaveMoney')}</span></span>
-          <Say k="say.gaveShort" className="text-muted" />
-        </button>
-      </div>
+      <MoneyDock buttons={[
+        { title: 'counter.gotMoney', say: 'say.gotShort', tone: 'get', icon: <ArrowDown size={20} strokeWidth={2.4} />, onClick: () => { setWho(null); setPaying('in') } },
+        { title: 'counter.gaveMoney', say: 'say.gaveShort', tone: 'give', icon: <ArrowUp size={20} strokeWidth={2.4} />, onClick: () => { setWho(null); setPaying('out') } },
+      ]} />
 
       <Sheet open={adding} onClose={() => setAdding(false)} title="counter.newPerson">
         <PartyForm onDone={(p) => { setAdding(false); nav(`/parties/${p.id}`) }} />

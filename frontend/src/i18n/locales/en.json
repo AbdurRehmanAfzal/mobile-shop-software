@@ -8380,6 +8380,8 @@
       "buysN": "Purchases",
       "buysRs": "Purchases amount",
       "backBy": "Back by"
-    }
+    },
+    "sortBy": "Order by",
+    "turn": "Turn the order round"
   }
 }

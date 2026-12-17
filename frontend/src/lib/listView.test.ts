@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { loadCols, pageOf, saveCols, sortBy, useListView } from './listView'
+import { fitCols, loadCols, pageOf, saveCols, sortBy, useListView } from './listView'
 
 describe('lists as a table (ADR-183)', () => {
   beforeEach(() => localStorage.clear())
@@ -34,5 +34,15 @@ describe('lists as a table (ADR-183)', () => {
     localStorage.setItem('stock.view', 'grid')
     useListView.getState().setMode('cards')
     expect(localStorage.getItem('stock.view')).toBe('grid')
+  })
+})
+
+describe('a table that fits (ADR-185)', () => {
+  const cols = [{ key: 'phone', rank: 3, width: 100 }, { key: 'city', rank: 3, width: 60 }, { key: 'get', rank: 1, width: 90 }, { key: 'give', rank: 1, width: 90 }]
+  it('keeps everything when there is room, and money first when there is not', () => {
+    expect([...fitCols(cols, 400)].sort()).toEqual(['city', 'get', 'give', 'phone'])
+    expect([...fitCols(cols, 200)].sort()).toEqual(['get', 'give'])
+    expect([...fitCols(cols, 250)].sort()).toEqual(['city', 'get', 'give'])
+    expect(fitCols(cols, 20).size).toBe(0)
   })
 })

@@ -12,6 +12,7 @@ import { BookOpen, Download, MessageCircle, Plus, Printer, Trash2, X } from 'luc
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
+import FitTable from '@/components/FitTable'
 import { BiAlert, BiButton, BiInput, BiLabel, useLang } from '@/components/Bilingual'
 import Help from '@/components/Help'
 import { Sheet, fmtDate } from '@/components/ui'
@@ -205,7 +206,7 @@ export function ItemLedgerCard({ led, onSheet }: { led: Ledger; onSheet: () => v
         {box('dled.lg.in', rs(led.in), 'bg-emerald-tint text-emerald-deep', 'dled-lg-in')}
         {box('dled.lg.net', signed(led.net), 'bg-ground text-muted', 'dled-lg-net')}
       </div>
-      <div className="overflow-x-auto rounded-2xl border border-line">
+      <FitTable className="rounded-2xl border border-line">
         <table className="w-full border-collapse text-sm" data-testid="dled-lg-rows">
           <thead><tr className={`border-b border-line text-muted ${tiny}`}><th className="px-3 py-2 text-start">{pick('dled.lg.date')}</th><th className="px-3 py-2 text-start">{pick('dled.lg.what')}</th><th className="px-3 py-2 text-end">{pick('dled.lg.outCol')}</th><th className="px-3 py-2 text-end">{pick('dled.lg.inCol')}</th><th className="px-3 py-2 text-end">{pick('dled.lg.netCol')}</th></tr></thead>
           <tbody className="divide-y divide-line">
@@ -220,7 +221,7 @@ export function ItemLedgerCard({ led, onSheet }: { led: Ledger; onSheet: () => v
             )) : <tr><td colSpan={5} className={`px-3 py-3 text-muted ${tiny}`}>{pick('common.nothingFound')}</td></tr>}
           </tbody>
         </table>
-      </div>
+      </FitTable>
     </section>
   )
 }

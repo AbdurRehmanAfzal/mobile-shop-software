@@ -5,6 +5,8 @@
 
 import { ArrowDownLeft, ArrowUpRight, BellRing, CalendarClock, HandCoins } from 'lucide-react'
 import ActionButton from '@/components/ActionButton'
+import MoneyDock from '@/components/MoneyDock'
+import { useLaptop } from '@/lib/useMedia'
 import { useAuth } from '@/lib/auth'
 import { useState } from 'react'
 import { BiButton, BiInput, BiLabel, useLang } from '@/components/Bilingual'
@@ -29,6 +31,7 @@ interface Lending { balance: M; lending: M; bills: M; lent: M; borrowed: M; sett
 const n = (v: M | number) => Number(v).toLocaleString('en-US', { maximumFractionDigits: 0 })
 
 export default function PartyLending({ party }: { party: Party }) {
+  const phone = !useLaptop()
   const { pick, ur, cls } = useLang()
   const { data } = useGet<Lending>(['party-lending', party.id], `/api/v1/payments/lending/${party.id}`)
   const [editing, setEditing] = useState<EditablePayment | null>(null)
@@ -148,10 +151,13 @@ export default function PartyLending({ party }: { party: Party }) {
           <span className="flex flex-col"><span className="flex items-center gap-1 text-muted">{pick('lending.fromBills')}<Help term="lending.fromBills" size="sm" /></span><span className="num font-bold" dir="ltr">{n(data.bills)}</span></span>
         </div>
       ) : null}
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+      {phone ? <MoneyDock buttons={[
+        { title: 'lending.take', say: 'say.lendIn', tone: 'get', icon: <ArrowDownLeft size={20} strokeWidth={2.4} />, onClick: () => setGiving('in'), testid: 'lending-take' },
+        { title: 'lending.give', say: 'say.lendOut', tone: 'give', icon: <ArrowUpRight size={20} strokeWidth={2.4} />, onClick: () => setGiving('out'), testid: 'lending-give' },
+      ]} /> : <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         <ActionButton tone="out" icon={<ArrowUpRight size={24} strokeWidth={2.4} />} title="lending.give" say="say.lendOut" onClick={() => setGiving('out')} testid="lending-give" help={<Help term="lending.give" size="sm" />} />
         <ActionButton tone="in" icon={<ArrowDownLeft size={24} strokeWidth={2.4} />} title="lending.take" say="say.lendIn" onClick={() => setGiving('in')} testid="lending-take" help={<Help term="lending.take" size="sm" />} />
-      </div>
+      </div>}
       {canSettle ? (
         <div className="flex flex-col gap-2 rounded-2xl bg-khata px-4 py-3 text-khata-fg" data-testid="lending-settle">
           <span className="flex items-center gap-1 [&_button]:text-current"><BiLabel text="lending.settleTitle" size="md" bold tone="text-current" /><Help term="lending.settle" size="sm" /></span>

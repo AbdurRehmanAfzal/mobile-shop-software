@@ -157,7 +157,7 @@ export default function InvoicesPage() {
         </div>
       ) : null}
 
-      <div className="pills flex gap-1.5 overflow-x-auto pb-1" role="tablist">
+      <div className="pills flex gap-1.5 flex-wrap pb-1" role="tablist">
         {VIEWS.filter((v) => v !== 'dealers' || canCost).map((v) => (
           <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => setView(v)} className={`tap inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-2xl px-3.5 font-bold ${view === v ? 'bg-ink text-ground' : 'border border-line bg-surface text-ink'} ${small}`} data-testid={`ihub-view-${v}`}>
             {pick(`ihub.view.${v}`)}{v === 'edited' && f ? <span className="num text-xs opacity-80" dir="ltr">{f.edited}</span> : null}

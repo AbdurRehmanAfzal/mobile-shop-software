@@ -3,11 +3,11 @@
  *  show (in every view) and the download / share carries the same fields. Both choices are kept on
  *  this device. */
 
-import { ArrowDown, ArrowUp, Columns3, Eye, LayoutGrid, List as ListIcon, RotateCcw, Rows3, Table2, Tag, TicketPercent } from 'lucide-react'
+import { Columns3, LayoutGrid, List as ListIcon, RotateCcw, Rows3, Table2, Tag, TicketPercent } from 'lucide-react'
 import { useState } from 'react'
 import { BiButton, BiLabel, useLang } from '@/components/Bilingual'
 import Help from '@/components/Help'
-import { RowBtn } from '@/components/ListView'
+import { RowBtn, Table, type Col } from '@/components/ListView'
 import { BtnText, Chip, MoneyText, Sheet } from '@/components/ui'
 import { useListView } from '@/lib/listView'
 import type { Device } from '@/lib/types'
@@ -147,83 +147,44 @@ export function FieldsButton({ value, onChange }: { value: FieldKey[]; onChange:
 
 export type ColSort = { key: FieldKey | 'name'; up: boolean } | null
 
-/** Excel-style: one row per unit, a column per picked field; tap a heading to sort, a row to open */
+/** what is kept beside the name on a narrow screen: the price, then what the unit is */
+const RANK: Partial<Record<FieldKey, number>> = { asking: 0, status: 1, cost: 2, storage: 2, colour: 3, condition: 3, pta: 3, battery: 4, days: 4 }
+
+/** one row per unit, a column per picked field; a heading sorts, a row opens (the shared table) */
 export function StockTable({ rows, fields, by, onSort, onOpen, picked, onPick, onSell, onLabel }: { rows: Device[]; fields: FieldKey[]; by: ColSort; onSort: (s: ColSort) => void; onOpen: (d: Device) => void; picked?: string[]; onPick?: (d: Device) => void; onSell?: (d: Device) => void; onLabel?: (d: Device) => void }) {
   const { pick } = useLang()
-  const cols: (Field | { key: 'name'; label: string; get: (d: Device) => string; num?: false; money?: false; ltr?: false })[] = [
+  const fieldsShown = shownFields(fields, rows)
+  const cols: Col<Device>[] = [
     { key: 'name', label: 'stock.col.device', get: (d) => `${d.brand_name} ${d.model_name}` },
-    ...shownFields(fields, rows),
+    ...fieldsShown.map((f): Col<Device> => ({ key: f.key, label: f.label, get: (d) => f.get(d, pick), money: f.money || undefined, num: f.num && !f.money, ltr: f.ltr, main: RANK[f.key] ?? 5 })),
   ]
-  const col = by ? cols.find((c) => c.key === by.key) : null
-  const shown = col ? sortRows(rows, (d) => col.get(d, pick), by!.up) : rows
   const total = (k: 'cost_price' | 'asking_price') => rows.reduce((s, d) => s + Number(d[k] ?? 0), 0)
-
+  const has = (k: FieldKey) => fieldsShown.some((f) => f.key === k)
   return (
-    <div className="card overflow-hidden p-0">
-      <div className="max-h-[70vh] overflow-auto" data-testid="stock-table">
-        <table className="w-full border-collapse text-sm">
-          <thead className="sticky top-0 z-10 bg-ground">
-            <tr>
-              {onPick ? <th className="border-b border-line px-2 py-2" /> : null}
-              {cols.map((c) => {
-                const on = by?.key === c.key
-                return (
-                  <th key={c.key} className={`border-b border-s border-line p-0 ${c.key === 'name' ? 'sticky start-0 z-10 bg-ground' : ''}`}>
-                    <button type="button" onClick={() => onSort(on ? (by!.up ? { key: c.key, up: false } : null) : { key: c.key, up: true })} className={`tap flex w-full items-center gap-1 whitespace-nowrap px-3 py-2 text-[12px] font-bold ${c.num ? 'justify-end' : 'justify-start'} ${on ? 'text-emerald-deep' : 'text-muted'}`}>
-                      {pick(c.label)}
-                      {on ? by!.up ? <ArrowUp size={12} /> : <ArrowDown size={12} /> : null}
-                    </button>
-                  </th>
-                )
-              })}
-              {!onPick ? <th className="border-b border-s border-line bg-ground px-3 text-start text-[12px] lg:sticky lg:end-0 lg:z-10 font-bold text-muted">{pick('lv.actions')}</th> : null}
-            </tr>
-          </thead>
-          <tbody>
-            {shown.map((d, i) => {
-              const sel = picked?.includes(d.id)
-              return (
-                <tr key={d.id} onClick={() => onOpen(d)} className={`tap cursor-pointer ${sel ? 'bg-emerald-tint' : i % 2 ? 'bg-ground/50' : 'bg-surface'} hover:bg-emerald-tint/60`}>
-                  {onPick ? (
-                    <td className="border-b border-line px-2 text-center" onClick={(e) => e.stopPropagation()}>
-                      <input type="checkbox" aria-label={pick('label.pick')} checked={!!sel} onChange={() => onPick(d)} className="h-5 w-5 accent-[rgb(var(--emerald))]" />
-                    </td>
-                  ) : null}
-                  {cols.map((c) => {
-                    const v = c.get(d, pick)
-                    return (
-                      <td key={c.key} className={`border-b border-s border-line px-3 py-2 whitespace-nowrap ${c.num ? 'num text-end' : ''} ${c.key === 'name' ? `sticky start-0 font-bold text-ink ${sel ? 'bg-emerald-tint' : i % 2 ? 'bg-ground' : 'bg-surface'}` : ''}`} dir={c.ltr || c.num ? 'ltr' : undefined}>
-                        {c.key === 'name' ? <span className="num me-2 text-[11px] font-semibold text-muted">{i + 1}</span> : null}
-                        {v == null || v === '' ? <span className="text-muted">—</span> : c.money ? <MoneyText value={v} tone="ink" size="sm" /> : v}
-                      </td>
-                    )
-                  })}
-                  {!onPick ? <td className={`border-b border-s border-line px-2 lg:sticky lg:end-0 ${i % 2 ? 'bg-ground' : 'bg-surface'}`} onClick={(e) => e.stopPropagation()}>
-                    <span className="flex items-center gap-1">
-                      <RowBtn Icon={Eye} label="lv.open" onClick={() => onOpen(d)} testid="lv-open" />
-                      {onSell && d.status === 'in_stock' ? <RowBtn Icon={TicketPercent} label="lv.sell" solid onClick={() => onSell(d)} testid="lv-sell" /> : null}
-                      {onLabel ? <RowBtn Icon={Tag} label="lv.sticker" onClick={() => onLabel(d)} testid="lv-sticker" /> : null}
-                      <DeviceActions d={d} />
-                    </span>
-                  </td> : null}
-                </tr>
-              )
-            })}
-          </tbody>
-          <tfoot className="sticky bottom-0 bg-ground">
-            <tr>
-              {onPick ? <td className="border-t border-line" /> : null}
-              {cols.map((c, i) => (
-                <td key={c.key} className={`border-t border-s border-line px-3 py-2 whitespace-nowrap font-extrabold ${c.num ? 'text-end' : ''} ${c.key === 'name' ? 'sticky start-0 bg-ground' : ''}`} dir={c.num ? 'ltr' : undefined}>
-                  {i === 0 ? pick('stock.col.total').replace('{{n}}', String(rows.length)) : c.key === 'cost' ? <MoneyText value={total('cost_price')} tone="ink" size="sm" /> : c.key === 'asking' ? <MoneyText value={total('asking_price')} tone="ink" size="sm" /> : null}
-                </td>
-              ))}
-              {!onPick ? <td className="border-t border-s border-line" /> : null}
-            </tr>
-          </tfoot>
-        </table>
-      </div>
-    </div>
+    <Table
+      id="stock"
+      testid="stock-table"
+      rows={rows}
+      cols={cols}
+      rowKey={(d) => d.id}
+      onOpen={onOpen}
+      sort={{ by, set: (s) => onSort(s as ColSort) }}
+      sel={onPick ? { has: (d) => !!picked?.includes(d.id), toggle: onPick } : undefined}
+      actions={onPick ? undefined : (d) => (
+        <>
+          {onSell && d.status === 'in_stock' ? <RowBtn Icon={TicketPercent} label="lv.sell" solid onClick={() => onSell(d)} testid="lv-sell" /> : null}
+          {onLabel ? <RowBtn Icon={Tag} label="lv.sticker" onClick={() => onLabel(d)} testid="lv-sticker" /> : null}
+          <DeviceActions d={d} />
+        </>
+      )}
+      foot={(
+        <span className="flex flex-wrap gap-x-5 gap-y-1">
+          <span>{pick('stock.col.total').replace('{{n}}', String(rows.length))}</span>
+          {has('cost') ? <span>{pick('stock.col.cost')} <MoneyText value={total('cost_price')} tone="ink" size="sm" /></span> : null}
+          {has('asking') ? <span>{pick('stock.col.asking')} <MoneyText value={total('asking_price')} tone="ink" size="sm" /></span> : null}
+        </span>
+      )}
+    />
   )
 }
 

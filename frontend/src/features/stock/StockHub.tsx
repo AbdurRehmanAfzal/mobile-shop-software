@@ -15,6 +15,7 @@ import { ArrowDownLeft, ArrowUpRight, Archive, BookOpen, Boxes, LayoutDashboard,
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NavLink, useNavigate } from 'react-router-dom'
+import FitTable from '@/components/FitTable'
 import DownloadButton from '@/components/DownloadButton'
 import { BiLabel, useLang } from '@/components/Bilingual'
 import { Chip, Empty, Loading, PageHeader, fmtDate } from '@/components/ui'
@@ -229,7 +230,7 @@ export function StockLedgerPage() {
           </div>
           <BiLabel text={{ en: t('sth.l.title', { n: data.total_rows }), ur: t('sth.l.title', { n: data.total_rows }) }} size="sm" tone="text-muted" bold />
           {!data.rows.length ? <Empty text="sth.l.none" /> : (
-            <div className="card overflow-x-auto p-0" data-testid="sth-ledger">
+            <FitTable className="card p-0" testid="sth-ledger">
               <table className="w-full border-collapse text-sm">
                 <thead><tr className={`border-b border-line text-muted ${tiny}`}>
                   <th className="px-3 py-2 text-start">{pick('sth.l.date')}</th><th className="px-3 py-2 text-start">{pick('sth.l.type')}</th><th className="px-3 py-2 text-start">{pick('sth.l.item')}</th><th className="px-3 py-2 text-start">{pick('sth.l.party')}</th><th className="px-3 py-2 text-end">{pick('sth.l.qty')}</th>
@@ -250,7 +251,7 @@ export function StockLedgerPage() {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </FitTable>
           )}
           {data.total_rows > data.rows.length ? <span className={`font-bold text-receivable ${tiny}`}>{t('sth.partial', { n: data.rows.length, t: data.total_rows })}</span> : null}
         </>

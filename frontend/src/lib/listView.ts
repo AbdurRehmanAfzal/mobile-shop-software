@@ -61,3 +61,14 @@ export function pageOf<T>(rows: T[], page: number, size: number): { rows: T[]; p
   const p = Math.min(Math.max(0, page), pages - 1)
   return { rows: rows.slice(p * size, p * size + size), page: p, pages, from: p * size }
 }
+
+/** the columns that fit beside the name, the most important first (a smaller `rank` wins, then the
+ *  list's own order); the rest are shown under the row, so a table never slides sideways (ADR-185) */
+export function fitCols(cols: { key: string; rank: number; width: number }[], room: number): Set<string> {
+  const keep = new Set<string>()
+  let left = room
+  for (const c of cols.map((x, i) => ({ ...x, i })).sort((a, b) => a.rank - b.rank || a.i - b.i)) {
+    if (c.width <= left) { keep.add(c.key); left -= c.width }
+  }
+  return keep
+}

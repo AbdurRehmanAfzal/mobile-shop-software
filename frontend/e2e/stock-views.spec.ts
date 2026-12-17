@@ -31,14 +31,14 @@ test('stock views: table sorts and totals, grid, list, choice kept', async ({ pa
 
   await page.getByTestId('view-table').click()
   const table = page.getByTestId('stock-table')
-  await expect(table.locator('tbody tr')).toHaveCount(2)
+  await expect(table.getByTestId('lv-row')).toHaveCount(2)
   await expect(table.locator('tfoot')).toContainText('3,500')
   await expect(table.locator('tfoot')).toContainText('2,300')
   // sort by asking price, low → high, then high → low
   await table.getByRole('button', { name: 'Asking' }).click()
-  await expect(table.locator('tbody tr').first()).toContainText('490154203237518')
+  await expect(table.getByTestId('lv-row').first()).toContainText('490154203237518')
   await table.getByRole('button', { name: 'Asking' }).click()
-  await expect(table.locator('tbody tr').first()).toContainText('356938035643809')
+  await expect(table.getByTestId('lv-row').first()).toContainText('356938035643809')
   await page.screenshot({ path: 'test-results/stock-table.png', fullPage: true })
 
   await page.getByTestId('view-grid').click()
