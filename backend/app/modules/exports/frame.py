@@ -6,8 +6,9 @@ line at the foot.
 `PRINT_SAFE` is the part every A4 report page carries, whoever builds it: the table head repeats on
 each page and a row, a card or a heading is never split across two pages."""
 
-import datetime as dt
 import html
+
+from app.core.clock import now as shop_now
 
 PRINT_SAFE = (
     "thead{display:table-header-group}tfoot{display:table-row-group}"
@@ -82,7 +83,7 @@ def shell(
 ) -> str:
     e = html.escape
     i = 1 if ur else 0
-    now = dt.datetime.now().strftime("%d-%m-%Y %I:%M %p")
+    now = shop_now().strftime("%d-%m-%Y %I:%M %p")
     name = (getattr(shop, "name_ur", None) if ur else None) or getattr(shop, "name", "") or ""
     made = f"{e(WORDS['made'][i])}: <span class='l'>{e(now)}</span>"
     if who:

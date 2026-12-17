@@ -23,6 +23,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.clock import local_date, local_day
+from app.core.clock import now as shop_now
 from app.core.errors import NotFound
 from app.db.base import ZERO
 from app.modules.auth import profile
@@ -340,7 +341,7 @@ def _amount(v: Decimal) -> str:
 
 def _page(shop: Shop, ur: bool, title: str, body: str) -> str:
     e = html.escape
-    now = dt.datetime.now().strftime("%d-%m-%Y %I:%M %p")
+    now = shop_now().strftime("%d-%m-%Y %I:%M %p")
     t = T["ur" if ur else "en"]
     font = "'Noto Nastaliq Urdu', Manrope" if ur else "Manrope, 'Noto Nastaliq Urdu'"
     return f"""<!doctype html><html lang="{"ur" if ur else "en"}" dir="{"rtl" if ur else "ltr"}"><head><meta charset="utf-8"><title>{e(title)}</title>

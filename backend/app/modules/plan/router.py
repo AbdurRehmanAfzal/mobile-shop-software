@@ -13,6 +13,7 @@ from fastapi import APIRouter, Depends, Query
 from fastapi.responses import HTMLResponse, Response
 from pydantic import BaseModel, Field
 
+from app.core.clock import now as shop_now
 from app.core.errors import NotFound, ValidationFailed
 from app.core.permissions import Cap
 from app.core.tenancy import DB, Ctx, require_cap
@@ -202,7 +203,7 @@ def backup(ctx: Money, db: DB, lang: Lang = None):
         z.writestr("accessories.csv", buf.getvalue().encode("utf-8"))
         z.writestr(
             "README.txt",
-            f"Mobile Shop backup of {ctx.shop.name} taken {dt.datetime.now():%d-%m-%Y %H:%M}.\n"
+            f"Mobile Shop backup of {ctx.shop.name} taken {shop_now():%d-%m-%Y %H:%M}.\n"
             "CSV files open in Excel. Your data on the server is never deleted; this copy is yours to keep.\n",
         )
     record_audit(

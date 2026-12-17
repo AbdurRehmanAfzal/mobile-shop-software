@@ -6112,6 +6112,10 @@
       "expenseStats": {
         "t": "Expense figures",
         "d": "What was spent in a period: by category, day by day and by partner, with the costliest day and the biggest expenses."
+      },
+      "personTally": {
+        "t": "One dealer's or customer's stock sheet",
+        "d": "Open a person, press Stock tally sheet: only their phones — in the shop, sold or returned — with the details you pick."
       }
     }
   },
@@ -6912,9 +6916,29 @@
       "date": "Date",
       "debit": "Debit",
       "credit": "Credit",
-      "running": "Balance"
+      "running": "Balance",
+      "found": "Tick box",
+      "ids": "IMEI 2 / serial",
+      "storage": "Storage (GB)",
+      "ram": "RAM",
+      "colour": "Colour",
+      "condition": "Condition",
+      "pta": "PTA",
+      "simlock": "SIM lock",
+      "battery": "Battery",
+      "region": "Region · SIM",
+      "code": "Barcode",
+      "shelf": "Shelf",
+      "days": "Days",
+      "asking": "Asking",
+      "paid": "Paid",
+      "left": "Left",
+      "balance": "Balance",
+      "note": "Note"
     },
-    "colsHint": "Columns: tap the eye to leave one out of the page (also from print and PDF). Kept on this device."
+    "colsHint": "Columns: tap the eye to leave one out of the page (also from print and PDF). Kept on this device.",
+    "which": "Which phones",
+    "allPhones": "All phones"
   },
   "ihub": {
     "profitVisible": "Profit visible",

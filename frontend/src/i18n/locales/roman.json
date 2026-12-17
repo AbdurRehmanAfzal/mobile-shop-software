@@ -6112,6 +6112,10 @@
       "expenseStats": {
         "t": "Expenses ke figures",
         "d": "Kisi muddat mein kitna kharch hua: category ke hisaab se, din ba din aur partner ke hisaab se, sab se mehnge din aur sab se bare kharchon ke sath."
+      },
+      "personTally": {
+        "t": "Ek dealer ya gahak ki stock sheet",
+        "d": "Banda kholein, Stock ginti sheet dabayein: sirf us ke phone — dukaan mein, bike ya wapas — aap ki chuni hui tafseel ke sath."
       }
     }
   },
@@ -6912,9 +6916,29 @@
       "date": "Tareekh",
       "debit": "Debit",
       "credit": "Credit",
-      "running": "Baqaya"
+      "running": "Baqaya",
+      "found": "Tick ka khana",
+      "ids": "IMEI 2 / serial",
+      "storage": "Storage (GB)",
+      "ram": "RAM",
+      "colour": "Rang",
+      "condition": "Haalat",
+      "pta": "PTA",
+      "simlock": "SIM lock",
+      "battery": "Battery",
+      "region": "Region · SIM",
+      "code": "Barcode",
+      "shelf": "Shelf",
+      "days": "Din",
+      "asking": "Farokht qeemat",
+      "paid": "Ada",
+      "left": "Baqi",
+      "balance": "Baqaya",
+      "note": "Note"
     },
-    "colsHint": "Column: aankh daba kar koi column safhe se hatayein (print aur PDF se bhi). Isi device par yaad rehta hai."
+    "colsHint": "Column: aankh daba kar koi column safhe se hatayein (print aur PDF se bhi). Isi device par yaad rehta hai.",
+    "which": "Kaun se phone",
+    "allPhones": "Tamam phone"
   },
   "ihub": {
     "profitVisible": "Munafa nazar aa raha hai",

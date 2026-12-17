@@ -51,7 +51,7 @@ _RULES: list[tuple[frozenset[Cap], re.Pattern[str]]] = [
             rf"|ledger/groups/|ledger/accounts/{_ID}/book$"
             rf"|parties/{_ID}/(?:khata|khata-report)$"
             rf"|exports/khata$|exports/general-ledger$"
-            rf"|exports/parties/{_ID}/(?:ledger|statement|statement\.csv|journey)$"
+            rf"|exports/parties/{_ID}/(?:ledger|statement|statement\.csv|journey|stock-tally)$"
             r"|reports/(?:general-ledger|trial-balance|chart-of-accounts)$)"
         ),
     ),

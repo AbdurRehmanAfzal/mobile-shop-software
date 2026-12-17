@@ -22,6 +22,7 @@ from decimal import Decimal
 from fastapi.responses import Response
 from sqlalchemy import select
 
+from app.core.clock import now as shop_now
 from app.core.clock import today as shop_today
 from app.db.base import ZERO
 from app.db.refs import user_name
@@ -84,6 +85,13 @@ W = {
     "checked_by": ("Checked by", "چیک کرنے والا"),
     "date": ("Date", "تاریخ"),
     "total": ("Total", "کل"),
+    "sold_to": ("Sold to them", "انہیں بیچے"),
+    "sold": ("Sold", "بکے"),
+    "returned": ("Returned", "واپس"),
+    "other": ("Moved", "منتقل"),
+    "value_sold": ("Sold for", "بکے"),
+    "person": ("Phones of", "فون:"),
+    "left": ("Left to pay", "باقی"),
     "none": ("No phones on hand.", "کوئی موبائل موجود نہیں۔"),
 }
 STATUS = {
@@ -175,6 +183,39 @@ def _n(v) -> str:
     return f"{Decimal(v):,.0f}"
 
 
+CSS = """
+@page { size: A4 portrait; margin: 9mm; }
+* { box-sizing: border-box; }
+body { font-family: Manrope, 'Noto Nastaliq Urdu', Arial, sans-serif; color: #111; margin: 0; font-size: 10px; }
+body.ur { font-family: 'Noto Nastaliq Urdu', Manrope, Arial, sans-serif; }
+.n, .mono { font-family: Manrope, Arial, sans-serif; font-variant-numeric: tabular-nums; }
+.mono { letter-spacing: .02em; }
+.top { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #111; padding-bottom: 6px; }
+.top h1 { font-size: 18px; margin: 0; } .top .sub { color: #444; font-size: 10.5px; margin-top: 2px; }
+.top .right { text-align: end; font-size: 10.5px; } .top .right b { font-size: 14px; display: block; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 8px 0; }
+.st { border: 1px solid #999; border-radius: 4px; padding: 4px 6px; display: flex; flex-direction: column; }
+.st span { font-size: 9px; color: #333; } .st b { font-size: 13px; }
+.two { display: grid; grid-template-columns: 1fr 1.3fr; gap: 8px; }
+h2 { font-size: 13px; margin: 10px 0 4px; } h2 span, h3 span, h4 span { color: #555; font-weight: 600; }
+h3.brand { font-size: 13px; margin: 10px 0 2px; padding: 3px 6px; background: #111; color: #fff; break-after: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+h3.brand span { color: #ddd; }
+.model h4 { font-size: 11px; margin: 6px 0 2px; break-after: avoid; }
+table { width: 100%; border-collapse: collapse; }
+th, td { border: 1px solid #999; padding: 2px 4px; vertical-align: top; text-align: start; line-height: 1.25; }
+th { background: #eee; font-size: 9px; }
+td.n, th.n { text-align: end; white-space: nowrap; }
+.list tr { break-inside: avoid; }
+.list thead { display: table-header-group; }
+.mu { color: #555; }
+td.box, th.box { width: 30px; text-align: center; }
+td.box span { display: inline-block; width: 13px; height: 13px; border: 1.5px solid #111; border-radius: 2px; }
+td.note, th.note { width: 70px; } td.counted { width: 60px; }
+.sign { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 22px; break-inside: avoid; }
+.sign div { border-top: 1px solid #111; padding-top: 3px; font-size: 10px; }
+"""
+
+
 def page(ctx, db, can_cost: bool, ur: bool, blind: bool = False) -> Response:
     can_cost = can_cost and not blind
     ask = not blind
@@ -187,7 +228,7 @@ def page(ctx, db, can_cost: bool, ur: bool, blind: bool = False) -> Response:
     e = html.escape
     st = data["status"]["units"]
     out = st["in_repair"] + st["approval"] + st["on_loan"]
-    now = dt.datetime.now().strftime("%d-%m-%Y %I:%M %p")
+    now = shop_now().strftime("%d-%m-%Y %I:%M %p")
     who = user_name(db, ctx.id) or ""
 
     def stat(k: str, v, money_: bool = False) -> str:
@@ -350,41 +391,10 @@ def page(ctx, db, can_cost: bool, ur: bool, blind: bool = False) -> Response:
         if shop
         else ""
     )
-    css = """
-@page { size: A4 portrait; margin: 9mm; }
-* { box-sizing: border-box; }
-body { font-family: Manrope, 'Noto Nastaliq Urdu', Arial, sans-serif; color: #111; margin: 0; font-size: 10px; }
-body.ur { font-family: 'Noto Nastaliq Urdu', Manrope, Arial, sans-serif; }
-.n, .mono { font-family: Manrope, Arial, sans-serif; font-variant-numeric: tabular-nums; }
-.mono { letter-spacing: .02em; }
-.top { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #111; padding-bottom: 6px; }
-.top h1 { font-size: 18px; margin: 0; } .top .sub { color: #444; font-size: 10.5px; margin-top: 2px; }
-.top .right { text-align: end; font-size: 10.5px; } .top .right b { font-size: 14px; display: block; }
-.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 8px 0; }
-.st { border: 1px solid #999; border-radius: 4px; padding: 4px 6px; display: flex; flex-direction: column; }
-.st span { font-size: 9px; color: #333; } .st b { font-size: 13px; }
-.two { display: grid; grid-template-columns: 1fr 1.3fr; gap: 8px; }
-h2 { font-size: 13px; margin: 10px 0 4px; } h2 span, h3 span, h4 span { color: #555; font-weight: 600; }
-h3.brand { font-size: 13px; margin: 10px 0 2px; padding: 3px 6px; background: #111; color: #fff; break-after: avoid; }
-h3.brand span { color: #ddd; }
-.model h4 { font-size: 11px; margin: 6px 0 2px; break-after: avoid; }
-table { width: 100%; border-collapse: collapse; }
-th, td { border: 1px solid #999; padding: 2px 4px; vertical-align: top; text-align: start; line-height: 1.25; }
-th { background: #eee; font-size: 9px; }
-td.n, th.n { text-align: end; white-space: nowrap; }
-.list tr { break-inside: avoid; }
-.list thead { display: table-header-group; }
-.mu { color: #555; }
-td.box, th.box { width: 30px; text-align: center; }
-td.box span { display: inline-block; width: 13px; height: 13px; border: 1.5px solid #111; border-radius: 2px; }
-td.note, th.note { width: 70px; } td.counted { width: 60px; }
-.sign { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 22px; break-inside: avoid; }
-.sign div { border-top: 1px solid #111; padding-top: 3px; font-size: 10px; }
-"""
     page_html = f"""<!doctype html><html lang="{"ur" if ur else "en"}" dir="{"rtl" if ur else "ltr"}"><head><meta charset="utf-8">
 <title>{e(title)} {shop_today().isoformat()}</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Noto+Nastaliq+Urdu&display=swap">
-<style>{css}</style></head><body class="{"ur" if ur else ""}">
+<style>{CSS}</style></head><body class="{"ur" if ur else ""}">
 <div class="top"><div><h1>{e(shop.name if shop else "")}</h1>
 <div class="sub">{e(addr)}</div></div>
 <div class="right"><b>{e(title)}</b>{e(_w("printed", ur))} {e(now)}{(" " + e(_w("by", ur)) + " " + e(who)) if who else ""}</div></div>
@@ -461,7 +471,7 @@ def workbook(ctx, db, can_cost: bool, ur: bool, blind: bool = False) -> Response
     s.append(
         [
             w("title_staff" if blind else "title"),
-            f"{w('printed')} {dt.datetime.now().strftime('%d-%m-%Y %I:%M %p')}",
+            f"{w('printed')} {shop_now().strftime('%d-%m-%Y %I:%M %p')}",
             user_name(db, ctx.id) or "",
         ]
     )
@@ -658,3 +668,163 @@ def workbook(ctx, db, can_cost: bool, ur: bool, blind: bool = False) -> Response
             "Content-Disposition": f'attachment; filename="stock-tally{"-staff" if blind else ""}-{stamp}.xlsx"'
         },
     )
+
+
+# ---- one person's sheet (shopkeepers 2026-12-17, ADR-186) ------------------------------------
+
+
+def person_units(db, shop, party_id, *, states: list[str], can_cost: bool, ur: bool) -> list[dict]:
+    """that person's phones in the states asked for, brand by brand, with every fact of each"""
+    from app.modules.catalogue.service import name_key
+    from app.modules.units import khata, phonecols
+
+    k = khata.party_khata(db, shop.id, party_id, can_cost=can_cost)
+    units = phonecols.pick(k["units"], states)
+    phonecols.add_facts(db, shop, units, ur)
+    units.sort(
+        key=lambda u: (
+            (u["brand_name"] or "").lower(),
+            name_key(u["model_name"] or ""),
+            u["imei1"] or "",
+        )
+    )
+    return units
+
+
+def person_rows(units: list[dict], hidden: set[str], *, can_cost: bool, ur: bool):
+    """the same as a plain list (Excel / CSV / the WhatsApp message): one column per fact"""
+    from app.modules.units import phonecols as pc
+
+    i = 1 if ur else 0
+    parts = [
+        p
+        for g in (("ids",), *pc.GROUPS)
+        for p in g
+        if p not in hidden
+        and p != "profit"
+        and (p != "cost" or can_cost)
+        and any(pc.value(u, p, ur) not in (None, "") for u in units)
+    ]
+    head = [_w("brand", ur), _w("model", ur), "IMEI"]
+    for p in parts:
+        head += [pc.L[p][i]] + ([_w("date", ur)] if p == "bill" else [])
+    rows = []
+    for u in units:
+        r = [u["brand_name"], u["model_name"], u["imei1"]]
+        for p in parts:
+            r += [pc.value(u, p, ur)] + ([u["date"].isoformat()] if p == "bill" else [])
+        rows.append(r)
+    return head, rows
+
+
+def person_page(
+    ctx, db, party, *, states: list[str], hidden: set[str], can_cost: bool, ur: bool
+) -> Response:
+    """The tally sheet of one dealer or customer: their phones only — in the shop, sold, returned or
+    sold to them — with a box to tick, the same facts and the same look as the shop's own sheet. Its
+    figures are the khata's (the price on their bill), so it agrees with the full ledger report."""
+    from app.modules.auth.models import Shop
+    from app.modules.catalogue.service import name_key
+    from app.modules.units import phonecols as pc
+
+    shop = db.get(Shop, ctx.shop_id)
+    units = person_units(db, shop, party.id, states=states, can_cost=can_cost, ur=ur)
+    e = html.escape
+    i = 1 if ur else 0
+    rs = lambda v: f"{abs(Decimal(v or 0)):,.0f}"
+    cells = pc.columns(units, hidden, ur=ur, rs=rs, cost=can_cost, profit=False)
+    shown = {p for g in pc.GROUPS for p in g} - hidden
+    money_ = [
+        p
+        for p in ("cost", "asking", "soldFor")
+        if p in shown
+        and (p != "cost" or can_cost)
+        and any(pc.value(u, p, ur) is not None for u in units)
+    ]
+    total = lambda us, p: sum((Decimal(pc.value(u, p, ur) or 0) for u in us), ZERO)
+    name = party.name_ur if ur and party.name_ur else party.name
+    title = _w("title", ur)
+    only = " + ".join(pc.S[s][i] for s in states)
+
+    stat = lambda label, v: f'<div class="st"><span>{e(label)}</span><b class="n">{v}</b></div>'
+    stats = [stat(_w("count", ur), len(units))]
+    for s in pc.STATES:
+        n = sum(1 for u in units if u["state"] == s)
+        if n and len(states) != 1:
+            stats.append(stat(pc.S[s][i], n))
+    stats += [stat(pc.L[p][i], rs(total(units, p))) for p in money_]
+    if "left" in shown and any(pc.value(u, "left", ur) is not None for u in units):
+        stats.append(stat(_w("left", ur), rs(total(units, "left"))))
+    bal = Decimal(party.balance or 0)
+    if "balance" not in hidden:
+        stats.append(stat(_w("to_give" if bal < 0 else "to_get", ur), rs(bal)))
+
+    def count_table(label: str, groups: dict) -> str:
+        th = "".join(f'<th class="n">{e(pc.L[p][i])}</th>' for p in money_)
+        rows = "".join(
+            f"<tr><td>{e(k)}</td><td class='n'>{len(us)}</td>"
+            + "".join(f"<td class='n'>{rs(total(us, p))}</td>" for p in money_)
+            + "</tr>"
+            for k, us in groups.values()
+        )
+        return (
+            f"<div><h2>{e(_w('by_' + label, ur))}</h2><table><thead><tr><th>{e(_w(label, ur))}</th>"
+            f"<th class='n'>{e(_w('count', ur))}</th>{th}</tr></thead><tbody>{rows}</tbody></table></div>"
+        )
+
+    brands: dict = {}
+    models: dict = {}
+    for u in units:
+        b, m = u["brand_name"] or "", u["model_name"] or ""
+        brands.setdefault(b.lower(), (b, []))[1].append(u)
+        models.setdefault((b.lower(), name_key(m)), (f"{b} {m}".strip(), []))[1].append(u)
+
+    tick = "found" not in hidden
+    note = "note" not in hidden
+    ids = "ids" not in hidden
+    head = (
+        "<thead><tr>"
+        + (f"<th class='box'>{e(_w('found', ur))}</th>" if tick else "")
+        + f"<th class='n'>#</th><th>{'IMEI' + (' / ' + e(pc.L['ids'][i]) if ids else '')}</th>"
+        + "".join(f"<th class='{c[3]}'>{c[1]}</th>" for c in cells)
+        + (f"<th class='note'>{e(_w('note', ur))}</th>" if note else "")
+        + "</tr></thead>"
+    )
+    blocks, last, n = [], None, 0
+    for (b, _m), (_label, us) in models.items():
+        if b != last:
+            whole, all_ = brands[b]
+            blocks.append(f'<h3 class="brand">{e(whole)} <span>· {len(all_)}</span></h3>')
+            last = b
+        trs = []
+        for u in us:
+            n += 1
+            more = f"<br><small>{e(u['facts']['ids'])}</small>" if ids and u["facts"]["ids"] else ""
+            trs.append(
+                "<tr>"
+                + ("<td class='box'><span></span></td>" if tick else "")
+                + f"<td class='n'>{n}</td><td class='mono'>{e(u['imei1'] or '')}{more}</td>"
+                + "".join(f"<td class='{c[3]}'>{c[2](u)}</td>" for c in cells)
+                + ("<td class='note'></td>" if note else "")
+                + "</tr>"
+            )
+        blocks.append(
+            f'<div class="model"><h4>{e(us[0]["model_name"] or "")} <span>· {len(us)}</span></h4>'
+            f"<table class='list'>{head}<tbody>{''.join(trs)}</tbody></table></div>"
+        )
+    addr = " · ".join(x for x in (shop.address, shop.city, shop.phone) if x)
+    who = user_name(db, ctx.id) or ""
+    body = f"""<!doctype html><html lang="{"ur" if ur else "en"}" dir="{"rtl" if ur else "ltr"}"><head><meta charset="utf-8">
+<title>{e(title)} — {e(name)} {shop_today().isoformat()}</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Noto+Nastaliq+Urdu&display=swap">
+<style>{CSS}small {{ color: #555; font-size: 9px; }} .l {{ direction: ltr; unicode-bidi: isolate; }} .who {{ display: flex; justify-content: space-between; margin-top: 8px; font-size: 12px; }} .who b {{ font-size: 15px; }}</style></head><body class="{"ur" if ur else ""}">
+<div class="top"><div><h1>{e(shop.name)}</h1><div class="sub">{e(addr)}</div></div>
+<div class="right"><b>{e(title)}</b>{e(_w("printed", ur))} <span class="l">{e(shop_now().strftime("%d-%m-%Y %I:%M %p"))}</span>{(" " + e(_w("by", ur)) + " " + e(who)) if who else ""}</div></div>
+<div class="who"><div>{e(_w("person", ur))} <b>{e(name)}</b> <span class="l">{e(party.phone or "")}</span></div><div>{e(only)}</div></div>
+<div class="stats">{"".join(stats)}</div>
+{f'<div class="two">{count_table("brand", brands)}{count_table("model", models)}</div>' if units else ""}
+<h2>{e(_w("detail", ur))} <span>· {len(units)}</span></h2>
+{"".join(blocks) if blocks else f"<p>{e(_w('none', ur))}</p>"}
+<div class="sign"><div>{e(_w("counted_by", ur))}</div><div>{e(_w("checked_by", ur))}</div><div>{e(_w("date", ur))}</div></div>
+</body></html>"""
+    return Response(content=body, media_type="text/html; charset=utf-8")

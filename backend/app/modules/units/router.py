@@ -119,10 +119,12 @@ def party_khata_report(
     sections: str | None = None,
     profit: bool = False,
     lang: str | None = Query(default=None, pattern="^(en|ur)$"),
-    hide: str | None = Query(default=None, max_length=400, pattern=r"^[A-Za-z.,]*$"),
+    hide: str | None = Query(default=None, max_length=900, pattern=r"^[A-Za-z.,]*$"),
+    state: str | None = Query(default=None, max_length=60, pattern=r"^[a-z_,]*$"),
 ):
     """Mock-up 21: the full ledger report as an A4 page — the period, the sections ticked; cost and
-    profit only for those who may see cost."""
+    profit only for those who may see cost. `state` (ADR-186): only the phones in the shop, sold,
+    returned, moved or sold to them."""
     from app.modules.units import khata
 
     return khata.report_html(
@@ -132,10 +134,11 @@ def party_khata_report(
         date_from=date_from,
         date_to=date_to,
         sections=sections,
-        profit=profit,
+        profit=profit and ctx.can(Cap.VIEW_PROFIT),
         lang=lang,
         can_cost=ctx.can(Cap.VIEW_COST),
         hide=hide,
+        state=state,
     )
 
 
