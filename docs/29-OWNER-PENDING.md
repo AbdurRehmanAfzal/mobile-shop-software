@@ -386,6 +386,13 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 | [ ] | In that private window send the request form | the request in the control room says "Came from: test1"; the card shows 1 request for `test1` |
 | [ ] | Every link you post ends with `?utm_source=facebook` / `tiktok` / `youtube` / `whatsapp` / `instagram` / `google_ad` | each channel gets its own row |
 
+### Colours by action, one icon style (ADR-187, 2026-12-17)
+- [ ] Udhaar and a person's page: **Money received** is green, **Money paid** red; what you will get is blue, what you have to give red.
+- [ ] Any list: Edit is violet, Delete red, Print / Download / Share teal, WhatsApp green, Return orange.
+- [ ] A sold phone with a warranty: the chip is green while it runs, amber in the last 7 days, red when over.
+- [ ] More → Appearance → **Colours of the buttons**: change "Money received", open Udhaar, the button has the new colour. Press reset: the old colours are back.
+- [ ] Print a purchases, a sales and a khata report: received green, owed red, to get blue; on a black and white printer everything can still be read.
+
 ### One person's phones on paper (ADR-186, 2026-12-17)
 - [ ] People & khata → a dealer → **Full ledger report** → Which phones: **In shop**. Only those phones are on the page, with storage, RAM, colour, PTA, condition. Tap an eye: that detail goes.
 - [ ] The same with **Sold** and **Returned**; two at once.

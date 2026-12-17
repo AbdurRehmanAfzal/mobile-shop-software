@@ -362,6 +362,21 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-187 · 2026-12-17 · Accepted · One colour per action, one icon style, colours the user may change
+
+**Context.** Shopkeepers want the buttons coloured by what they do, and the words, reports, stock and warranty by what they mean; the colours to be changeable; and the icons, some filled and some outlined, in one standard.
+
+**Decision.**
+- `frontend/src/lib/actions.ts` is the one place where a colour is tied to an action. Received and sell are green, paid out and expense red, still to get and add blue, edit violet, delete red, print / download / share / stickers teal, return orange, WhatsApp green. The page's main button (save, next) keeps the accent.
+- Amounts follow the same words: green came in or profit, red goes out or is owed or a loss, blue is still to get. A plain total, price, count or IMEI keeps the ink, so a coloured figure always says something. "To get" was amber; it is blue now, and amber only means take care.
+- A state is the same in every shop: green available / paid / warranty running, amber partly paid / in repair / warranty ending within 7 days, red faulty / unpaid / overdue / warranty over.
+- A button takes its colour from its icon (`ICON_ACT`): `BiButton` by itself, plain white buttons through one CSS block. A screen picks no colour of its own.
+- Icons are Lucide outlines, one line width, never filled; a well is a soft tint with the icon in its colour. One icon per action; stickers are `Barcode`, the price tag is Sell.
+- Appearance → "Colours of the buttons": eight actions, ten colours each, all readable in light and dark (contrast 4.5 tested), with a reset. Kept on the device like the rest of the look, so each login's phone may differ and nothing is stored on the server.
+- Printed reports use the same meanings (`exports/tones.py`), by the column's heading and the status word. The colours are dark enough for a black and white printer, and the words still say it. 80 mm slips stay black (ADR-135).
+
+**Consequences.** Colour is never the only sign: the arrow, the icon and the words stay. Customised colours do not reach printed reports. A report column with a new heading is coloured only if `tones.column` knows its words.
+
 ## ADR-186 · 2026-12-17 · Accepted · A person's report for some phones only, every fact of a phone, their own tally sheet
 
 **Context.** Shopkeepers want a dealer's or customer's ledger report for the phones in the shop only (or sold only, or returned only), with the phone's details as the stock tally sheet has them (PTA, RAM, GB, colour), and that tally sheet for one person.

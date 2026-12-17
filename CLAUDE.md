@@ -138,6 +138,10 @@ Owner / product decision-maker: **Abdur Rehman Afzal**.
 - Read ADR-183 before touching `components/ListView.tsx`, `lib/listView.ts`, `StockViews.tsx` or a list screen.
 - Rules: a new list is made with `ListView` (its columns, its row's buttons, its cards as `children`) — never a table or a switch of its own; cards stay the default and the choice is one for all lists; the row's buttons are the live ones and nothing is edited in place; the table adds nothing up; a cost / profit column shows only what the server sent (`auto`, or the screen's own cost rule); column names are `lv.c.*` in three languages; `e2e/list-table.spec.ts` pins it.
 
+## Colours by action, the icon standard (shopkeepers 2026-12-17, ADR-187)
+- Read ADR-187 before touching `lib/actions.ts`, the ADR-187 block of `index.css`, `ActionColours` on the Appearance page, `WarrantyChip.tsx` or `exports/tones.py`.
+- Rules: a screen never picks a colour of its own for an action, an amount or a state — a button takes it from its icon (`actOf`), words use `in / out / get / ok / warn`, a phone's state `stockTone`, a warranty `WarrantyChip`; a plain total, price or count keeps the ink; icons are Lucide outlines, never filled, no `strokeWidth` of their own, one icon per action (stickers `Barcode`, sell `Tag`); a new action or colour is added in `actions.ts` only and must pass `actions.test.ts` (contrast 4.5 in light and dark); printed reports colour through `tones`, 80 mm slips never; `e2e/action-colours.spec.ts` pins it.
+
 ## One person's phones on paper (shopkeepers 2026-12-17, ADR-186)
 - Read ADR-186 before touching `units/phonecols.py`, the `state` of `khata-report`, `tally.person_page` or `PartyTally.tsx`.
 - Rules: a new fact of a phone is added once in `phonecols.py` (and `FACTS` + `pkh.col.*` in three languages), never in one page only; a state filter narrows the phones, never the balance or the entries, and the page says so; the person's sheet uses the bill's price and must agree with the khata; a printed time is `core.clock.now()`, never `datetime.now()`.
