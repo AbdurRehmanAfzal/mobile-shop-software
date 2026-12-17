@@ -99,7 +99,7 @@ export default function ReportsPage() {
 
       {tab === 'profit' || tab === 'top' || tab === 'prices' ? (
         <div className="print:hidden flex flex-col gap-2">
-          <div className="pills -mx-1 flex items-center gap-1.5 overflow-x-auto px-1 pb-1">
+          <div className="pills -mx-1 flex items-center gap-1.5 flex-wrap px-1 pb-1">
             <Help term="common.period" size="sm" />
             {(['today', 'yesterday', 'last7', 'month', 'custom'] as const).map((r) => (
               <button key={r} type="button" aria-pressed={range === r} onClick={() => setRange(r)} className={chip(range === r)}>

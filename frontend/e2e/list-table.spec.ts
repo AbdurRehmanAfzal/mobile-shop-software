@@ -13,7 +13,11 @@ function imei(base: string): string {
   for (let i = 0; i < 14; i++) { let x = d[i]; if (i % 2 === 1) { x *= 2; if (x > 9) x -= 9 } sum += x }
   return base + String((10 - (sum % 10)) % 10)
 }
-const over = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+// the page, and every table inside its own place (ADR-185): nothing slides sideways, nothing is cut
+const over = (page: Page) => page.evaluate(() => Math.max(
+  document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  ...Array.from(document.querySelectorAll('main table')).map((t) => Math.round(Math.max(t.getBoundingClientRect().width, t.scrollWidth) - t.parentElement!.getBoundingClientRect().width)),
+))
 
 test('every list as a table: switch once, sort, columns, and the row does the work', async ({ page, request }) => {
   await page.addInitScript(() => { if (!localStorage.getItem('locale')) localStorage.setItem('locale', 'en') })
@@ -70,13 +74,48 @@ test('every list as a table: switch once, sort, columns, and the row does the wo
   await page.getByTestId('lv-field-since').click()
   await page.getByRole('button', { name: 'Done' }).click()
   await page.reload()
-  await expect(khata.getByTestId('lv-sort-since')).toBeVisible()
-  await expect(khata.getByTestId('lv-sort-kind')).toHaveCount(0)
+  await expect(khata.locator('td [data-col="since"], td[data-col="since"]').first()).toBeVisible()
+  await expect(khata.locator('[data-col="kind"]')).toHaveCount(0)
 
   // money received from the row itself
   await khata.getByTestId('lv-row').filter({ hasText: 'Ahmed Khan' }).getByTestId('lv-got').click()
   await expect(page.getByTestId('sheet-panel')).toContainText('Ahmed Khan')
   await page.keyboard.press('Escape')
+
+  // on a phone the two money buttons stand at the foot, above the tabs, and never over a row (ADR-185)
+  await page.setViewportSize({ width: 360, height: 640 })
+  const dockClear = async (last: string) => {
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+    await page.waitForTimeout(300)
+    const dock = (await page.getByTestId('money-dock').boundingBox())!
+    const nav = (await page.locator('nav.fixed').last().boundingBox())!
+    expect(Math.abs(dock.y + dock.height - nav.y)).toBeLessThanOrEqual(2)
+    const row = (await page.locator(last).last().boundingBox())!
+    expect(row.y + row.height).toBeLessThanOrEqual(dock.y + 1)
+  }
+  await dockClear('[data-testid="lv-row"]')
+  await page.screenshot({ path: 'test-results/dock-khata.png' })
+  await page.goto(`/parties/${ahmed.id}`)
+  await expect(page.getByTestId('party-got')).toBeVisible()
+  await dockClear('main section')
+  await page.screenshot({ path: 'test-results/dock-party.png' })
+  await page.goto(`/parties/${ahmed.id}?tab=lenden`)
+  await expect(page.getByTestId('lending-give')).toBeVisible()
+  await dockClear('main section')
+  await page.screenshot({ path: 'test-results/dock-lenden.png' })
+  await page.getByTestId('lending-give').click()
+  await expect(page.getByTestId('sheet-panel')).toBeVisible()
+  await page.keyboard.press('Escape')
+  // the tables drawn by hand: ledgers
+  for (const to of ['/stock/ledger', '/sale-purchase', '/sale-purchase?tab=ledger', '/audit/sales?view=models', '/partners', `/parties/${dealer.id}?tab=phones`, `/parties/${dealer.id}?tab=ledger`, `/stock/${ids[0]}`]) {
+    for (const w of [320, 390, 1024, 1280]) {
+      await page.setViewportSize({ width: w, height: 900 })
+      await page.goto(to)
+      await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {})
+      await expect.poll(() => over(page), { message: `${to} ${w}` }).toBeLessThanOrEqual(1)
+      await page.screenshot({ path: `test-results/hand-${to.replace(/[^a-z]+/g, '-').slice(0, 30)}-${w}.png`, fullPage: true })
+    }
+  }
 
   // the same choice on every other list
   const lists: [string, string, string][] = [
@@ -92,13 +131,20 @@ test('every list as a table: switch once, sort, columns, and the row does the wo
     const table = page.getByTestId(`lv-table-${id}`)
     await expect(table, to).toBeVisible({ timeout: 60_000 })
     if (text) await expect(table, to).toContainText(text)
+    for (const w of [1920, 1024, 1280]) {
+      await page.setViewportSize({ width: w, height: 900 })
+      await expect.poll(() => over(page), { message: `${to} ${w}` }).toBeLessThanOrEqual(1)
+    }
     await page.screenshot({ path: `test-results/lv-${id}.png`, fullPage: true })
     for (const loc of ['en', 'ur', 'roman']) {
       await page.evaluate((l) => localStorage.setItem('locale', l), loc)
       await page.setViewportSize({ width: 360, height: 800 })
       await page.reload()
       await expect(table, `${to} ${loc}`).toBeVisible({ timeout: 60_000 })
-      expect.soft(await over(page), `${to} ${loc}`).toBeLessThanOrEqual(1)
+      for (const w of [320, 390, 360]) {
+        await page.setViewportSize({ width: w, height: 800 })
+        await expect.poll(() => over(page), { message: `${to} ${loc} ${w}` }).toBeLessThanOrEqual(1)
+      }
       await page.screenshot({ path: `test-results/lv-${id}-${loc}-360.png` })
     }
     await page.evaluate(() => localStorage.setItem('locale', 'en'))
@@ -110,7 +156,11 @@ test('every list as a table: switch once, sort, columns, and the row does the wo
   const stock = page.getByTestId('stock-table')
   await expect(stock).toBeVisible({ timeout: 60_000 })
   await expect(page.getByTestId('lv-table-items')).toContainText('Airpods case')
-  await page.screenshot({ path: 'test-results/lv-stock.png', fullPage: true })
+  for (const w of [320, 360, 1024, 1280]) {
+    await page.setViewportSize({ width: w, height: 900 })
+    await expect.poll(() => over(page), { message: `/stock ${w}` }).toBeLessThanOrEqual(1)
+    await page.screenshot({ path: `test-results/lv-stock-${w}.png`, fullPage: true })
+  }
   await stock.getByTestId('lv-sell').first().click()
   await expect(page).toHaveURL(/\/sale\/new/)
 

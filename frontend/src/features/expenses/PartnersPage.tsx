@@ -7,6 +7,7 @@
 import { BookOpen, Pencil, Plus, Trash2, Users } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import FitTable from '@/components/FitTable'
 import { BiButton, BiInput, BiLabel, useLang } from '@/components/Bilingual'
 import DownloadButton from '@/components/DownloadButton'
 import { BtnText, Empty, ErrorText, Loading, MoneyText, PageHeader, Sheet, fmtDate } from '@/components/ui'
@@ -221,8 +222,8 @@ export function PartnerLedgerPage() {
           </div>
           <Cats cats={data.by_category} />
           {!data.rows.length ? <Empty text="ptn.noLines" /> : (
-            <div className="card overflow-x-auto p-0">
-              <table className="w-full min-w-[640px] text-sm" data-testid="pled-table">
+            <FitTable className="card p-0">
+              <table className="w-full text-sm" data-testid="pled-table">
                 <thead>
                   <tr className="border-b border-line text-start text-xs text-muted">
                     {['common.date', 'ptn.col.what', 'ptn.col.details', 'ptn.col.amount', 'ptn.col.spentSoFar', 'ptn.col.tookSoFar'].map((k, i) => <th key={k} className={`px-3 py-2 font-semibold ${i > 2 ? 'text-end' : 'text-start'}`}>{pick(k)}</th>)}
@@ -244,7 +245,7 @@ export function PartnerLedgerPage() {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </FitTable>
           )}
         </>
       )}

@@ -13,6 +13,7 @@ import { BarChart3, BookOpen, Boxes, Eye, EyeOff, FileText, PackagePlus, Pencil,
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router-dom'
+import FitTable from '@/components/FitTable'
 import { BiAlert, BiButton, BiLabel, useLang } from '@/components/Bilingual'
 import ListView, { amt, type Col } from '@/components/ListView'
 import { BtnText, Chip, Empty, Loading, PageHeader, SearchBox, Sheet, fmtDate } from '@/components/ui'
@@ -172,7 +173,7 @@ export default function SalePurchasePage() {
         </div>
       )) : null}
 
-      <div className="pills pill-tabs -mx-1 flex gap-1.5 lg:sticky lg:top-0 lg:z-10 overflow-x-auto bg-ground px-1 py-1.5" role="tablist">
+      <div className="pills pill-tabs -mx-1 flex gap-1.5 lg:sticky lg:top-0 lg:z-10 flex-wrap bg-ground px-1 py-1.5" role="tablist">
         {TABS.map(([v, Icon]) => (
           <button key={v} type="button" role="tab" aria-selected={tab === v} onClick={() => put({ tab: v === 'overview' ? null : v })} className={`tap inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-2xl px-3.5 font-bold ${tab === v ? 'bg-ink text-ground' : 'border border-line bg-surface text-ink'} ${small}`} data-testid={`stp-tab-${v}`}>
             <Icon size={15} />{pick(k(`tab.${v === 'bills' ? 'invoices' : v}`))}
@@ -224,7 +225,7 @@ function Overview({ d, S, cat, canCost, hide, pl, setCat, setBrand }: { d: Data;
       <section className="flex flex-col gap-2" data-testid="stp-brands">
         <BiLabel text={S ? 'stp.s.brandTitle' : 'stp.p.brandTitle'} size="sm" tone="text-muted" bold />
         {!d.brands.length ? <Empty text={S ? 'stp.s.none' : 'stp.p.none'} /> : (
-          <div className="card overflow-x-auto p-0">
+          <FitTable className="card p-0">
             <table className="w-full border-collapse text-sm">
               <thead><tr className={`border-b border-line text-muted ${tiny}`}>
                 <th className="px-3 py-2 text-start">{pick('stp.s.col.brand')}</th><th className="px-3 py-2 text-end">{pick('stp.s.col.units')}</th>
@@ -253,7 +254,7 @@ function Overview({ d, S, cat, canCost, hide, pl, setCat, setBrand }: { d: Data;
                 ))}
               </tbody>
             </table>
-          </div>
+          </FitTable>
         )}
       </section>
     </div>
@@ -281,7 +282,7 @@ function Lines({ lines, S, canCost, hide, pl, bills, act, full }: { lines: Line[
   if (!lines.length) return <Empty text={S ? 'stp.s.none' : 'stp.p.none'} />
   const where = (l: Line) => (l.state === 'part' ? t('stp.p.where.partN', { h: l.inShop, s: l.sold }) : pick(`stp.p.where.${l.state ?? 'other'}`))
   return (
-    <div className="card overflow-x-auto p-0" data-testid={full ? 'stp-ledger' : undefined}>
+    <FitTable className="card p-0" testid={full ? 'stp-ledger' : undefined}>
       <table className="w-full border-collapse text-sm">
         <thead><tr className={`border-b border-line text-muted ${tiny}`}>
           <th className="px-3 py-2 text-start">{pick('stp.s.col.bill')}</th><th className="px-3 py-2 text-start">{pick('stp.s.col.modelCode')}</th><th className="px-3 py-2 text-start">{pick(S ? 'stp.s.col.buyer' : 'stp.p.col.seller')}</th>
@@ -311,7 +312,7 @@ function Lines({ lines, S, canCost, hide, pl, bills, act, full }: { lines: Line[
           ))}
         </tbody>
       </table>
-    </div>
+    </FitTable>
   )
 }
 

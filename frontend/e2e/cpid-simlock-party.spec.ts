@@ -1,6 +1,6 @@
 /** Owner 2026-11-13:
  *  1. PTA has a CP ID option;
- *  2. a phone already in stock gets its SIM lock by Edit details;
+ *  2. a phone already in stock gets its SIM lock by Edit all details;
  *  3. changing a dealer bill's person finds customers too, and an existing number offers that person. */
 
 import { expect, test } from '@playwright/test'
@@ -33,10 +33,10 @@ test('CP ID, SIM lock by edit, change a purchase to a customer', async ({ page, 
   await page.getByRole('button', { name: 'Login' }).click()
   await expect(page.getByPlaceholder("IMEI, phone or person's name")).toBeVisible()
 
-  // 1 + 2: the phone shows CP ID; Edit details sets the SIM lock afterwards
+  // 1 + 2: the phone shows CP ID; Edit all details sets the SIM lock afterwards
   await page.goto(`/stock/${dev}`)
   await expect(page.getByText('CP ID').first()).toBeVisible()
-  await page.getByRole('button', { name: 'Edit details' }).click()
+  await page.getByRole('button', { name: 'Edit all details' }).click()
   await expect(page.getByRole('button', { name: 'CP ID', exact: true })).toHaveAttribute('aria-pressed', 'true')
   await page.getByTestId('sim-lock-locked').click()
   await page.getByTestId('sim-lock-carrier').fill('Verizon')

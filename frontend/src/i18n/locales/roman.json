@@ -8380,6 +8380,8 @@
       "buysN": "Khareedari",
       "buysRs": "Khareedari ki raqam",
       "backBy": "Kab wapsi"
-    }
+    },
+    "sortBy": "Tarteeb",
+    "turn": "Tarteeb ulat dein"
   }
 }

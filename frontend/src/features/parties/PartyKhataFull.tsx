@@ -17,6 +17,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
+import FitTable from '@/components/FitTable'
 import { BiAlert, BiButton, BiInput, BiLabel, useLang } from '@/components/Bilingual'
 import { Chip, Empty, SearchBox, Sheet, fmtDate } from '@/components/ui'
 import { api, ApiError } from '@/lib/api'
@@ -271,7 +272,7 @@ export function KhataBook({ party, rows, kh, canCost, showProfit, right, only }:
         <BiLabel text={only ? tabs.find((x) => x[0] === only)![1] : 'party.statement'} size="sm" tone="text-muted" bold />
         {right}
       </div>
-      {only ? null : <div className="pills flex gap-1.5 overflow-x-auto pb-1" role="tablist">
+      {only ? null : <div className="pills flex gap-1.5 flex-wrap pb-1" role="tablist">
         {tabs.map(([k, label, count]) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`tap inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-2xl px-3.5 font-bold ${tab === k ? 'bg-ink text-ground' : 'border border-line bg-surface text-ink'}`} data-testid={`pkh-tab-${k}`}>
             <span className={ur ? cls('sm') : 'text-sm'}>{pick(label)}</span>
@@ -377,7 +378,7 @@ export function KhataBook({ party, rows, kh, canCost, showProfit, right, only }:
         )
       ) : tab === 'models' ? (
         !modelRows.length ? <Empty text="pkh.x.noPhones" /> : (
-          <div className="card overflow-x-auto p-0" data-testid="pkh-models">
+          <FitTable className="card p-0" testid="pkh-models">
             <table className="w-full border-collapse text-sm">
               <thead>
                 <tr className={`border-b border-line text-muted ${tiny}`}>
@@ -400,7 +401,7 @@ export function KhataBook({ party, rows, kh, canCost, showProfit, right, only }:
                 ))}
               </tbody>
             </table>
-          </div>
+          </FitTable>
         )
       ) : (
         <div className="flex flex-col gap-2" data-testid="pkh-methods">
@@ -659,7 +660,7 @@ export function OpenPeople({ current }: { current: string }) {
   return (
     <div className="flex flex-col gap-1" data-testid="pkh-people">
       <span className={`text-muted ${small}`}>{pick('pkh.e.others')}</span>
-      <div className="flex gap-1.5 overflow-x-auto pb-1">
+      <div className="flex gap-1.5 flex-wrap pb-1">
         {list.map((p) => {
           const b = Number(p.balance)
           return (

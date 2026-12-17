@@ -9,6 +9,7 @@ import { Building2, Eye, FileSpreadsheet, FileText, PackagePlus, Pencil, Printer
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
+import FitTable from '@/components/FitTable'
 import { BiButton, BiLabel, useLang } from '@/components/Bilingual'
 import ListView, { amt, RowBtn, type Col } from '@/components/ListView'
 import { Chip, Empty, Loading, Sheet, fmtDate } from '@/components/ui'
@@ -215,7 +216,7 @@ export function LedgerTable({ rows, costOk, canCost }: { rows: BillRow[]; costOk
   const tiny = ur ? cls('sm') : 'text-[11px] font-semibold'
   if (!rows.length) return <Empty text="inv.none" />
   return (
-    <div className="card overflow-x-auto p-0" data-testid="ihub-ledger">
+    <FitTable className="card p-0" testid="ihub-ledger">
       <table className="w-full border-collapse text-sm">
         <thead>
           <tr className={`border-b border-line text-muted ${tiny}`}>
@@ -238,7 +239,7 @@ export function LedgerTable({ rows, costOk, canCost }: { rows: BillRow[]; costOk
           ))}
         </tbody>
       </table>
-    </div>
+    </FitTable>
   )
 }
 
