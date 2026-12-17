@@ -1057,6 +1057,43 @@ def day(
     )
 
 
+@router.get("/parties/{party_id}/stock-tally")
+def party_stock_tally(
+    party_id: uuid.UUID,
+    ctx: Ctx,
+    db: DB,
+    format: Fmt = "pdf",
+    lang: Lang = None,
+    state: str | None = Query(default=None, max_length=60, pattern=r"^[a-z_,]*$"),
+    hide: str | None = Query(default=None, max_length=400, pattern=r"^[A-Za-z,]*$"),
+):
+    """shopkeepers 2026-12-17 (ADR-186): the tally sheet of one dealer's or customer's phones — in
+    the shop, sold, returned or sold to them (`state`), without the facts in `hide`. Opened by
+    whoever opens that person's khata report; the cost only with VIEW_COST."""
+    from app.modules.auth.models import Shop
+    from app.modules.exports import options, tally
+    from app.modules.units import phonecols
+
+    party = db.get(Party, party_id)
+    if party is None or party.shop_id != ctx.shop_id:
+        raise NotFound(code="party_not_found")
+    ur = lang == "ur"
+    o = options.get()
+    can_cost = ctx.can(Cap.VIEW_COST) and not (format == "pdf" and o and o.nocost)
+    states = phonecols.wanted(state)
+    hidden = {x for x in (hide or "").split(",") if x}
+    if o and o.nocost:  # what was paid to them says the cost as well
+        hidden |= {"paid", "left"}
+    if format == "pdf" and not (o and o.msg):
+        return tally.person_page(
+            ctx, db, party, states=states, hidden=hidden, can_cost=can_cost, ur=ur
+        )
+    shop = db.get(Shop, ctx.shop_id)
+    units = tally.person_units(db, shop, party.id, states=states, can_cost=can_cost, ur=ur)
+    head, rows = tally.person_rows(units, hidden, can_cost=can_cost, ur=ur)
+    return _file(format, ctx, db, lang, f"stock-tally-{party.phone or party.name}", head, rows, person=party)
+
+
 @router.get("/stock-tally")
 def stock_tally(ctx: Ctx, db: DB, format: Fmt = "pdf", lang: Lang = None, staff: bool = False):
     """owner 2026-11-14 (ADR-075): a sheet to count the stock by hand — A4 print page or Excel.

@@ -17,6 +17,12 @@ def shop_tz() -> ZoneInfo:
     return ZoneInfo(settings.timezone)
 
 
+def now() -> dt.datetime:
+    """the time now on the shop's clock: what a printed page says it was made at (the server's own
+    clock is UTC, five hours behind)"""
+    return dt.datetime.now(shop_tz())
+
+
 def today() -> dt.date:
     """today's date in the shop's time zone"""
     return dt.datetime.now(shop_tz()).date()

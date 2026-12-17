@@ -23,7 +23,7 @@ const ICON: Record<string, LucideIcon> = {
   day: CalendarDays, tally: ClipboardCheck, khata: BookOpen, sales: Receipt, purchases: Package, lending: HandCoins, cash: Landmark, expenses: Wallet, returns: Undo2,
   profit: TrendingUp, top: Tag, salesAudit: LineChart, bills: ListChecks, returnsReport: Undo2, products: Tags, prices: CreditCard, estimate: BarChart3, invoices: FileText, installments: PiggyBank,
   stock: Smartphone, worth: Scale, itemSheet: FileBarChart, oldStock: History, byType: Boxes, stockAudit: ShieldCheck, count: ClipboardList, items: Boxes, transfers: ArrowLeftRight,
-  balances: Scale, ageing: History, people: Users, personLedger: BookOpen, payments: HandCoins, reminders: CalendarDays,
+  balances: Scale, ageing: History, people: Users, personLedger: BookOpen, personTally: ClipboardCheck, payments: HandCoins, reminders: CalendarDays,
   accounts: Landmark, finance: Wallet, books: FileBarChart, ledger: BookOpen, overview: LayoutDashboard, audit: ShieldCheck, full: FileText,
   staff: UserCog, security: ShieldAlert, repairs: Wrench, logins: ShieldCheck,
 }

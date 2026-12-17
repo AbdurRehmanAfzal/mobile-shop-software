@@ -11,6 +11,7 @@ from decimal import Decimal
 from fastapi.responses import Response
 from sqlalchemy.orm import Session
 
+from app.core.clock import now as shop_now
 from app.core.periods import Period
 from app.modules.shopaudit import (
     finance,
@@ -1087,7 +1088,7 @@ def xlsx(shop_name: str, p: Period, sections: list[dict], mode: str) -> Response
     ws.append(["Balances as of", str(p.as_of)])
     ws.append(["Mode", mode])
     ws.append(["Currency", "PKR"])
-    ws.append(["Generated", dt.datetime.now().strftime("%d-%m-%Y %H:%M")])
+    ws.append(["Generated", shop_now().strftime("%d-%m-%Y %H:%M")])
     ws.append(["Sections", ", ".join(s["title"] for s in sections)])
     ws["A1"].font = Font(bold=True, size=14)
     used: set[str] = set()

@@ -28,6 +28,7 @@ from app.modules.payments.lending_due import due_by_party
 from app.modules.payments.models import Payment
 from app.modules.purchases.models import Purchase, PurchaseStatus
 from app.modules.sales.models import Invoice, InvoiceLine, InvoiceStatus
+from app.modules.units import phonecols
 from app.modules.units.service import party_units
 
 IN_SHOP = ("in_stock", "faulty", "in_repair", "on_loan", "with_customer_for_approval")
@@ -41,6 +42,44 @@ def _state(row: dict) -> str:
     if row["status"] == "sold":
         return "sold"
     return "other"  # sent to a branch, used for parts, returned to another supplier
+
+
+def by_model(units: list[dict], *, can_cost: bool) -> list[dict]:
+    """the phones by brand and model (one model, one name — ADR-125)"""
+    groups: dict = {}
+    for u in units:
+        key = (u["brand_name"] or "", name_key(u["model_name"] or ""))
+        g = groups.setdefault(
+            key,
+            {
+                "brand_name": u["brand_name"],
+                "model_name": u["model_name"],
+                "bought": 0,
+                "in_shop": 0,
+                "sold": 0,
+                "returned": 0,
+                "sold_to": 0,
+                "highest_cost": ZERO,
+                "total_cost": ZERO,
+            },
+        )
+        if u["role"] == "sold_to":
+            g["sold_to"] += 1 if u["state"] == "sold_to" else 0
+            continue
+        g["bought"] += 1
+        if u["state"] in ("in_shop", "sold", "returned"):
+            g[u["state"]] += 1
+        c = Decimal(u["cost"] or 0)
+        g["highest_cost"] = max(g["highest_cost"], c)
+        g["total_cost"] = money(g["total_cost"] + c)
+    models = sorted(
+        groups.values(),
+        key=lambda g: (-(g["bought"] + g["sold_to"]), g["brand_name"] or "", g["model_name"] or ""),
+    )
+    if not can_cost:
+        for g in models:
+            g["highest_cost"] = g["total_cost"] = None
+    return models
 
 
 def party_khata(db: Session, shop_id: uuid.UUID, party_id: uuid.UUID, *, can_cost: bool) -> dict:
@@ -92,6 +131,10 @@ def party_khata(db: Session, shop_id: uuid.UUID, party_id: uuid.UUID, *, can_cos
                 "date": r["date"],
                 "days_in_shop": (today - r["date"]).days if st == "in_shop" else None,
                 "cost": r["agreed"] if can_cost else None,
+                # ADR-186: what was paid to them for this phone and what is left of it
+                "paid": r["paid"] if can_cost else None,
+                "remaining": r["remaining"] if can_cost else None,
+                "returned_at": r["returned_at"],
                 "sold_for": sold_for,
                 "sold_no": sale[1].no if sale else None,
                 "sold_id": sale[1].id if sale else None,
@@ -122,7 +165,9 @@ def party_khata(db: Session, shop_id: uuid.UUID, party_id: uuid.UUID, *, can_cos
                 "sold_no": r["no"],
                 "sold_id": r["doc_id"],
                 "profit": None,
+                "paid": r["paid"],
                 "remaining": r["remaining"],
+                "returned_at": r["returned_at"],
             }
         )
 
@@ -162,40 +207,7 @@ def party_khata(db: Session, shop_id: uuid.UUID, party_id: uuid.UUID, *, can_cos
         "sold_to": sum(1 for u in units if u["role"] == "sold_to" and u["state"] == "sold_to"),
     }
 
-    # the same by brand and model (one model, one name — ADR-125)
-    groups: dict = {}
-    for u in units:
-        key = (u["brand_name"] or "", name_key(u["model_name"] or ""))
-        g = groups.setdefault(
-            key,
-            {
-                "brand_name": u["brand_name"],
-                "model_name": u["model_name"],
-                "bought": 0,
-                "in_shop": 0,
-                "sold": 0,
-                "returned": 0,
-                "sold_to": 0,
-                "highest_cost": ZERO,
-                "total_cost": ZERO,
-            },
-        )
-        if u["role"] == "sold_to":
-            g["sold_to"] += 1 if u["state"] == "sold_to" else 0
-            continue
-        g["bought"] += 1
-        if u["state"] in ("in_shop", "sold", "returned"):
-            g[u["state"]] += 1
-        c = Decimal(u["cost"] or 0)
-        g["highest_cost"] = max(g["highest_cost"], c)
-        g["total_cost"] = money(g["total_cost"] + c)
-    models = sorted(
-        groups.values(),
-        key=lambda g: (-(g["bought"] + g["sold_to"]), g["brand_name"] or "", g["model_name"] or ""),
-    )
-    if not can_cost:
-        for g in models:
-            g["highest_cost"] = g["total_cost"] = None
+    models = by_model(units, can_cost=can_cost)
 
     # money by channel: payments by method, and what was paid at the counter on their bills
     chan: dict = defaultdict(lambda: {"in": ZERO, "out": ZERO, "count": 0})
@@ -322,6 +334,9 @@ T = {
     "date": ("Date", "تاریخ"),
     "what": ("Details", "تفصیل"),
     "running": ("Balance", "بقایا"),
+    "total": ("Total", "کل"),
+    "only": ("Only these phones", "صرف یہ فون"),
+    "noPhones": ("No phone like this.", "ایسا کوئی فون نہیں۔"),
     "none": ("Nothing in this period.", "اس مدت میں کچھ نہیں۔"),
     "sign": ("Signature", "دستخط"),
     "s.in_shop": ("In shop", "دکان میں"),
@@ -366,6 +381,7 @@ def report_html(
     lang: str | None = None,
     can_cost: bool = False,
     hide: str | None = None,
+    state: str | None = None,
 ) -> str:
     import html
 
@@ -397,7 +413,7 @@ def report_html(
     # a table (what the line is) always stays. Cost and profit are offered only as before.
     gone = {x.strip() for x in (hide or "").split(",") if x.strip()}
 
-    def table(sec: str, cols: list, lines: list, empty: str = "") -> str:
+    def table(sec: str, cols: list, lines: list, empty: str = "", foot: str = "") -> str:
         """cols: (key, head, cell(row), class, allowed). Hidden or not-allowed columns drop out."""
         keep = [c for c in cols if c[4] and f"{sec}.{c[0]}" not in gone]
         head = "".join(
@@ -414,7 +430,15 @@ def report_html(
             + "</tr>"
             for r in lines
         ) or (f"<tr><td colspan='{len(keep)}'>{e(empty)}</td></tr>" if empty else "")
-        return f"<h2>{e(T[sec][i])}</h2><table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>"
+        return f"<h2>{e(T[sec][i])}</h2><table><thead><tr>{head}</tr></thead><tbody>{body}{foot}</tbody></table>"
+
+    # ADR-186: only the phones in one state (in the shop, sold, returned …), in both phone tables
+    states = phonecols.wanted(state)
+    units = phonecols.pick(k["units"], states)
+    if "units" in want:
+        phonecols.add_facts(db, shop, units, ur)
+    models = by_model(units, can_cost=can_cost) if states else k["models"]
+    only = " + ".join(phonecols.S[x][i] for x in states)
 
     parts = []
     if "channels" in want and k["channels"]:
@@ -429,7 +453,7 @@ def report_html(
                 k["channels"],
             )
         )
-    if "models" in want and k["models"]:
+    if "models" in want and models:
         parts.append(
             table(
                 "models",
@@ -442,23 +466,36 @@ def report_html(
                     ("soldTo", T["soldTo"][i], lambda m: m["sold_to"], "n", True),
                     ("cost", T["cost"][i], lambda m: rs(m["total_cost"]), "n", can_cost),
                 ],
-                k["models"],
+                models,
             )
         )
-    if "units" in want and k["units"]:
-        parts.append(
-            table(
-                "units",
-                [
-                    ("unit", T["unit"][i], lambda u: f"<b>{e(u['label'])}</b><br><small>{ltr(u['imei1'] or '')}</small>", "", True),
-                    ("bill", T["bill"][i], lambda u: f"{ltr(u['no'])}<br><small>{ltr(u['date'])}</small>", "", True),
-                    ("state", T["state"][i], lambda u: e(T["s." + u["state"]][i]), "", True),
-                    ("cost", T["cost"][i], lambda u: rs(u["cost"]), "n", can_cost),
-                    ("soldFor", T["soldFor"][i], lambda u: rs(u["sold_for"]), "n", True),
-                    ("profit", T["profit"][i], lambda u: rs(u["profit"]), "n", show_profit),
-                ],
-                k["units"],
+    if "units" in want and (units or states):
+        # ADR-186: every fact of the phone the tally sheet knows, several to a cell; what the reader
+        # left out, or no phone here has, takes no room
+        off = {x.split(".", 1)[1] for x in gone if x.startswith("units.")}
+        cells = phonecols.columns(units, off, ur=ur, rs=rs, cost=can_cost, profit=show_profit)
+
+        def phone(u: dict) -> str:
+            two = "" if "ids" in off or not u["facts"]["ids"] else f"<br>{ltr(u['facts']['ids'])}"
+            return f"<b>{e(u['label'])}</b><br><small>{ltr(u['imei1'] or '')}{two}</small>"
+
+        total = ""
+        if units:
+            total = (
+                f"<tr class='sum'><td><b>{e(T['total'][i])} · {len(units)}</b></td>"
+                + "".join(f"<td class='{c[3]}'><b>{c[4](units)}</b></td>" for c in cells)
+                + "</tr>"
             )
+        parts.append(
+            "<div class='phones'>"
+            + table(
+                "units",
+                [("unit", T["unit"][i], phone, "", True)] + [(*c[:4], True) for c in cells],
+                units,
+                empty=T["noPhones"][i],
+                foot=total,
+            )
+            + "</div>"
         )
     if "ledger" in want:
         # a deleted entry and its reversal cancel out: neither is printed (the balance is the server's)
@@ -517,6 +554,8 @@ th {{ background: #f1f1f1; font-size: 11px; }}
 td.n, th.n {{ text-align: {other}; white-space: nowrap; }} .o {{ color: #b42318; }} .g {{ color: #067647; }}
 .l {{ direction: ltr; unicode-bidi: isolate; display: inline-block; }}
 small {{ color: #555; }}
+.phones table {{ font-size: 10.5px; }} .phones .l {{ white-space: nowrap; }} .phones th {{ font-size: 9.5px; }} .phones th, .phones td {{ padding: 4px 4px; }} .sum td {{ background: #f1f1f1; }}
+.only {{ margin-top: 10px; border: 1px solid #111; border-radius: 6px; padding: 5px 10px; }}
 .foot {{ display: flex; justify-content: space-between; margin-top: 18px; font-size: 11px; color: #444; }}
 {frame.PRINT_SAFE}
 </style></head><body>
@@ -526,6 +565,7 @@ small {{ color: #555; }}
 <div class="card"><div class="big">{e(name)}</div><div><small>{e(T["phone"][i])}</small> {ltr(party.phone or "—")}</div><div><small>{e(T["since"][i])}</small> {ltr(party.created_at.date() if party.created_at else "—")}</div>{old}</div>
 <div class="card dark"><small>{e(T["closing"][i])}</small><div class="big">{bal_text(st["closing_balance"])}</div><small>{e(T["opening"][i])}: {bal_text(st["opening_balance"])}</small></div>
 </div>
+{f'<div class="only"><small>{e(T["only"][i])}:</small> <b>{e(only)} · {len(units)}</b></div>' if only else ""}
 {"".join(parts)}
 <div class="foot"><div>{e(shop.name)}</div><div>{e(T["sign"][i])}: ____________________</div></div>
 {profile.footer_html(shop, ur)}

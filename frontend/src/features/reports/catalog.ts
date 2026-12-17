@@ -80,6 +80,8 @@ export const REPORTS: Report[] = [
   { id: 'ageing', group: 'people', to: audit('/audit/udhaar'), module: 'reports', managers: true },
   { id: 'people', group: 'people', to: audit('/audit/people'), module: 'reports', managers: true, download: { path: () => '/api/v1/exports/parties', name: 'people' } },
   { id: 'personLedger', group: 'people', to: at('/parties') },
+  // ADR-186: one dealer's or customer's phones as a tally sheet, from their page
+  { id: 'personTally', group: 'people', to: at('/parties'), units: true },
   { id: 'payments', group: 'people', to: at('/payments') },
   { id: 'reminders', group: 'people', to: at('/khata/reminders'), module: 'notifications' },
   // ---- money and accounts ----

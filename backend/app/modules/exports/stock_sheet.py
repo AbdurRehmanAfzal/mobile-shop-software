@@ -11,13 +11,13 @@ Three copies, the same layout:
   and the price — no IMEI, serial, barcode, cost, seller, days or status; phones for sale only.
 Read-only."""
 
-import datetime as dt
 import html
 from collections import defaultdict
 from decimal import Decimal
 
 from fastapi.responses import Response
 
+from app.core.clock import now as shop_now
 from app.core.clock import today as shop_today
 from app.db.base import ZERO
 from app.db.refs import user_name
@@ -191,7 +191,7 @@ def page(
         )
 
     addr = " · ".join(x for x in (shop.address, shop.city, shop.phone) if x) if shop else ""
-    now = dt.datetime.now().strftime("%d-%m-%Y %I:%M %p")
+    now = shop_now().strftime("%d-%m-%Y %I:%M %p")
     who = user_name(db, ctx.id) or ""
     css = """
 @page { size: A4 portrait; margin: 9mm; }
