@@ -65,7 +65,7 @@ export default function AccessoriesPage() {
 
   return (
     <div className="flex flex-col gap-3">
-      <PageHeader title={trade.devices ? 'acc.title' : 'goods.stockTitle'} help={<Help term="items.page" />} right={<button type="button" aria-label={pick('acc.new')} onClick={() => setAdding(true)} className="tap flex min-h-14 min-w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-1.5 py-1 bg-ink text-ground"><Plus size={22} /><BtnText k={'acc.new'} /></button>} />
+      <PageHeader title={trade.devices ? 'acc.title' : 'goods.stockTitle'} help={<Help term="items.page" />} right={<button type="button" aria-label={pick('acc.new')} onClick={() => setAdding(true)} className="tap flex min-h-14 min-w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-1.5 py-1 bg-add-fill text-white"><Plus size={20} /><BtnText k={'acc.new'} /></button>} />
       {/* ADR-121: from the items to the phones, tablets, watches and laptops, and back */}
       <KindTabs value="items" onChange={(k) => nav(k ? `/stock?category=${k}` : '/stock')} />
       <div className="flex items-center gap-1">

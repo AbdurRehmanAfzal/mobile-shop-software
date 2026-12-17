@@ -84,7 +84,7 @@ export default function LoginSecurityPage() {
 
       <section className="card flex flex-col gap-3">
         <div className="flex items-center gap-3">
-          <span className="well h-11 w-11 shrink-0 bg-emerald-tint text-emerald-deep"><ShieldCheck size={22} /></span>
+          <span className="well h-11 w-11 shrink-0 bg-emerald-tint text-emerald-deep"><ShieldCheck size={20} /></span>
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="flex items-center gap-1"><BiLabel text="sec.devices" size="md" bold /><Help term="sec.devices" size="sm" /></span>
             <BiLabel text="sec.devicesHint" size="sm" tone="text-muted" />
@@ -96,7 +96,7 @@ export default function LoginSecurityPage() {
 
       <section className="card flex flex-col gap-3">
         <div className="flex items-center gap-3">
-          <span className="well h-11 w-11 shrink-0 bg-gold/15 text-gold-text"><Clock size={22} /></span>
+          <span className="well h-11 w-11 shrink-0 bg-gold/15 text-gold-text"><Clock size={20} /></span>
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="flex items-center gap-1"><BiLabel text="sec.hours" size="md" bold /><Help term="sec.hours" size="sm" /></span>
             <BiLabel text="sec.hoursHint" size="sm" tone="text-muted" />

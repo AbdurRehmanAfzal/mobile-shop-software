@@ -129,7 +129,7 @@ export default function ExpensesPage() {
       {/* the two things done here, as big buttons in the page (not crowded into the header) */}
       <div className="grid grid-cols-2 gap-2.5">
         <button type="button" onClick={() => setAdding(true)} className="tap flex min-h-[72px] items-center gap-3 rounded-3xl bg-expense px-3 text-start text-expense-fg" data-testid="exp-new">
-          <span className="well h-11 w-11 shrink-0 bg-surface text-expense-icon"><Plus size={22} /></span>
+          <span className="well h-11 w-11 shrink-0 bg-surface text-expense-icon"><Plus size={20} /></span>
           <BiLabel text="expense.new" size="md" bold tone="text-current" />
         </button>
         {/* the "?" sits on top of the tile, not inside its button (docs/33) */}
@@ -182,7 +182,7 @@ export default function ExpensesPage() {
       ) : null}
       {isLoading ? <Loading /> : !data?.length ? (
         <div className="flex flex-col items-center gap-2 py-10 text-muted">
-          <span className="well h-14 w-14 rounded-2xl bg-expense text-expense-icon"><Wallet size={26} /></span>
+          <span className="well h-14 w-14 rounded-2xl bg-expense-soft text-expense-icon"><Wallet size={24} /></span>
           <BiLabel text={query ? 'exst.none' : 'expense.none'} size="md" align="center" tone="text-muted" />
         </div>
       ) : (
@@ -313,8 +313,8 @@ export default function ExpensesPage() {
               <span className="min-w-0 flex-1 truncate font-semibold" dir="auto">{catName(c)}</span>
               {c.is_global ? <Chip text="catalogue.builtin" /> : (
                 <>
-                  <button type="button" aria-label={pick('catalogue.rename')} onClick={() => { setNewCatName(c.name); setCatEdit(c) }} className="tap inline-flex h-9 shrink-0 items-center gap-1 rounded-xl px-2 border border-line bg-surface"><Pencil size={15} /><BtnText k={'catalogue.rename'} /></button>
-                  <button type="button" aria-label={pick('crud.delete')} onClick={() => setCatRemove(c)} className="tap inline-flex h-9 shrink-0 items-center gap-1 rounded-xl px-2 text-payable"><Trash2 size={15} /><BtnText k={'crud.delete'} /></button>
+                  <button type="button" aria-label={pick('catalogue.rename')} onClick={() => { setNewCatName(c.name); setCatEdit(c) }} className="tap inline-flex h-9 shrink-0 items-center gap-1 rounded-xl px-2 border border-line bg-surface"><Pencil size={16} /><BtnText k={'catalogue.rename'} /></button>
+                  <button type="button" aria-label={pick('crud.delete')} onClick={() => setCatRemove(c)} className="tap inline-flex h-9 shrink-0 items-center gap-1 rounded-xl px-2 text-payable"><Trash2 size={16} /><BtnText k={'crud.delete'} /></button>
                 </>
               )}
             </div>

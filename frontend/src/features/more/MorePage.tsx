@@ -29,14 +29,15 @@ interface Group { title: string; help: string; items: Item[] }
 
 const MANAGERS: Role[] = ['owner', 'manager']
 const T = {
-  sell: 'bg-sell text-sell-fg',
-  buy: 'bg-buy text-buy-fg',
-  khata: 'bg-khata text-khata-fg',
-  stock: 'bg-stockt text-stockt-fg',
-  repair: 'bg-repair text-repair-fg',
-  expense: 'bg-expense text-expense-fg',
-  ret: 'bg-ret text-ret-fg',
-  plain: 'bg-ground text-ink border border-line',
+  sell: 'bg-sell-soft text-sell-icon',
+  buy: 'bg-buy-soft text-buy-icon',
+  khata: 'bg-khata-soft text-khata-icon',
+  stock: 'bg-stockt-soft text-stockt-icon',
+  repair: 'bg-repair-soft text-repair-icon',
+  expense: 'bg-expense-soft text-expense-icon',
+  ret: 'bg-ret-soft text-ret-icon',
+  plain: 'bg-see-tint text-see',
+  wa: 'bg-wa-tint text-wa',
 }
 
 const GROUPS: Group[] = [
@@ -48,7 +49,7 @@ const GROUPS: Group[] = [
       { key: 'counter.addStock', Icon: PackagePlus, to: '/purchase/new', tone: T.buy, help: 'more.tile.addStock' },
       { key: 'counter.returnJob', Icon: Undo2, to: '/returns/new', tone: T.ret, help: 'more.tile.returnJob' },
       { key: 'counter.khata', Icon: BookOpen, to: '/khata', tone: T.khata, help: 'khata' },
-      { key: 'wa.title', Icon: MessageCircle, to: '/whatsapp', tone: T.plain, help: 'more.tile.whatsapp' },
+      { key: 'wa.title', Icon: MessageCircle, to: '/whatsapp', tone: T.wa, help: 'more.tile.whatsapp' },
       { key: 'ov.title', Icon: LayoutDashboard, to: '/overview', tone: T.plain, help: 'more.tile.overview', roles: MANAGERS },
       { key: 'bal.title', Icon: Scale, to: '/balances', tone: T.khata, help: 'more.tile.balances', roles: MANAGERS },
       { key: 'inst.title', Icon: HandCoins, to: '/installments', tone: T.khata, help: 'more.tile.installments' },
@@ -190,7 +191,7 @@ export default function MorePage() {
                     onClick={() => (action === 'pin' ? setPinOpen(true) : action === 'password' ? setPwOpen(true) : to && nav(to))}
                     className="tap flex h-full min-h-[96px] w-full flex-col items-center justify-center gap-1.5 rounded-2xl border border-line bg-surface px-1.5 pb-2 pt-3 text-center lg:min-h-[64px] lg:flex-row lg:gap-3 lg:py-2.5 lg:pe-8 lg:ps-3 lg:text-start shadow-[0_1px_0_rgb(var(--line))] active:translate-y-px active:shadow-none"
                   >
-                    <span className={`well h-11 w-11 shrink-0 rounded-xl ${tone ?? T.plain}`}><Icon size={22} strokeWidth={1.9} /></span>
+                    <span className={`well h-11 w-11 shrink-0 ${tone ?? T.plain}`}><Icon size={20} /></span>
                     <span className="min-w-0 max-lg:w-full lg:flex-1"><BiLabel text={key} size="md" bold className={`leading-tight max-lg:text-center ${ur ? 'max-lg:!text-sm max-lg:!leading-snug' : 'max-lg:text-[12.5px]'}`} /></span>
                     <span className="shrink-0 text-muted max-lg:hidden">{ur ? <ChevronLeft size={18} /> : <ChevronRight size={18} />}</span>
                   </button>
@@ -209,7 +210,7 @@ export default function MorePage() {
           <BiSegmented<Locale> value={locale} onChange={setLocale} options={[{ value: 'ur', text: { en: 'Urdu', ur: 'اردو', roman: 'Urdu' } }, { value: 'roman', text: { en: 'Roman Urdu', ur: 'رومن اردو', roman: 'Roman Urdu' } }, { value: 'en', text: { en: 'English', ur: 'انگریزی', roman: 'English' } }]} />
           <div className="flex items-center gap-1">
             <button type="button" onClick={() => nav('/more/appearance')} className="tap flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-2xl border border-line bg-surface px-3 text-start" data-testid="more-appearance">
-              <span className="well h-10 w-10 shrink-0 rounded-xl bg-emerald-tint text-emerald-deep"><Palette size={20} /></span>
+              <span className="well h-10 w-10 shrink-0 bg-emerald-tint text-emerald-deep"><Palette size={20} /></span>
               <span className="flex min-w-0 flex-1 flex-col"><BiLabel text="look.title" size="md" bold /><BiLabel text="look.short" size="sm" tone="text-muted" /></span>
               <span className="shrink-0 text-muted">{ur ? <ChevronLeft size={18} /> : <ChevronRight size={18} />}</span>
             </button>

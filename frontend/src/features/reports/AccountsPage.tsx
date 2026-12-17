@@ -51,7 +51,7 @@ export default function AccountsPage() {
         <div className="grid grid-cols-2 gap-2.5" data-testid="acct-figures">
           {fig('cash', '/more/cash', 'acct.cash', cash, 'bg-emerald-tint text-emerald-deep', <Banknote size={16} />)}
           {fig('bank', '/more/cash', 'acct.bank', bank, 'bg-khata text-khata-fg', <Landmark size={16} />)}
-          {fig('get', '/khata?f=get', 'counter.toGet', Number(dash?.receivable ?? 0), 'bg-receivable-tint text-receivable', <ArrowDownLeft size={16} />)}
+          {fig('get', '/khata?f=get', 'counter.toGet', Number(dash?.receivable ?? 0), 'bg-get-tint text-get', <ArrowDownLeft size={16} />)}
           {fig('give', '/khata?f=give', 'counter.toGive', Number(dash?.payable ?? 0), 'bg-payable-tint text-payable', <ArrowUpRight size={16} />)}
         </div>
       )}

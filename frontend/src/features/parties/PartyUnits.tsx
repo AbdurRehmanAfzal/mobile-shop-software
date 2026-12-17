@@ -99,7 +99,7 @@ function Totals({ s, canCost }: { s: Sum; canCost: boolean }) {
       {cell('unit.totBought', `${s.bought}${canCost && s.bought ? ` · ${n(s.agreedBought)}` : ''}`)}
       {cell('unit.totSold', `${s.sold}${s.sold ? ` · ${n(s.agreedSold)}` : ''}`)}
       {cell('unit.stillToPay', canCost ? withCur(n(s.give)) : '—', s.give > 0 ? 'text-payable' : '')}
-      {cell('unit.stillToGet', withCur(n(s.get)), s.get > 0 ? 'text-receivable' : '')}
+      {cell('unit.stillToGet', withCur(n(s.get)), s.get > 0 ? 'text-get' : '')}
     </div>
   )
 }
@@ -128,7 +128,7 @@ function Brands({ rows, canCost, onPay }: { rows: UnitRow[]; canCost: boolean; o
         return (
           <div key={bk} className="card overflow-hidden p-0" data-testid={`units-brand-${b.name}`}>
             <button type="button" aria-expanded={isOpen} onClick={() => setOpenBrand(isOpen && !one ? null : bk)} className={`tap flex w-full items-center gap-3 px-4 py-3 text-start ${isOpen ? 'bg-ground' : ''}`}>
-              <span className="well h-11 w-11 shrink-0 bg-stockt text-sm font-extrabold text-stockt-fg">{b.name.slice(0, 2).toUpperCase()}</span>
+              <span className="well h-11 w-11 shrink-0 bg-stockt-soft text-sm font-extrabold text-stockt-icon">{b.name.slice(0, 2).toUpperCase()}</span>
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate text-base font-extrabold">{b.name}</span>
                 <Line s={s} canCost={canCost} />
@@ -179,8 +179,8 @@ function Line({ s, canCost }: { s: Sum; canCost: boolean }) {
   if (s.bought) bits.push({ t: `${s.bought} ${pick('unit.boughtWord')}` })
   if (s.sold) bits.push({ t: `${s.sold} ${pick('unit.soldWord')}` })
   if (canCost && s.give > 0) bits.push({ t: `${pick('unit.toGiveShort')} ${n(s.give)}`, tone: 'text-payable' })
-  if (s.get > 0) bits.push({ t: `${pick('unit.toGetShort')} ${n(s.get)}`, tone: 'text-receivable' })
-  if (!(canCost && s.give > 0) && !(s.get > 0)) bits.push({ t: pick('unit.settled'), tone: 'text-emerald-deep' })
+  if (s.get > 0) bits.push({ t: `${pick('unit.toGetShort')} ${n(s.get)}`, tone: 'text-get' })
+  if (!(canCost && s.give > 0) && !(s.get > 0)) bits.push({ t: pick('unit.settled'), tone: 'text-in' })
   return (
     <span className={`flex flex-wrap gap-x-2 text-muted ${small}`}>
       {bits.map((b, i) => <span key={i} className={b.tone ?? ''}>{b.t}</span>)}
@@ -222,7 +222,7 @@ function UnitCard({ r, canCost, onPay }: { r: UnitRow; canCost: boolean; onPay: 
   return (
     <div className="flex flex-col gap-2 px-4 py-3" data-testid="unit-row">
       <button type="button" onClick={() => nav(`/stock/${r.device_id}`)} className="tap flex items-center gap-3 text-start">
-        <span className={`well h-10 w-10 shrink-0 rounded-xl ${bought ? 'bg-buy text-buy-fg' : 'bg-sell text-sell-fg'}`}><Smartphone size={18} /></span>
+        <span className={`well h-10 w-10 shrink-0 ${bought ? 'bg-buy-soft text-buy-icon' : 'bg-sell-soft text-sell-icon'}`}><Smartphone size={18} /></span>
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-[15px] font-bold">{r.label}{r.storage_name ? <span className="font-medium text-muted"> · {r.storage_name}</span> : null}</span>
           <span className={`text-muted ${small}`} dir="ltr">{r.imei1} · {r.no} · {fmtDate(r.date)}</span>
@@ -238,12 +238,12 @@ function UnitCard({ r, canCost, onPay }: { r: UnitRow; canCost: boolean; onPay: 
             {([['unit.agreed', r.agreed], [bought ? 'unit.paidOut' : 'unit.receivedIn', r.paid], [bought ? 'unit.stillToPay' : 'unit.stillToGet', r.remaining]] as [string, string | null][]).map(([k, v], i) => (
               <span key={k} className="flex flex-col rounded-xl bg-ground px-2 py-1.5">
                 <span className={`text-muted ${ur ? cls('sm') : 'text-[11px] font-semibold'}`}>{pick(k)}</span>
-                <span className={`num text-base leading-tight ${i === 2 && rem > 0 ? (bought ? 'text-payable' : 'text-receivable') : ''}`} dir="ltr">{n(v)}</span>
+                <span className={`num text-base leading-tight ${i === 2 && rem > 0 ? (bought ? 'text-payable' : 'text-get') : ''}`} dir="ltr">{n(v)}</span>
               </span>
             ))}
           </div>
           {!r.returned_at && rem > 0 ? (
-            <button type="button" onClick={() => onPay(r)} aria-label={pick(bought ? 'unit.payForThis' : 'unit.receiveForThis')} className={`tap flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-2xl ${bought ? 'border border-line bg-surface text-payable' : 'bg-emerald text-white'}`}>
+            <button type="button" onClick={() => onPay(r)} aria-label={pick(bought ? 'unit.payForThis' : 'unit.receiveForThis')} className={`tap flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-2xl ${bought ? 'bg-out-fill text-white' : 'bg-in-fill text-white'}`}>
               {bought ? <ArrowUp size={18} /> : <ArrowDown size={18} />}
               <span className={ur ? 'ur text-[11px]' : 'text-[10px] font-bold'}>{pick(bought ? 'party.pay' : 'party.receive')}</span>
             </button>

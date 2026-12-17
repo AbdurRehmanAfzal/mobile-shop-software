@@ -36,7 +36,7 @@ export default function ControlShell() {
     <div className="min-h-dvh bg-ground text-ink" dir={dir} data-testid="control-shell">
       <header className="sticky top-0 z-20 border-b border-line bg-ground print:hidden">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5">
-          <span className="well h-10 w-10 shrink-0 rounded-xl bg-ink text-ground"><ShieldCheck size={20} strokeWidth={2.2} /></span>
+          <span className="well h-10 w-10 shrink-0 bg-emerald-tint text-emerald-deep"><ShieldCheck size={20} /></span>
           <span className="flex min-w-[9rem] flex-1 flex-col leading-tight">
             <span className={`truncate ${ur ? cls('md') : 'text-base font-extrabold tracking-tight'}`}>{pick('control.title')}</span>
             <span className={`truncate text-muted ${ur ? cls('sm') : 'text-xs font-semibold'}`}>{me?.user.name || me?.user.phone}</span>
@@ -57,7 +57,7 @@ export default function ControlShell() {
       <main className="mx-auto max-w-6xl px-4 pb-16 pt-4">
         {me?.user.is_superuser ? <Outlet /> : (
           <div className="card mx-auto mt-10 flex max-w-md flex-col items-center gap-3 text-center" data-testid="control-denied">
-            <span className="well h-14 w-14 rounded-2xl bg-payable-tint text-payable"><ShieldCheck size={26} /></span>
+            <span className="well h-14 w-14 rounded-2xl bg-payable-tint text-payable"><ShieldCheck size={24} /></span>
             <BiLabel text="control.denied" size="lg" bold align="center" />
             <BiLabel text="control.deniedHint" size="sm" tone="text-muted" align="center" />
             <Link to="/" className={`tap flex min-h-12 items-center justify-center rounded-2xl bg-ink px-5 font-bold text-ground ${ur ? cls('md') : ''}`}>{pick('control.toApp')}</Link>

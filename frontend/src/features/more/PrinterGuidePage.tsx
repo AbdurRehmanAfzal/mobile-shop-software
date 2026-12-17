@@ -36,7 +36,7 @@ export default function PrinterGuidePage() {
       <header className="sticky top-0 z-10 border-b border-line bg-ground print:hidden">
         <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-2 px-4 py-2.5">
           <button type="button" onClick={() => (window.history.length > 1 ? nav(-1) : nav(signedIn ? '/more/settings' : '/welcome'))} className={`tap flex min-h-11 items-center gap-1.5 rounded-xl border border-line bg-surface px-3 font-bold ${ur ? cls('sm') : 'text-sm'}`} data-testid="pg-back"><ArrowLeft size={18} className="rtl:rotate-180" />{pick('pguide.back')}</button>
-          <span className="well h-9 w-9 shrink-0 rounded-xl bg-ink text-ground"><Printer size={18} /></span>
+          <span className="well h-9 w-9 shrink-0 bg-paper-tint text-paper"><Printer size={18} /></span>
           <span className={`min-w-[8rem] flex-1 ${ur ? cls('md') : 'text-base font-extrabold'}`}>{pick('pguide.title')}</span>
           <div className="flex gap-0.5 rounded-full bg-surface p-0.5" dir="ltr">
             {LOCALES.map((l) => <button key={l} type="button" aria-pressed={l === locale} onClick={() => setLocale(l)} className={`tap h-8 rounded-full px-2.5 text-[12px] font-bold ${l === locale ? 'bg-ink text-ground' : 'text-ink'} ${l === 'ur' ? 'ur' : ''}`}>{LANG[l]}</button>)}
@@ -70,7 +70,7 @@ export default function PrinterGuidePage() {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             {WAYS.map(({ k, Icon }) => (
               <div key={k} className="flex flex-col gap-2 rounded-2xl border border-line p-3">
-                <span className="flex items-center gap-2"><span className="well h-10 w-10 shrink-0 rounded-xl bg-emerald-tint text-emerald-deep"><Icon size={20} /></span><span className={ur ? cls('md') : 'text-[15px] font-extrabold'}>{pick(`pguide.s4.${k}.t`)}</span></span>
+                <span className="flex items-center gap-2"><span className="well h-10 w-10 shrink-0 bg-emerald-tint text-emerald-deep"><Icon size={20} /></span><span className={ur ? cls('md') : 'text-[15px] font-extrabold'}>{pick(`pguide.s4.${k}.t`)}</span></span>
                 <p className={small}>{pick(`pguide.s4.${k}.p`)}</p>
                 <Example k={`pguide.s4.${k}.ex`} />
               </div>
@@ -83,7 +83,7 @@ export default function PrinterGuidePage() {
         <Section id="s6">
           <h2 className={h2}>6. {pick('pguide.s6.t')}</h2>
           <ol className="flex flex-col gap-2">{n(4).map((i) => <li key={i} className={`flex items-start gap-2 ${body}`}><span className="num mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ink text-xs font-bold text-ground">{i}</span>{pick(`pguide.s6.p.${i}`)}</li>)}</ol>
-          {signedIn ? <Link to="/more/settings" className={`tap flex min-h-12 w-fit items-center gap-2 rounded-2xl bg-ink px-5 font-bold text-ground ${ur ? cls('md') : 'text-[15px]'}`} data-testid="pg-to-settings"><Printer size={18} />{pick('pguide.toSettings')}</Link> : null}
+          {signedIn ? <Link to="/more/settings" className={`tap flex min-h-12 w-fit items-center gap-2 rounded-2xl bg-paper-fill px-5 font-bold text-white ${ur ? cls('md') : 'text-[15px]'}`} data-testid="pg-to-settings"><Printer size={18} />{pick('pguide.toSettings')}</Link> : null}
         </Section>
 
         <Section id="s7">

@@ -62,7 +62,7 @@ export default function ScanListener() {
         <BiLabel text="barcode.notFound" size="md" bold />
         <span className="num truncate text-xs text-muted" dir="ltr">{miss}</span>
       </span>
-      <button type="button" onClick={() => { const c = miss; setMiss(null); nav(`/purchase/new?code=${encodeURIComponent(c)}`) }} className="tap flex h-10 items-center gap-1 rounded-xl bg-ink px-3 text-xs font-bold text-ground"><PackagePlus size={16} /> {pick('barcode.addIt')}</button>
+      <button type="button" onClick={() => { const c = miss; setMiss(null); nav(`/purchase/new?code=${encodeURIComponent(c)}`) }} className="tap flex h-10 items-center gap-1 rounded-xl bg-add-fill px-3 text-xs font-bold text-white"><PackagePlus size={16} /> {pick('barcode.addIt')}</button>
       <button type="button" aria-label={pick('common.close')} onClick={() => setMiss(null)} className="tap flex h-10 w-10 items-center justify-center rounded-xl border border-line"><X size={16} /></button>
     </div>
   )

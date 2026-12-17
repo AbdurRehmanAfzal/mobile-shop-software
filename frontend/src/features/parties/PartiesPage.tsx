@@ -43,8 +43,8 @@ export default function PartiesPage() {
         back={false}
         help={<Help term="khata" />}
         right={
-          <button type="button" aria-label={pick('party.new')} onClick={() => setAdding(true)} className="tap flex min-h-14 min-w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-1.5 py-1 bg-ink text-ground">
-            <Plus size={22} />
+          <button type="button" aria-label={pick('party.new')} onClick={() => setAdding(true)} className="tap flex min-h-14 min-w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-1.5 py-1 bg-add-fill text-white">
+            <Plus size={20} />
           <BtnText k={'party.new'} /></button>
         }
       />

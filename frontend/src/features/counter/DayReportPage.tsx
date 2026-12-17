@@ -19,12 +19,12 @@ const n = (v: string | number | null | undefined) => Math.abs(Number(v ?? 0)).to
 const signed = (v: string | number | null | undefined) => (Number(v ?? 0) < 0 ? `− ${n(v)}` : n(v))
 
 const HOW_TONE: Record<PaidHow, string> = {
-  cash: 'bg-sell text-sell-fg',
-  bank: 'bg-buy text-buy-fg',
-  easypaisa: 'bg-buy text-buy-fg',
-  jazzcash: 'bg-buy text-buy-fg',
-  udhaar: 'bg-khata text-khata-fg',
-  part: 'bg-khata text-khata-fg',
+  cash: 'bg-ok-tint text-ok',
+  bank: 'bg-get-tint text-get',
+  easypaisa: 'bg-get-tint text-get',
+  jazzcash: 'bg-get-tint text-get',
+  udhaar: 'bg-get-tint text-get',
+  part: 'bg-warn-tint text-warn',
 }
 
 /** the "?" on each came-in / went-out reason (keys from reports/service.py `_IN` / `_OUT`, docs/33) */
@@ -84,10 +84,10 @@ export default function DayReportPage() {
           </section>
 
           <div className="grid grid-cols-3 gap-2">
-            <Box label="counter.cashIn" help="counter.day.cashIn" value={n(data.received.cash)} tone="text-emerald" />
+            <Box label="counter.cashIn" help="counter.day.cashIn" value={n(data.received.cash)} tone="text-in" />
             <Box label={Number(data.received.bank) > 0 ? 'counter.bank' : 'counter.easypaisa'} help="counter.day.digital" value={n(digital)} />
-            <Box label="counter.udhaarGiven" help="counter.day.udhaarGiven" value={n(data.udhaar_given)} cls="bg-khata text-khata-fg border-transparent" />
-            <Box label="counter.udhaarBack" help="counter.day.udhaarBack" value={n(data.udhaar_received)} tone="text-emerald" />
+            <Box label="counter.udhaarGiven" help="counter.day.udhaarGiven" value={n(data.udhaar_given)} cls="bg-get-tint text-get border-transparent" />
+            <Box label="counter.udhaarBack" help="counter.day.udhaarBack" value={n(data.udhaar_received)} tone="text-in" />
             <Box label="counter.expenses" help="counter.glance.expenses" value={n(data.expenses)} tone="text-payable" />
             {Number(data.returns_refunded) > 0 || Number(data.returns_kept) > 0 ? (
               <>

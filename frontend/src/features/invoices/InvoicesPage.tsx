@@ -114,7 +114,7 @@ export default function InvoicesPage() {
           <div className="flex gap-2">
             {canCost ? <button type="button" aria-pressed={showCost} aria-label={pick(showCost ? 'ihub.profitVisible' : 'ihub.profitHidden')} onClick={() => setShowCost(!showCost)} className={head} data-testid="ihub-eye">{showCost ? <Eye size={18} /> : <EyeOff size={18} />}<BtnText k="ihub.profitShort" /></button> : null}
             {canExport ? <button type="button" onClick={() => setReport(true)} className={head} data-testid="ihub-report"><BookOpen size={18} /><BtnText k="ihub.reportShort" /></button> : null}
-            <button type="button" onClick={() => setCreating(true)} className="tap flex min-h-14 min-w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl bg-emerald px-1.5 py-1 text-white" data-testid="ihub-create"><Plus size={18} /><BtnText k="ihub.newShort" /></button>
+            <button type="button" onClick={() => setCreating(true)} className="tap flex min-h-14 min-w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl bg-add-fill px-1.5 py-1 text-white" data-testid="ihub-create"><Plus size={18} /><BtnText k="ihub.newShort" /></button>
           </div>
         }
       />
@@ -151,9 +151,9 @@ export default function InvoicesPage() {
         <div className="grid grid-cols-2 gap-2 lg:grid-cols-5" data-testid="ihub-figures">
           {figure('ihub.k.sales', formatMoney(f.sales), t('ihub.k.salesSub', { n: f.sales_count }), 'text-ink', 'ihub-f-sales')}
           {canCost ? figure('ihub.k.purchases', formatMoney(f.purchases), t('ihub.k.purchasesSub', { n: f.purchases_count ?? 0 }), 'text-ink', 'ihub-f-purchases') : null}
-          {figure('inv.toGet', formatMoney(f.to_get), pick('ihub.k.toGetSub'), 'text-receivable', 'ihub-f-toget', () => { setKind('sale'); setState('due') }, 'invoices.toGet')}
+          {figure('inv.toGet', formatMoney(f.to_get), pick('ihub.k.toGetSub'), 'text-get', 'ihub-f-toget', () => { setKind('sale'); setState('due') }, 'invoices.toGet')}
           {canCost ? figure('inv.toGive', formatMoney(f.to_pay), pick('ihub.k.toPaySub'), 'text-payable', 'ihub-f-topay', () => { setKind('purchase'); setState('due') }, 'invoices.toGive') : null}
-          {canCost ? figure('ihub.k.profit', costOk ? formatMoney(f.profit) : '••••••', t('ihub.k.profitSub', { n: f.count, e: f.edited }), Number(f.profit ?? 0) < 0 ? 'text-payable' : 'text-emerald-deep', 'ihub-f-profit') : null}
+          {canCost ? figure('ihub.k.profit', costOk ? formatMoney(f.profit) : '••••••', t('ihub.k.profitSub', { n: f.count, e: f.edited }), Number(f.profit ?? 0) < 0 ? 'text-payable' : 'text-in', 'ihub-f-profit') : null}
         </div>
       ) : null}
 
@@ -164,7 +164,7 @@ export default function InvoicesPage() {
           </button>
         ))}
       </div>
-      {data && data.total_rows > data.rows.length ? <span className={`font-bold text-receivable ${tiny}`}>{t('ihub.partial', { n: data.rows.length, t: data.total_rows })}</span> : null}
+      {data && data.total_rows > data.rows.length ? <span className={`font-bold text-warn ${tiny}`}>{t('ihub.partial', { n: data.rows.length, t: data.total_rows })}</span> : null}
 
       {/* ADR-174: old stock has no bill — what matches the search is shown apart, never counted above */}
       {trade.devices ? <OldStockHits q={q} /> : null}

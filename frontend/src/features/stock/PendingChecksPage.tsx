@@ -49,7 +49,7 @@ export default function PendingChecksPage() {
       {done != null ? <div className="rounded-2xl bg-emerald-tint px-4 py-3 text-emerald-deep" data-testid="idp-done"><BiLabel text={say('idp.done', done)} size="sm" bold tone="text-current" /></div> : null}
       {pending.length ? (
         <div className="flex flex-col gap-3 rounded-3xl bg-khata p-4 text-khata-fg">
-          <div className="flex items-start gap-2"><ShieldAlert size={22} className="mt-0.5 shrink-0" /><BiLabel text="idp.intro" size="sm" tone="text-current" /></div>
+          <div className="flex items-start gap-2"><ShieldAlert size={20} className="mt-0.5 shrink-0" /><BiLabel text="idp.intro" size="sm" tone="text-current" /></div>
           {pending.length > 1 ? <BiButton text={say('idp.skipAll', pending.length)} icon={<UserCheck size={20} />} variant="secondary" full onClick={() => setAsk(true)} data-testid="idp-skip-all" /> : null}
         </div>
       ) : null}

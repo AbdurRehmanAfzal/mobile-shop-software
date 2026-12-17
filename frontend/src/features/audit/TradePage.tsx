@@ -52,7 +52,7 @@ const STATUS_HELP: { key: St; helpKey: string }[] = [
   { key: 'returned', helpKey: 'audit.trade.st.returned' },
 ]
 const statusHelp = (k: St) => STATUS_HELP.find((x) => x.key === k)?.helpKey ?? 'audit.trade.st.paid'
-const TONE: Record<St, string> = { paid: 'text-emerald-deep', partial: 'text-receivable', unpaid: 'text-payable', returned: 'text-muted' }
+const TONE: Record<St, string> = { paid: 'text-in', partial: 'text-warn', unpaid: 'text-payable', returned: 'text-muted' }
 
 export default function TradePage() {
   const { pick, ur, cls } = useLang()
@@ -134,7 +134,7 @@ export default function TradePage() {
             </section>
             <div className="grid grid-cols-2 gap-2" data-testid="trade-counter">
               <div className="card flex min-w-0 flex-col gap-1"><span className="flex items-center gap-2"><HandCoins size={16} className="text-emerald-deep" /><BiLabel text="audit.trade.atCounter" size="sm" tone="text-muted" bold /><Help term="audit.trade.atCounter" size="sm" /></span><span className="num text-xl font-bold" dir="ltr">{withCur(n(t.at_counter))}</span><span className={`text-muted ${small}`}><span className="num">{t.cash_bills}</span> {pick('audit.bills')}</span></div>
-              <div className="card flex min-w-0 flex-col gap-1"><span className="flex items-center gap-1"><BiLabel text="audit.trade.onCredit" size="sm" tone="text-muted" bold /><Help term="audit.trade.onCredit" size="sm" /></span><span className="num text-xl font-bold text-receivable" dir="ltr">{withCur(n(t.on_credit))}</span><span className={`text-muted ${small}`}><span className="num">{t.credit_bills}</span> {pick('audit.bills')} · {pick('audit.doc.due')} <span className="num" dir="ltr">{n(t.due)}</span></span></div>
+              <div className="card flex min-w-0 flex-col gap-1"><span className="flex items-center gap-1"><BiLabel text="audit.trade.onCredit" size="sm" tone="text-muted" bold /><Help term="audit.trade.onCredit" size="sm" /></span><span className="num text-xl font-bold text-get" dir="ltr">{withCur(n(t.on_credit))}</span><span className={`text-muted ${small}`}><span className="num">{t.credit_bills}</span> {pick('audit.bills')} · {pick('audit.doc.due')} <span className="num" dir="ltr">{n(t.due)}</span></span></div>
             </div>
             <div className={`flex flex-wrap gap-x-4 text-muted ${small}`}>
               <span className="inline-flex items-center gap-1">{pick('counter.discounts')} <span className="num" dir="ltr">{n(t.discount)}</span><Help term="audit.trade.discounts" size="sm" /></span>

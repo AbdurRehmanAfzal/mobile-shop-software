@@ -91,7 +91,7 @@ export default function CataloguePage() {
       ) : null}
       <ErrorText error={error} />
       {rows.length ? (
-        <ListView id="catalogue" key={tab + brandId} rows={rows} cols={cols} rowKey={(r) => r.id} actions={(r) => (r.is_global ? null : <><RowBtn Icon={Pencil} label="catalogue.rename" tone="text-emerald-deep" onClick={() => setEditing(r)} /><RowBtn Icon={Trash2} label="catalogue.delete" tone="text-payable" onClick={() => remove(r)} /></>)}>
+        <ListView id="catalogue" key={tab + brandId} rows={rows} cols={cols} rowKey={(r) => r.id} actions={(r) => (r.is_global ? null : <><RowBtn Icon={Pencil} label="catalogue.rename" tone="text-in" onClick={() => setEditing(r)} /><RowBtn Icon={Trash2} label="catalogue.delete" tone="text-payable" onClick={() => remove(r)} /></>)}>
         <List>
           {rows.map((r) => (
             <div key={r.id} className="flex items-center gap-2 px-3 py-2.5">
@@ -100,8 +100,8 @@ export default function CataloguePage() {
                 <span className="flex items-center gap-1"><Chip text="catalogue.builtin" />{r.id === firstBuiltin ? <Help term="catalogue.builtin" size="sm" /> : null}</span>
               ) : (
                 <>
-                  <button type="button" aria-label={pick('catalogue.rename')} onClick={() => setEditing(r)} className="tap inline-flex h-9 shrink-0 items-center gap-1 rounded-xl px-2 border border-line bg-surface"><Pencil size={15} /><BtnText k={'catalogue.rename'} /></button>
-                  <button type="button" aria-label={pick('catalogue.delete')} onClick={() => remove(r)} className="tap inline-flex h-9 shrink-0 items-center gap-1 rounded-xl px-2 text-payable"><Trash2 size={15} /><BtnText k={'catalogue.delete'} /></button>
+                  <button type="button" aria-label={pick('catalogue.rename')} onClick={() => setEditing(r)} className="tap inline-flex h-9 shrink-0 items-center gap-1 rounded-xl px-2 border border-line bg-surface"><Pencil size={16} /><BtnText k={'catalogue.rename'} /></button>
+                  <button type="button" aria-label={pick('catalogue.delete')} onClick={() => remove(r)} className="tap inline-flex h-9 shrink-0 items-center gap-1 rounded-xl px-2 text-payable"><Trash2 size={16} /><BtnText k={'catalogue.delete'} /></button>
                 </>
               )}
             </div>

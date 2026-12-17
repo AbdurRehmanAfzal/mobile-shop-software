@@ -62,7 +62,7 @@ export default function PrivacyCard({ Card, Toggle }: { Card: CardT; Toggle: Tog
   const okNew = next.length >= 4 && next === again
 
   return (
-    <Card icon={<ShieldCheck size={22} />} tone="bg-khata text-khata-fg" title="privacy.title" hint="privacy.hint" help="privacy.card">
+    <Card icon={<ShieldCheck size={20} />} tone="bg-khata text-khata-fg" title="privacy.title" hint="privacy.hint" help="privacy.card">
       <div className="flex flex-col gap-3" data-testid="privacy-card">
         {!data.has_pin ? (
           <>

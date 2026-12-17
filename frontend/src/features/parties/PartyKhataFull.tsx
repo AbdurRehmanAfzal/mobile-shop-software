@@ -95,12 +95,12 @@ export function PartyFacts({ party, rows, kh }: { party: Party; rows: StatementR
   return (
     <section className="card flex flex-col gap-3" data-testid="pkh-facts">
       <div className="flex flex-wrap items-center gap-3">
-        <span className="well h-12 w-12 shrink-0 rounded-2xl bg-ink text-base font-extrabold text-ground" dir="ltr">{initials}</span>
+        <span className="well h-12 w-12 shrink-0 bg-ink text-base font-extrabold text-ground" dir="ltr">{initials}</span>
         <span className="flex min-w-0 flex-1 flex-col gap-1">
           <BiLabel text="pkh.t.profile" size="sm" tone="text-muted" bold />
           {party.phone ? (
             <span className="flex flex-wrap items-center gap-2">
-              <Phone size={15} className="text-muted" />
+              <Phone size={16} className="text-muted" />
               <span className="num text-base" dir="ltr">{party.phone}</span>
               <button type="button" onClick={() => { void navigator.clipboard?.writeText(party.phone ?? '').catch(() => undefined); setCopied(true) }} className="tap inline-flex min-h-9 items-center gap-1 rounded-xl border border-line bg-surface px-2.5 font-bold text-ink" data-testid="pkh-copy">
                 <Copy size={14} /><span className={small}>{pick(copied ? 'pkh.copied' : 'pkh.copy')}</span>
@@ -118,11 +118,11 @@ export function PartyFacts({ party, rows, kh }: { party: Party; rows: StatementR
         {first ? fact('pkh.firstDeal', fmtDate(first), 'pkh-first') : null}
         {last ? fact('pkh.lastDeal', fmtDate(last), 'pkh-last') : null}
         {kh?.promise ? (
-          <span className="flex flex-col rounded-xl bg-receivable-tint px-3 py-1.5" data-testid="pkh-promise">
-            <span className={`flex items-center gap-1 text-receivable ${small}`}><CalendarCheck size={13} />{pick('pkh.promise')}</span>
+          <span className="flex flex-col rounded-xl bg-warn-tint px-3 py-1.5" data-testid="pkh-promise">
+            <span className={`flex items-center gap-1 text-warn ${small}`}><CalendarCheck size={14} />{pick('pkh.promise')}</span>
             <span className="flex items-center justify-between gap-2">
               <span className="text-sm font-bold text-ink" dir="ltr">{fmtDate(kh.promise.date)}</span>
-              <button type="button" onClick={() => setPromising(true)} className={`tap font-bold text-receivable underline ${small}`} data-testid="pkh-promise-change">{pick('pkh.change')}</button>
+              <button type="button" onClick={() => setPromising(true)} className={`tap font-bold text-warn underline ${small}`} data-testid="pkh-promise-change">{pick('pkh.change')}</button>
             </span>
           </span>
         ) : null}
@@ -186,7 +186,7 @@ export function KhataCards({ kh, canCost, showProfit, setShowProfit }: { kh: Kha
       <section className="card flex flex-col gap-2" data-testid="pkh-stock">
         <BiLabel text="pkh.stockTitle" size="sm" tone="text-muted" bold />
         <div className="grid grid-cols-3 gap-1.5">
-          {pile('pkh.inShop', s.in_shop, 'bg-receivable-tint text-receivable', 'pkh-stock-in')}
+          {pile('pkh.inShop', s.in_shop, 'bg-ok-tint text-ok', 'pkh-stock-in')}
           {pile('pkh.soldOut', s.sold, 'bg-emerald-tint text-emerald-deep', 'pkh-stock-sold')}
           {pile('pkh.returned', s.returned, 'bg-payable-tint text-payable', 'pkh-stock-ret')}
         </div>
@@ -225,7 +225,7 @@ export function KhataCards({ kh, canCost, showProfit, setShowProfit }: { kh: Kha
               {showProfit ? <EyeOff size={14} /> : <Eye size={14} />}<span className={small}>{pick(showProfit ? 'pkh.hideProfit' : 'pkh.showProfit')}</span>
             </button>
           </div>
-          <div className={`num text-[30px] leading-none ${Number(profit ?? 0) < 0 ? 'text-payable' : 'text-emerald-deep'}`} dir="ltr" data-testid="pkh-profit-val">
+          <div className={`num text-[30px] leading-none ${Number(profit ?? 0) < 0 ? 'text-out' : 'text-in'}`} dir="ltr" data-testid="pkh-profit-val">
             {profit == null ? '—' : showProfit ? `${Number(profit) < 0 ? '−' : '+'}${rs(profit)}` : '••••'}
           </div>
           <span className={`text-muted ${small}`}>{t('pkh.profitSub', { sold: s.sold.count, bought: s.bought })}</span>
@@ -240,8 +240,8 @@ export function KhataCards({ kh, canCost, showProfit, setShowProfit }: { kh: Kha
 const TYPES = ['all', 'unsold', 'sold', 'returned', 'purchase', 'sale', 'payment_in', 'payment_out', 'return', 'mistake'] as const
 type TypeFilter = (typeof TYPES)[number]
 export type Tab = 'ledger' | 'items' | 'models' | 'methods'
-const BADGE: Record<string, 'ok' | 'warn' | 'bad' | 'muted' | 'ink'> = { purchase: 'ink', sale: 'ok', payment_in: 'ok', payment_out: 'warn', return: 'warn', mistake: 'bad', other: 'muted' }
-const STATE: Record<string, 'ok' | 'warn' | 'bad' | 'muted' | 'ink'> = { in_shop: 'warn', sold: 'ok', sold_to: 'ok', returned: 'bad', other: 'muted' }
+const BADGE: Record<string, 'ok' | 'warn' | 'bad' | 'muted' | 'ink' | 'info'> = { purchase: 'info', sale: 'ok', payment_in: 'ok', payment_out: 'bad', return: 'warn', mistake: 'bad', other: 'muted' }
+const STATE: Record<string, 'ok' | 'warn' | 'bad' | 'muted' | 'ink' | 'info'> = { in_shop: 'ok', sold: 'info', sold_to: 'info', returned: 'warn', other: 'muted' }
 /** the kind of a statement line; money paid or received at the counter on a bill counts as money */
 const rowType = (r: StatementRow): string => (r.reversed || r.document_type === 'correction' || r.document_type.startsWith('reversal:') || r.document_type.endsWith('_void') || r.document_type.endsWith('_change') ? 'mistake' : r.document_type === 'invoice' ? (Number(r.credit) > 0 ? 'payment_in' : 'sale') : r.document_type === 'purchase' ? (Number(r.debit) > 0 ? 'payment_out' : 'purchase') : r.document_type === 'payment' || r.document_type === 'lending' ? (Number(r.credit) > 0 ? 'payment_in' : 'payment_out') : r.document_type.includes('return') ? 'return' : 'other')
 
@@ -290,7 +290,7 @@ export function KhataBook({ party, rows, kh, canCost, showProfit, right, only }:
 
       {tab === 'ledger' ? (
         <>
-          <div className={`rounded-2xl bg-receivable-tint px-3 py-2 text-ink ${small}`} data-testid="pkh-fix-hint"><strong>{pick('pkh.fixTitle')}</strong> {pick('pkh.fixHint')}</div>
+          <div className={`rounded-2xl bg-warn-tint px-3 py-2 text-ink ${small}`} data-testid="pkh-fix-hint"><strong>{pick('pkh.fixTitle')}</strong> {pick('pkh.fixHint')}</div>
           {!ledgerRows.length ? <Empty text={rows.length ? 'pkh.x.noMatch' : 'common.nothingFound'} /> : (
             <div className="card divide-y divide-line p-0" data-testid="pkh-ledger">
               {[...ledgerRows].reverse().map((r) => {
@@ -310,7 +310,7 @@ export function KhataBook({ party, rows, kh, canCost, showProfit, right, only }:
                       </div>
                       <div className="shrink-0 text-end">
                         <div className={`num text-base ${d > 0 ? 'text-emerald-deep' : 'text-ink'}`} dir="ltr">{d > 0 ? `+${n0(d)}` : `−${n0(c)}`}</div>
-                        <div className={`${b > 0 ? 'text-receivable' : b < 0 ? 'text-payable' : 'text-muted'} ${tiny}`} data-testid="pkh-running">
+                        <div className={`${b > 0 ? 'text-get' : b < 0 ? 'text-payable' : 'text-muted'} ${tiny}`} data-testid="pkh-running">
                           <span className="num" dir="ltr">= {n0(b)}</span> {pick(b > 0 ? 'pkh.lene' : b < 0 ? 'pkh.dene' : 'party.clear')}
                         </div>
                       </div>
@@ -320,7 +320,7 @@ export function KhataBook({ party, rows, kh, canCost, showProfit, right, only }:
                         {rowWa(r) ? <WaShare {...rowWa(r)!} look="row" /> : null}
                         {isPay ? <button type="button" aria-label={pick('unit.printReceipt')} onClick={() => void openPrintable(`/api/v1/payments/${r.document_id}/receipt?format=thermal`)} className="tap inline-flex min-h-9 items-center rounded-xl border border-line bg-surface px-2.5 text-ink"><Printer size={14} /></button> : null}
                         <button type="button" onClick={() => setFixing(r)} className="tap inline-flex min-h-9 items-center gap-1 rounded-xl border border-line bg-surface px-2.5 font-bold text-ink" data-testid="pkh-fix">
-                          <Pencil size={13} className="text-receivable" /><span className={tiny}>{pick('pkh.fix')}</span>
+                          <Pencil size={14} className="text-edit" /><span className={tiny}>{pick('pkh.fix')}</span>
                         </button>
                       </div>
                     ) : null}
@@ -352,7 +352,7 @@ export function KhataBook({ party, rows, kh, canCost, showProfit, right, only }:
                     {([
                       [theirs ? 'pkh.soldRate' : 'pkh.cost', theirs ? rs(u.sold_for) : u.cost != null ? rs(u.cost) : '—', ''],
                       [theirs ? 'pkh.left' : 'pkh.soldRate', theirs ? rs(u.remaining) : u.sold_for != null ? rs(u.sold_for) : pick('pkh.notSold'), ''],
-                      ['pkh.profit', u.profit != null ? profitShown(u.profit) : '—', Number(u.profit ?? 0) < 0 ? 'text-payable' : 'text-emerald-deep'],
+                      ['pkh.profit', u.profit != null ? profitShown(u.profit) : '—', Number(u.profit ?? 0) < 0 ? 'text-payable' : 'text-in'],
                     ] as [string, string, string][]).map(([k, v, tone]) => (
                       <span key={k} className="flex flex-col rounded-xl bg-ground px-2 py-1.5">
                         <span className={`text-muted ${tiny}`}>{pick(k)}</span>
@@ -364,11 +364,11 @@ export function KhataBook({ party, rows, kh, canCost, showProfit, right, only }:
                     <div className="grid grid-cols-2 gap-2">
                       {canCost ? (
                         <button type="button" onClick={() => nav(`/purchases/${u.doc_id}?return=${u.device_id}`)} className="tap inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-line bg-surface px-3 font-bold text-payable" data-testid="pkh-item-return">
-                          <Undo2 size={15} /><span className={small}>{pick('pkh.returnDealer')}</span>
+                          <Undo2 size={16} /><span className={small}>{pick('pkh.returnDealer')}</span>
                         </button>
                       ) : <span />}
                       <button type="button" onClick={() => nav(`/sale/new?device=${u.device_id}`)} className="tap inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-emerald px-3 font-bold text-white" data-testid="pkh-item-sell">
-                        <Tag size={15} /><span className={small}>{pick('pkh.sellNow')}</span>
+                        <Tag size={16} /><span className={small}>{pick('pkh.sellNow')}</span>
                       </button>
                     </div>
                   ) : null}
@@ -393,7 +393,7 @@ export function KhataBook({ party, rows, kh, canCost, showProfit, right, only }:
                   <tr key={i} data-testid="pkh-model">
                     <td className="px-3 py-2.5 font-bold text-ink">{m.brand_name}</td><td className="px-3 py-2.5 text-ink" dir="auto">{m.model_name}</td>
                     <td className="num px-3 py-2.5 text-end">{m.bought}</td>
-                    <td className="num px-3 py-2.5 text-end text-receivable">{m.in_shop}</td>
+                    <td className="num px-3 py-2.5 text-end text-ok">{m.in_shop}</td>
                     <td className="num px-3 py-2.5 text-end text-emerald-deep">{m.sold}</td>
                     <td className="num px-3 py-2.5 text-end text-payable">{m.returned}</td>
                     <td className="num px-3 py-2.5 text-end">{m.sold_to}</td>
@@ -424,7 +424,7 @@ export function KhataBook({ party, rows, kh, canCost, showProfit, right, only }:
                     <div className="flex flex-wrap items-center gap-1.5"><span className="num text-sm" dir="ltr">{p.no}</span><Chip text={{ en: methodName(p.method, pick), ur: methodName(p.method, pick) }} tone="muted" />{p.purpose === 'lending' ? <Chip text="pkh.x.lendBadge" tone="warn" /> : null}</div>
                     <div className={`truncate text-muted ${tiny}`} dir="auto">{fmtDate(p.date)}{p.reference ? ` · ${p.reference}` : ''}{p.notes ? ` · ${p.notes}` : ''}</div>
                   </div>
-                  <span className={`num text-base ${p.direction === 'in' ? 'text-emerald-deep' : 'text-payable'}`} dir="ltr">{p.amount != null ? `${p.direction === 'in' ? '+' : '−'}${n0(p.amount)}` : '••••'}</span>
+                  <span className={`num text-base ${p.direction === 'in' ? 'text-in' : 'text-out'}`} dir="ltr">{p.amount != null ? `${p.direction === 'in' ? '+' : '−'}${n0(p.amount)}` : '••••'}</span>
                   <WaShare kind="payment" id={p.id} look="row" />
                   <button type="button" aria-label={pick('unit.printReceipt')} onClick={() => void openPrintable(`/api/v1/payments/${p.id}/receipt?format=thermal`)} className="tap rounded-full border border-line p-2 text-ink"><Printer size={14} /></button>
                 </div>
@@ -611,11 +611,11 @@ export function ReportWindow({ party, kh, canCost, waText, onClose }: { party: P
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
           <BiLabel text="pkh.reportTitle" size="md" bold />
           <div className="flex flex-wrap items-center gap-1.5">
-            <button type="button" onClick={() => setWa(true)} className="tap inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-emerald px-3 font-bold text-white" data-testid="pkh-rep-wa"><MessageCircle size={15} /><span className={small}>{pick('pkh.shareWa')}</span></button>
-            <button type="button" onClick={() => { void navigator.clipboard?.writeText(waText).catch(() => undefined); setNote(pick('pkh.copied')) }} className={btn} data-testid="pkh-rep-copy"><Copy size={15} /><span className={small}>{note || pick('pkh.copyText')}</span></button>
-            <button type="button" disabled={pdfBusy} onClick={() => { setPdfBusy(true); run(printPagePdf(path, `khata-${party.name}`).then(saveFile).finally(() => setPdfBusy(false))) }} className={`${btn} disabled:opacity-60`} data-testid="pkh-rep-pdf"><Download size={15} /><span className={small}>PDF</span></button>
-            <button type="button" onClick={() => run(states.length ? downloadFile(withDocLang(`/api/v1/exports/parties/${party.id}/stock-tally?format=xlsx&state=${states.join(',')}&hide=${hidden.filter((x) => x.startsWith('units.')).map((x) => x.slice(6)).join(',')}`), `khata-phones-${party.name}.xlsx`) : downloadFile(withDocLang(`/api/v1/exports/parties/${party.id}/statement?format=csv${range}`), `khata-${party.name}.csv`))} className={btn} data-testid="pkh-rep-csv"><FileSpreadsheet size={15} /><span className={small}>{pick('pkh.excel')}</span></button>
-            <button type="button" onClick={() => run(openPrintable(path))} className="tap inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-ink px-3 font-bold text-ground" data-testid="pkh-rep-print"><Printer size={15} /><span className={small}>{pick('pkh.printA4')}</span></button>
+            <button type="button" onClick={() => setWa(true)} className="tap inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-wa-fill px-3 font-bold text-white" data-testid="pkh-rep-wa"><MessageCircle size={16} /><span className={small}>{pick('pkh.shareWa')}</span></button>
+            <button type="button" onClick={() => { void navigator.clipboard?.writeText(waText).catch(() => undefined); setNote(pick('pkh.copied')) }} className={btn} data-testid="pkh-rep-copy"><Copy size={16} /><span className={small}>{note || pick('pkh.copyText')}</span></button>
+            <button type="button" disabled={pdfBusy} onClick={() => { setPdfBusy(true); run(printPagePdf(path, `khata-${party.name}`).then(saveFile).finally(() => setPdfBusy(false))) }} className={`${btn} disabled:opacity-60`} data-testid="pkh-rep-pdf"><Download size={16} /><span className={small}>PDF</span></button>
+            <button type="button" onClick={() => run(states.length ? downloadFile(withDocLang(`/api/v1/exports/parties/${party.id}/stock-tally?format=xlsx&state=${states.join(',')}&hide=${hidden.filter((x) => x.startsWith('units.')).map((x) => x.slice(6)).join(',')}`), `khata-phones-${party.name}.xlsx`) : downloadFile(withDocLang(`/api/v1/exports/parties/${party.id}/statement?format=csv${range}`), `khata-${party.name}.csv`))} className={btn} data-testid="pkh-rep-csv"><FileSpreadsheet size={16} /><span className={small}>{pick('pkh.excel')}</span></button>
+            <button type="button" onClick={() => run(openPrintable(path))} className="tap inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-paper-fill px-3 font-bold text-white" data-testid="pkh-rep-print"><Printer size={16} /><span className={small}>{pick('pkh.printA4')}</span></button>
             <button type="button" onClick={onClose} aria-label={pick('common.close')} className={btn} data-testid="pkh-rep-close"><X size={16} /></button>
           </div>
         </div>
@@ -672,7 +672,7 @@ export function OpenPeople({ current }: { current: string }) {
           return (
             <button key={p.id} type="button" onClick={() => nav(`/parties/${p.id}`)} className="tap inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl border border-line bg-surface px-3 font-bold text-ink">
               <span className={ur ? cls('sm') : 'text-sm'} dir="auto">{ur ? p.name_ur || p.name : p.name}</span>
-              <span className={`${b > 0 ? 'text-receivable' : 'text-payable'} ${small}`}>{pick(b > 0 ? 'pkh.lene' : 'pkh.dene')}</span>
+              <span className={`${b > 0 ? 'text-get' : 'text-payable'} ${small}`}>{pick(b > 0 ? 'pkh.lene' : 'pkh.dene')}</span>
             </button>
           )
         })}
@@ -699,16 +699,16 @@ export function KhataButtons({ party, kh, canCost, children }: { party: Party; k
   return (
     <div className="grid grid-cols-2 gap-2 lg:grid-cols-5" data-testid="pkh-buttons">
       <button type="button" onClick={() => setWa(true)} className="tap flex min-h-16 items-center gap-2.5 rounded-2xl border border-line bg-surface px-3 text-start text-ink" data-testid="pkh-wa">
-        <span className="well h-10 w-10 shrink-0 rounded-xl bg-emerald text-white"><MessageCircle size={18} /></span>
+        <span className="well h-10 w-10 shrink-0 bg-wa-tint text-wa"><MessageCircle size={18} /></span>
         <span className={`font-extrabold ${name}`}>{pick('pkh.waKhata')}</span>
       </button>
       {canExport || lockedExport ? <button type="button" onClick={() => (canExport ? setReport(true) : askPin(true))} className="tap flex min-h-16 items-center gap-2.5 rounded-2xl border border-line bg-surface px-3 text-start text-ink" data-testid="pkh-report-open">
-        <span className="well h-10 w-10 shrink-0 rounded-xl bg-ink text-ground"><FileText size={18} /></span>
+        <span className="well h-10 w-10 shrink-0 bg-paper-tint text-paper"><FileText size={18} /></span>
         <span className={`min-w-0 font-extrabold ${name}`}>{pick('pkh.e.report')}</span>
       </button> : null}
       {/* ADR-186: this person's own stock tally sheet */}
       {kh?.units.length && (canExport || lockedExport) ? <button type="button" onClick={() => (canExport ? setTally(true) : askPin(true))} className="tap flex min-h-16 items-center gap-2.5 rounded-2xl border border-line bg-surface px-3 text-start text-ink" data-testid="pkh-tally-open">
-        <span className="well h-10 w-10 shrink-0 rounded-xl bg-stockt text-stockt-fg"><ClipboardCheck size={18} /></span>
+        <span className="well h-10 w-10 shrink-0 bg-stockt-soft text-stockt-icon"><ClipboardCheck size={18} /></span>
         <span className={`min-w-0 font-extrabold ${name}`}>{pick('tally.title')}</span>
       </button> : null}
       {children}

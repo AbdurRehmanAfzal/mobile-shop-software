@@ -54,7 +54,7 @@ export default function PackagePicker({ owed, onChange }: { owed: number; onChan
   const addName = (a: Addon) => (ur ? a.ur : roman ? a.roman : '') || a.en
   const buyable = cat.modules.filter((m) => !pack.modules.includes(m.key) && Number(m.price) > 0)
   const term = (d: Term) => (d.years ? pick(d.years === 1 ? 'fees.pick.year' : 'fees.pick.years').replace('{{n}}', String(d.years)) : pick('fees.pick.month1'))
-  const tick = (on: boolean) => <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border-2 ${on ? 'border-emerald bg-emerald text-white' : 'border-line bg-surface'}`}>{on ? <Check size={15} /> : null}</span>
+  const tick = (on: boolean) => <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border-2 ${on ? 'border-emerald bg-emerald text-white' : 'border-line bg-surface'}`}>{on ? <Check size={16} /> : null}</span>
   const row = (id: string, on: boolean, name: string, price: string, toggle: () => void) => (
     <button key={id} type="button" role="checkbox" aria-checked={on} onClick={toggle} className="tap flex min-h-12 items-center gap-3 px-4 py-2 text-start" data-testid={`pick-${id}`}>
       {tick(on)}
@@ -96,7 +96,7 @@ export default function PackagePicker({ owed, onChange }: { owed: number; onChan
         <BiLabel text="fees.pick.basics" size="sm" tone="text-muted" />
         <div className="flex flex-wrap gap-1.5">
           {cat.modules.filter((m) => pack.modules.includes(m.key)).map((m) => (
-            <span key={m.key} className={`flex items-center gap-1 rounded-full bg-emerald-tint px-2.5 py-1 text-emerald-deep ${small}`}><Check size={13} />{modName(m)}</span>
+            <span key={m.key} className={`flex items-center gap-1 rounded-full bg-emerald-tint px-2.5 py-1 text-emerald-deep ${small}`}><Check size={14} />{modName(m)}</span>
           ))}
         </div>
       </div>

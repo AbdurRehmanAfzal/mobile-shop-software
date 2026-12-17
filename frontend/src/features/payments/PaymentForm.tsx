@@ -134,7 +134,7 @@ export default function PaymentForm({ party, direction, onDone, allocation, allo
       <BiInput label="pkh.e.date" hint="pkh.e.dateHint" type="date" value={day} max={isoDay(0)} onChange={(e) => setDay(e.target.value)} dir="ltr" data-testid="pay-date" />
       <BiInput label="common.notes" help={<Help term="common.notes" size="sm" />} value={notes} onChange={(e) => setNotes(e.target.value)} />
       <ErrorText error={m.error} />
-      <BiButton type="submit" text={lending ? (direction === 'in' ? 'lending.saveTake' : 'lending.saveGive') : direction === 'in' ? 'party.receive' : 'party.pay'} full loading={m.isPending} disabled={!payReady(pay)} variant={direction === 'in' ? 'primary' : 'secondary'} />
+      <BiButton type="submit" text={lending ? (direction === 'in' ? 'lending.saveTake' : 'lending.saveGive') : direction === 'in' ? 'party.receive' : 'party.pay'} full loading={m.isPending} disabled={!payReady(pay)} act={direction === 'in' ? 'in' : 'out'} />
     </form>
   )
 }

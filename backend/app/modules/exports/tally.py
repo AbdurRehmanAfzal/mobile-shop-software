@@ -29,6 +29,7 @@ from app.db.refs import user_name
 from app.modules.devices import service as devices
 from app.modules.devices.state import DeviceStatus
 from app.modules.devices.types import cpid_label, lock_text
+from app.modules.exports import tones
 from app.modules.ledger.service import money
 from app.modules.parties.models import Party
 
@@ -183,7 +184,8 @@ def _n(v) -> str:
     return f"{Decimal(v):,.0f}"
 
 
-CSS = """
+CSS = (
+    """
 @page { size: A4 portrait; margin: 9mm; }
 * { box-sizing: border-box; }
 body { font-family: Manrope, 'Noto Nastaliq Urdu', Arial, sans-serif; color: #111; margin: 0; font-size: 10px; }
@@ -208,12 +210,16 @@ td.n, th.n { text-align: end; white-space: nowrap; }
 .list tr { break-inside: avoid; }
 .list thead { display: table-header-group; }
 .mu { color: #555; }
+"""
+    + tones.CSS
+    + """
 td.box, th.box { width: 30px; text-align: center; }
 td.box span { display: inline-block; width: 13px; height: 13px; border: 1.5px solid #111; border-radius: 2px; }
 td.note, th.note { width: 70px; } td.counted { width: 60px; }
 .sign { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 22px; break-inside: avoid; }
 .sign div { border-top: 1px solid #111; padding-top: 3px; font-size: 10px; }
 """
+)
 
 
 def page(ctx, db, can_cost: bool, ur: bool, blind: bool = False) -> Response:
@@ -358,7 +364,7 @@ def page(ctx, db, can_cost: bool, ur: bool, blind: bool = False) -> Response:
                 f"<td>{e(cond1)}<br><span class='mu'>{e(cond2)}</span></td>"
                 f"<td>{e(bat1)}<br><span class='mu'>{e(bat2)}</span></td>"
                 f"<td class='mono'>{e(d.get('barcode') or '')}<br><span class='mu'>{e(d.get('location') or '')}</span></td>"
-                f"<td>{e(stat_)}{(' · ' + e(faults)) if faults else ''}<br><span class='mu'>{_days(d.get('first_seen_at') or d.get('last_event_at')) or 0}d</span>{seller_html}</td>"
+                f"<td><span class='{tones.word(STATUS.get(d['status'], (d['status'],))[0])}'>{e(stat_)}</span>{(' · ' + e(faults)) if faults else ''}<br><span class='mu'>{_days(d.get('first_seen_at') or d.get('last_event_at')) or 0}d</span>{seller_html}</td>"
                 f"{price_td}<td class='note'></td></tr>"
             )
         blocks.append(
@@ -746,7 +752,9 @@ def person_page(
     title = _w("title", ur)
     only = " + ".join(pc.S[s][i] for s in states)
 
-    stat = lambda label, v: f'<div class="st"><span>{e(label)}</span><b class="n">{v}</b></div>'
+    stat = lambda label, v, tone="": (
+        f'<div class="st"><span>{e(label)}</span><b class="n {tone}">{v}</b></div>'
+    )
     stats = [stat(_w("count", ur), len(units))]
     for s in pc.STATES:
         n = sum(1 for u in units if u["state"] == s)
@@ -754,10 +762,14 @@ def person_page(
             stats.append(stat(pc.S[s][i], n))
     stats += [stat(pc.L[p][i], rs(total(units, p))) for p in money_]
     if "left" in shown and any(pc.value(u, "left", ur) is not None for u in units):
-        stats.append(stat(_w("left", ur), rs(total(units, "left"))))
+        # left on phones sold to them comes to the shop, on phones bought from them it goes out
+        sides = {u["state"] == "sold_to" for u in units if pc.value(u, "left", ur)}
+        tone = "" if len(sides) != 1 else "t-get" if True in sides else "t-out"
+        stats.append(stat(_w("left", ur), rs(total(units, "left")), tone))
     bal = Decimal(party.balance or 0)
     if "balance" not in hidden:
-        stats.append(stat(_w("to_give" if bal < 0 else "to_get", ur), rs(bal)))
+        tone = "t-out" if bal < 0 else "t-get" if bal else ""
+        stats.append(stat(_w("to_give" if bal < 0 else "to_get", ur), rs(bal), tone))
 
     def count_table(label: str, groups: dict) -> str:
         th = "".join(f'<th class="n">{e(pc.L[p][i])}</th>' for p in money_)

@@ -57,7 +57,7 @@ function Card({ icon, tone, title, hint, help, children }: { icon: ReactNode; to
   return (
     <section className="card flex flex-col gap-3">
       <div className="flex items-center gap-3">
-        <span className={`well h-11 w-11 shrink-0 rounded-2xl ${tone}`}>{icon}</span>
+        <span className={`well h-11 w-11 shrink-0 ${tone}`}>{icon}</span>
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="flex items-center gap-1"><BiLabel text={title} size="md" bold />{help ? <Help term={help} size="sm" /> : null}</span>
           {hint ? <BiLabel text={hint} size="sm" tone="text-muted" /> : null}
@@ -137,7 +137,7 @@ export default function SettingsPage() {
   return (
     <div className="flex flex-col gap-3 pb-24">
       <PageHeader title="settings.title" help={<Help term="more.tile.settings" />} />
-      <Card icon={<Store size={22} />} tone="bg-sell text-sell-fg" title="settings.shop" hint="settings.shopHint" help="settings.shop">
+      <Card icon={<Store size={20} />} tone="bg-sell text-sell-fg" title="settings.shop" hint="settings.shopHint" help="settings.shop">
         <BiInput label="settings.name" value={f.name} onChange={set('name')} help={<Help term="settings.name" size="sm" />} />
         <div className="grid grid-cols-2 gap-2">
           <BiInput label="settings.city" value={f.city} onChange={set('city')} help={<Help term="settings.city" size="sm" />} />
@@ -145,15 +145,15 @@ export default function SettingsPage() {
         </div>
       </Card>
 
-      <Card icon={<Languages size={22} />} tone="bg-khata text-khata-fg" title="settings.language" hint="settings.languageHint" help="settings.language">
+      <Card icon={<Languages size={20} />} tone="bg-khata text-khata-fg" title="settings.language" hint="settings.languageHint" help="settings.language">
         <BiSegmented value={f.default_locale} onChange={(v) => { setSaved(false); setF({ ...f, default_locale: v }) }} options={[{ value: 'ur', text: { en: 'Urdu', ur: 'اردو', roman: 'Urdu' } }, { value: 'en', text: { en: 'English', ur: 'انگریزی', roman: 'English' } }]} />
       </Card>
 
-      <Card icon={<Fingerprint size={22} />} tone="bg-stockt text-stockt-fg" title="settings.staffLogin" help="settings.staffLogin">
+      <Card icon={<Fingerprint size={20} />} tone="bg-stockt text-stockt-fg" title="settings.staffLogin" help="settings.staffLogin">
         <Toggle on={f.fingerprint_staff} onChange={flag('fingerprint_staff')} text="fp.staffAllowed" hint="settings.fingerprintHint" help="settings.fingerprint" />
       </Card>
 
-      <Card icon={<Percent size={22} />} tone="bg-expense text-expense-fg" title="settings.tax" hint="settings.taxHint" help="settings.tax">
+      <Card icon={<Percent size={20} />} tone="bg-expense text-expense-fg" title="settings.tax" hint="settings.taxHint" help="settings.tax">
         <Toggle on={f.tax_enabled} onChange={flag('tax_enabled')} text="settings.taxEnabled" help="settings.taxEnabled" />
         {f.tax_enabled ? (
           <>
@@ -165,7 +165,7 @@ export default function SettingsPage() {
         {trade.mobiles ? <Toggle on={f.phones_tax_at_import} onChange={flag('phones_tax_at_import')} text="settings.phonesTaxAtImport" help="settings.phonesTaxAtImport" /> : null}
       </Card>
 
-      <Card icon={<Receipt size={22} />} tone="bg-buy text-buy-fg" title="sale.receipt" hint="settings.receiptHint" help="settings.receipt">
+      <Card icon={<Receipt size={20} />} tone="bg-buy text-buy-fg" title="sale.receipt" hint="settings.receiptHint" help="settings.receipt">
         <BiInput label="settings.invoicePrefix" value={f.invoice_prefix} onChange={set('invoice_prefix')} placeholder="INV" maxLength={10} dir="ltr" help={<Help term="settings.invoicePrefix" size="sm" />} hint={{ en: `${pick('settings.example')}: ${(f.invoice_prefix || 'INV').toUpperCase()}-000123`, ur: `${pick('settings.example')}: ${(f.invoice_prefix || 'INV').toUpperCase()}-000123`, roman: `${pick('settings.example')}: ${(f.invoice_prefix || 'INV').toUpperCase()}-000123` }} />
         <BiInput label="settings.footer" value={f.receipt_footer} onChange={set('receipt_footer')} dir="ltr" help={<Help term="settings.footer" size="sm" />} />
         <BiInput label="settings.footerUr" value={f.receipt_footer_ur} onChange={set('receipt_footer_ur')} dir="rtl" className="ur" help={<Help term="settings.footerUr" size="sm" />} />
@@ -199,7 +199,7 @@ export default function SettingsPage() {
 
       {dirty || m.isPending || m.isError ? (
         <div className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 mx-auto max-w-xl px-4 lg:bottom-4">
-          <BiButton text="common.save" icon={<Check size={22} />} full loading={m.isPending} onClick={submit} className="shadow-hero" />
+          <BiButton text="common.save" icon={<Check size={20} />} full loading={m.isPending} onClick={submit} className="shadow-hero" />
           <div className={`mt-1 text-center text-muted ${ur ? cls('sm') : 'text-xs font-semibold'}`}>{pick('settings.unsaved')}</div>
         </div>
       ) : null}
@@ -224,7 +224,7 @@ function CodeWordCard({ current }: { current: string | null }) {
   const sample = (word.length === 10 ? word : 'BLACKHORSE')
   const demo = '45000'.split('').map((d) => sample[Number(d)]).join('')
   return (
-    <Card icon={<Tag size={22} />} tone="bg-stockt text-stockt-fg" title="settings.codeWord" hint="settings.codeWordHint" help="settings.codeWord">
+    <Card icon={<Tag size={20} />} tone="bg-stockt text-stockt-fg" title="settings.codeWord" hint="settings.codeWordHint" help="settings.codeWord">
       <BiInput label="settings.codeWordLabel" help={<Help term="settings.codeWordInput" size="sm" />} value={w} onChange={(e) => { setOk(false); setW(e.target.value.toUpperCase()) }} maxLength={10} dir="ltr" className="num tracking-[.2em]" error={w && !valid ? 'settings.codeWordBad' : null} hint={{ en: `${pick('settings.codeWordExample')}: 45000 = ${demo}`, ur: `${pick('settings.codeWordExample')}: 45000 = ${demo}`, roman: `${pick('settings.codeWordExample')}: 45000 = ${demo}` }} />
       <BiButton text={ok ? 'settings.saved' : 'common.save'} icon={<Check size={20} />} variant="secondary" full disabled={(!!w && !valid) || (word === (current ?? '') && !ok)} loading={m.isPending} onClick={() => m.mutate()} data-testid="codeword-save" />
     </Card>
@@ -244,7 +244,7 @@ function SaleRulesCard({ current }: { current: { below_asking: Rule; asking_chan
   })
   const opts = [{ value: 'allow' as Rule, text: 'rules.allow' }, { value: 'manager' as Rule, text: 'rules.manager' }, { value: 'pin' as Rule, text: 'rules.pin' }]
   return (
-    <Card icon={<ShieldCheck size={22} />} tone="bg-expense text-expense-fg" title="rules.title" hint="rules.hint" help="settings.rules">
+    <Card icon={<ShieldCheck size={20} />} tone="bg-expense text-expense-fg" title="rules.title" hint="rules.hint" help="settings.rules">
       <Head text="rules.belowAsking" help="settings.rulesBelow" />
       <BiSegmented<Rule> value={r.below_asking} onChange={(v) => { setOk(false); setR({ ...r, below_asking: v }) }} options={opts} />
       <Head text="rules.askingChange" help="settings.rulesAsking" />
@@ -270,7 +270,7 @@ function AuditPrefsCard({ current }: { current: AuditPrefs | null }) {
   const num = (k: keyof AuditPrefs, v: string) => { setOk(false); setP({ ...p, [k]: Number(v) }) }
   const valid = p.age_bands.every((b, i) => b > 0 && (i === 0 || b > p.age_bands[i - 1]))
   return (
-    <Card icon={<Gauge size={22} />} tone="bg-stockt text-stockt-fg" title="audit.prefs.title" hint="audit.prefs.hint" help="settings.auditPrefs">
+    <Card icon={<Gauge size={20} />} tone="bg-stockt text-stockt-fg" title="audit.prefs.title" hint="audit.prefs.hint" help="settings.auditPrefs">
       <div className="grid grid-cols-2 gap-2">
         <BiInput label="audit.prefs.fresh" type="number" inputMode="numeric" min={1} value={String(p.age_bands[0])} onChange={(e) => band(0, e.target.value)} className="num" help={<Help term="settings.ageFresh" size="sm" />} />
         <BiInput label="audit.prefs.normal" type="number" inputMode="numeric" min={1} value={String(p.age_bands[1])} onChange={(e) => band(1, e.target.value)} className="num" help={<Help term="settings.ageNormal" size="sm" />} />
@@ -303,7 +303,7 @@ function ItemPrefsCard({ current }: { current: ItemPrefs | null }) {
     onSuccess: () => { setOk(true); void qc.invalidateQueries({ queryKey: [shopKey, 'shop-full'] }); void qc.invalidateQueries({ queryKey: [shopKey, 'item-options'] }) },
   })
   return (
-    <Card icon={<Boxes size={22} />} tone="bg-stockt text-stockt-fg" title="acc.prefs.title" hint="acc.prefs.hint" help="settings.items">
+    <Card icon={<Boxes size={20} />} tone="bg-stockt text-stockt-fg" title="acc.prefs.title" hint="acc.prefs.hint" help="settings.items">
       <Head text="acc.prefs.valuation" help="settings.valuation" />
       <BiSegmented<'avg' | 'fifo'> value={p.valuation} onChange={(v) => { setOk(false); setP({ ...p, valuation: v }) }} options={[{ value: 'avg', text: 'acc.prefs.avg' }, { value: 'fifo', text: 'acc.prefs.fifo' }]} />
       <Toggle on={p.allow_negative_stock} onChange={(v) => { setOk(false); setP({ ...p, allow_negative_stock: v }) }} text="acc.prefs.negative" hint="acc.prefs.negativeHint" help="settings.negative" />
@@ -335,7 +335,7 @@ function DevicePrefsCard({ current }: { current: { grades?: string[]; require_lo
     onSuccess: () => { setOk(true); void qc.invalidateQueries({ queryKey: [shopKey, 'shop-full'] }); void qc.invalidateQueries({ queryKey: [shopKey, 'device-options'] }) },
   })
   return (
-    <Card icon={<Tablet size={22} />} tone="bg-stockt text-stockt-fg" title="devx.prefs.title" hint="devx.prefs.hint" help="settings.devices">
+    <Card icon={<Tablet size={20} />} tone="bg-stockt text-stockt-fg" title="devx.prefs.title" hint="devx.prefs.hint" help="settings.devices">
       <Toggle on={p.require_lock_check} onChange={(v) => { setOk(false); setP({ ...p, require_lock_check: v }) }} text="devx.prefs.requireLock" hint="devx.prefs.requireLockHint" help="settings.lockCheck" />
       <BiInput label="devx.prefs.grades" value={p.grades} onChange={(e) => { setOk(false); setP({ ...p, grades: e.target.value }) }} dir="ltr" help={<Help term="settings.grades" size="sm" />} />
       {/* owner 2026-11-15 (ADR-083): CP ID under the shop's own name or mark, in reports and screens */}

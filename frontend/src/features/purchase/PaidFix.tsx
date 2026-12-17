@@ -46,7 +46,7 @@ export default function PaidFixSheet({ p, open, onClose }: { p: Purchase; open: 
         </div>
         <BiInput label="purchase.paidFix.new" help={<Help term="purchase.paidFix" size="sm" />} type="number" inputMode="numeric" min={0} max={max} value={amount} onChange={(e) => setAmount(e.target.value)} className="num" data-testid="paid-fix-amount" />
         {diff !== 0 ? (
-          <div className={`rounded-2xl px-4 py-3 text-sm font-bold ${diff < 0 ? 'bg-payable-tint text-payable' : 'bg-emerald-tint text-emerald-deep'}`} data-testid="paid-fix-effect">
+          <div className={`rounded-2xl px-4 py-3 text-sm font-bold ${diff < 0 ? 'bg-payable-tint text-payable' : 'bg-ok-tint text-ok'}`} data-testid="paid-fix-effect">
             {pick(diff < 0 ? 'purchase.paidFix.effectLess' : 'purchase.paidFix.effectMore').replace(/\{\{n\}\}/g, n(diff)).replace('{{who}}', who)}
           </div>
         ) : null}

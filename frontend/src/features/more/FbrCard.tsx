@@ -48,10 +48,10 @@ export default function FbrCard({ Card, Toggle }: { Card: CardT; Toggle: ToggleT
   const waiting = subs?.rows.filter((r) => r.status !== 'sent') ?? []
 
   return (
-    <Card icon={<Landmark size={22} />} tone="bg-khata text-khata-fg" title="fbr.title" hint="fbr.hint" help="fbr.what">
+    <Card icon={<Landmark size={20} />} tone="bg-khata text-khata-fg" title="fbr.title" hint="fbr.hint" help="fbr.what">
       {/* ADR-120: what the shop brings and what we do, before anything is typed here */}
       <button type="button" onClick={() => nav('/fbr-guide')} className="tap flex min-h-14 items-center gap-3 rounded-2xl bg-ink px-4 py-2 text-start text-ground" data-testid="fbr-guide-open">
-        <BookOpen size={22} className="shrink-0" />
+        <BookOpen size={20} className="shrink-0" />
         <span className="flex min-w-0 flex-1 flex-col"><span className={ur ? cls('md') : 'text-[15px] font-extrabold'}>{pick('fguide.open')}</span><span className={`text-ground/80 ${ur ? cls('sm') : 'text-xs font-semibold'}`}>{pick('fguide.openHint')}</span></span>
       </button>
       {!data.ntn ? <BiAlert text="fbr.needNtn" kind="info" /> : null}
@@ -107,7 +107,7 @@ export function FbrBillStatus({ invoiceId }: { invoiceId: string }) {
   if (!data) return null
   const small = ur ? cls('sm') : 'text-sm'
   return (
-    <div className={`flex items-center gap-2 rounded-2xl px-4 py-3 ${data.status === 'sent' ? 'bg-emerald-tint text-emerald-deep' : data.status === 'rejected' ? 'bg-payable-tint text-payable' : 'bg-ground text-muted'}`} data-testid="fbr-bill">
+    <div className={`flex items-center gap-2 rounded-2xl px-4 py-3 ${data.status === 'sent' ? 'bg-ok-tint text-ok' : data.status === 'rejected' ? 'bg-payable-tint text-payable' : 'bg-ground text-muted'}`} data-testid="fbr-bill">
       <Landmark size={18} className="shrink-0" />
       <span className={`min-w-0 flex-1 ${small}`}>
         {data.status === 'sent' ? <>{pick('fbr.billSent')} <b dir="ltr">{data.fbr_invoice_no}</b></> : data.status === 'rejected' ? <>{pick('fbr.billRejected')}{data.last_error ? `: ${data.last_error}` : ''}</> : pick('fbr.billWaiting')}

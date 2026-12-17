@@ -78,9 +78,9 @@ export function BillCard({ r, act, costOk }: { r: BillRow; act: Act; costOk: boo
   const small = ur ? cls('sm') : 'text-xs font-semibold'
   const icon = 'tap inline-flex h-10 min-w-10 items-center justify-center gap-1 rounded-xl border border-line bg-surface px-2.5 font-bold text-ink'
   return (
-    <div className={`flex flex-col gap-2 px-3 py-3 ${r.edited ? 'bg-receivable-tint/40' : ''}`} data-testid="ihub-row" data-no={r.no}>
+    <div className={`flex flex-col gap-2 px-3 py-3 ${r.edited ? 'bg-warn-tint/40' : ''}`} data-testid="ihub-row" data-no={r.no}>
       <button type="button" onClick={() => nav(billPage(r))} className="tap flex w-full items-center gap-3 text-start">
-        <span className={`well h-11 w-11 shrink-0 rounded-2xl ${k.tone}`}><k.Icon size={20} /></span>
+        <span className={`well h-11 w-11 shrink-0 ${k.tone}`}><k.Icon size={20} /></span>
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-[15px] font-bold text-ink" dir="auto">{r.party_name ?? pick(r.kind === 'repair' ? 'inv.noName' : 'sale.cashCustomer')}</span>
           <span className={`flex flex-wrap items-center gap-x-1.5 text-muted ${small}`}>
@@ -98,18 +98,18 @@ export function BillCard({ r, act, costOk }: { r: BillRow; act: Act; costOk: boo
           <span className="num text-base text-ink" dir="ltr">{rs(r.total)}</span>
           <span className="flex items-center gap-1">
             <Chip text={stateKey(r)} tone={STATE_TONE[r.state]} />
-            {num(r.due) > 0 ? <span className="num text-sm text-receivable" dir="ltr">{rs(r.due)}</span> : null}
+            {num(r.due) > 0 ? <span className="num text-sm text-get" dir="ltr">{rs(r.due)}</span> : null}
           </span>
-          {r.profit != null && r.kind === 'sale' && r.state !== 'void' ? <span className={`num text-xs ${num(r.profit) < 0 ? 'text-payable' : 'text-emerald-deep'}`} dir="ltr" data-testid="ihub-row-profit">{costOk ? signed(r.profit) : '••••'}</span> : null}
+          {r.profit != null && r.kind === 'sale' && r.state !== 'void' ? <span className={`num text-xs ${num(r.profit) < 0 ? 'text-out' : 'text-in'}`} dir="ltr" data-testid="ihub-row-profit">{costOk ? signed(r.profit) : '••••'}</span> : null}
         </span>
       </button>
-      {last ? <div className={`rounded-xl bg-receivable-tint px-2.5 py-1 text-ink ${small}`} data-testid="ihub-row-change"><span className="font-bold text-receivable">{pick('ihub.edited')}:</span> <ChangeLine c={last} /></div> : null}
+      {last ? <div className={`rounded-xl bg-warn-tint px-2.5 py-1 text-ink ${small}`} data-testid="ihub-row-change"><span className="font-bold text-warn">{pick('ihub.edited')}:</span> <ChangeLine c={last} /></div> : null}
       <div className="flex flex-wrap items-center justify-end gap-1.5">
-        <button type="button" onClick={() => act.view(r)} className={icon} data-testid="ihub-view"><Eye size={15} /><span className={small}>{pick('ihub.viewBtn')}</span></button>
-        {canSettle(r) ? <button type="button" onClick={() => act.settle(r)} className="tap inline-flex h-10 items-center gap-1 rounded-xl bg-emerald px-3 font-bold text-white" data-testid="ihub-settle"><Wallet size={15} /><span className={small}>{pick('ihub.settle')}</span></button> : null}
-        <button type="button" onClick={() => act.share(r)} aria-label={pick('ihub.whatsapp')} className={icon}><Share2 size={15} /></button>
-        {r.state !== 'void' ? <button type="button" onClick={() => act.fix(r)} aria-label={pick('ihub.edit')} className={`${icon} text-receivable`} data-testid="ihub-fix"><Pencil size={15} /></button> : null}
-        {r.state !== 'void' ? <button type="button" onClick={() => act.del(r)} aria-label={pick('ihub.delete')} className={`${icon} text-payable`} data-testid="ihub-del"><Trash2 size={15} /></button> : null}
+        <button type="button" onClick={() => act.view(r)} className={icon} data-testid="ihub-view"><Eye size={16} /><span className={small}>{pick('ihub.viewBtn')}</span></button>
+        {canSettle(r) ? <button type="button" onClick={() => act.settle(r)} className="tap inline-flex h-10 items-center gap-1 rounded-xl bg-in-fill px-3 font-bold text-white" data-testid="ihub-settle"><Wallet size={16} /><span className={small}>{pick('ihub.settle')}</span></button> : null}
+        <button type="button" onClick={() => act.share(r)} aria-label={pick('ihub.whatsapp')} className={icon}><Share2 size={16} /></button>
+        {r.state !== 'void' ? <button type="button" onClick={() => act.fix(r)} aria-label={pick('ihub.edit')} className={`${icon} text-edit`} data-testid="ihub-fix"><Pencil size={16} /></button> : null}
+        {r.state !== 'void' ? <button type="button" onClick={() => act.del(r)} aria-label={pick('ihub.delete')} className={`${icon} text-payable`} data-testid="ihub-del"><Trash2 size={16} /></button> : null}
       </div>
     </div>
   )
@@ -127,7 +127,7 @@ export function BillTable({ rows, act, costOk, edited, children }: { rows: BillR
     { key: 'what', label: 'lv.c.what', get: (r) => r.lines.map((l) => `${l.label ?? ''}${l.qty > 1 ? ` × ${l.qty}` : ''}`).join(', ') },
     { key: 'total', label: 'lv.c.total', get: (r) => amt(r.total), money: true },
     { key: 'paid', label: 'lv.c.paid', get: (r) => amt(r.paid), money: true },
-    { key: 'due', label: 'lv.c.left', get: (r) => amt(r.due), money: true, cell: (r) => <span className={num(r.due) > 0 ? (r.kind === 'purchase' ? 'text-payable' : 'text-receivable') : 'text-muted'}>{rs(r.due)}</span> },
+    { key: 'due', label: 'lv.c.left', get: (r) => amt(r.due), money: true, cell: (r) => <span className={num(r.due) > 0 ? (r.kind === 'purchase' ? 'text-payable' : 'text-get') : 'text-muted'}>{rs(r.due)}</span> },
     ...(costOk ? [{ key: 'profit', label: 'lv.c.profit', get: (r: BillRow) => (r.kind === 'sale' && r.state !== 'void' ? amt(r.profit) : null), money: 'signed' as const, auto: true }] : []),
     { key: 'status', label: 'lv.c.status', get: (r) => pick(stateKey(r)), cell: (r) => <Chip text={stateKey(r)} tone={STATE_TONE[r.state]} /> },
     { key: 'edited', label: 'ihub.edited', get: (r) => r.changes[r.changes.length - 1]?.at, off: !edited, cell: (r) => (r.changes.length ? <ChangeLine c={r.changes[r.changes.length - 1]} /> : null) },
@@ -149,7 +149,7 @@ export function BillTable({ rows, act, costOk, edited, children }: { rows: BillR
           {canSettle(r) ? <RowBtn Icon={Wallet} label="ihub.settle" solid onClick={() => act.settle(r)} testid="lv-settle" /> : null}
           <RowBtn Icon={Printer} label="lv.quick" onClick={() => act.view(r)} testid="lv-quick" />
           <RowBtn Icon={Share2} label="ihub.whatsapp" onClick={() => act.share(r)} />
-          {r.state !== 'void' ? <RowBtn Icon={Pencil} label="ihub.edit" tone="text-receivable" onClick={() => act.fix(r)} testid="lv-fix" /> : null}
+          {r.state !== 'void' ? <RowBtn Icon={Pencil} label="ihub.edit" tone="text-edit" onClick={() => act.fix(r)} testid="lv-fix" /> : null}
           {r.state !== 'void' ? <RowBtn Icon={Trash2} label="ihub.delete" tone="text-payable" onClick={() => act.del(r)} testid="lv-del" /> : null}
         </>
       )}
@@ -185,14 +185,14 @@ export function Groups({ rows, groups, role, act, costOk }: { rows: BillRow[]; g
           <section key={g.party_id ?? 'walkin'} className="card flex flex-col gap-2 p-0" data-testid="ihub-group">
             <div className="flex flex-col gap-2 border-b border-line px-3 py-3">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="well h-9 w-9 shrink-0 rounded-xl bg-ground text-ink"><Icon size={16} /></span>
+                <span className="well h-9 w-9 shrink-0 bg-ground text-ink"><Icon size={16} /></span>
                 <span className="text-base font-extrabold text-ink" dir="auto">{(ur ? g.name_ur || g.name : g.name) ?? pick('sale.cashCustomer')}</span>
                 {g.phone ? <span className="num text-sm text-muted" dir="ltr">{g.phone}</span> : null}
                 <span className={`text-muted ${small}`}>{t('ihub.bills', { n: g.bills })}</span>
                 {g.party_id ? <button type="button" onClick={() => nav(`/parties/${g.party_id}`)} className="tap inline-flex min-h-9 items-center rounded-xl border border-line bg-surface px-2.5 font-bold text-ink" data-testid="ihub-group-khata"><span className={small}>{pick('ihub.openKhata')}</span></button> : null}
               </div>
               <div className="grid grid-cols-3 gap-1.5">
-                {([['ihub.billed', rs(g.billed), ''], ['ihub.paidSettled', rs(g.paid), 'text-emerald-deep'], [role === 'dealer' ? 'inv.toGive' : 'inv.toGet', rs(due), num(due) > 0 ? (role === 'dealer' ? 'text-payable' : 'text-receivable') : 'text-muted']] as [string, string, string][]).map(([k, v, tone], i) => (
+                {([['ihub.billed', rs(g.billed), ''], ['ihub.paidSettled', rs(g.paid), 'text-in'], [role === 'dealer' ? 'inv.toGive' : 'inv.toGet', rs(due), num(due) > 0 ? (role === 'dealer' ? 'text-out' : 'text-get') : 'text-muted']] as [string, string, string][]).map(([k, v, tone], i) => (
                   <span key={k} className="flex flex-col rounded-xl bg-ground px-2 py-1.5" data-testid={i === 2 ? 'ihub-group-due' : undefined}>
                     <span className={`text-muted ${small}`}>{pick(k)}</span>
                     <span className={`num text-sm leading-tight ${tone}`} dir="ltr">{v}</span>
@@ -231,10 +231,10 @@ export function LedgerTable({ rows, costOk, canCost }: { rows: BillRow[]; costOk
               <td className="px-3 py-2.5"><div className="font-bold text-ink">{pick(KIND[r.kind].label)}</div><div className={`text-muted ${tiny}`}>{r.kinds.map((k) => pick(kindKey(k))).join(', ')}</div></td>
               <td className="px-3 py-2.5"><div className="font-bold text-ink" dir="auto">{r.party_name ?? pick('sale.cashCustomer')}</div><div className={`max-w-[220px] truncate text-muted ${tiny}`}>{r.lines[0]?.label ?? '—'}{r.lines[0]?.code ? <> · <span dir="ltr">{r.lines[0].code}</span></> : null}</div></td>
               <td className={`px-3 py-2.5 text-ink ${tiny}`}>{r.mode ? pick(`ihub.mode.${r.mode}`) : '—'}</td>
-              <td className="num px-3 py-2.5 text-end text-emerald-deep" dir="ltr">{num(r.money_in) > 0 ? `+${rs(r.money_in)}` : '—'}</td>
+              <td className="num px-3 py-2.5 text-end text-in" dir="ltr">{num(r.money_in) > 0 ? `+${rs(r.money_in)}` : '—'}</td>
               <td className="num px-3 py-2.5 text-end text-payable" dir="ltr">{num(r.money_out) > 0 ? `−${rs(r.money_out)}` : '—'}</td>
-              <td className={`num px-3 py-2.5 text-end ${num(r.due) > 0 ? 'text-receivable' : 'text-muted'}`} dir="ltr">{num(r.due) > 0 ? rs(r.due) : pick('ihub.settled')}</td>
-              {canCost ? <td className={`num px-3 py-2.5 text-end ${num(r.profit) < 0 ? 'text-payable' : 'text-emerald-deep'}`} dir="ltr">{r.profit != null && r.state !== 'void' && num(r.profit) !== 0 ? (costOk ? signed(r.profit) : '••••') : '—'}</td> : null}
+              <td className={`num px-3 py-2.5 text-end ${num(r.due) > 0 ? 'text-get' : 'text-muted'}`} dir="ltr">{num(r.due) > 0 ? rs(r.due) : pick('ihub.settled')}</td>
+              {canCost ? <td className={`num px-3 py-2.5 text-end ${num(r.profit) < 0 ? 'text-out' : 'text-in'}`} dir="ltr">{r.profit != null && r.state !== 'void' && num(r.profit) !== 0 ? (costOk ? signed(r.profit) : '••••') : '—'}</td> : null}
             </tr>
           ))}
         </tbody>
@@ -270,10 +270,10 @@ export function BillSheet({ r, costOk, canCost, act, onClose }: { r: BillRow | n
             {r.lines.map((l, i) => <div key={i}><div className="text-sm font-bold text-ink" dir="auto">{l.label ?? '—'}{l.qty > 1 ? <span dir="ltr"> × {l.qty}</span> : null}</div>{l.code ? <div className={`text-muted ${tiny}`} dir="ltr">{l.code}</div> : null}</div>)}
             {r.ref_no ? <div className={`text-muted ${tiny}`}>{t('ihub.ofBill', { no: r.ref_no })}</div> : null}
           </div>
-          {([['ihub.total', rs(r.total), 'text-ink'], ['ihub.paid', rs(r.paid), 'text-emerald-deep'], ['ihub.remaining', rs(r.due), num(r.due) > 0 ? 'text-receivable' : 'text-muted']] as [string, string, string][]).map(([k, v, tone], i) => (
+          {([['ihub.total', rs(r.total), 'text-ink'], ['ihub.paid', rs(r.paid), 'text-in'], ['ihub.remaining', rs(r.due), num(r.due) > 0 ? 'text-get' : 'text-muted']] as [string, string, string][]).map(([k, v, tone], i) => (
             <div key={k} className="flex items-center justify-between gap-2"><span className={`text-muted ${tiny}`}>{pick(k)}</span><span className={`num text-base ${tone}`} dir="ltr" data-testid={i === 2 ? 'ihub-sheet-due' : undefined}>{v}</span></div>
           ))}
-          {canCost && r.kind === 'sale' && r.profit != null && r.state !== 'void' ? <div className="flex items-center justify-between gap-2 border-t border-line pt-1.5"><span className={`text-muted ${tiny}`}>{pick('ihub.profitBill')}</span><span className={`num text-base ${num(r.profit) < 0 ? 'text-payable' : 'text-emerald-deep'}`} dir="ltr">{costOk ? signed(r.profit) : '••••••'}</span></div> : null}
+          {canCost && r.kind === 'sale' && r.profit != null && r.state !== 'void' ? <div className="flex items-center justify-between gap-2 border-t border-line pt-1.5"><span className={`text-muted ${tiny}`}>{pick('ihub.profitBill')}</span><span className={`num text-base ${num(r.profit) < 0 ? 'text-out' : 'text-in'}`} dir="ltr">{costOk ? signed(r.profit) : '••••••'}</span></div> : null}
         </div>
 
         {canSettle(r) ? <BiButton text={{ en: t('ihub.settleBox', { amt: rs(r.due) }), ur: t('ihub.settleBox', { amt: rs(r.due) }) }} full icon={<Wallet size={18} />} onClick={() => act.settle(r)} data-testid="ihub-sheet-settle" /> : null}
@@ -286,17 +286,17 @@ export function BillSheet({ r, costOk, canCost, act, onClose }: { r: BillRow | n
           </div>
         ) : <BiLabel text="ihub.printNone" size="sm" tone="text-muted" />}
 
-        <button type="button" onClick={() => act.share(r)} className={btn}><Share2 size={17} /><span className={small}>{pick('ihub.whatsapp')}</span></button>
-        <button type="button" onClick={() => nav(billPage(r))} className={btn} data-testid="ihub-open-page"><FileText size={17} /><span className={small}>{pick('ihub.openBill')}</span></button>
-        {r.state !== 'void' ? <button type="button" onClick={() => act.fix(r)} className={`${btn} text-receivable`}><Pencil size={17} /><span className={small}>{pick('ihub.edit')}</span></button> : null}
-        {r.kind === 'sale' && (r.state === 'paid' || r.state === 'due') ? <button type="button" onClick={() => nav(`/return/new?invoice=${r.id}`)} className={btn} data-testid="ihub-return"><Undo2 size={17} /><span className={small}>{pick('ihub.returnItems')}</span></button> : null}
-        {r.kind === 'repair' ? <button type="button" onClick={() => nav(`/repairs/${r.id}`)} className={btn}><Wrench size={17} /><span className={small}>{pick('ihub.repairStage')}: {r.stage ? pick(`repair.status.${r.stage}`) : '—'}</span></button> : null}
-        {phone ? <button type="button" onClick={() => nav(`/stock/${phone}`)} className={btn}><Tag size={17} /><span className={small}>{pick('ihub.openItem')}</span></button> : null}
-        {r.state !== 'void' ? <button type="button" onClick={() => act.del(r)} className="tap flex min-h-12 w-full items-center gap-2 rounded-2xl border border-payable/40 bg-payable-tint px-4 text-start font-bold text-payable"><Trash2 size={17} /><span className={small}>{pick('ihub.delete')}</span></button> : null}
+        <button type="button" onClick={() => act.share(r)} className={btn}><Share2 size={18} /><span className={small}>{pick('ihub.whatsapp')}</span></button>
+        <button type="button" onClick={() => nav(billPage(r))} className={btn} data-testid="ihub-open-page"><FileText size={18} /><span className={small}>{pick('ihub.openBill')}</span></button>
+        {r.state !== 'void' ? <button type="button" onClick={() => act.fix(r)} className={`${btn} text-edit`}><Pencil size={18} /><span className={small}>{pick('ihub.edit')}</span></button> : null}
+        {r.kind === 'sale' && (r.state === 'paid' || r.state === 'due') ? <button type="button" onClick={() => nav(`/return/new?invoice=${r.id}`)} className={btn} data-testid="ihub-return"><Undo2 size={18} /><span className={small}>{pick('ihub.returnItems')}</span></button> : null}
+        {r.kind === 'repair' ? <button type="button" onClick={() => nav(`/repairs/${r.id}`)} className={btn}><Wrench size={18} /><span className={small}>{pick('ihub.repairStage')}: {r.stage ? pick(`repair.status.${r.stage}`) : '—'}</span></button> : null}
+        {phone ? <button type="button" onClick={() => nav(`/stock/${phone}`)} className={btn}><Tag size={18} /><span className={small}>{pick('ihub.openItem')}</span></button> : null}
+        {r.state !== 'void' ? <button type="button" onClick={() => act.del(r)} className="tap flex min-h-12 w-full items-center gap-2 rounded-2xl border border-payable/40 bg-payable-tint px-4 text-start font-bold text-payable"><Trash2 size={18} /><span className={small}>{pick('ihub.delete')}</span></button> : null}
 
         <div className="flex flex-col gap-1.5" data-testid="ihub-history">
           <BiLabel text="ihub.history" size="sm" tone="text-muted" bold />
-          {[...r.changes].reverse().map((c, i) => <div key={i} className="rounded-2xl bg-receivable-tint px-3 py-2"><div className={`font-bold text-ink ${tiny}`}><ChangeLine c={c} /></div>{c.by ? <div className={`text-muted ${tiny}`}>{t('ihub.by', { who: c.by })}</div> : null}</div>)}
+          {[...r.changes].reverse().map((c, i) => <div key={i} className="rounded-2xl bg-warn-tint px-3 py-2"><div className={`font-bold text-ink ${tiny}`}><ChangeLine c={c} /></div>{c.by ? <div className={`text-muted ${tiny}`}>{t('ihub.by', { who: c.by })}</div> : null}</div>)}
           {r.replaced_by_no ? <div className={`rounded-2xl bg-surface px-3 py-2 font-bold text-ink ${tiny}`}>{t('ihub.replacedBy', { no: r.replaced_by_no })}</div> : null}
           <div className="rounded-2xl bg-surface px-3 py-2"><div className={`font-bold text-ink ${tiny}`}>{pick('ihub.made')}</div><div className={`text-muted ${tiny}`}><span dir="ltr">{fmtDate(r.date)}</span>{r.created_by_name ? <> · {t('ihub.by', { who: r.created_by_name })}</> : null}</div></div>
         </div>
@@ -342,7 +342,7 @@ export function FixSheet({ r, onClose }: { r: BillRef | null; onClose: () => voi
         <BiLabel text="ihub.editSub" size="sm" tone="text-muted" />
         {ch.map(([title, hint, to]) => (
           <button key={title} type="button" onClick={() => nav(to)} className="tap flex min-h-14 w-full items-start gap-2.5 rounded-2xl border border-line bg-surface px-4 py-3 text-start" data-testid="ihub-fix-choice">
-            <Pencil size={17} className="mt-0.5 shrink-0 text-receivable" />
+            <Pencil size={18} className="mt-0.5 shrink-0 text-edit" />
             <span className="flex flex-col"><span className={`font-bold text-ink ${ur ? cls('md') : 'text-[15px]'}`}>{pick(title)}</span><span className={`text-muted ${ur ? cls('sm') : 'text-xs'}`}>{pick(hint)}</span></span>
           </button>
         ))}

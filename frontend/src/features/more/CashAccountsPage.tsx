@@ -111,15 +111,15 @@ export default function CashAccountsPage() {
 
   return (
     <div className="flex flex-col gap-3">
-      <PageHeader title="cash.title" help={<Help term="more.tile.cash" />} right={role === 'owner' ? <button type="button" aria-label="add" onClick={() => setAdding(true)} className="tap flex min-h-14 min-w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-1.5 py-1 bg-ink text-ground"><Plus size={22} /><BtnText k={'cash.new'} /></button> : undefined} />
+      <PageHeader title="cash.title" help={<Help term="more.tile.cash" />} right={role === 'owner' ? <button type="button" aria-label="add" onClick={() => setAdding(true)} className="tap flex min-h-14 min-w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-1.5 py-1 bg-add-fill text-white"><Plus size={20} /><BtnText k={'cash.new'} /></button> : undefined} />
 
       {/* ADR-142: the money at a glance */}
       {list.length ? (
         <div className={`grid grid-cols-2 gap-2 ${canSee ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`} data-testid="cashx-figures">
           {figure('cashx.kpiAll', signed(cashBal + bankBal), pick('cashx.kpiAllSub'), cashBal + bankBal < 0 ? 'text-payable' : 'text-ink', 'cashx-f-all')}
-          {figure('cashx.kpiCash', signed(cashBal), pick(cashBal < 0 ? 'cashx.deficit' : 'cashx.clickCash'), cashBal < 0 ? 'text-payable' : 'text-emerald-deep', 'cashx-f-cash', () => setPicked(firstOf(true)))}
+          {figure('cashx.kpiCash', signed(cashBal), pick(cashBal < 0 ? 'cashx.deficit' : 'cashx.clickCash'), cashBal < 0 ? 'text-payable' : 'text-in', 'cashx-f-cash', () => setPicked(firstOf(true)))}
           {figure('cashx.kpiBank', signed(bankBal), t('cashx.nAccounts', { n: list.filter((a) => a.kind !== 'cash').length }), bankBal < 0 ? 'text-payable' : 'text-ink', 'cashx-f-bank', () => setPicked(firstOf(false)))}
-          {canSee && flow ? figure('cashx.kpiFlow', signed(flowIn - flowOut), t('cashx.flowSub', { inn: rs(flowIn), out: rs(flowOut) }), flowIn - flowOut < 0 ? 'text-payable' : 'text-emerald-deep', 'cashx-f-flow') : null}
+          {canSee && flow ? figure('cashx.kpiFlow', signed(flowIn - flowOut), t('cashx.flowSub', { inn: rs(flowIn), out: rs(flowOut) }), flowIn - flowOut < 0 ? 'text-payable' : 'text-in', 'cashx-f-flow') : null}
         </div>
       ) : null}
 
@@ -133,7 +133,7 @@ export default function CashAccountsPage() {
               const on = sel?.id === a.id
               return (
                 <button key={a.id} type="button" aria-pressed={on} onClick={() => setPicked(a.id)} className={`card tap flex items-center gap-3 p-3 text-start ${on ? 'ring-2 ring-ink' : ''}`} data-testid="cashx-account">
-                  <span className={`well h-11 w-11 shrink-0 rounded-2xl ${on ? 'bg-ink text-ground' : 'bg-ground text-ink'}`}><Icon size={20} /></span>
+                  <span className={`well h-11 w-11 shrink-0 ${on ? 'bg-ink text-ground' : 'bg-ground text-ink'}`}><Icon size={20} /></span>
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="truncate text-[15px] font-bold text-ink" dir="auto">{label(a)}</span>
                     <span className={`text-muted ${tiny}`}>{pick(`cashx.kind.${a.kind}`)}{a.is_default ? ` · ${pick('cashx.counterGalla')}` : ''}{a.account_no ? <span dir="ltr"> · {a.account_no}</span> : null}</span>
@@ -187,11 +187,11 @@ export default function CashAccountsPage() {
                 </span>
               </div>
               <div className="flex flex-wrap gap-1.5">
-                {canSee ? <button type="button" onClick={() => setPaying(true)} className={tool} data-testid="cashx-manual"><ArrowUpDown size={15} />{pick('cashx.manual')}</button> : null}
+                {canSee ? <button type="button" onClick={() => setPaying(true)} className={tool} data-testid="cashx-manual"><ArrowUpDown size={16} />{pick('cashx.manual')}</button> : null}
                 {/* 2026-11-30 (ADR-153): the book as the server's report — PDF, Excel, CSV, print and share, in the browser and in the Android app (the screen's own CSV and window.print did not work there) */}
                 {canSee ? <span data-testid="cashx-csv"><DownloadButton path={`/api/v1/exports/cash-book?account_id=${sel.id}`} name={`cash-book-${sel.name}`} compact /></span> : null}
-                {role === 'owner' ? <button type="button" onClick={() => edit(sel)} className={tool} data-testid="cashx-edit"><Pencil size={15} />{pick('crud.editAccount')}</button> : null}
-                {role === 'owner' && !sel.is_default ? <button type="button" onClick={() => setRemoving(sel)} className={`${tool} text-payable`}><Trash2 size={15} />{pick('crud.delete')}</button> : null}
+                {role === 'owner' ? <button type="button" onClick={() => edit(sel)} className={tool} data-testid="cashx-edit"><Pencil size={16} />{pick('crud.editAccount')}</button> : null}
+                {role === 'owner' && !sel.is_default ? <button type="button" onClick={() => setRemoving(sel)} className={`${tool} text-payable`}><Trash2 size={16} />{pick('crud.delete')}</button> : null}
               </div>
             </div>
 
@@ -210,13 +210,13 @@ export default function CashAccountsPage() {
                         const link = docLink(r)
                         return (
                           <div key={r.entry_id} className={`flex items-center gap-3 px-3 py-2.5 ${r.reversed ? 'opacity-55' : ''}`} data-testid="cashx-row">
-                            <span className={`well h-9 w-9 shrink-0 rounded-xl ${tr ? 'bg-ground text-ink' : inn ? 'bg-emerald-tint text-emerald-deep' : 'bg-payable-tint text-payable'}`}>{tr ? <ArrowLeftRight size={16} /> : inn ? <ArrowDownLeft size={16} /> : <ArrowUpRight size={16} />}</span>
+                            <span className={`well h-9 w-9 shrink-0 ${tr ? 'bg-ground text-ink' : inn ? 'bg-ok-tint text-ok' : 'bg-payable-tint text-payable'}`}>{tr ? <ArrowLeftRight size={16} /> : inn ? <ArrowDownLeft size={16} /> : <ArrowUpRight size={16} />}</span>
                             <button type="button" disabled={!link} onClick={() => link && nav(link)} className="tap min-w-0 flex-1 text-start disabled:cursor-default">
                               <div className={`truncate text-sm font-semibold text-ink ${r.reversed ? 'line-through' : ''}`} dir="auto">{r.memo || docName(r.document_type)}</div>
                               <div className={`flex flex-wrap items-center gap-x-1.5 text-muted ${tiny}`}><span dir="ltr">{fmtDate(r.at)}</span><Chip text={{ en: docName(r.document_type), ur: docName(r.document_type) }} tone="muted" /></div>
                             </button>
                             <div className="shrink-0 text-end">
-                              <div className={`num text-base ${inn ? 'text-emerald-deep' : 'text-payable'}`} dir="ltr">{inn ? `+${rs(r.in)}` : `−${rs(r.out)}`}</div>
+                              <div className={`num text-base ${inn ? 'text-in' : 'text-out'}`} dir="ltr">{inn ? `+${rs(r.in)}` : `−${rs(r.out)}`}</div>
                               <div className={`num text-muted ${tiny}`} dir="ltr">= {signed(num(r.balance))}</div>
                             </div>
                             {/* ADR-165: delete the entry behind this line — a bill with what hangs on it, a payment or an expense by its own delete */}

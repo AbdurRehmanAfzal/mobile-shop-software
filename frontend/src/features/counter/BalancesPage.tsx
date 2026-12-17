@@ -81,11 +81,11 @@ export default function BalancesPage() {
       <PageHeader title="bal.title" help={<Help term="bal.page" />} />
 
       <div className="grid grid-cols-2 gap-2.5" data-testid="bal-totals">
-        <button type="button" aria-pressed={dir === 'get'} onClick={() => setDir(dir === 'get' ? '' : 'get')} className={`tap flex flex-col rounded-3xl border-[3px] bg-khata px-4 py-3 text-start text-khata-fg ${dir === 'get' ? 'border-khata-fg' : 'border-transparent'}`}>
+        <button type="button" aria-pressed={dir === 'get'} onClick={() => setDir(dir === 'get' ? '' : 'get')} className={`tap flex flex-col rounded-3xl border-[3px] bg-get-tint px-4 py-3 text-start text-get ${dir === 'get' ? 'border-get' : 'border-transparent'}`}>
           <BiLabel text="bal.toGet" size="sm" bold tone="text-current" />
           <span className="num text-2xl" dir="ltr" data-testid="bal-total-get">{n(data?.totals.get)}</span>
         </button>
-        <button type="button" aria-pressed={dir === 'give'} onClick={() => setDir(dir === 'give' ? '' : 'give')} className={`tap flex flex-col rounded-3xl border-[3px] bg-expense px-4 py-3 text-start text-expense-fg ${dir === 'give' ? 'border-expense-fg' : 'border-transparent'}`}>
+        <button type="button" aria-pressed={dir === 'give'} onClick={() => setDir(dir === 'give' ? '' : 'give')} className={`tap flex flex-col rounded-3xl border-[3px] bg-out-tint px-4 py-3 text-start text-out ${dir === 'give' ? 'border-out' : 'border-transparent'}`}>
           <BiLabel text="bal.toGive" size="sm" bold tone="text-current" />
           <span className="num text-2xl" dir="ltr" data-testid="bal-total-give">{n(data?.totals.give)}</span>
         </button>
@@ -95,7 +95,7 @@ export default function BalancesPage() {
         <div role="radiogroup" aria-label={pick('bal.view')} className="flex flex-1 rounded-2xl border border-line bg-surface p-1">
           {VIEWS.filter(({ v }) => v !== 'imei' || trade.devices).map(({ v, icon: Icon }) => (
             <button key={v} type="button" role="radio" aria-checked={view === v} onClick={() => { setView(v); setOpen(null) }} className={`tap flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-bold ${view === v ? 'bg-ink text-ground' : 'text-muted'}`} data-testid={`bal-view-${v}`}>
-              <Icon size={17} />
+              <Icon size={18} />
               {pick(`bal.views.${v}`)}
             </button>
           ))}
@@ -128,7 +128,7 @@ export default function BalancesPage() {
                 <span className={`truncate text-muted ${small}`}>{view === 'imei' ? [g.sub, g.parties.map((p) => p.name).join(', ')].filter(Boolean).join(' · ') : g.sub}</span>
               </span>
               <span className="flex shrink-0 flex-col items-end gap-0.5">
-                {Number(g.get) > 0 ? <span className="num text-receivable" dir="ltr"><span className={`${small} me-1`}>{pick('bal.get')}</span>{n(g.get)}</span> : null}
+                {Number(g.get) > 0 ? <span className="num text-get" dir="ltr"><span className={`${small} me-1`}>{pick('bal.get')}</span>{n(g.get)}</span> : null}
                 {Number(g.give) > 0 ? <span className="num text-payable" dir="ltr"><span className={`${small} me-1`}>{pick('bal.give')}</span>{n(g.give)}</span> : null}
               </span>
             </button>
@@ -141,7 +141,7 @@ export default function BalancesPage() {
         {open ? (
           <div className="flex flex-col gap-3" data-testid="bal-detail">
             <div className="grid grid-cols-2 gap-2">
-              <div className="rounded-2xl bg-khata px-3 py-2 text-khata-fg"><BiLabel text="bal.toGet" size="sm" tone="text-current" /><div className="num text-xl" dir="ltr">{n(open.get)}</div></div>
+              <div className="rounded-2xl bg-get-tint px-3 py-2 text-get"><BiLabel text="bal.toGet" size="sm" tone="text-current" /><div className="num text-xl" dir="ltr">{n(open.get)}</div></div>
               <div className="rounded-2xl bg-expense px-3 py-2 text-expense-fg"><BiLabel text="bal.toGive" size="sm" tone="text-current" /><div className="num text-xl" dir="ltr">{n(open.give)}</div></div>
             </div>
             {open.parties.length === 1 ? <WaShare kind="party" id={open.parties[0].id} /> : null}
@@ -154,7 +154,7 @@ export default function BalancesPage() {
                     <span className={`truncate text-muted ${small}`}>{srcText(i)}{i.date ? <> · <span className="num" dir="ltr">{fmtDate(i.date)}</span></> : null}</span>
                     {i.imeis.length ? <span className="num truncate text-xs text-muted" dir="ltr">{i.imeis.join(', ')}</span> : null}
                   </span>
-                  <span className={`num shrink-0 text-lg ${i.direction === 'get' ? 'text-receivable' : 'text-payable'}`} dir="ltr">{n(i.amount)}</span>
+                  <span className={`num shrink-0 text-lg ${i.direction === 'get' ? 'text-get' : 'text-payable'}`} dir="ltr">{n(i.amount)}</span>
                 </div>
                 {i.total ? <div className={`flex justify-between text-muted ${small}`}><span>{pick('bal.total')} <span className="num" dir="ltr">{n(i.total)}</span></span><span>{pick('bal.paid')} <span className="num" dir="ltr">{n(i.paid)}</span></span></div> : null}
                 {i.payments.length ? (
@@ -164,7 +164,7 @@ export default function BalancesPage() {
                 ) : null}
                 <div className="flex gap-2">
                   {i.source_id && (i.source === 'invoice' || i.source === 'purchase' || i.source === 'repair') ? <button type="button" onClick={() => nav(i.source === 'invoice' ? `/sales/${i.source_id}` : i.source === 'purchase' ? `/purchases/${i.source_id}` : `/repairs/${i.source_id}`)} className="tap min-h-11 flex-1 rounded-xl border border-line font-bold">{pick('bal.open')}</button> : null}
-                  <button type="button" onClick={() => void payFor(i)} className={`tap flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl font-bold ${i.direction === 'get' ? 'bg-emerald text-white' : 'border border-payable text-payable'}`} data-testid={i.direction === 'get' ? 'bal-receive' : 'bal-pay'}>
+                  <button type="button" onClick={() => void payFor(i)} className={`tap flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl font-bold ${i.direction === 'get' ? 'bg-in-fill text-white' : 'bg-out-fill text-white'}`} data-testid={i.direction === 'get' ? 'bal-receive' : 'bal-pay'}>
                     {i.direction === 'get' ? <ArrowDown size={18} /> : <ArrowUp size={18} />}{pick(i.direction === 'get' ? 'bal.receive' : 'bal.pay')}
                   </button>
                 </div>

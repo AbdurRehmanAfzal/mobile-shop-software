@@ -122,7 +122,7 @@ export default function BulkPage() {
           // the "?" sits beside the tile's button (not inside it), at the far end
           <div key={k} className="relative">
             <button type="button" aria-pressed={kind === k} onClick={() => choose(k)} className={`tap flex min-h-[72px] w-full items-center gap-3 rounded-3xl border-2 pe-8 ps-3 text-start ${kind === k ? 'border-ink bg-surface' : 'border-line bg-surface'}`}>
-              <span className={`well h-11 w-11 shrink-0 ${tone}`}><Icon size={22} /></span>
+              <span className={`well h-11 w-11 shrink-0 ${tone}`}><Icon size={20} /></span>
               <BiLabel text={`bulk.kind.${k}`} size="md" bold />
             </button>
             <span className="absolute end-1 top-1/2 -translate-y-1/2"><Help term={help} size="sm" /></span>
@@ -168,7 +168,7 @@ export default function BulkPage() {
                 <Help term="more.bulk.counts" size="sm" />
               </div>
               {preview.already_imported_at ? (
-                <div className="flex items-center gap-2 rounded-2xl bg-receivable-tint px-3 py-2 text-receivable"><AlertTriangle size={18} /><span className={small}>{pick('bulk.alreadyImported').replace('{{when}}', fmtDateTime(preview.already_imported_at))}</span></div>
+                <div className="flex items-center gap-2 rounded-2xl bg-warn-tint px-3 py-2 text-warn"><AlertTriangle size={18} /><span className={small}>{pick('bulk.alreadyImported').replace('{{when}}', fmtDateTime(preview.already_imported_at))}</span></div>
               ) : null}
               <BiLabel text="bulk.previewHint" size="sm" tone="text-muted" />
               <div className="flex flex-col divide-y divide-line rounded-2xl border border-line" data-testid="bulk-rows">
@@ -287,7 +287,7 @@ function Count({ n, label, tone }: { n: number; label: string; tone: 'ok' | 'war
 
 function StatusIcon({ s }: { s: Status }) {
   if (s === 'ok') return <span className="well h-7 w-7 shrink-0 bg-emerald-tint text-emerald-deep"><Check size={16} /></span>
-  if (s === 'warn') return <span className="well h-7 w-7 shrink-0 bg-receivable-tint text-receivable"><AlertTriangle size={16} /></span>
+  if (s === 'warn') return <span className="well h-7 w-7 shrink-0 bg-warn-tint text-warn"><AlertTriangle size={16} /></span>
   if (s === 'error') return <span className="well h-7 w-7 shrink-0 bg-payable-tint text-payable"><CircleX size={16} /></span>
   return <span className="well h-7 w-7 shrink-0 bg-ground text-muted"><span className="text-xs font-bold">–</span></span>
 }

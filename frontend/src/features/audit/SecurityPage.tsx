@@ -16,7 +16,7 @@ interface Row { at: string; kind: string; user_name: string | null; label: strin
 interface Feed { counts: Record<string, number>; total: number; rows: Row[]; by_user: { user_name: string; total: number; kinds: Record<string, number>; flags: string[] }[]; flag_at: Record<string, number>; kinds: string[] }
 
 const n = (v: string | number | null | undefined) => (v == null || v === '' || isNaN(Number(v)) ? v ?? '—' : Number(v).toLocaleString('en-US', { maximumFractionDigits: 0 }))
-const TONE: Record<string, string> = { asking_changed: 'bg-receivable-tint text-receivable', below_asking: 'bg-payable-tint text-payable', below_cost: 'bg-payable-tint text-payable', discount: 'bg-receivable-tint text-receivable', void: 'bg-payable-tint text-payable', reversal: 'bg-payable-tint text-payable', bypass: 'bg-payable-tint text-payable', pin_wrong: 'bg-payable-tint text-payable', security: 'bg-ink text-ground' }
+const TONE: Record<string, string> = { asking_changed: 'bg-warn-tint text-warn', below_asking: 'bg-payable-tint text-payable', below_cost: 'bg-payable-tint text-payable', discount: 'bg-warn-tint text-warn', void: 'bg-payable-tint text-payable', reversal: 'bg-payable-tint text-payable', bypass: 'bg-payable-tint text-payable', pin_wrong: 'bg-payable-tint text-payable', security: 'bg-ink text-ground' }
 const KIND_HELP: Record<string, { helpKey: string }> = {
   asking_changed: { helpKey: 'audit.security.k.askingChanged' },
   below_asking: { helpKey: 'audit.security.k.belowAsking' },

@@ -3,7 +3,7 @@ import { Dots } from '@/components/ScreenHide'
 import { useHide } from '@/lib/hide'
 import PriceListsButton from './PriceListsButton'
 import { FaultChip } from './Faults'
-import { ArrowUpDown, FileDown, PackagePlus, ScanLine } from 'lucide-react'
+import { ArrowUpDown, Barcode, FileDown, PackagePlus, ScanLine } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -18,7 +18,6 @@ import type { Device, Party } from '@/lib/types'
 import ImeiLookupSheet from './ImeiLookupSheet'
 import LabelSheet from '@/components/LabelSheet'
 import { api } from '@/lib/api'
-import { Tag } from 'lucide-react'
 import { BiButton } from '@/components/Bilingual'
 import { simTypeText } from '@/features/purchase/AppleVariant'
 import { ItemsInStock, KindTabs, StatusCards, type Kind, type Mode } from './StockCards'
@@ -249,12 +248,12 @@ export default function StockPage() {
         right={
           <div className="flex gap-2">
             <button type="button" aria-pressed={picking} aria-label={pick('label.many')} onClick={() => { setPicking(!picking); setPicked([]) }} className={`tap flex min-h-14 min-w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-1.5 py-1 border ${picking ? 'border-ink bg-ink text-ground' : 'border-line bg-surface'}`}>
-              <Tag size={20} />
+              <Barcode size={20} />
             <BtnText k={'label.many'} /></button>
             <button type="button" aria-label={pick('stock.imeiLookup')} onClick={() => setLookup(true)} className="tap flex min-h-14 min-w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-1.5 py-1 border border-line bg-surface">
               <ScanLine size={20} />
             <BtnText k={'stock.imeiLookup'} /></button>
-            <button type="button" aria-label={pick('counter.addStock')} onClick={() => nav('/purchase/new')} className="tap flex min-h-14 min-w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-1.5 py-1 bg-ink text-ground">
+            <button type="button" aria-label={pick('counter.addStock')} onClick={() => nav('/purchase/new')} className="tap flex min-h-14 min-w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-1.5 py-1 bg-add-fill text-white">
               <PackagePlus size={20} />
             <BtnText k={'counter.addStock'} /></button>
           </div>
@@ -343,7 +342,7 @@ export default function StockPage() {
       {picking ? (
         <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-10 flex gap-2 lg:bottom-4">
           <BiButton text="label.selectAll" variant="secondary" onClick={() => setPicked(rows.map((d) => d.id))} />
-          <BiButton text={{ en: `${pick('label.printN').replace('{{n}}', String(picked.length))}`, ur: `${pick('label.printN').replace('{{n}}', String(picked.length))}`, roman: `${pick('label.printN').replace('{{n}}', String(picked.length))}` }} icon={<Tag size={20} />} className="flex-1" disabled={!picked.length} onClick={() => setLabels(true)} />
+          <BiButton text={{ en: `${pick('label.printN').replace('{{n}}', String(picked.length))}`, ur: `${pick('label.printN').replace('{{n}}', String(picked.length))}`, roman: `${pick('label.printN').replace('{{n}}', String(picked.length))}` }} icon={<Barcode size={20} />} className="flex-1" disabled={!picked.length} onClick={() => setLabels(true)} />
           <BiButton text="devx.retype" variant="secondary" disabled={!picked.length} onClick={() => { setRetypeRows(null); setRetypeErr(null); setRetype(true) }} />
         </div>
       ) : null}
@@ -353,7 +352,7 @@ export default function StockPage() {
           <div className="grid grid-cols-3 gap-2">
             {(['phone', 'tablet', 'watch'] as const).map((c) => <button key={c} type="button" aria-pressed={toCat === c} onClick={() => { setToCat(c); setRetypeRows(null) }} className={`tap min-h-12 rounded-2xl border-2 font-bold ${toCat === c ? 'border-ink bg-ink text-ground' : 'border-line bg-surface'}`}>{pick(`devcat.${c}`)}</button>)}
           </div>
-          {retypeRows ? <div className="card flex flex-col gap-1 text-sm">{retypeRows.map((r) => <div key={r.id} className="flex justify-between gap-2"><span className="num" dir="ltr">{r.imei1}</span><span className={r.problems.length ? 'text-payable' : 'text-emerald-deep'}>{r.problems.length ? r.problems.map((p) => pick(`devx.problem.${p}`)).join(', ') : '✓'}</span></div>)}</div> : null}
+          {retypeRows ? <div className="card flex flex-col gap-1 text-sm">{retypeRows.map((r) => <div key={r.id} className="flex justify-between gap-2"><span className="num" dir="ltr">{r.imei1}</span><span className={r.problems.length ? 'text-out' : 'text-in'}>{r.problems.length ? r.problems.map((p) => pick(`devx.problem.${p}`)).join(', ') : '✓'}</span></div>)}</div> : null}
           <ErrorText error={retypeErr} />
           {!retypeRows ? <BiButton text="devx.retypePreview" full onClick={async () => { try { setRetypeRows(await api('POST', '/api/v1/devices/reclassify/preview', { device_ids: picked, to_category: toCat })) } catch (e) { setRetypeErr(e) } }} /> : <BiButton text="devx.retypeApply" full disabled={retypeRows.some((r) => r.problems.length)} onClick={async () => { try { await api('POST', '/api/v1/devices/reclassify/apply', { device_ids: picked, to_category: toCat }); await inv('devices'); setRetype(false); setPicked([]) } catch (e) { setRetypeErr(e) } }} />}
         </div>

@@ -131,7 +131,7 @@ export default function PurchaseReturnSheet({ p, open, onClose, preselect }: { p
                 {accounts.map((a) => <button key={a.id} type="button" aria-pressed={accId === a.id} onClick={() => setAccount(a.id)} className={chip(accId === a.id)}>{ur && a.name_ur ? a.name_ur : a.name}</button>)}
               </div>
             ) : null}
-            {later > 0 ? <div className={`rounded-2xl bg-receivable-tint px-3 py-2 font-bold text-receivable ${small}`} data-testid="pret-later">{pick('pret.later').replace('{{n}}', Math.round(later).toLocaleString('en-US'))}</div> : null}
+            {later > 0 ? <div className={`rounded-2xl bg-warn-tint px-3 py-2 font-bold text-warn ${small}`} data-testid="pret-later">{pick('pret.later').replace('{{n}}', Math.round(later).toLocaleString('en-US'))}</div> : null}
           </>
         ) : null}
         {later === 0 && stillOwed === 0 && selected.length ? <div className={`rounded-2xl bg-emerald-tint px-3 py-2 font-bold text-emerald-deep ${small}`} data-testid="pret-zero">{pick('pret.zero')}</div> : null}

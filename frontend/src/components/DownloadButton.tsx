@@ -75,7 +75,7 @@ export default function DownloadButton({ path, name, formats = ['pdf', 'xlsx', '
       </button>
       {/* a small row has room for two: there sharing another way is inside the WhatsApp sheet */}
       {compact ? null : (
-        <button type="button" aria-label={pick('docShare.share')} onClick={() => open('share')} className={`${head} border-emerald/40 text-emerald-deep`}>
+        <button type="button" aria-label={pick('docShare.share')} onClick={() => open('share')} className={head}>
           <Share2 size={20} />
           <BtnText k="docShare.share" />
         </button>
@@ -112,11 +112,11 @@ export default function DownloadButton({ path, name, formats = ['pdf', 'xlsx', '
                   )
             ) : null}
           </div>
-          {formats.includes('pdf') ? <Choice icon={<FileText size={24} />} tone="bg-expense text-expense-fg" title="counter.pdf" hint="counter.pdfHint" busy={s.busy === 'pdf'} disabled={!!s.busy} onClick={() => run('pdf')} /> : null}
-          {formats.includes('xlsx') ? <Choice icon={<FileSpreadsheet size={24} />} tone="bg-sell text-sell-fg" title="counter.excel" hint="counter.excelHint" busy={s.busy === 'xlsx'} disabled={!!s.busy} onClick={() => run('xlsx')} /> : null}
-          {formats.includes('csv') ? <Choice icon={<SheetIcon size={24} />} tone="bg-buy text-buy-fg" title="counter.csv" hint="counter.csvHint" busy={s.busy === 'csv'} disabled={!!s.busy} onClick={() => run('csv')} /> : null}
+          {formats.includes('pdf') ? <Choice icon={<FileText size={24} />} tone="bg-out-tint text-out" title="counter.pdf" hint="counter.pdfHint" busy={s.busy === 'pdf'} disabled={!!s.busy} onClick={() => run('pdf')} /> : null}
+          {formats.includes('xlsx') ? <Choice icon={<FileSpreadsheet size={24} />} tone="bg-ok-tint text-ok" title="counter.excel" hint="counter.excelHint" busy={s.busy === 'xlsx'} disabled={!!s.busy} onClick={() => run('xlsx')} /> : null}
+          {formats.includes('csv') ? <Choice icon={<SheetIcon size={24} />} tone="bg-get-tint text-get" title="counter.csv" hint="counter.csvHint" busy={s.busy === 'csv'} disabled={!!s.busy} onClick={() => run('csv')} /> : null}
           {formats.includes('pdf') ? (
-            <Choice icon={<Printer size={24} />} tone="bg-khata text-khata-fg" title="common.print" hint="docShare.printHint" busy={false} disabled={!!s.busy} onClick={() => { setMode(null); void openPrintable(url('pdf')) }} />
+            <Choice icon={<Printer size={24} />} tone="bg-paper-tint text-paper" title="common.print" hint="docShare.printHint" busy={false} disabled={!!s.busy} onClick={() => { setMode(null); void openPrintable(url('pdf')) }} />
           ) : null}
           <DocStatus s={s} />
         </div>

@@ -94,13 +94,13 @@ export default function SaleConfirm({
                 ) : null}
                 <div className="rounded-xl bg-ground px-3 py-2"><span className="flex items-center gap-0.5"><BiLabel text="confirm.asking" size="sm" tone="text-muted" /><Help term="asking" size="sm" /></span><div className="num" dir="ltr">{l.asking != null ? n(l.asking) : '—'}</div></div>
                 {l.newAsking != null ? (
-                  <div className="rounded-xl bg-receivable-tint px-3 py-2 text-receivable"><span className="flex items-center gap-0.5"><BiLabel text="confirm.newAsking" size="sm" /><span className="[&_button]:text-current"><Help term="sale.newAsking" size="sm" /></span></span><div className="num" dir="ltr">{n(l.newAsking)}</div></div>
+                  <div className="rounded-xl bg-warn-tint px-3 py-2 text-warn"><span className="flex items-center gap-0.5"><BiLabel text="confirm.newAsking" size="sm" /><span className="[&_button]:text-current"><Help term="sale.newAsking" size="sm" /></span></span><div className="num" dir="ltr">{n(l.newAsking)}</div></div>
                 ) : canCost && profit != null ? (
-                  <div className={`rounded-xl px-3 py-2 ${profit < 0 ? 'bg-payable-tint text-payable' : 'bg-emerald-tint text-emerald-deep'}`}><span className="flex items-center gap-0.5"><BiLabel text="confirm.profit" size="sm" /><span className="[&_button]:text-current"><Help term="sale.lineProfit" size="sm" /></span></span><div className="num" dir="ltr">{n(profit)}</div></div>
+                  <div className={`rounded-xl px-3 py-2 ${profit < 0 ? 'bg-payable-tint text-payable' : 'bg-ok-tint text-ok'}`}><span className="flex items-center gap-0.5"><BiLabel text="confirm.profit" size="sm" /><span className="[&_button]:text-current"><Help term="sale.lineProfit" size="sm" /></span></span><div className="num" dir="ltr">{n(profit)}</div></div>
                 ) : null}
               </div>
               {l.newAsking != null ? (
-                <div className={`flex items-center gap-1.5 text-receivable ${small}`}>
+                <div className={`flex items-center gap-1.5 text-warn ${small}`}>
                   <Tag size={14} />
                   <span dir="auto">{pick('confirm.askingChanged').replace('{{a}}', n(l.asking ?? 0)).replace('{{b}}', n(l.newAsking))}{l.reason ? ` · ${l.reason}` : ''}</span>
                 </div>
@@ -144,7 +144,7 @@ export default function SaleConfirm({
         {!blocked ? (
           <BiButton
             text={needPin ? 'confirm.withPin' : 'confirm.go'}
-            icon={needPin ? <KeyRound size={22} /> : <Check size={22} />}
+            icon={needPin ? <KeyRound size={20} /> : <Check size={20} />}
             full
             loading={busy}
             disabled={needPin && pin.length < 4}

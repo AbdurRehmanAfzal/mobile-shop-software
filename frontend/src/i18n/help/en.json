@@ -6765,6 +6765,11 @@
       "title": "Back to default",
       "body": "Puts every appearance choice back to how the app came.",
       "example": "After trying colours, tap it → light theme, Classic design, default colours."
+    },
+    "acts": {
+      "title": "Colours of the buttons",
+      "body": "One colour means one thing everywhere: green for money that came in and for selling, red for money you gave or have to give, blue for money you still have to get. Edit, delete, print and return have their own colours too. The choice is kept on this phone or computer only. The colours of a status (in stock, overdue, warranty) and of WhatsApp never change.",
+      "example": "You want \"Print\" to be pink: tap the Print line, tap Pink. Every print button turns pink."
     }
   },
   "bal": {

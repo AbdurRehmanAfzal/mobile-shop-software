@@ -71,7 +71,7 @@ export function RepairsPage() {
   const masked = (tab === 'stats' && may.statsLocked) || ((tab === 'money' || tab === 'customers') && may.moneyLocked)
   const start = (side: 'customer' | 'own', Icon: LucideIcon) => (
     <button type="button" onClick={() => nav(`/repairs/new?for=${side}`)} className={`tap flex min-h-[88px] flex-1 flex-col items-start gap-2 rounded-3xl px-3 py-3 text-start sm:flex-row sm:items-center sm:gap-3 sm:px-4 ${side === 'customer' ? 'bg-repair text-repair-fg' : 'border border-line bg-surface text-ink'}`} data-testid={`repair-start-${side}`}>
-      <span className={`well h-11 w-11 shrink-0 ${side === 'customer' ? 'bg-surface text-ink' : 'bg-repair text-repair-fg'}`}><Icon size={22} /></span>
+      <span className={`well h-11 w-11 shrink-0 ${side === 'customer' ? 'bg-surface text-ink' : 'bg-repair-soft text-repair-icon'}`}><Icon size={20} /></span>
       <span className="flex min-w-0 flex-col">
         <span className={ur ? `${cls('md')} font-bold` : 'text-base font-extrabold leading-tight'}>{pick(`rhub.start.${side}`)}</span>
         <span className={`opacity-80 ${ur ? cls('sm') : 'text-xs font-semibold'}`}>{pick(`rhub.start.${side}Hint`)}</span>
@@ -108,7 +108,7 @@ export function RepairsPage() {
 /* ------------------------------------------------------------------------------------ the repairs */
 
 const TILES: { view: View; tone: string }[] = [
-  { view: 'open', tone: '' }, { view: 'shop', tone: '' }, { view: 'lab', tone: '' }, { view: 'ready', tone: 'text-emerald-deep' }, { view: 'late', tone: 'text-payable' }, { view: 'done', tone: '' },
+  { view: 'open', tone: '' }, { view: 'shop', tone: '' }, { view: 'lab', tone: '' }, { view: 'ready', tone: 'text-in' }, { view: 'late', tone: 'text-payable' }, { view: 'done', tone: '' },
 ]
 const MORE: View[] = ['unfixed', 'all']
 
@@ -216,17 +216,17 @@ export function JobRow({ j, manager }: { j: BoardRow; manager?: boolean }) {
   return (
     <div className="card flex items-stretch gap-1 p-0" data-testid={`repair-row-${j.no}`}>
       <Link to={`/repairs/${j.id}`} className="tap flex min-w-0 flex-1 items-start gap-3 px-4 py-3">
-        <span className={`well h-11 w-11 shrink-0 ${j.side === 'own' ? 'bg-ground text-ink' : 'bg-repair text-repair-fg'}`}><Icon size={20} /></span>
+        <span className={`well h-11 w-11 shrink-0 ${j.side === 'own' ? 'bg-ground text-ink' : 'bg-repair-soft text-repair-icon'}`}><Icon size={20} /></span>
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="break-words text-[15px] font-extrabold leading-tight" dir="auto">{j.device_desc}</span>
           <span className={small}><span className={j.side === 'own' ? 'text-muted' : 'text-ink'}>{j.party_name ?? pick('rhub.side.own')}</span><span className="text-muted"> · <span dir="ltr">{j.no}</span> · <span dir="ltr">{fmtDate(j.taken_on)}</span></span></span>
           {faults ? <span className={`text-muted ${ur ? cls('sm') : 'text-xs'}`}>{faults}</span> : null}
-          {open && (j.status !== 'repaired' || j.technician_name || j.lab_name) ? <span className={`flex items-center gap-1 ${j.lab_late ? 'text-payable' : 'text-repair-fg'} ${small}`}>{j.at_lab ? <FlaskConical size={13} /> : <Wrench size={13} />}<span className="truncate">{where}</span></span> : null}
+          {open && (j.status !== 'repaired' || j.technician_name || j.lab_name) ? <span className={`flex items-center gap-1 ${j.lab_late ? 'text-payable' : 'text-repair-fg'} ${small}`}>{j.at_lab ? <FlaskConical size={14} /> : <Wrench size={14} />}<span className="truncate">{where}</span></span> : null}
         </span>
         <span className="flex shrink-0 flex-col items-end gap-1">
           <StageChip status={j.status} overdue={j.overdue} />
           <span className="num text-sm" dir="ltr">{j.estimated && Number(j.bill) ? '≈ ' : ''}{Number(j.bill) ? n(j.bill) : '—'}</span>
-          {Number(j.due) > 0 ? <span className={`text-receivable ${small}`}>{pick('rhub.left')} <span className="num" dir="ltr">{n(j.due)}</span></span> : null}
+          {Number(j.due) > 0 ? <span className={`text-get ${small}`}>{pick('rhub.left')} <span className="num" dir="ltr">{n(j.due)}</span></span> : null}
         </span>
       </Link>
       {manager && open ? <span className="flex items-center pe-2"><BillActions kind="repair" id={j.id} no={j.no} canDelete /></span> : null}
@@ -280,7 +280,7 @@ function CustomersTab({ onJobs }: { onJobs: (id: string, name: string) => void }
               </span>
               <span className="flex shrink-0 flex-col items-end gap-0.5">
                 {c.open ? <span className={`rounded-full bg-repair px-2.5 py-0.5 text-repair-fg ${small}`}>{pick('rhub.nHere').replace('{{n}}', String(c.open))}</span> : null}
-                {Number(c.due) > 0 ? <span className={`text-receivable ${small}`}>{pick('rhub.left')} <span className="num text-sm" dir="ltr">{n(c.due)}</span></span> : null}
+                {Number(c.due) > 0 ? <span className={`text-get ${small}`}>{pick('rhub.left')} <span className="num text-sm" dir="ltr">{n(c.due)}</span></span> : null}
               </span>
             </button>
           ))}
@@ -301,7 +301,7 @@ function CustomerSheet({ c, onJobs, onKhata, onNew }: { c: Cust; onJobs: () => v
       <div className="grid grid-cols-3 gap-2">
         <Fig k="rhub.repairsN" v={String(c.jobs)} />
         <Fig k="rhub.billed" v={n(c.billed)} />
-        <Fig k="rhub.leftRepairs" v={n(c.due)} tone={Number(c.due) > 0 ? 'text-receivable' : ''} />
+        <Fig k="rhub.leftRepairs" v={n(c.due)} tone={Number(c.due) > 0 ? 'text-get' : ''} />
       </div>
       {!data ? <Loading /> : data.rows.map((j) => <JobRow key={j.id} j={j} />)}
       <div className="grid grid-cols-2 gap-2">
@@ -362,7 +362,7 @@ function PeopleTab({ onJobs, manager, canPay }: { onJobs: (id: string, name: str
         <div className="card divide-y divide-line p-0" data-testid="repair-staff">
           {own.people.map((p) => (
             <button key={p.id} type="button" onClick={() => onJobs(p.id, p.name)} className="tap flex w-full items-center gap-3 px-4 py-3 text-start">
-              <span className="well h-10 w-10 shrink-0 bg-repair text-repair-fg"><User size={18} /></span>
+              <span className="well h-10 w-10 shrink-0 bg-repair-soft text-repair-icon"><User size={18} /></span>
               <span className="flex min-w-0 flex-1 flex-col"><span className="truncate font-extrabold">{p.name}</span>{p.role ? <span className={`text-muted ${small}`}>{pick(`staff.roles.${p.role}`)}</span> : null}</span>
               <span className={`grid shrink-0 grid-cols-3 gap-3 text-center ${small}`}>
                 {(['open', 'ready', 'done'] as const).map((k) => <span key={k} className="flex flex-col"><span className="num text-base">{p[k]}</span><span className="text-muted">{pick(`rhub.p.${k}`)}</span></span>)}
@@ -399,7 +399,7 @@ function MoneyTab() {
   const labs = d.to_give !== null
   const owed = d.owed.filter((o) => o.side === side)
   const hero = (s: 'customer' | 'lab', amount: M) => (
-    <button type="button" aria-pressed={side === s} onClick={() => setSide(s)} className={`tap flex flex-col rounded-3xl border-[3px] px-4 py-3 text-start ${s === 'customer' ? 'bg-khata text-khata-fg' : 'bg-expense text-expense-fg'} ${side === s ? (s === 'customer' ? 'border-khata-fg' : 'border-expense-fg') : 'border-transparent'}`} data-testid={`repair-owed-${s}`}>
+    <button type="button" aria-pressed={side === s} onClick={() => setSide(s)} className={`tap flex flex-col rounded-3xl border-[3px] px-4 py-3 text-start ${s === 'customer' ? 'bg-get-tint text-get' : 'bg-out-tint text-out'} ${side === s ? (s === 'customer' ? 'border-get' : 'border-out') : 'border-transparent'}`} data-testid={`repair-owed-${s}`}>
       <span className="flex items-center gap-1"><BiLabel text={`rhub.owed.${s}`} size="sm" bold tone="text-current" /></span>
       <span className="num text-2xl" dir="ltr">{n(amount)}</span>
     </button>
@@ -455,10 +455,10 @@ function MoneyTab() {
                   <Link to={`/repairs/${o.job_id}`} className={`truncate text-muted underline-offset-2 hover:underline ${small}`}>{o.device_desc} · <span dir="ltr">{o.no}</span>{o.date ? <> · <span dir="ltr">{fmtDate(o.date)}</span></> : null}</Link>
                   <span className={`text-muted ${small}`}>{pick('bal.total')} <span className="num" dir="ltr">{n(o.total)}</span> · {pick('bal.paid')} <span className="num" dir="ltr">{n(o.paid)}</span></span>
                 </span>
-                <span className={`num shrink-0 text-lg ${side === 'lab' ? 'text-payable' : 'text-receivable'}`} dir="ltr">{n(o.left)}</span>
+                <span className={`num shrink-0 text-lg ${side === 'lab' ? 'text-payable' : 'text-get'}`} dir="ltr">{n(o.left)}</span>
               </div>
               <div className="flex items-center gap-2">
-                <button type="button" onClick={() => take(o)} className={`tap flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl font-bold ${side === 'lab' ? 'border border-payable text-payable' : 'bg-emerald text-white'}`} data-testid={side === 'lab' ? 'repair-pay' : 'repair-take'}>
+                <button type="button" onClick={() => take(o)} className={`tap flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl font-bold ${side === 'lab' ? 'bg-out-fill text-white' : 'bg-in-fill text-white'}`} data-testid={side === 'lab' ? 'repair-pay' : 'repair-take'}>
                   {side === 'lab' ? <ArrowUp size={18} /> : <ArrowDown size={18} />}{pick(side === 'lab' ? 'rhub.payLab' : 'rhub.take')}
                 </button>
                 {o.party_phone ? <a href={`tel:${o.party_phone}`} aria-label={pick('counter.call')} className="tap inline-flex h-11 w-11 items-center justify-center rounded-xl border border-line"><Phone size={18} /></a> : null}
@@ -473,12 +473,12 @@ function MoneyTab() {
       <span className="mt-2 flex items-center gap-1"><BiLabel text="rhub.paidHow" size="md" bold /><Help term="repair.paidHow" size="sm" /></span>
       <PeriodPicker value={period} onChange={setPeriod} size="sm" />
       <div className="grid grid-cols-2 gap-2" data-testid="repair-moved">
-        <Fig k="rhub.cameIn" v={n(d.came_in)} tone="text-receivable" />
+        <Fig k="rhub.cameIn" v={n(d.came_in)} tone="text-in" />
         {d.went_out !== null ? <Fig k="rhub.wentOut" v={n(d.went_out)} tone="text-payable" /> : null}
       </div>
       {d.methods.length ? (
         <div className="flex flex-wrap gap-1.5" data-testid="repair-methods">
-          {d.methods.map((m) => <span key={m.method} className={`rounded-full border border-line bg-surface px-3 py-1.5 ${small}`}>{method(m.method)}{Number(m.in) ? <span className="num ms-1.5 text-receivable" dir="ltr">+{n(m.in)}</span> : null}{Number(m.out) ? <span className="num ms-1.5 text-payable" dir="ltr">−{n(m.out)}</span> : null}</span>)}
+          {d.methods.map((m) => <span key={m.method} className={`rounded-full border border-line bg-surface px-3 py-1.5 ${small}`}>{method(m.method)}{Number(m.in) ? <span className="num ms-1.5 text-in" dir="ltr">+{n(m.in)}</span> : null}{Number(m.out) ? <span className="num ms-1.5 text-payable" dir="ltr">−{n(m.out)}</span> : null}</span>)}
         </div>
       ) : null}
       {!d.entries.length ? <Empty text="rhub.noEntries" /> : (
@@ -493,7 +493,7 @@ function MoneyTab() {
                   <span className={`truncate text-muted ${small}`}>{pick(`rhub.k.${e.kind}`)}{e.no ? <> · <span dir="ltr">{e.no}</span></> : null}{e.device_desc ? ` · ${e.device_desc}` : ''}</span>
                   <span className={`truncate text-muted ${small}`}><span dir="ltr">{fmtDate(e.at)}</span> · {method(e.method)}{e.bank ? ` · ${e.bank}` : ''}{e.reference ? <> · <span dir="ltr">{e.reference}</span></> : null}</span>
                 </span>
-                <span className={`num shrink-0 ${plus ? 'text-receivable' : 'text-payable'}`} dir="ltr">{plus ? '+' : '−'}{n(e.amount)}</span>
+                <span className={`num shrink-0 ${plus ? 'text-in' : 'text-payable'}`} dir="ltr">{plus ? '+' : '−'}{n(e.amount)}</span>
               </Link>
             )
           })}
@@ -583,8 +583,8 @@ export function PersonMoney({ jobId, partyId, given }: { jobId: string; partyId:
     <section className="card flex flex-col gap-2" data-testid="repair-person-money">
       <span className="flex items-center gap-1"><HandCoins size={18} className="text-repair-fg" /><BiLabel text="rhub.lenden" size="md" bold /><Help term="repair.lenden" size="sm" /></span>
       <div className="grid grid-cols-2 gap-2">
-        <Fig k="rhub.leftThis" v={withCur(n(due))} tone={due > 0 ? 'text-receivable' : ''} />
-        {party?.balance == null ? null : <Fig k={Number(party.balance) < 0 ? 'rhub.khataWe' : 'rhub.khataHe'} v={withCur(n(party.balance))} tone={Number(party.balance) > 0 ? 'text-receivable' : Number(party.balance) < 0 ? 'text-payable' : ''} />}
+        <Fig k="rhub.leftThis" v={withCur(n(due))} tone={due > 0 ? 'text-get' : ''} />
+        {party?.balance == null ? null : <Fig k={Number(party.balance) < 0 ? 'rhub.khataWe' : 'rhub.khataHe'} v={withCur(n(party.balance))} tone={Number(party.balance) > 0 ? 'text-get' : Number(party.balance) < 0 ? 'text-payable' : ''} />}
       </div>
       {given && due > 0 && me ? <BiButton text="rhub.take" icon={<ArrowDown size={20} />} full onClick={() => setPaying({ partyId, direction: 'in', amount: due, allocation: { document_type: 'repair', document_id: jobId, document_no: me.no, remaining: due } })} data-testid="repair-take" /> : null}
       <div className="grid grid-cols-2 gap-2">

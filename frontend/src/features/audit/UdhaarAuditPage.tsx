@@ -55,7 +55,7 @@ export default function UdhaarAuditPage() {
       {isLoading || !data ? <Pending error={error} retry={refetch} /> : (
         <>
           <section className="grid gap-2 sm:grid-cols-2">
-            <Link to="/khata?f=get" className="tap flex flex-col gap-1 rounded-3xl bg-receivable-tint px-5 py-4 text-receivable" data-testid="udhaar-receivable">
+            <Link to="/khata?f=get" className="tap flex flex-col gap-1 rounded-3xl bg-get-tint px-5 py-4 text-get" data-testid="udhaar-receivable">
               <div className="flex items-center gap-2"><ArrowDownLeft size={18} /><BiLabel text="audit.receivable" size="md" bold tone="text-current" /><Help term="audit.overview.receivable" size="sm" /></div>
               <span className="num text-[30px] leading-tight" dir="ltr">{withCur(n(main(data.receivable)))}</span>
               <span className={`opacity-80 ${small}`}>{pick('audit.opening')} <span className="num" dir="ltr">{n(data.receivable.opening)}</span> · {pick('audit.now')} <span className="num" dir="ltr">{n(data.receivable.current)}</span> · <span className="num">{data.receivable.parties}</span> {pick('audit.people')}{Number(data.receivable_overdue) ? <> · <span className="font-bold">{pick('audit.udhaar.overdue')} <span className="num" dir="ltr">{n(data.receivable_overdue)}</span></span></> : null}</span>
@@ -71,7 +71,7 @@ export default function UdhaarAuditPage() {
           {data.lending && (Number(data.lending.receivable) || Number(data.lending.payable)) ? (
             <Link to={`/audit/lending?${new URLSearchParams(window.location.search).toString()}`} className={`tap card flex flex-wrap items-center gap-x-4 gap-y-1 ${small}`} data-testid="udhaar-lending">
               <span className="flex items-center gap-1 font-bold">{pick('audit.udhaar.ofLending')}<Help term="audit.udhaar.ofLending" size="sm" /></span>
-              <span className="text-receivable">{pick('audit.lend.owedToShop')} <span className="num" dir="ltr">{n(data.lending.receivable)}</span></span>
+              <span className="text-get">{pick('audit.lend.owedToShop')} <span className="num" dir="ltr">{n(data.lending.receivable)}</span></span>
               {canCost ? <span className="text-payable">{pick('audit.lend.shopOwes')} <span className="num" dir="ltr">{n(data.lending.payable)}</span></span> : null}
             </Link>
           ) : null}
@@ -88,8 +88,8 @@ export default function UdhaarAuditPage() {
               <span className="flex items-center gap-1"><BiLabel text="audit.udhaar.overdueTitle" size="md" bold /><Help term="audit.udhaar.overdue" size="sm" /></span>
               <BiLabel text="audit.udhaar.overdueHint" size="sm" tone="text-muted" />
               <section className="grid gap-2 sm:grid-cols-2">
-                <div className="card" data-testid="overdue-receivable"><BiLabel text="audit.receivable" size="sm" tone="text-muted" bold /><Bars data={data.receivable_overdue_bands.map((b) => ({ label: bandLabel(b.band), value: Number(b.amount), hint: `${b.parties} ${pick('audit.people')}`, key: b.band }))} tone="rgb(var(--payable))" empty="audit.noData" /></div>
-                {canCost ? <div className="card" data-testid="overdue-payable"><BiLabel text="audit.payable" size="sm" tone="text-muted" bold /><Bars data={data.payable_overdue_bands.map((b) => ({ label: bandLabel(b.band), value: Number(b.amount), hint: `${b.parties} ${pick('audit.people')}`, key: b.band }))} tone="rgb(var(--payable))" empty="audit.noData" /></div> : null}
+                <div className="card" data-testid="overdue-receivable"><BiLabel text="audit.receivable" size="sm" tone="text-muted" bold /><Bars data={data.receivable_overdue_bands.map((b) => ({ label: bandLabel(b.band), value: Number(b.amount), hint: `${b.parties} ${pick('audit.people')}`, key: b.band }))} tone="rgb(var(--a-out-fill))" empty="audit.noData" /></div>
+                {canCost ? <div className="card" data-testid="overdue-payable"><BiLabel text="audit.payable" size="sm" tone="text-muted" bold /><Bars data={data.payable_overdue_bands.map((b) => ({ label: bandLabel(b.band), value: Number(b.amount), hint: `${b.parties} ${pick('audit.people')}`, key: b.band }))} tone="rgb(var(--a-out-fill))" empty="audit.noData" /></div> : null}
               </section>
             </>
           ) : null}
@@ -98,12 +98,12 @@ export default function UdhaarAuditPage() {
           <section className="grid gap-2 sm:grid-cols-2">
             <div className="card" data-testid="age-receivable">
               <BiLabel text="audit.receivable" size="sm" tone="text-muted" bold />
-              <Bars data={data.receivable_bands.map((b) => ({ label: bandLabel(b.band), value: Number(b.amount), hint: `${b.parties} ${pick('audit.people')}`, key: b.band }))} tone="rgb(var(--receivable))" empty="audit.noData" />
+              <Bars data={data.receivable_bands.map((b) => ({ label: bandLabel(b.band), value: Number(b.amount), hint: `${b.parties} ${pick('audit.people')}`, key: b.band }))} tone="rgb(var(--a-get-fill))" empty="audit.noData" />
             </div>
             {canCost ? (
               <div className="card" data-testid="age-payable">
                 <BiLabel text="audit.payable" size="sm" tone="text-muted" bold />
-                <Bars data={data.payable_bands.map((b) => ({ label: bandLabel(b.band), value: Number(b.amount), hint: `${b.parties} ${pick('audit.people')}`, key: b.band }))} tone="rgb(var(--payable))" empty="audit.noData" />
+                <Bars data={data.payable_bands.map((b) => ({ label: bandLabel(b.band), value: Number(b.amount), hint: `${b.parties} ${pick('audit.people')}`, key: b.band }))} tone="rgb(var(--a-out-fill))" empty="audit.noData" />
               </div>
             ) : null}
           </section>
@@ -122,7 +122,7 @@ export default function UdhaarAuditPage() {
                     <span className="truncate font-bold">{p.label} <span className="font-medium text-muted" dir="ltr">· {p.imei1}</span></span>
                     <span className={`text-muted ${small}`}>{p.party_name ?? '—'} · <span dir="ltr">{p.no} · {fmtDate(p.date)}</span> · <span className="num">{p.age_days}</span> {pick('audit.days')}{p.overdue_days > 0 ? <span className="text-payable"> · {pick('audit.udhaar.overdueBy').replace('{{n}}', String(p.overdue_days))}</span> : p.due_date ? <> · {pick('audit.udhaar.dueOn')} <span dir="ltr">{fmtDate(p.due_date)}</span></> : null}</span>
                   </span>
-                  <span className="flex flex-col items-end"><span className={`num font-bold ${p.side === 'receivable' ? 'text-receivable' : 'text-payable'}`} dir="ltr">{n(p.doc_remaining)}</span><span className={`text-muted ${small}`}>{pick(p.side === 'receivable' ? 'audit.udhaar.theyOwe' : 'audit.udhaar.weOweShort')}</span></span>
+                  <span className="flex flex-col items-end"><span className={`num font-bold ${p.side === 'receivable' ? 'text-get' : 'text-payable'}`} dir="ltr">{n(p.doc_remaining)}</span><span className={`text-muted ${small}`}>{pick(p.side === 'receivable' ? 'audit.udhaar.theyOwe' : 'audit.udhaar.weOweShort')}</span></span>
                 </Link>
               ))}
             </div>
@@ -140,7 +140,7 @@ export default function UdhaarAuditPage() {
                 {data.installments.rows.map((r) => (
                   <Link key={r.id} to={`/installments/${r.id}`} className="tap flex items-center gap-3 px-4 py-2">
                     <span className="flex min-w-0 flex-1 flex-col"><span className="truncate font-bold">{r.party_name} <span className="font-medium text-muted" dir="ltr">· {r.invoice_no}</span></span><span className={`text-muted ${small}`}>{r.item}{r.next_due ? <> · {pick('audit.udhaar.dueOn')} <span dir="ltr">{fmtDate(r.next_due)}</span></> : null}{r.overdue_count ? <span className="text-payable"> · {pick('audit.udhaar.overdueBy').replace('{{n}}', String(r.days_late))}</span> : null}</span></span>
-                    <span className="num font-bold text-receivable" dir="ltr">{n(r.remaining)}</span>
+                    <span className="num font-bold text-get" dir="ltr">{n(r.remaining)}</span>
                   </Link>
                 ))}
               </div>

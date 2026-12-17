@@ -46,7 +46,7 @@ export function PtaCheckSheet({ imei, open, onClose, deviceId, onSaved, onResult
       setBusy(null)
     }
   }
-  const tone: Record<PtaResult, string> = { pta_approved: 'border-emerald bg-emerald-tint text-emerald-deep', non_pta: 'border-gold bg-gold/15 text-gold-text', blocked: 'border-payable bg-payable-tint text-payable' }
+  const tone: Record<PtaResult, string> = { pta_approved: 'border-emerald bg-ok-tint text-ok', non_pta: 'border-gold bg-gold/15 text-gold-text', blocked: 'border-payable bg-payable-tint text-payable' }
 
   return (
     <Sheet open={open} onClose={onClose} title="ptachk.title">

@@ -123,7 +123,7 @@ export default function PartnersPage() {
         <Fig label="ptn.total" value={p.total} />
       </div>
       {p.took_over != null && Number(p.took_over) !== 0 ? (
-        <div className={`rounded-2xl px-3 py-2 text-sm font-bold ${Number(p.took_over) > 0 ? 'bg-payable-tint text-payable' : 'bg-emerald-tint text-emerald-deep'}`} data-testid="ptn-fair">
+        <div className={`rounded-2xl px-3 py-2 text-sm font-bold ${Number(p.took_over) > 0 ? 'bg-payable-tint text-payable' : 'bg-ok-tint text-ok'}`} data-testid="ptn-fair">
           {pick(Number(p.took_over) > 0 ? 'ptn.tookMore' : 'ptn.tookLess').replace('{{n}}', withCur(Math.abs(Number(p.took_over)).toLocaleString('en-US'))).replace('{{fair}}', withCur(Number(p.fair_took).toLocaleString('en-US')))}
         </div>
       ) : null}
@@ -139,7 +139,7 @@ export default function PartnersPage() {
       <PageHeader
         title="ptn.title"
         right={manage ? (
-          <button type="button" onClick={() => { setError(null); setForm({ name: '', share: '' }) }} className="tap flex min-h-14 min-w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl bg-ink px-2 py-1 text-ground" data-testid="ptn-add">
+          <button type="button" onClick={() => { setError(null); setForm({ name: '', share: '' }) }} className="tap flex min-h-14 min-w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl bg-add-fill px-2 py-1 text-white" data-testid="ptn-add">
             <Plus size={18} />
             <BtnText k="ptn.add" />
           </button>
@@ -149,7 +149,7 @@ export default function PartnersPage() {
       <SpanPicker value={span} onChange={setSpan} />
       {isLoading || !data ? <Loading /> : !data.partners.length ? (
         <div className="flex flex-col items-center gap-2 py-10 text-muted">
-          <span className="well h-14 w-14 rounded-2xl bg-ground text-ink"><Users size={26} /></span>
+          <span className="well h-14 w-14 rounded-2xl bg-ground text-ink"><Users size={24} /></span>
           <BiLabel text={manage ? 'ptn.none' : 'ptn.noneStaff'} size="md" align="center" tone="text-muted" />
         </div>
       ) : (
@@ -234,7 +234,7 @@ export function PartnerLedgerPage() {
                     <tr key={r.id} className="border-b border-line/60 last:border-0" data-testid="pled-row">
                       <td className="whitespace-nowrap px-3 py-2"><span dir="ltr">{fmtDate(r.date)}</span><div className="text-xs text-muted" dir="ltr">{r.no}</div></td>
                       <td className="px-3 py-2">
-                        <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-bold ${r.kind === 'took' ? 'bg-payable-tint text-payable' : 'bg-emerald-tint text-emerald-deep'}`}>{pick(`ptn.kind.${r.kind}`)}</span>
+                        <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-bold ${r.kind === 'took' ? 'bg-payable-tint text-payable' : 'bg-ok-tint text-ok'}`}>{pick(`ptn.kind.${r.kind}`)}</span>
                         <div className="font-semibold">{ur && r.category_ur ? r.category_ur : r.category}</div>
                       </td>
                       <td className="px-3 py-2 text-muted">{[r.description, r.whole ? `${pick('exst.partOf')} ${Number(r.whole).toLocaleString('en-US')}` : null, r.account, r.entered_by].filter(Boolean).join(' · ') || '—'}</td>

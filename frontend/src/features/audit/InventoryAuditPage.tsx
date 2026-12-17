@@ -67,7 +67,7 @@ export default function InventoryAuditPage() {
             <Kpi k={period.asOf ? 'audit.inv.inStockAsOf' : 'audit.inv.inStock'} v={`${sum.count}`} sub={`${pick('audit.phones')}${sum.unpriced ? ` · ${sum.unpriced} ${pick('audit.inv.unpriced')}` : ''}`} tone="bg-stockt text-stockt-fg" help="audit.stock.inStock" />
             {canCost ? <Kpi k="audit.atCost" v={`${withCur(n(sum.cost_value))}`} tone="bg-buy text-buy-fg" help="audit.stock.atCost" /> : null}
             <Kpi k="audit.atAsking" v={`${withCur(n(sum.asking_value))}`} tone="bg-sell text-sell-fg" help="audit.stock.atAsking" />
-            {canCost ? <Kpi k="audit.inv.expectedMargin" v={`${withCur(n(sum.expected_margin))}`} sub={sum.expected_margin_pct != null ? `${sum.expected_margin_pct}%` : undefined} tone="bg-emerald-tint text-emerald-deep" help="audit.stock.expectedMargin" /> : null}
+            {canCost ? <Kpi k="audit.inv.expectedMargin" v={`${withCur(n(sum.expected_margin))}`} sub={sum.expected_margin_pct != null ? `${sum.expected_margin_pct}%` : undefined} tone="bg-ok-tint text-ok" help="audit.stock.expectedMargin" /> : null}
           </section>
           <section className="grid gap-2 sm:grid-cols-2" data-testid="inv-donuts">
             <div className="card"><span className="flex items-center gap-1"><BiLabel text="audit.chart.byCondition" size="sm" tone="text-muted" bold /><Help term="audit.stock.byCondition" size="sm" /></span><Donut data={sum.by_condition.map((d) => ({ label: dimLabel('condition', d.key), value: d.count, key: d.key }))} onTap={(s) => nav(stockLink('condition', String(s.key)))} empty="audit.noData" unit={pick('audit.phones')} /></div>
@@ -132,7 +132,7 @@ export default function InventoryAuditPage() {
               <div className="flex items-center gap-2"><AlertTriangle size={18} className="text-payable" /><BiLabel text="audit.inv.alerts" size="md" bold /><span className={`text-muted ${small}`}>({age.alerts.length})</span><Help term="audit.stock.alerts" size="sm" /></div>
               {age.alerts.slice(0, 30).map((a, i) => (
                 <Link key={i} to={`/stock/${a.device_id}`} className="tap flex items-center gap-3 rounded-xl px-1 py-1">
-                  <span className={`shrink-0 rounded-full px-2 py-0.5 ${a.kind === 'verification_flagged' || a.kind === 'dead_stock' ? 'bg-payable-tint text-payable' : 'bg-receivable-tint text-receivable'} ${ur ? cls('sm') : 'text-[11px] font-bold'}`}>{pick(`audit.alert.${a.kind}`)}</span>
+                  <span className={`shrink-0 rounded-full px-2 py-0.5 ${a.kind === 'verification_flagged' || a.kind === 'dead_stock' ? 'bg-payable-tint text-payable' : 'bg-warn-tint text-warn'} ${ur ? cls('sm') : 'text-[11px] font-bold'}`}>{pick(`audit.alert.${a.kind}`)}</span>
                   {ALERT_HELP[a.kind] ? <Help term={ALERT_HELP[a.kind].helpKey} size="sm" /> : null}
                   <span className="flex min-w-0 flex-1 flex-col"><span className="truncate font-bold">{a.label} <span className="font-medium text-muted" dir="ltr">· {a.imei1}</span></span><span className={`text-muted ${small}`}><span className="num">{a.days}</span> {pick('audit.days')}{a.cost != null ? <> · {pick('audit.atCost')} <span className="num" dir="ltr">{n(a.cost)}</span></> : null}{a.margin_pct != null ? <> · <span className="num">{a.margin_pct}%</span></> : null}{a.times ? <> · ×{a.times}</> : null}{a.supplier ? ` · ${a.supplier}` : ''}</span></span>
                 </Link>
@@ -158,7 +158,7 @@ export default function InventoryAuditPage() {
       {tab === 'verification' ? (!ver ? <Pending error={verErr} retry={verAgain} /> : (
         <>
           <section className="grid grid-cols-2 gap-2 lg:grid-cols-4" data-testid="ver-kpis">
-            {(['clear', 'pending', 'flagged', 'not_required'] as const).map((k) => <Kpi key={k} k={`stock.verification.${k}`} v={`${ver.in_stock[k] ?? 0}`} sub={`${pick('audit.inv.inStock')} · ${pick('audit.inv.allTime')} ${ver.all_devices[k] ?? 0}`} tone={k === 'flagged' ? 'bg-payable-tint text-payable' : k === 'pending' ? 'bg-receivable-tint text-receivable' : 'bg-emerald-tint text-emerald-deep'} help={VER_HELP[k].helpKey} />)}
+            {(['clear', 'pending', 'flagged', 'not_required'] as const).map((k) => <Kpi key={k} k={`stock.verification.${k}`} v={`${ver.in_stock[k] ?? 0}`} sub={`${pick('audit.inv.inStock')} · ${pick('audit.inv.allTime')} ${ver.all_devices[k] ?? 0}`} tone={k === 'flagged' ? 'bg-payable-tint text-payable' : k === 'pending' ? 'bg-warn-tint text-warn' : 'bg-ok-tint text-ok'} help={VER_HELP[k].helpKey} />)}
           </section>
           <div className={`flex items-center gap-1 text-muted ${small}`}><span>{pick('audit.inv.checksInPeriod')}: {Object.entries(ver.checks_in_period).map(([k, v]) => `${pick(`stock.verification.${k}`)} ${v}`).join(' · ')}</span><Help term="audit.stock.checksInPeriod" size="sm" /></div>
           <section className="card flex flex-col gap-1.5" data-testid="ver-users">

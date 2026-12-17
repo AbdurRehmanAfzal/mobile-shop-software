@@ -4,7 +4,7 @@
 
 import BillActions from '@/features/more/BillActions'
 import { post } from '@/lib/api'
-import { CheckCircle2, Boxes, Clock, FlaskConical, HandCoins, PackageCheck, Pencil, Phone, Plus, Printer, Receipt, SlidersHorizontal, Tag, Trash2, User, Wrench, XCircle } from 'lucide-react'
+import { Barcode, Boxes, CheckCircle2, Clock, FlaskConical, HandCoins, PackageCheck, Pencil, Phone, Plus, Printer, Receipt, SlidersHorizontal, Trash2, User, Wrench, XCircle } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { BiButton, BiInput, BiLabel, useLang } from '@/components/Bilingual'
@@ -85,7 +85,7 @@ export function NewRepairPage() {
   const ready = !!side && (own ? !!dev : !!party && !!f.device_desc.trim()) && (!advance || payReady(pay)) && (codes.length > 0 || !!f.fault_text) && !!who && (who === 'shop' || !!lab)
   const card = (k: 'shop' | 'lab', Icon: typeof Wrench, title: string, hint: string) => (
     <button type="button" aria-pressed={who === k} onClick={() => setWho(k)} className={`tap flex min-h-[96px] flex-col items-start gap-1 rounded-3xl border-2 p-3 text-start ${who === k ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'}`} data-testid={`repair-who-${k}`}>
-      <Icon size={22} />
+      <Icon size={20} />
       <span className={ur ? cls('md') + ' font-bold' : 'text-[15px] font-extrabold leading-tight'}>{pick(title)}</span>
       <span className={`opacity-80 ${ur ? cls('sm') : 'text-xs'}`}>{pick(hint)}</span>
     </button>
@@ -121,7 +121,7 @@ export function NewRepairPage() {
           <span className="flex items-center gap-1"><BiLabel text="rhub.whoseQ" size="md" bold /><Help term="repair.whose" size="sm" /></span>
           <div className="grid grid-cols-2 gap-2">
             {([['customer', User], ['own', Boxes]] as const).map(([k, Icon]) => (
-              <button key={k} type="button" aria-pressed={side === k} onClick={() => setSide(k)} className={`tap flex min-h-[64px] items-center gap-2 rounded-3xl border-2 px-3 text-start font-bold ${side === k ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'} ${ur ? cls('md') : 'text-[15px] leading-tight'}`} data-testid={`repair-side-${k}`}><Icon size={22} className="shrink-0" />{pick(`rhub.whose.${k}`)}</button>
+              <button key={k} type="button" aria-pressed={side === k} onClick={() => setSide(k)} className={`tap flex min-h-[64px] items-center gap-2 rounded-3xl border-2 px-3 text-start font-bold ${side === k ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'} ${ur ? cls('md') : 'text-[15px] leading-tight'}`} data-testid={`repair-side-${k}`}><Icon size={20} className="shrink-0" />{pick(`rhub.whose.${k}`)}</button>
             ))}
           </div>
         </>
@@ -195,7 +195,7 @@ export function NewRepairPage() {
         <div><IconChip icon={<SlidersHorizontal size={18} />} text="counter.moreDetails" onClick={() => setMore(true)} /></div>
       )}
       <ErrorText error={err ?? m.error} />
-      <BiButton text={own ? 'rwho.send' : 'counter.saveAndPrint'} icon={own ? <Wrench size={22} /> : <Printer size={22} />} full loading={busy} disabled={!ready} onClick={() => void save()} data-testid="repair-save" />
+      <BiButton text={own ? 'rwho.send' : 'counter.saveAndPrint'} icon={own ? <Wrench size={20} /> : <Printer size={20} />} full loading={busy} disabled={!ready} onClick={() => void save()} data-testid="repair-save" />
       {!who ? <BiLabel text="rwho.pick" size="sm" tone="text-muted" /> : null}
       </>}
     </div>
@@ -287,7 +287,7 @@ export function RepairDetailPage() {
 
       {stage < 2 ? (
         <>
-          <div className="flex items-center gap-1"><div className="min-w-0 flex-1"><BiButton text="counter.markReady" icon={<CheckCircle2 size={22} />} full onClick={openFix} /></div><Help term="repair.steps" size="sm" /></div>
+          <div className="flex items-center gap-1"><div className="min-w-0 flex-1"><BiButton text="counter.markReady" icon={<CheckCircle2 size={20} />} full onClick={openFix} /></div><Help term="repair.steps" size="sm" /></div>
           <div className="grid grid-cols-2 gap-2">
             {j.status !== 'in_progress' ? <BiButton text="counter.startFix" icon={<Wrench size={18} />} size="md" variant="secondary" loading={statusM.isPending} onClick={() => statusM.mutate({ status: 'in_progress' })} /> : null}
             {j.status !== 'waiting_parts' ? <BiButton text="counter.waitParts" icon={<Clock size={18} />} size="md" variant="secondary" loading={statusM.isPending} onClick={() => statusM.mutate({ status: 'waiting_parts' })} /> : null}
@@ -298,7 +298,7 @@ export function RepairDetailPage() {
       <JobLabs jobId={j.id} open={!closed} trips={j.trips ?? []} atLab={j.at_lab ?? null} />
       {stage === 2 && canGive ? (
         <>
-          <BiButton text={giveWord} icon={ownUnit ? <PackageCheck size={22} /> : <HandCoins size={22} />} full onClick={() => { setPaid(String(left)); setHow(newPay()); setSheet('give') }} />
+          <BiButton text={giveWord} icon={ownUnit ? <PackageCheck size={20} /> : <HandCoins size={20} />} full onClick={() => { setPaid(String(left)); setHow(newPay()); setSheet('give') }} />
           <BiButton text="counter.billTitle" icon={<Receipt size={20} />} size="md" variant="secondary" full onClick={openFix} />
         </>
       ) : null}
@@ -317,7 +317,7 @@ export function RepairDetailPage() {
       </Section>
       <DocLangPicker />
       <div className="flex items-center gap-1">
-        <div className="min-w-0 flex-1"><BiButton text="rlab.printSticker" icon={<Tag size={20} />} size="md" variant="secondary" full onClick={() => setSticker(true)} /></div>
+        <div className="min-w-0 flex-1"><BiButton text="rlab.printSticker" icon={<Barcode size={20} />} size="md" variant="secondary" full onClick={() => setSticker(true)} /></div>
         <Help term="rlab.sticker" size="sm" />
       </div>
       <RepairSticker ids={[j.id]} open={sticker} onClose={() => setSticker(false)} />
@@ -380,7 +380,7 @@ export function RepairDetailPage() {
           {j.party_id ? (
             <>
               <BiInput label="counter.takeNow" help={<Help term="common.paid" size="sm" />} type="number" inputMode="numeric" min={0} value={paid} onChange={(e) => setPaid(e.target.value)} className="num text-2xl" />
-              {Number(paid || 0) < left ? <BiLabel text="counter.restToKhata" size="sm" tone="text-receivable" /> : null}
+              {Number(paid || 0) < left ? <BiLabel text="counter.restToKhata" size="sm" tone="text-get" /> : null}
             </>
           ) : (j.trips ?? []).some((t) => t.status === 'back') ? null : (
             <BiInput label="counter.outsideCostOpt" help={<Help term="repair.outsideCost" size="sm" />} type="number" inputMode="numeric" min={0} value={outsideCost} onChange={(e) => setOutsideCost(e.target.value)} />

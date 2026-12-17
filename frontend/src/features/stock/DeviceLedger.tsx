@@ -152,11 +152,11 @@ export function UnitCostsCard({ d, money, canAdd, onAdd }: { d: DeviceDetail; mo
     <section className="card flex flex-col gap-3" data-testid="dled-costs">
       <div className="flex items-center justify-between gap-2">
         <BiLabel text="dled.costTitle" size="md" bold />
-        {canAdd && owned ? <button type="button" onClick={onAdd} className="tap inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-ink px-3 font-bold text-ground" data-testid="dled-add-expense"><Plus size={16} /><span className={tiny}>{pick('dled.ex.add')}</span></button> : null}
+        {canAdd && owned ? <button type="button" onClick={onAdd} className="tap inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-add-fill px-3 font-bold text-white" data-testid="dled-add-expense"><Plus size={16} /><span className={tiny}>{pick('dled.ex.add')}</span></button> : null}
       </div>
       <div className="grid grid-cols-3 gap-1.5">
         {box('dled.base', rs(s?.cost ?? d.cost_price), 'text-ink', 'dled-c-base')}
-        {box('dled.added', `+${rs(s?.added ?? 0)}`, 'text-receivable', 'dled-c-added')}
+        {box('dled.added', `+${rs(s?.added ?? 0)}`, 'text-out', 'dled-c-added')}
         {box('dled.netCost', rs(s?.net_cost ?? d.cost_price), 'text-ink', 'dled-c-net')}
       </div>
       {costs.length ? (
@@ -167,8 +167,8 @@ export function UnitCostsCard({ d, money, canAdd, onAdd }: { d: DeviceDetail; mo
                 <div className="text-sm font-bold text-ink">{c.source === 'unit_expense' ? kindName(c, pick) : pick(`dled.ex.src.${c.source}`)}</div>
                 <div className={`truncate text-muted ${tiny}`} dir="auto">{fmtDate(c.at)}{c.note ? ` · ${c.note}` : ''}</div>
               </div>
-              <span className="num text-base text-receivable" dir="ltr">+{rs(c.amount)}</span>
-              {canAdd && owned && c.source === 'unit_expense' ? <button type="button" aria-label={pick('crud.delete')} onClick={() => { setUndo(c); setWhy(''); setErr('') }} className="tap inline-flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-surface text-payable" data-testid="dled-cost-undo"><Trash2 size={15} /></button> : null}
+              <span className="num text-base text-out" dir="ltr">+{rs(c.amount)}</span>
+              {canAdd && owned && c.source === 'unit_expense' ? <button type="button" aria-label={pick('crud.delete')} onClick={() => { setUndo(c); setWhy(''); setErr('') }} className="tap inline-flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-surface text-payable" data-testid="dled-cost-undo"><Trash2 size={16} /></button> : null}
             </div>
           ))}
         </div>
@@ -199,7 +199,7 @@ export function ItemLedgerCard({ led, onSheet }: { led: Ledger; onSheet: () => v
     <section className="card flex flex-col gap-3" data-testid="dled-ledger">
       <div className="flex items-center justify-between gap-2">
         <span className="flex min-w-0 flex-col"><BiLabel text="dled.lg.title" size="md" bold /><BiLabel text="dled.lg.sub" size="sm" tone="text-muted" /></span>
-        <button type="button" onClick={onSheet} className="tap inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl border border-line bg-surface px-3 font-bold text-ink" data-testid="dled-ledger-a4"><Printer size={15} /><span className={tiny}>{pick('dled.lg.a4')}</span></button>
+        <button type="button" onClick={onSheet} className="tap inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl border border-line bg-surface px-3 font-bold text-ink" data-testid="dled-ledger-a4"><Printer size={16} /><span className={tiny}>{pick('dled.lg.a4')}</span></button>
       </div>
       <div className="grid grid-cols-3 gap-1.5">
         {box('dled.lg.out', rs(led.out), 'bg-payable-tint text-payable', 'dled-lg-out')}
@@ -254,11 +254,11 @@ export function LedgerSheetWindow({ id, title, led, onClose }: { id: string; tit
     <div className="fixed inset-0 z-30 flex items-start justify-center overflow-y-auto bg-ink/60 p-2 backdrop-blur-sm sm:p-5" data-testid="dled-window">
       <div className="w-full max-w-4xl overflow-hidden rounded-3xl bg-ground shadow-hero">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
-          <span className="flex items-center gap-2"><BookOpen size={20} className="text-receivable" /><span className="flex flex-col"><BiLabel text="dled.lg.windowTitle" size="md" bold /><BiLabel text="dled.lg.windowSub" size="sm" tone="text-muted" /></span></span>
+          <span className="flex items-center gap-2"><BookOpen size={20} className="text-get" /><span className="flex flex-col"><BiLabel text="dled.lg.windowTitle" size="md" bold /><BiLabel text="dled.lg.windowSub" size="sm" tone="text-muted" /></span></span>
           <div className="flex flex-wrap items-center gap-1.5">
-            <button type="button" onClick={() => run(downloadFile(withDocLang(`${path}?format=csv`), 'item-ledger.csv'))} className={btn} data-testid="dled-lg-csv"><Download size={15} /><span className={small}>{pick('dled.lg.csv')}</span></button>
-            <button type="button" onClick={share} className="tap inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-emerald px-3 font-bold text-white" data-testid="dled-lg-share"><MessageCircle size={15} /><span className={small}>{note || pick('dled.lg.share')}</span></button>
-            <button type="button" onClick={() => run(openPrintable(path))} className="tap inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-ink px-3 font-bold text-ground" data-testid="dled-lg-print"><Printer size={15} /><span className={small}>{pick('dled.lg.print')}</span></button>
+            <button type="button" onClick={() => run(downloadFile(withDocLang(`${path}?format=csv`), 'item-ledger.csv'))} className={btn} data-testid="dled-lg-csv"><Download size={16} /><span className={small}>{pick('dled.lg.csv')}</span></button>
+            <button type="button" onClick={share} className="tap inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-wa-fill px-3 font-bold text-white" data-testid="dled-lg-share"><MessageCircle size={16} /><span className={small}>{note || pick('dled.lg.share')}</span></button>
+            <button type="button" onClick={() => run(openPrintable(path))} className="tap inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-paper-fill px-3 font-bold text-white" data-testid="dled-lg-print"><Printer size={16} /><span className={small}>{pick('dled.lg.print')}</span></button>
             <button type="button" onClick={onClose} aria-label={pick('common.close')} className={btn} data-testid="dled-lg-close"><X size={16} /></button>
           </div>
         </div>
@@ -304,7 +304,7 @@ export function QcCard({ d, canMark }: { d: DeviceDetail; canMark: boolean }) {
     <section className="card flex flex-col gap-3" data-testid="dled-qc">
       <div className="flex items-center justify-between gap-2">
         <span className="flex min-w-0 flex-col"><BiLabel text="dled.qcTitle" size="md" bold /><BiLabel text={canMark ? 'dled.qc.hint' : 'dled.qc.readOnly'} size="sm" tone="text-muted" /></span>
-        <span className={`num text-lg ${passing === keys.length ? 'text-emerald-deep' : 'text-receivable'}`} dir="ltr" data-testid="dled-qc-score">{passing} / {keys.length}</span>
+        <span className={`num text-lg ${passing === keys.length ? 'text-emerald-deep' : 'text-warn'}`} dir="ltr" data-testid="dled-qc-score">{passing} / {keys.length}</span>
       </div>
       <div className="grid grid-cols-2 gap-1.5">
         {keys.map((k) => {
@@ -312,7 +312,7 @@ export function QcCard({ d, canMark }: { d: DeviceDetail; canMark: boolean }) {
           return (
             <button key={k} type="button" disabled={!canMark || ev.isPending} aria-pressed={bad} onClick={() => void flip(k)} className="tap flex min-h-11 items-center justify-between gap-2 rounded-xl border border-line bg-surface px-3 text-start disabled:cursor-default" data-testid={`dled-qc-${k}`}>
               <span className={`truncate text-ink ${tiny}`}>{faultName(k, pick)}</span>
-              <span className={`shrink-0 rounded-full px-2 py-0.5 font-bold ${bad ? 'bg-payable-tint text-payable' : 'bg-emerald-tint text-emerald-deep'} ${tiny}`}>{pick(bad ? 'dled.qc.issue' : 'dled.qc.pass')}</span>
+              <span className={`shrink-0 rounded-full px-2 py-0.5 font-bold ${bad ? 'bg-payable-tint text-payable' : 'bg-ok-tint text-ok'} ${tiny}`}>{pick(bad ? 'dled.qc.issue' : 'dled.qc.pass')}</span>
             </button>
           )
         })}

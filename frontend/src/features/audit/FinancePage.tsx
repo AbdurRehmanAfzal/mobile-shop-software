@@ -78,7 +78,7 @@ export default function FinancePage() {
   const { data: tax, error: taxErr, refetch: taxAgain } = useGet<Tax>(['audit-tax', query], tab === 'tax' ? `/api/v1/shop-audit/tax?${query}` : null)
   const small = ur ? cls('sm') : 'text-xs font-semibold'
   const range = period.preset === 'custom' ? `from=${period.from}&to=${period.to}` : ''
-  const pct = (now: M, before: M) => { const a = Number(now), b = Number(before); if (!b) return null; const p = Math.round(((a - b) / Math.abs(b)) * 100); return <span className={`num ${p >= 0 ? 'text-emerald-deep' : 'text-payable'}`} dir="ltr">{p >= 0 ? '+' : ''}{p}%</span> }
+  const pct = (now: M, before: M) => { const a = Number(now), b = Number(before); if (!b) return null; const p = Math.round(((a - b) / Math.abs(b)) * 100); return <span className={`num ${p >= 0 ? 'text-in' : 'text-out'}`} dir="ltr">{p >= 0 ? '+' : ''}{p}%</span> }
   const payLabel = (k: string) => (i18next.exists(`pay.${k}`) ? pick(`pay.${k}`) : k)
   const reason = (k: string) => (k.startsWith('reversal_of_') ? `${pick('audit.reason.reversal')}: ${pick(`audit.reason.${k.slice(12)}`)}` : pick(`audit.reason.${k}`))
   const pnlBars = useMemo(() => (pnl ? pnl.series.map((s) => ({ label: label(s.bucket, pnl.granularity), value: Number(canCost ? s.net_profit : s.net_sales), hint: canCost ? `${pick('audit.netSales')} ${n(s.net_sales)}` : undefined, key: s.bucket })) : []), [pnl, canCost, pick])
@@ -130,12 +130,12 @@ export default function FinancePage() {
         <>
           <section className="grid grid-cols-2 gap-2 lg:grid-cols-4" data-testid="cash-totals">
             <Kpi icon={<Landmark size={18} />} tone="bg-sell text-sell-fg" k="audit.opening" help="audit.finance.cashOpening" v={n(cash.opening)} />
-            <Kpi icon={<ArrowDownLeft size={18} />} tone="bg-emerald-tint text-emerald-deep" k="audit.moneyIn" help="audit.finance.cashIn" v={n(cash.in_total)} />
+            <Kpi icon={<ArrowDownLeft size={18} />} tone="bg-ok-tint text-ok" k="audit.moneyIn" help="audit.finance.cashIn" v={n(cash.in_total)} />
             <Kpi icon={<ArrowUpRight size={18} />} tone="bg-payable-tint text-payable" k="audit.moneyOut" help="audit.finance.cashOut" v={n(cash.out_total)} />
             <Kpi icon={<Landmark size={18} />} tone="bg-ink text-ground" k={period.asOf ? 'audit.asOf' : 'audit.closing'} help="audit.finance.cashClosing" v={n(period.asOf ? cash.as_of : cash.closing)} sub={<>{pick('audit.now')} <span className="num" dir="ltr">{n(cash.current)}</span></>} />
           </section>
           <section className="grid gap-2 sm:grid-cols-2">
-            <ReasonCard title="audit.fin.cameIn" help="audit.finance.cameIn" keys={cash.in_keys} values={cash.in} total={cash.in_total} tone="text-emerald-deep" reason={reason} />
+            <ReasonCard title="audit.fin.cameIn" help="audit.finance.cameIn" keys={cash.in_keys} values={cash.in} total={cash.in_total} tone="text-in" reason={reason} />
             <ReasonCard title="audit.fin.wentOut" help="audit.finance.wentOut" keys={cash.out_keys} values={cash.out} total={cash.out_total} tone="text-payable" reason={reason} />
           </section>
           <span className="flex items-center gap-1"><BiLabel text="audit.fin.perAccount" size="md" bold /><Help term="audit.finance.perAccount" size="sm" /></span>
@@ -143,7 +143,7 @@ export default function FinancePage() {
             {cash.accounts.map((a) => (
               <Link key={a.cash_account_id} to="/more/cash" className="card tap flex flex-col gap-1.5">
                 <div className="flex items-center justify-between gap-2"><span className="font-bold">{ur && a.name_ur ? a.name_ur : a.name}</span><span className={`rounded-full bg-ground px-2 py-0.5 ${small}`}>{payLabel(a.kind)}</span></div>
-                <div className={`flex flex-wrap gap-x-3 ${small}`} dir="ltr"><span>{pick('audit.opening')} {n(a.opening)}</span><span className="text-emerald-deep">+ {n(a.cash_in)}</span><span className="text-payable">− {n(a.cash_out)}</span><span className="font-bold">= {n(a.closing)}</span></div>
+                <div className={`flex flex-wrap gap-x-3 ${small}`} dir="ltr"><span>{pick('audit.opening')} {n(a.opening)}</span><span className="text-in">+ {n(a.cash_in)}</span><span className="text-payable">− {n(a.cash_out)}</span><span className="font-bold">= {n(a.closing)}</span></div>
                 {Number(a.transfers_in) || Number(a.transfers_out) ? <div className={`text-muted ${small}`}>{pick('audit.fin.ofWhichTransfers')} <span className="num" dir="ltr">+{n(a.transfers_in)} / −{n(a.transfers_out)}</span></div> : null}
                 <div className={`flex flex-wrap gap-1 ${small}`}>
                   {Object.entries(a.in).filter(([, v]) => Number(v)).map(([k, v]) => <span key={`i${k}`} className="rounded-full bg-emerald-tint px-2 py-0.5 text-emerald-deep">{reason(k)} <span className="num" dir="ltr">{n(v)}</span></span>)}
@@ -161,7 +161,7 @@ export default function FinancePage() {
             {cash.by_kind.map((k) => (
               <div key={k.kind} className="flex items-center gap-3 px-4 py-2.5">
                 <span className="flex-1 font-bold">{payLabel(k.kind)}</span>
-                <span className={small} dir="ltr"><span className="text-emerald-deep">+ {n(k.in)}</span> · <span className="text-payable">− {n(k.out)}</span> · = {n(k.closing)}</span>
+                <span className={small} dir="ltr"><span className="text-in">+ {n(k.in)}</span> · <span className="text-payable">− {n(k.out)}</span> · = {n(k.closing)}</span>
               </div>
             ))}
             {cash.payments_by_method.length ? (
@@ -175,7 +175,7 @@ export default function FinancePage() {
               <div className="card divide-y divide-line p-0" data-testid="cash-intl">
                 {intl.rows.map((r, i) => (
                   <Link key={i} to={r.document_type === 'sale' ? `/sales/${r.document_id}` : r.document_type === 'purchase' ? `/purchases/${r.document_id}` : '/payments'} className="tap flex flex-col gap-0.5 px-4 py-2.5">
-                    <div className="flex items-center justify-between gap-2"><span className="font-bold">{r.party_name ?? r.sender_name ?? '—'} <span className="font-medium text-muted" dir="ltr">· {r.document_no}</span></span><span className={`num font-bold ${r.direction === 'in' ? 'text-emerald-deep' : 'text-payable'}`} dir="ltr">{r.direction === 'in' ? '+' : '−'} {withCur(n(r.pkr_amount))}</span></div>
+                    <div className="flex items-center justify-between gap-2"><span className="font-bold">{r.party_name ?? r.sender_name ?? '—'} <span className="font-medium text-muted" dir="ltr">· {r.document_no}</span></span><span className={`num font-bold ${r.direction === 'in' ? 'text-in' : 'text-out'}`} dir="ltr">{r.direction === 'in' ? '+' : '−'} {withCur(n(r.pkr_amount))}</span></div>
                     <div className={`text-muted ${small}`} dir="auto"><span dir="ltr">{fmtDate(r.date)}</span>{r.currency ? ` · ${r.currency} ${n(r.foreign_amount)} @ ${r.rate}` : ''}{r.service ? ` · ${r.service}` : ''}{r.country ? ` · ${r.country}` : ''}{r.sender_name && r.party_name ? ` · ${r.sender_name}` : ''}{r.reference ? ` · ${r.reference}` : ''}{r.fee != null ? ` · ${pick('paym.fee')} ${n(r.fee)} → ${n(r.net)}` : ''}{r.status ? ` · ${pick(`paym.st.${r.status}`)}` : ''}</div>
                   </Link>
                 ))}

@@ -130,7 +130,7 @@ export default function SalePurchasePage() {
           <div className="flex gap-2">
             {canCost ? <button type="button" aria-pressed={showCost} aria-label={pick(showCost ? 'stp.s.costVisible' : 'stp.s.costHidden')} onClick={() => setShowCost(!showCost)} className={head} data-testid="stp-eye">{showCost ? <Eye size={18} /> : <EyeOff size={18} />}<BtnText k="ihub.profitShort" /></button> : null}
             {canExport ? <button type="button" onClick={() => setReport(true)} className={head} data-testid="stp-report"><BookOpen size={18} /><BtnText k="ihub.reportShort" /></button> : null}
-            <button type="button" onClick={() => nav(S ? '/sale/new' : '/purchase/new')} className="tap flex min-h-14 min-w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl bg-emerald px-1.5 py-1 text-white" data-testid="stp-new"><Plus size={18} /><BtnText k={S ? 'stp.newSale' : 'stp.newPurchase'} /></button>
+            <button type="button" onClick={() => nav(S ? '/sale/new' : '/purchase/new')} className="tap flex min-h-14 min-w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl bg-add-fill px-1.5 py-1 text-white" data-testid="stp-new"><Plus size={18} /><BtnText k={S ? 'stp.newSale' : 'stp.newPurchase'} /></button>
           </div>
         }
       />
@@ -158,15 +158,15 @@ export default function SalePurchasePage() {
         <div className="grid grid-cols-2 gap-2 lg:grid-cols-6" data-testid="stp-figures">
           {figure('stp.s.k.sales', rs(f.amount), t('stp.s.k.salesSub', { u: f.units, b: f.bills }), 'text-ink', 'stp-f-amount')}
           {canCost ? figure('stp.s.k.cost', hide(f.cost), pick('stp.s.k.costSub'), 'text-ink', 'stp-f-cost') : null}
-          {figure('stp.s.k.received', rs(f.paid), pick('stp.s.k.receivedSub'), 'text-emerald-deep', 'stp-f-paid', () => setDeal('paid'))}
-          {figure('stp.s.k.udhaar', rs(f.due), pick('stp.s.k.udhaarSub'), 'text-receivable', 'stp-f-due', () => setDeal('udhaar'))}
-          {canCost ? figure('stp.s.k.gain', costOk ? `+${rs(f.gain)}` : '••••••', t('stp.s.k.net', { v: pl(f.profit) }), 'text-emerald-deep', 'stp-f-gain') : null}
+          {figure('stp.s.k.received', rs(f.paid), pick('stp.s.k.receivedSub'), 'text-in', 'stp-f-paid', () => setDeal('paid'))}
+          {figure('stp.s.k.udhaar', rs(f.due), pick('stp.s.k.udhaarSub'), 'text-get', 'stp-f-due', () => setDeal('udhaar'))}
+          {canCost ? figure('stp.s.k.gain', costOk ? `+${rs(f.gain)}` : '••••••', t('stp.s.k.net', { v: pl(f.profit) }), 'text-in', 'stp-f-gain') : null}
           {canCost ? figure('stp.s.k.loss', costOk ? (num(f.loss) > 0 ? `−${rs(f.loss)}` : rs(0)) : '••••••', pick('stp.s.k.lossSub'), 'text-payable', 'stp-f-loss', () => setDeal('loss')) : null}
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-2 lg:grid-cols-5" data-testid="stp-figures">
           {figure('stp.p.k.total', hide(f.amount), t('stp.s.k.salesSub', { u: f.units, b: f.bills }), 'text-ink', 'stp-f-amount')}
-          {figure('stp.p.k.paid', rs(f.paid), pick('stp.p.k.paidSub'), 'text-emerald-deep', 'stp-f-paid', () => setDeal('paid'))}
+          {figure('stp.p.k.paid', rs(f.paid), pick('stp.p.k.paidSub'), 'text-in', 'stp-f-paid', () => setDeal('paid'))}
           {figure('stp.p.k.due', rs(f.due), pick('stp.p.k.dueSub'), 'text-payable', 'stp-f-due', () => setDeal('udhaar'))}
           {figure('stp.p.k.avg', hide(f.avg), t('stp.p.k.avgSub', { n: f.units }), 'text-ink', 'stp-f-avg')}
           {figure('stp.p.k.stock', t('stp.p.k.inShop', { n: f.inShop }), t('stp.p.k.soldOut', { n: f.sold }), 'text-ink', 'stp-f-stock')}
@@ -176,7 +176,7 @@ export default function SalePurchasePage() {
       <div className="pills pill-tabs -mx-1 flex gap-1.5 lg:sticky lg:top-0 lg:z-10 flex-wrap bg-ground px-1 py-1.5" role="tablist">
         {TABS.map(([v, Icon]) => (
           <button key={v} type="button" role="tab" aria-selected={tab === v} onClick={() => put({ tab: v === 'overview' ? null : v })} className={`tap inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-2xl px-3.5 font-bold ${tab === v ? 'bg-ink text-ground' : 'border border-line bg-surface text-ink'} ${small}`} data-testid={`stp-tab-${v}`}>
-            <Icon size={15} />{pick(k(`tab.${v === 'bills' ? 'invoices' : v}`))}
+            <Icon size={16} />{pick(k(`tab.${v === 'bills' ? 'invoices' : v}`))}
           </button>
         ))}
       </div>
@@ -198,7 +198,7 @@ export default function SalePurchasePage() {
 
 type Act = { settle: (b: BillRef) => void; fix: (b: BillRef) => void; del: (b: BillRef) => void; open: (id: string) => void }
 type Fmt = (v: M | null | undefined) => string
-const plTone = (v: M | null | undefined) => (num(v) < 0 ? 'text-payable' : 'text-emerald-deep')
+const plTone = (v: M | null | undefined) => (num(v) < 0 ? 'text-out' : 'text-in')
 
 /** a card per kind of stock, then the brands */
 function Overview({ d, S, cat, canCost, hide, pl, setCat, setBrand }: { d: Data; S: boolean; cat: string; canCost: boolean; hide: Fmt; pl: Fmt; setCat: (k: string) => void; setBrand: (b: string) => void }) {
@@ -216,7 +216,7 @@ function Overview({ d, S, cat, canCost, hide, pl, setCat, setBrand }: { d: Data;
             <span className="flex items-center justify-between gap-2"><span className="text-[15px] font-extrabold text-ink">{pick(kindKey(x.key))}</span><span className={`text-muted ${tiny}`}>{t('stp.s.units', { n: x.units })}</span></span>
             <span className="num text-lg text-ink" dir="ltr">{S ? rs(x.amount) : hide(x.amount)}</span>
             <span className={`flex flex-wrap justify-between gap-x-2 text-muted ${tiny}`}>
-              <span>{pick(S ? 'stp.s.debit' : 'stp.p.toPay')}: <span className={`num ${S ? 'text-receivable' : 'text-payable'}`} dir="ltr">{rs(x.due)}</span></span>
+              <span>{pick(S ? 'stp.s.debit' : 'stp.p.toPay')}: <span className={`num ${S ? 'text-get' : 'text-payable'}`} dir="ltr">{rs(x.due)}</span></span>
               {S ? (canCost ? <span className={`num ${plTone(x.profit)}`} dir="ltr">{pl(x.profit)}</span> : null) : <span>{t('stp.p.k.inShop', { n: x.inShop })}</span>}
             </span>
           </button>
@@ -240,13 +240,13 @@ function Overview({ d, S, cat, canCost, hide, pl, setCat, setBrand }: { d: Data;
                     {S ? <>
                       {canCost ? <td className="num px-3 py-2.5 text-end" dir="ltr">{hide(b.cost)}</td> : null}
                       <td className="num px-3 py-2.5 text-end" dir="ltr">{rs(b.amount)}</td>
-                      <td className="num px-3 py-2.5 text-end text-emerald-deep" dir="ltr">{rs(b.paid)}</td>
-                      <td className="num px-3 py-2.5 text-end text-receivable" dir="ltr">{rs(b.due)}</td>
+                      <td className="num px-3 py-2.5 text-end text-in" dir="ltr">{rs(b.paid)}</td>
+                      <td className="num px-3 py-2.5 text-end text-get" dir="ltr">{rs(b.due)}</td>
                       {canCost ? <td className={`num px-3 py-2.5 text-end ${plTone(b.profit)}`} dir="ltr">{pl(b.profit)}</td> : null}
                     </> : <>
                       <td className="num px-3 py-2.5 text-end" dir="ltr">{hide(b.avg)}</td>
                       <td className="num px-3 py-2.5 text-end" dir="ltr">{hide(b.amount)}</td>
-                      <td className="num px-3 py-2.5 text-end text-emerald-deep" dir="ltr">{rs(b.paid)}</td>
+                      <td className="num px-3 py-2.5 text-end text-in" dir="ltr">{rs(b.paid)}</td>
                       <td className="num px-3 py-2.5 text-end text-payable" dir="ltr">{rs(b.due)}</td>
                       <td className={`px-3 py-2.5 text-end text-muted ${tiny}`}>{t('stp.p.k.inShop', { n: b.inShop })} · {t('stp.p.soldN', { n: b.sold })}</td>
                     </>}
@@ -267,8 +267,8 @@ function RowActs({ b, S, act }: { b: Bill | undefined; S: boolean; act: Act }) {
   const btn = 'tap inline-flex h-9 min-w-9 items-center justify-center rounded-xl border border-line bg-surface'
   return (
     <span className="inline-flex items-center gap-1">
-      {num(b.due) > 0 && b.party_id ? <button type="button" onClick={(e) => { e.stopPropagation(); act.settle(b) }} aria-label={pick(S ? 'ihub.settle' : 'stp.p.pay')} className="tap inline-flex h-9 min-w-9 items-center justify-center rounded-xl bg-emerald text-white" data-testid="stp-row-settle"><Wallet size={14} /></button> : null}
-      <button type="button" onClick={(e) => { e.stopPropagation(); act.fix(b) }} aria-label={pick('ihub.edit')} className={`${btn} text-receivable`}><Pencil size={14} /></button>
+      {num(b.due) > 0 && b.party_id ? <button type="button" onClick={(e) => { e.stopPropagation(); act.settle(b) }} aria-label={pick(S ? 'ihub.settle' : 'stp.p.pay')} className={`tap inline-flex h-9 min-w-9 items-center justify-center rounded-xl text-white ${S ? 'bg-in-fill' : 'bg-out-fill'}`} data-testid="stp-row-settle"><Wallet size={14} /></button> : null}
+      <button type="button" onClick={(e) => { e.stopPropagation(); act.fix(b) }} aria-label={pick('ihub.edit')} className={`${btn} text-edit`}><Pencil size={14} /></button>
       <button type="button" onClick={(e) => { e.stopPropagation(); act.del(b) }} aria-label={pick('ihub.delete')} className={`${btn} text-payable`}><Trash2 size={14} /></button>
     </span>
   )
@@ -299,13 +299,13 @@ function Lines({ lines, S, canCost, hide, pl, bills, act, full }: { lines: Line[
               {S ? <>
                 {canCost ? <td className="num px-3 py-2.5 text-end" dir="ltr">{hide(l.cost)}</td> : null}
                 <td className="num px-3 py-2.5 text-end" dir="ltr">{rs(l.amount)}</td>
-                <td className={`num px-3 py-2.5 text-end ${num(l.due) > 0 ? 'text-receivable' : 'text-muted'}`} dir="ltr">{num(l.due) > 0 ? rs(l.due) : '0'}</td>
+                <td className={`num px-3 py-2.5 text-end ${num(l.due) > 0 ? 'text-get' : 'text-muted'}`} dir="ltr">{num(l.due) > 0 ? rs(l.due) : '0'}</td>
                 {canCost ? <td className={`num px-3 py-2.5 text-end ${plTone(l.profit)}`} dir="ltr">{pl(l.profit)}</td> : null}
               </> : <>
                 <td className="num px-3 py-2.5 text-end" dir="ltr">{hide(l.unit_cost)}</td>
                 <td className="num px-3 py-2.5 text-end" dir="ltr">{hide(l.amount)}</td>
                 <td className={`num px-3 py-2.5 text-end ${num(l.due) > 0 ? 'text-payable' : 'text-muted'}`} dir="ltr">{num(l.due) > 0 ? rs(l.due) : '0'}</td>
-                <td className="px-3 py-2.5" data-testid="stp-where"><Chip text={{ en: where(l), ur: where(l) }} tone={l.state === 'in_shop' ? 'warn' : l.state === 'sold' ? 'ok' : 'muted'} />{l.other || l.otherNo ? <div className={`mt-0.5 text-muted ${tiny}`} dir="auto">{l.other ?? pick('sale.cashCustomer')} {l.otherNo ? <span dir="ltr">({l.otherNo})</span> : null}</div> : null}</td>
+                <td className="px-3 py-2.5" data-testid="stp-where"><Chip text={{ en: where(l), ur: where(l) }} tone={l.state === 'in_shop' ? 'ok' : l.state === 'sold' ? 'info' : 'muted'} />{l.other || l.otherNo ? <div className={`mt-0.5 text-muted ${tiny}`} dir="auto">{l.other ?? pick('sale.cashCustomer')} {l.otherNo ? <span dir="ltr">({l.otherNo})</span> : null}</div> : null}</td>
               </>}
               <td className="px-3 py-2.5 text-end"><RowActs b={bills.get(l.bill_id)} S={S} act={act} /></td>
             </tr>
@@ -329,7 +329,7 @@ function Models({ d, S, canCost, hide, pl, bills, act }: { d: Data; S: boolean; 
           <div className="card flex flex-wrap items-center justify-between gap-3">
             <span className="flex flex-wrap items-center gap-2"><Chip text={kindKey(m.kind)} tone="ink" /><span className="text-base font-extrabold text-ink" dir="auto">{[m.brand, m.model].filter(Boolean).join(' ')}</span><span className={`text-muted ${tiny}`}>{t('stp.s.units', { n: m.units })}</span></span>
             <span className="flex flex-wrap items-center gap-4">
-              {S ? <>{canCost ? cell('stp.s.m.cost', hide(m.cost)) : null}{cell('stp.s.m.sale', rs(m.amount))}{cell('stp.s.m.udhaar', rs(m.due), 'text-receivable')}{canCost ? cell('stp.s.m.pl', pl(m.profit), plTone(m.profit)) : null}</>
+              {S ? <>{canCost ? cell('stp.s.m.cost', hide(m.cost)) : null}{cell('stp.s.m.sale', rs(m.amount))}{cell('stp.s.m.udhaar', rs(m.due), 'text-get')}{canCost ? cell('stp.s.m.pl', pl(m.profit), plTone(m.profit)) : null}</>
                 : <>{cell('stp.p.col.avg', hide(m.avg))}{cell('stp.p.col.amount', hide(m.amount))}{cell('stp.p.col.due', rs(m.due), 'text-payable')}{cell('stp.p.col.stock', `${t('stp.p.k.inShop', { n: m.inShop })} · ${t('stp.p.soldN', { n: m.sold })}`)}</>}
             </span>
           </div>
@@ -344,15 +344,15 @@ function BillCard({ b, S, canCost, pl, act, checked, onCheck }: { b: Bill; S: bo
   const { pick, ur, cls } = useLang()
   const tiny = ur ? cls('sm') : 'text-xs font-semibold'
   return (
-    <div className={`flex flex-wrap items-center gap-3 px-3 py-3 ${checked ? 'bg-emerald-tint' : b.edited ? 'bg-receivable-tint/40' : ''}`} data-testid="stp-bill" data-no={b.no}>
+    <div className={`flex flex-wrap items-center gap-3 px-3 py-3 ${checked ? 'bg-emerald-tint' : b.edited ? 'bg-warn-tint/40' : ''}`} data-testid="stp-bill" data-no={b.no}>
       {onCheck ? <input type="checkbox" checked={!!checked} onChange={(e) => onCheck(e.target.checked)} aria-label={b.no} className="h-5 w-5 shrink-0" data-testid="stp-check" /> : null}
       <button type="button" onClick={() => act.open(b.id)} className="tap flex min-w-0 flex-1 flex-col text-start">
         <span className="truncate text-[15px] font-bold text-ink" dir="auto">{b.party_name ?? pick('sale.cashCustomer')}</span>
-        <span className={`flex flex-wrap items-center gap-x-1.5 text-muted ${tiny}`}><span className="num" dir="ltr">{b.no}</span><span>·</span><span dir="ltr">{fmtDate(b.date)}</span>{b.mode ? <span>· {pick(`ihub.mode.${b.mode}`)}</span> : null}{b.supplier_no ? <span dir="ltr">· #{b.supplier_no}</span> : null}{b.edited ? <span className="font-bold text-receivable">· {pick('ihub.edited')}</span> : null}</span>
+        <span className={`flex flex-wrap items-center gap-x-1.5 text-muted ${tiny}`}><span className="num" dir="ltr">{b.no}</span><span>·</span><span dir="ltr">{fmtDate(b.date)}</span>{b.mode ? <span>· {pick(`ihub.mode.${b.mode}`)}</span> : null}{b.supplier_no ? <span dir="ltr">· #{b.supplier_no}</span> : null}{b.edited ? <span className="font-bold text-warn">· {pick('ihub.edited')}</span> : null}</span>
       </button>
       <span className="flex flex-col items-end">
         <span className="num text-base text-ink" dir="ltr">{rs(b.total)}</span>
-        <span className={`flex flex-wrap items-center justify-end gap-x-1.5 ${tiny}`}><span className="text-emerald-deep">{pick(S ? 'stp.s.credit' : 'stp.p.col.paid')}: <span className="num" dir="ltr">{rs(b.paid)}</span></span>{num(b.due) > 0 ? <span className={S ? 'text-receivable' : 'text-payable'}>{pick(S ? 'stp.s.debit' : 'stp.p.toPay')}: <span className="num" dir="ltr">{rs(b.due)}</span></span> : null}{S && canCost && b.profit != null ? <span className={`num ${plTone(b.profit)}`} dir="ltr">{pl(b.profit)}</span> : null}</span>
+        <span className={`flex flex-wrap items-center justify-end gap-x-1.5 ${tiny}`}><span className="text-in">{pick(S ? 'stp.s.credit' : 'stp.p.col.paid')}: <span className="num" dir="ltr">{rs(b.paid)}</span></span>{num(b.due) > 0 ? <span className={S ? 'text-get' : 'text-out'}>{pick(S ? 'stp.s.debit' : 'stp.p.toPay')}: <span className="num" dir="ltr">{rs(b.due)}</span></span> : null}{S && canCost && b.profit != null ? <span className={`num ${plTone(b.profit)}`} dir="ltr">{pl(b.profit)}</span> : null}</span>
       </span>
       <RowActs b={b} S={S} act={act} />
     </div>
@@ -391,8 +391,8 @@ function Parties({ d, S, canCost, hide, pl, bills, act }: { d: Data; S: boolean;
             </div>
             <div className={`grid gap-1.5 ${S && canCost ? 'grid-cols-4' : 'grid-cols-3'}`}>
               {cell(S ? 'stp.s.p.total' : 'stp.p.p.total', S ? rs(p.amount) : hide(p.amount))}
-              {cell(S ? 'stp.s.p.settled' : 'stp.p.col.paid', rs(p.paid), 'text-emerald-deep')}
-              {cell(S ? 'stp.s.p.udhaar' : 'stp.p.col.due', rs(p.due), num(p.due) > 0 ? (S ? 'text-receivable' : 'text-payable') : 'text-muted', 'stp-party-due')}
+              {cell(S ? 'stp.s.p.settled' : 'stp.p.col.paid', rs(p.paid), 'text-in')}
+              {cell(S ? 'stp.s.p.udhaar' : 'stp.p.col.due', rs(p.due), num(p.due) > 0 ? (S ? 'text-get' : 'text-payable') : 'text-muted', 'stp-party-due')}
               {S && canCost ? cell('stp.s.p.profit', pl(p.profit), plTone(p.profit)) : null}
             </div>
           </div>
@@ -453,7 +453,7 @@ function Bills({ bills, S, canCost, pl, act }: { bills: Bill[]; S: boolean; canC
     <section className="flex flex-col gap-2" data-testid="stp-bills">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <label className={`flex min-h-10 cursor-pointer items-center gap-2 font-bold text-ink ${tiny}`}><input type="checkbox" checked={all} onChange={(e) => setSel(e.target.checked ? new Set(bills.map((b) => b.id)) : new Set())} className="h-5 w-5" data-testid="stp-check-all" />{pick('stp.s.selectAll')} · {t(S ? 'stp.s.invTitle' : 'stp.p.billsTitle', { n: bills.length })}</label>
-        {sel.size ? <span className="flex flex-wrap items-center gap-2"><span className={`text-muted ${tiny}`}>{t('stp.s.selected', { n: sel.size })}</span><button type="button" disabled={!picked.length} onClick={() => setConfirm(true)} className={`tap inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-emerald px-3 font-bold text-white disabled:opacity-50 ${tiny}`} data-testid="stp-settle-sel"><Wallet size={15} />{pick(S ? 'stp.s.settleSel' : 'stp.p.paySel')}</button></span> : null}
+        {sel.size ? <span className="flex flex-wrap items-center gap-2"><span className={`text-muted ${tiny}`}>{t('stp.s.selected', { n: sel.size })}</span><button type="button" disabled={!picked.length} onClick={() => setConfirm(true)} className={`tap inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-in-fill px-3 font-bold text-white disabled:opacity-50 ${tiny}`} data-testid="stp-settle-sel"><Wallet size={16} />{pick(S ? 'stp.s.settleSel' : 'stp.p.paySel')}</button></span> : null}
       </div>
       {sel.size ? <span className={`text-muted ${tiny}`}>{pick('stp.s.noBulkDelete')}</span> : null}
       {done ? <BiAlert text={{ en: done, ur: done }} kind="success" /> : null}
@@ -465,7 +465,7 @@ function Bills({ bills, S, canCost, pl, act }: { bills: Bill[]; S: boolean; canC
       <Sheet open={confirm} onClose={() => setConfirm(false)} title={{ en: t(S ? 'stp.s.settleSelTitle' : 'stp.p.paySelTitle', { n: picked.length }), ur: t(S ? 'stp.s.settleSelTitle' : 'stp.p.paySelTitle', { n: picked.length }) }}>
         <div className="flex flex-col gap-2" data-testid="stp-settle-sheet">
           <BiLabel text={S ? 'stp.s.settleSelSub' : 'stp.p.paySelSub'} size="sm" tone="text-muted" />
-          {picked.map((b) => <div key={b.id} className="flex items-center justify-between gap-2 rounded-2xl bg-surface px-3 py-2"><span className="text-sm text-ink"><span className="num" dir="ltr">{b.no}</span> · <span dir="auto">{b.party_name}</span></span><span className={`num text-base ${S ? 'text-receivable' : 'text-payable'}`} dir="ltr">{rs(b.due)}</span></div>)}
+          {picked.map((b) => <div key={b.id} className="flex items-center justify-between gap-2 rounded-2xl bg-surface px-3 py-2"><span className="text-sm text-ink"><span className="num" dir="ltr">{b.no}</span> · <span dir="auto">{b.party_name}</span></span><span className={`num text-base ${S ? 'text-get' : 'text-payable'}`} dir="ltr">{rs(b.due)}</span></div>)}
           {err ? <BiAlert text={{ en: err, ur: err }} /> : null}
           <BiButton text="ihub.apply" full loading={busy} onClick={() => void go()} data-testid="stp-settle-sel-go" />
         </div>

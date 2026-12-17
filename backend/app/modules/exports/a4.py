@@ -11,7 +11,7 @@ from decimal import Decimal
 
 from fastapi.responses import JSONResponse, Response
 
-from app.modules.exports import frame, options
+from app.modules.exports import frame, options, tones
 
 NUM = (int, float, Decimal)
 # ADR-145: a stored code word ("partially_paid") is printed as words ("Partially paid")
@@ -40,6 +40,10 @@ _OWN = frozenset(
 )
 # a deleted / cancelled entry stays in the list but is not part of its total
 _GONE = frozenset({"void", "voided", "cancelled", "deleted", "منسوخ"})
+
+
+# columns that hold a status word (ADR-187)
+_STATUS = frozenset({"Status", "State", "Now", "حیثیت", "اب", "حالت"})
 
 
 # a list of facts (shopaudit's summary): its lines are different things, they have no sum
@@ -125,8 +129,17 @@ def _short(v) -> str:
     return "k" if 0 < len(t) <= 18 and " " not in t else ""
 
 
-def _table(header: list, rows: list[list], total_word: str | None = None) -> str:
+def _cell(v, tone: str, status: bool) -> str:
+    """the classes of a cell: a number to the end side, its colour by what its column means (ADR-187)"""
+    if isinstance(v, NUM):
+        return "n neg" if v < 0 else f"n {tone}".strip() if v else "n"
+    return f"{_short(v)} {tones.word(v) if status else ''}".strip()
+
+
+def _table(header: list, rows: list[list], total_word: str | None = None, about: str = "") -> str:
     e = html.escape
+    tone = [tones.column(h, about) for h in header]
+    stat = [str(h) in _STATUS for h in header]
     n = max(1, len(header))
     fs, pad = (10.5, "4px 6px") if n <= 5 else (9.5, "3px 5px") if n <= 8 else (8.5, "2px 3px")
     head = "".join(f"<th>{e(str(h))}</th>" for h in header)
@@ -134,8 +147,8 @@ def _table(header: list, rows: list[list], total_word: str | None = None) -> str
         "".join(
             "<tr>"
             + "".join(
-                f'<td class="{"n neg" if isinstance(v, NUM) and v < 0 else "n" if isinstance(v, NUM) else _short(v)}" dir="auto">{e(_s(v))}</td>'
-                for v in r
+                f'<td class="{_cell(v, tone[i] if i < len(tone) else "", i < len(stat) and stat[i])}" dir="auto">{e(_s(v))}</td>'
+                for i, v in enumerate(r)
             )
             + "</tr>"
             for r in rows
@@ -198,7 +211,7 @@ def page(
         )
     stats = options.stats(stats)
     stat_html = "".join(
-        f'<div class="st"><span>{e(k)}</span><b class="n{" neg" if isinstance(v, NUM) and v < 0 else ""}">{e(_s(v))}</b></div>'
+        f'<div class="st"><span>{e(k)}</span><b class="{_cell(v, tones.column(k, title), False)}">{e(_s(v))}</b></div>'
         for k, v in stats
     )
     parts = []
@@ -208,7 +221,7 @@ def page(
         count = sec.get("count")
         parts.append(
             f"<section><h2>{e(sec['title'])}{f' <span>· {count}</span>' if count is not None else ''}</h2>"
-            f"{_table(header, rows, 'کل' if ur else 'Total')}"
+            f"{_table(header, rows, 'کل' if ur else 'Total', f'{title} {sec["title"]}')}"
             f"{f'<ul class=notes>{notes}</ul>' if notes else ''}</section>"
         )
     out = frame.shell(

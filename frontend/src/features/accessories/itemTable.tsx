@@ -2,7 +2,7 @@
  *  inside "All stock". Cost is there only when the server sent it. */
 
 import i18next from 'i18next'
-import { Tag } from 'lucide-react'
+import { Barcode } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useLang } from '@/components/Bilingual'
@@ -52,7 +52,7 @@ export default function ItemList({ rows, children, fixed }: { rows: Item[]; chil
         fixed={fixed}
         actions={(a) => (
           <>
-            <RowBtn Icon={Tag} label="lv.sticker" onClick={() => setLabel([a.id])} testid="lv-sticker" />
+            <RowBtn Icon={Barcode} label="lv.sticker" onClick={() => setLabel([a.id])} testid="lv-sticker" />
             <RowActions editTo={`/accessories/${a.id}?edit=1`} warn="accessory" name={name(a)} canDelete={canDelete} onDelete={async () => { await api('DELETE', `/api/v1/accessories/${a.id}`); await inv('accessories', 'stock-items-peek', 'stock-status') }} />
           </>
         )}

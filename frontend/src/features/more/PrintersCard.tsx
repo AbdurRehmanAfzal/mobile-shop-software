@@ -45,11 +45,11 @@ export default function PrintersCard({ Card }: { Card: CardT }) {
   const small = ur ? cls('sm') : 'text-sm font-medium'
 
   return (
-    <Card icon={<Printer size={22} />} tone="bg-stockt text-stockt-fg" title="printers.title" hint="printers.hint" help="settings.printers">
+    <Card icon={<Printer size={20} />} tone="bg-stockt text-stockt-fg" title="printers.title" hint="printers.hint" help="settings.printers">
       <div data-testid="printers-card" className="flex flex-col gap-3">
         <BiLabel text="printers.how" size="sm" tone="text-muted" />
         <button type="button" onClick={() => nav('/printer-guide')} className="tap flex min-h-14 items-center gap-3 rounded-2xl bg-ink px-4 py-2 text-start text-ground" data-testid="printer-guide-open">
-          <BookOpen size={22} className="shrink-0" />
+          <BookOpen size={20} className="shrink-0" />
           <span className="flex min-w-0 flex-1 flex-col"><span className={ur ? cls('md') : 'text-[15px] font-extrabold'}>{pick('printers.guide')}</span><span className={`text-ground/80 ${ur ? cls('sm') : 'text-xs font-semibold'}`}>{pick('printers.guideHint')}</span></span>
         </button>
         <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={pick('printers.device')}>
@@ -64,7 +64,7 @@ export default function PrintersCard({ Card }: { Card: CardT }) {
           return (
             <section key={k} className="flex flex-col gap-2 rounded-2xl border border-line p-3" data-testid={`printer-${k}`}>
               <span className="flex items-center gap-3">
-                <span className="well h-10 w-10 shrink-0 rounded-xl bg-emerald-tint text-emerald-deep"><Icon size={20} /></span>
+                <span className="well h-10 w-10 shrink-0 bg-emerald-tint text-emerald-deep"><Icon size={20} /></span>
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className={ur ? cls('md') : 'text-[15px] font-extrabold'}>{pick(`printers.kind.${k}`)}</span>
                   <span className={`text-muted ${ur ? cls('sm') : 'text-xs font-semibold'}`}>{pick(`printers.kindHint.${k}`)}</span>

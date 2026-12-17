@@ -25,10 +25,10 @@ export default function WaShare({ kind, id, look = 'full', className = '' }: { k
 
 export function WaTap({ onClick, look = 'full', className = '' }: { onClick: () => void; look?: 'full' | 'row' | 'head' | 'icon'; className?: string }) {
   const { pick } = useLang()
-  if (look === 'full') return <BiButton text="was.send" icon={<MessageCircle size={20} />} variant="secondary" full className={`!border-emerald/50 !text-emerald-deep ${className}`} onClick={onClick} data-testid="wa-open" />
+  if (look === 'full') return <BiButton text="was.send" icon={<MessageCircle size={20} />} variant="secondary" full className={`!border-wa/40 !text-wa ${className}`} onClick={onClick} data-testid="wa-open" />
   const shape = look === 'row' ? 'h-9 w-9 items-center justify-center rounded-full border' : look === 'icon' ? 'h-10 w-10 items-center justify-center rounded-xl border' : 'min-h-14 min-w-14 flex-col items-center justify-center gap-0.5 rounded-2xl border px-1.5 py-1'
   return (
-    <button type="button" aria-label={pick('was.send')} title={pick('was.send')} onClick={(e) => { e.stopPropagation(); onClick() }} className={`tap flex shrink-0 border-emerald/40 bg-surface text-emerald-deep print:hidden ${shape} ${className}`} data-testid="wa-open">
+    <button type="button" aria-label={pick('was.send')} title={pick('was.send')} onClick={(e) => { e.stopPropagation(); onClick() }} className={`tap flex shrink-0 border-wa/40 bg-surface text-wa print:hidden ${shape} ${className}`} data-testid="wa-open">
       <MessageCircle size={look === 'row' ? 16 : look === 'icon' ? 18 : 20} />
       {look === 'head' ? <BtnText k="was.button" /> : null}
     </button>

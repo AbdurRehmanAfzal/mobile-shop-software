@@ -92,7 +92,7 @@ function Line({ label, value, sub, strong, tone }: { label: ReactNode; value: st
   )
 }
 
-const tone = (v: string | number) => (num(v) < 0 ? 'text-payable' : 'text-emerald-deep')
+const tone = (v: string | number) => (num(v) < 0 ? 'text-out' : 'text-in')
 
 function Body({ d, lang, onClose }: { d: WhyOut; lang: HelpLang; onClose: () => void }) {
   const fixed = i18next.getFixedT(lang)
@@ -111,8 +111,8 @@ function Body({ d, lang, onClose }: { d: WhyOut; lang: HelpLang; onClose: () => 
         <span className={`num self-start text-[32px] leading-none ${minus ? 'text-payable' : 'text-ink'}`} dir="ltr" data-testid="why-amount">{signed(d.amount)}</span>
       </div>
 
-      <div className={`flex items-start gap-3 rounded-2xl px-4 py-3.5 ${v.good ? 'bg-emerald-tint text-emerald-deep' : 'bg-payable-tint text-payable'}`} data-testid="why-verdict" data-kind={v.key}>
-        {v.good ? <CircleCheck size={22} className="mt-0.5 shrink-0" /> : <CircleAlert size={22} className="mt-0.5 shrink-0" />}
+      <div className={`flex items-start gap-3 rounded-2xl px-4 py-3.5 ${v.good ? 'bg-ok-tint text-ok' : 'bg-payable-tint text-payable'}`} data-testid="why-verdict" data-kind={v.key}>
+        {v.good ? <CircleCheck size={20} className="mt-0.5 shrink-0" /> : <CircleAlert size={20} className="mt-0.5 shrink-0" />}
         <span className="flex min-w-0 flex-col gap-1"><b className="text-[17px]">{t(`verdict.${v.key}.head`, v.vars)}</b><span className="text-ink">{t(`verdict.${v.key}.body`, v.vars)}</span></span>
       </div>
 
@@ -157,7 +157,7 @@ function Body({ d, lang, onClose }: { d: WhyOut; lang: HelpLang; onClose: () => 
             {num(pos.other) ? <Line label={t('pos.other')} value={signs(pos.other)} /> : null}
             <Line label={t('pos.net')} value={signed(pos.net)} strong tone={tone(pos.net)} />
           </div>
-          {pos.profit_ever !== null ? <p className={`rounded-2xl px-4 py-3 font-bold ${num(pos.profit_ever) < 0 ? 'bg-payable-tint text-payable' : 'bg-emerald-tint text-emerald-deep'}`} data-testid="why-ever">{t(num(pos.profit_ever) < 0 ? 'everLoss' : num(pos.profit_ever) === 0 ? 'everZero' : 'everProfit', { amount: rs(pos.profit_ever) })}</p> : null}
+          {pos.profit_ever !== null ? <p className={`rounded-2xl px-4 py-3 font-bold ${num(pos.profit_ever) < 0 ? 'bg-payable-tint text-payable' : 'bg-ok-tint text-ok'}`} data-testid="why-ever">{t(num(pos.profit_ever) < 0 ? 'everLoss' : num(pos.profit_ever) === 0 ? 'everZero' : 'everProfit', { amount: rs(pos.profit_ever) })}</p> : null}
           {minus && d.figure === 'cash_bank' ? <p className="text-[13px] text-muted">{t('posNote')}</p> : null}
         </Block>
       ) : null}

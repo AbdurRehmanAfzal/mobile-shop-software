@@ -114,7 +114,7 @@ function Tile({ label, value, sub, tone = 'bg-surface', testid, help }: { label:
 
 function StatusChip({ s }: { s: string }) {
   const { pick } = useLang()
-  const tone = s === 'locked' || s === 'expired' ? 'bg-payable-tint text-payable' : s === 'due_soon' ? 'bg-[#F59E0B]/15 text-[#92400E]' : 'bg-emerald-tint text-emerald-deep'
+  const tone = s === 'locked' || s === 'expired' ? 'bg-payable-tint text-payable' : s === 'due_soon' ? 'bg-[#F59E0B]/15 text-[#92400E]' : 'bg-ok-tint text-ok'
   return <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${tone}`}>{pick(`prov.st.${s}`)}</span>
 }
 
@@ -287,7 +287,7 @@ function ShopSheet({ r, onOpenAdmin }: { r: ShopRow; onOpenAdmin: () => void }) 
       <span className="flex items-center gap-1"><BiLabel text="prov.deployment" size="md" tone="text-muted" /><Help term="provider.deployment" size="sm" /></span>
       <BiSegmented<'cloud' | 'local'> value={r.deployment} onChange={async (v) => { await api('PATCH', `/api/v1/admin/shops/${r.shop_id}/deployment`, { deployment: v }); await inv('prov-shops', 'prov-overview'); r.deployment = v }} options={[{ value: 'cloud', text: 'prov.cloud' }, { value: 'local', text: 'prov.local' }]} />
       <div className="grid grid-cols-2 gap-2">
-        {wa ? <a href={remind} target="_blank" rel="noopener noreferrer" className="tap flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-emerald text-sm font-bold text-white"><MessageCircle size={18} /> {pick('prov.remind')}</a> : null}
+        {wa ? <a href={remind} target="_blank" rel="noopener noreferrer" className="tap flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-wa-fill text-sm font-bold text-white"><MessageCircle size={18} /> {pick('prov.remind')}</a> : null}
         <BiButton text="prov.openAdmin" icon={<Store size={18} />} variant="secondary" onClick={onOpenAdmin} />
       </div>
       <span className="flex items-center gap-1"><BiLabel text="prov.tab.payments" size="md" bold /><Help term="provider.shopPayments" size="sm" /></span>
@@ -304,7 +304,7 @@ function ShopSheet({ r, onOpenAdmin }: { r: ShopRow; onOpenAdmin: () => void }) 
 
 function PayLine({ p }: { p: PayRow }) {
   const { pick, ur, cls } = useLang()
-  const tone = p.status === 'approved' ? 'text-emerald-deep' : p.status === 'pending' ? 'text-[#92400E]' : 'text-payable'
+  const tone = p.status === 'approved' ? 'text-in' : p.status === 'pending' ? 'text-[#92400E]' : 'text-payable'
   return (
     <div className="flex items-center gap-3 px-4 py-2.5">
       <span className="flex min-w-0 flex-1 flex-col">
@@ -456,7 +456,7 @@ function KeyCard({ k: initial }: { k: KeyRow }) {
   const [link, setLink] = useState<string | null>(null)
   const [err, setErr] = useState<unknown>(null)
   const small = ur ? cls('sm') : 'text-xs font-semibold'
-  const tone = k.status === 'issued' ? 'bg-emerald-tint text-emerald-deep' : k.status === 'redeemed' ? 'bg-ground text-muted' : 'bg-payable-tint text-payable'
+  const tone = k.status === 'issued' ? 'bg-ok-tint text-ok' : k.status === 'redeemed' ? 'bg-ground text-muted' : 'bg-payable-tint text-payable'
   const copy = async (text: string, what: string) => { try { await navigator.clipboard.writeText(text) } catch { /* no clipboard: the text is shown */ } setCopied(what); setTimeout(() => setCopied(null), 1800) }
   const send = async (via: 'whatsapp' | 'sms' | 'copy' | 'link') => {
     try {
@@ -494,16 +494,16 @@ function KeyCard({ k: initial }: { k: KeyRow }) {
       {link && k.status === 'issued' ? <span className="num select-all break-all text-[11px] text-emerald-deep" dir="ltr" data-testid="key-link">{link}</span> : null}
       {k.status === 'issued' ? (
         <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
-          <button type="button" onClick={() => send('whatsapp')} className="tap flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-emerald px-2 text-xs font-bold text-white"><MessageCircle size={15} /> {pick('prov.key.whatsapp')}</button>
-          <button type="button" onClick={() => send('sms')} className={btn}><Send size={15} /> {pick('prov.key.sms')}</button>
-          <button type="button" onClick={() => send('copy')} className={btn}><Copy size={15} /> {copied === 'key' ? pick('prov.key.copied') : pick('prov.key.copy')}</button>
-          <button type="button" onClick={() => send('link')} className={btn} data-testid="copy-link"><Link2 size={15} /> {copied === 'link' ? pick('prov.key.copied') : pick('prov.key.copyLink')}</button>
-          <button type="button" onClick={() => act('renew', {})} className={btn}><RefreshCw size={15} /> {pick('prov.key.renew')}</button>
-          <button type="button" onClick={() => act('link', {})} className={btn}><Link2 size={15} /> {pick('prov.key.newLink')}</button>
-          <button type="button" onClick={() => { const reason = window.prompt(pick('prov.key.revokeWhy')); if (reason !== null) void act('revoke', { reason: reason || null }) }} className={`${btn} text-payable`}><XCircle size={15} /> {pick('prov.key.revoke')}</button>
+          <button type="button" onClick={() => send('whatsapp')} className="tap flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-wa-fill px-2 text-xs font-bold text-white"><MessageCircle size={16} /> {pick('prov.key.whatsapp')}</button>
+          <button type="button" onClick={() => send('sms')} className={btn}><Send size={16} /> {pick('prov.key.sms')}</button>
+          <button type="button" onClick={() => send('copy')} className={btn}><Copy size={16} /> {copied === 'key' ? pick('prov.key.copied') : pick('prov.key.copy')}</button>
+          <button type="button" onClick={() => send('link')} className={btn} data-testid="copy-link"><Link2 size={16} /> {copied === 'link' ? pick('prov.key.copied') : pick('prov.key.copyLink')}</button>
+          <button type="button" onClick={() => act('renew', {})} className={btn}><RefreshCw size={16} /> {pick('prov.key.renew')}</button>
+          <button type="button" onClick={() => act('link', {})} className={btn}><Link2 size={16} /> {pick('prov.key.newLink')}</button>
+          <button type="button" onClick={() => { const reason = window.prompt(pick('prov.key.revokeWhy')); if (reason !== null) void act('revoke', { reason: reason || null }) }} className={`${btn} text-payable`}><XCircle size={16} /> {pick('prov.key.revoke')}</button>
         </div>
       ) : k.status === 'redeemed' ? (
-        <button type="button" onClick={() => act('renew', { revoke_old: false })} className={btn}><RefreshCw size={15} /> {pick('prov.key.renew')}</button>
+        <button type="button" onClick={() => act('renew', { revoke_old: false })} className={btn}><RefreshCw size={16} /> {pick('prov.key.renew')}</button>
       ) : null}
       <ErrorText error={err} />
     </div>

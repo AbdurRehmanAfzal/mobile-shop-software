@@ -81,7 +81,7 @@ export default function AdminDealCard<S extends ShopLite>({ shop, onSaved }: { s
       {deal ? (
         <button type="button" disabled={removing} data-testid="deal-remove" className={`tap flex min-h-10 items-center justify-center gap-1 rounded-xl text-payable ${ur ? cls('sm') : 'text-sm font-bold'}`}
           onClick={async () => { setRemoving(true); setErr(null); try { const r = await api<S>('DELETE', `/api/v1/admin/shops/${shop.id}/deal`); save.reset(); onSaved(r); refresh() } catch (e) { setErr(e) } finally { setRemoving(false) } }}>
-          <Trash2 size={15} />{pick('admin.deal.remove')}
+          <Trash2 size={16} />{pick('admin.deal.remove')}
         </button>
       ) : null}
 

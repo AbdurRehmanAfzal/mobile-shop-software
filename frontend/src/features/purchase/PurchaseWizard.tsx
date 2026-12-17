@@ -1,5 +1,5 @@
 import LockedLineSheet from './LockedLineSheet'
-import { Lock, Check, Headphones, PackagePlus, Pencil, Plus, Printer, ShieldCheck, SlidersHorizontal, Smartphone, Store, Trash2, UserCheck, UserRound, Watch } from 'lucide-react'
+import { Barcode, Check, Headphones, Lock, PackagePlus, Pencil, Plus, Printer, ShieldCheck, SlidersHorizontal, Smartphone, Store, Trash2, UserCheck, UserRound, Watch } from 'lucide-react'
 import { faultText } from '@/features/stock/Faults'
 import { useEffect, useState, type ReactNode } from 'react'
 import { clearDrafts, useDraft } from '@/lib/draft'
@@ -17,7 +17,6 @@ import { useStepUrl } from '@/lib/steps'
 import { api, get } from '@/lib/api'
 import { openPrintable } from '@/lib/files'
 import LabelSheet from '@/components/LabelSheet'
-import { Tag } from 'lucide-react'
 import { useTrade } from '@/lib/modules'
 import { isQueued } from '@/lib/offline'
 import { useColours, useDocMutation, useStorages } from '@/lib/queries'
@@ -60,7 +59,7 @@ function LineFoot({ x, onDiscount }: { x: Misc; onDiscount: (v: string) => void 
   return (
     <div className="col-span-full flex flex-col gap-1.5 border-t border-line pt-2" data-testid="line-foot">
       {gross > 0 ? <span className="flex items-center justify-between gap-2"><span className={`text-muted ${small}`}>{pick('buy.lineTotal')}</span><span className="num text-base font-extrabold" dir="ltr" data-testid="line-total">{n(gross - off)}</span></span> : null}
-      {price > 0 && each > 0 ? <span className={`${gain < 0 ? 'text-payable' : 'text-emerald-deep'} ${small}`} data-testid="line-profit">{pick(gain < 0 ? 'buy.lossAt' : 'buy.sellsAt').replace('{{p}}', n(price)).replace('{{g}}', n(Math.abs(gain)))}</span> : null}
+      {price > 0 && each > 0 ? <span className={`${gain < 0 ? 'text-payable' : 'text-in'} ${small}`} data-testid="line-profit">{pick(gain < 0 ? 'buy.lossAt' : 'buy.sellsAt').replace('{{p}}', n(price)).replace('{{g}}', n(Math.abs(gain)))}</span> : null}
       {open ? (
         <BiInput label="buy.lineDiscount" help={null} type="number" inputMode="numeric" min={0} value={x.discount ?? ''} onChange={(e) => onDiscount(e.target.value)} className="num" error={Number(x.discount || 0) > gross ? 'buy.lineDiscountBig' : null} data-testid="line-discount" />
       ) : (
@@ -228,7 +227,7 @@ export default function PurchaseWizard() {
           {trade.devices ? <SourceCard
             help="purchase.fromDealer"
             active={chosen && kind === 'supplier'}
-            icon={<Store size={26} />}
+            icon={<Store size={24} />}
             title="purchase.fromDealer"
             hint={trade.mobiles ? 'purchase.fromDealerHint' : 'goods.fromDealerHint'}
             onClick={() => { if (kind !== 'supplier') setParty(null); setKind('supplier'); setChosen(true) }}
@@ -236,7 +235,7 @@ export default function PurchaseWizard() {
           {trade.devices ? <SourceCard
             help="purchase.fromCustomer"
             active={chosen && kind === 'walk_in'}
-            icon={<UserRound size={26} />}
+            icon={<UserRound size={24} />}
             title="purchase.fromCustomer"
             hint="purchase.fromCustomerHint"
             onClick={() => { if (kind !== 'walk_in') setParty(null); setKind('walk_in'); setChosen(true) }}
@@ -274,11 +273,11 @@ export default function PurchaseWizard() {
               <BtnText k={'purchase.remove'} /></button>
             </div>
           ))}
-          {trade.devices ? <div className="flex items-center gap-1"><BiButton text="purchase.addDevice" icon={<Plus size={22} />} variant="secondary" className="flex-1" onClick={() => setEditing(emptyDraft('', kind))} /><Help term="purchase.lines" size="sm" /></div> : null}
+          {trade.devices ? <div className="flex items-center gap-1"><BiButton text="purchase.addDevice" icon={<Plus size={20} />} variant="secondary" className="flex-1" onClick={() => setEditing(emptyDraft('', kind))} /><Help term="purchase.lines" size="sm" /></div> : null}
           {/* owner 2026-11-15 (ADR-085): a locked phone (iCloud / FRP), for parts or to sell as it is */}
           {trade.mobiles ? <div className="flex items-center gap-1"><BiButton text="locked.add" icon={<Lock size={20} />} variant="secondary" className="flex-1" onClick={() => setEditing({ ...emptyDraft('', kind), lock_type: 'icloud', condition: 'used', pta_status: 'unknown' })} data-testid="add-locked" /><Help term="locked.lock" size="sm" /></div> : null}
 
-          {trade.accessories ? <div className="flex items-center gap-1"><BiButton text={trade.devices ? 'items.buyButton' : 'goods.buyItem'} icon={<Watch size={22} />} variant={trade.devices ? 'secondary' : 'primary'} className="flex-1" onClick={() => setPickingItem(true)} /><Help term="purchase.items" size="sm" /></div> : null}
+          {trade.accessories ? <div className="flex items-center gap-1"><BiButton text={trade.devices ? 'items.buyButton' : 'goods.buyItem'} icon={<Watch size={20} />} variant={trade.devices ? 'secondary' : 'primary'} className="flex-1" onClick={() => setPickingItem(true)} /><Help term="purchase.items" size="sm" /></div> : null}
           {/* ADR-122: what this shop's package does not include, and how to ask for it */}
           <NotInPackage />
           {misc.length || kind === 'supplier' ? (
@@ -323,8 +322,8 @@ export default function PurchaseWizard() {
                 <>
                   <span className="flex items-center gap-1"><BiLabel text="counter.idCheck" size="md" bold /><Help term="purchase.idCheck" size="sm" /></span>
                   <div className="grid grid-cols-2 gap-2">
-                    <button type="button" aria-pressed={!skipCheck} onClick={() => setSkipCheck(false)} className={chip(!skipCheck)}><ShieldCheck size={22} />{pick('counter.checkLater')}</button>
-                    <button type="button" aria-pressed={skipCheck} onClick={() => setSkipCheck(true)} className={chip(skipCheck)}><UserCheck size={22} />{pick('counter.skipCheck')}</button>
+                    <button type="button" aria-pressed={!skipCheck} onClick={() => setSkipCheck(false)} className={chip(!skipCheck)}><ShieldCheck size={20} />{pick('counter.checkLater')}</button>
+                    <button type="button" aria-pressed={skipCheck} onClick={() => setSkipCheck(true)} className={chip(skipCheck)}><UserCheck size={20} />{pick('counter.skipCheck')}</button>
                   </div>
                 </>
               ) : null}
@@ -373,7 +372,7 @@ export default function PurchaseWizard() {
                 ) : null}
               </div>
               <ErrorText error={m.error ?? rep.error} />
-              <BiButton text="counter.putInStock" icon={<PackagePlus size={22} />} full loading={m.isPending} disabled={(earlier && !when) || total <= 0 || !billPayReady(pay, part, paid) || (!!replaceId && replaceWhy.trim().length < 3)} onClick={() => { setChecked(false); m.reset(); setReviewing(true) }} data-testid="purchase-review-open" />
+              <BiButton text="counter.putInStock" icon={<PackagePlus size={20} />} full loading={m.isPending} disabled={(earlier && !when) || total <= 0 || !billPayReady(pay, part, paid) || (!!replaceId && replaceWhy.trim().length < 3)} onClick={() => { setChecked(false); m.reset(); setReviewing(true) }} data-testid="purchase-review-open" />
             </>
           ) : null}
         </div>
@@ -382,7 +381,7 @@ export default function PurchaseWizard() {
       {step === 2 && result ? (
         <div className="flex flex-col gap-3">
           <div className="flex flex-col items-center gap-1 rounded-3xl bg-buy px-5 py-7 text-buy-fg">
-            <span className="well mb-1 h-16 w-16 rounded-full bg-ink text-ground"><Check size={34} strokeWidth={2.6} /></span>
+            <span className="well mb-1 h-16 w-16 rounded-full bg-ink text-ground"><Check size={34} /></span>
             <BiLabel text="purchase.created" size="lg" bold tone="text-current" align="center" />
             <span className="num text-[34px]" dir="ltr">{withCur(Number(result.total).toLocaleString('en-US'))}</span>
             <span className="num text-sm opacity-80" dir="ltr">{result.no}</span>
@@ -425,11 +424,11 @@ export default function PurchaseWizard() {
               </div>
             )
           })}
-          {result.lines.some((l) => l.device_id) ? <BiButton text="label.forThese" icon={<Tag size={22} />} full onClick={() => setLabels(true)} /> : null}
+          {result.lines.some((l) => l.device_id) ? <BiButton text="label.forThese" icon={<Barcode size={20} />} full onClick={() => setLabels(true)} /> : null}
           <LabelSheet kind="devices" ids={result.lines.filter((l) => l.device_id).map((l) => l.device_id!)} open={labels} onClose={() => setLabels(false)} />
-          {result.lines.some((l) => l.accessory_id) ? <BiButton text="purchase.itemLabels" icon={<Tag size={22} />} full variant="secondary" onClick={() => setItemLabels(true)} /> : null}
+          {result.lines.some((l) => l.accessory_id) ? <BiButton text="purchase.itemLabels" icon={<Barcode size={20} />} full variant="secondary" onClick={() => setItemLabels(true)} /> : null}
           <LabelSheet kind="items" ids={[...new Set(result.lines.filter((l) => l.accessory_id).map((l) => l.accessory_id!))]} open={itemLabels} onClose={() => setItemLabels(false)} />
-          <BiButton text="nav.stock" icon={<Smartphone size={22} />} full variant="secondary" onClick={() => nav('/stock')} />
+          <BiButton text="nav.stock" icon={<Smartphone size={20} />} full variant="secondary" onClick={() => nav('/stock')} />
         </div>
       ) : null}
 
@@ -466,7 +465,7 @@ export default function PurchaseWizard() {
                 <div className="flex items-center gap-2">
                   <span className="num well h-7 w-7 shrink-0 rounded-full bg-ground text-xs font-bold">{i + 1}</span>
                   <span className="min-w-0 flex-1 truncate text-[15px] font-extrabold">{d.brand_name} {d.model_name}</span>
-                  <button type="button" onClick={() => { setReviewing(false); setEditing(d) }} className="tap inline-flex h-9 items-center gap-1 rounded-xl px-2 text-emerald-deep" data-testid="review-edit"><Pencil size={15} /><BtnText k="common.edit" /></button>
+                  <button type="button" onClick={() => { setReviewing(false); setEditing(d) }} className="tap inline-flex h-9 items-center gap-1 rounded-xl px-2 text-emerald-deep" data-testid="review-edit"><Pencil size={16} /><BtnText k="common.edit" /></button>
                 </div>
                 <div className="grid grid-cols-2 gap-x-3 gap-y-1">
                   {rows.filter(([, v]) => v).map(([k, v]) => (
@@ -500,7 +499,7 @@ export default function PurchaseWizard() {
             <BiLabel text="purchase.review.ok" size="md" bold />
           </label>
           <ErrorText error={m.error ?? rep.error} />
-          <BiButton text="counter.putInStock" icon={<PackagePlus size={22} />} full loading={m.isPending || rep.isPending} disabled={!checked} onClick={async () => { await submit(); setReviewing(false) }} data-testid="purchase-save" />
+          <BiButton text="counter.putInStock" icon={<PackagePlus size={20} />} full loading={m.isPending || rep.isPending} disabled={!checked} onClick={async () => { await submit(); setReviewing(false) }} data-testid="purchase-save" />
         </div>
       </Sheet>
 
@@ -563,7 +562,7 @@ function SourceCard({ active, icon, title, hint, onClick, help }: { active: bool
         <BiLabel text={title} size="lg" bold />
         <BiLabel text={hint} size="sm" tone="text-muted" className="mt-1 leading-loose" />
       </span>
-      {active ? <Check size={22} className="shrink-0 text-emerald" /> : null}
+      {active ? <Check size={20} className="shrink-0 text-emerald" /> : null}
     </button>
     <Help term={help} size="sm" />
     </div>

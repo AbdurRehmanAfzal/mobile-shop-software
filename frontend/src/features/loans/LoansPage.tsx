@@ -59,7 +59,7 @@ export default function LoansPage() {
     { key: 'out', label: 'lv.c.given', get: (l) => l.out_at, date: true },
     { key: 'days', label: 'lv.c.days', get: (l) => (l.status === 'out' ? daysSince(l.out_at) : null), num: true },
     { key: 'back', label: 'lv.c.backBy', get: (l) => l.expected_back_at, date: true },
-    { key: 'status', label: 'lv.c.status', get: (l) => pick(state(l)), cell: (l) => <Chip text={state(l)} tone={l.overdue && l.status === 'out' ? 'bad' : l.status === 'returned' ? 'ok' : l.status === 'sold' ? 'ink' : 'muted'} /> },
+    { key: 'status', label: 'lv.c.status', get: (l) => pick(state(l)), cell: (l) => <Chip text={state(l)} tone={l.overdue && l.status === 'out' ? 'bad' : l.status === 'returned' ? 'ok' : l.status === 'sold' ? 'info' : 'muted'} /> },
     { key: 'settled', label: 'lv.c.settledOn', get: (l) => l.settled_at, date: true, auto: true },
     { key: 'imei', label: 'lv.c.imei', get: (l) => l.imei1, ltr: true },
     { key: 'notes', label: 'lv.c.note', get: (l) => l.notes, off: true },
@@ -70,7 +70,7 @@ export default function LoansPage() {
       <PageHeader title="loan.title" help={<Help term="loan.page" />} />
       <div className="flex flex-col gap-3 rounded-3xl bg-stockt p-4 text-stockt-fg">
         <div className="flex items-center gap-3">
-          <span className="well h-12 w-12 shrink-0 rounded-2xl bg-white/15 text-current"><Store size={22} /></span>
+          <span className="well h-12 w-12 shrink-0 bg-white/15 text-current"><Store size={20} /></span>
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="num text-[28px] leading-none" dir="ltr">{out?.length ?? 0}</span>
             <span className="flex items-center gap-1"><BiLabel text="loan.outCount" size="sm" tone="text-current" className="opacity-80" /><Help term="loan.outCount" size="sm" /></span>
@@ -80,7 +80,7 @@ export default function LoansPage() {
         </div>
         <BiLabel text="counter.loanHint" size="sm" tone="text-current" className="opacity-80" />
       </div>
-      <BiButton text="loan.give" icon={<Plus size={22} />} full onClick={() => { setDone(null); setGiving(true) }} />
+      <BiButton text="loan.give" icon={<Plus size={20} />} full onClick={() => { setDone(null); setGiving(true) }} />
       {done ? <BiAlert text={done} kind="success" /> : null}
 
       <div className="pills flex flex-wrap items-center gap-1.5">
@@ -96,7 +96,7 @@ export default function LoansPage() {
         <Loading />
       ) : !data?.length ? (
         <div className="flex flex-col items-center gap-2 py-10">
-          <span className="well h-14 w-14 rounded-2xl bg-stockt text-stockt-fg"><RotateCcw size={26} /></span>
+          <span className="well h-14 w-14 rounded-2xl bg-stockt-soft text-stockt-icon"><RotateCcw size={24} /></span>
           <BiLabel text="loan.none" size="md" align="center" tone="text-muted" />
         </div>
       ) : (
@@ -126,14 +126,14 @@ export default function LoansPage() {
           {data.map((l) => (
             <article key={l.id} className="card flex flex-col gap-3">
               <button type="button" onClick={() => nav(`/stock/${l.device_id}`)} className="tap flex items-center gap-3 text-start">
-                <span className={`well h-11 w-11 shrink-0 rounded-2xl ${l.overdue ? 'bg-payable-tint text-payable' : 'bg-stockt text-stockt-fg'}`}><Smartphone size={20} /></span>
+                <span className={`well h-11 w-11 shrink-0 ${l.overdue ? 'bg-payable-tint text-payable' : 'bg-stockt-soft text-stockt-icon'}`}><Smartphone size={20} /></span>
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate text-[15px] font-bold">{l.device_label}</span>
                   <span className={`text-muted ${small}`} dir="ltr">{l.imei1}</span>
                 </span>
                 {l.status === 'out' ? (
                   l.overdue ? <Chip text="loan.overdue" tone="bad" /> : <Chip text={{ en: pick('loan.since').replace('{{n}}', String(daysSince(l.out_at))), ur: pick('loan.since').replace('{{n}}', String(daysSince(l.out_at))), roman: pick('loan.since').replace('{{n}}', String(daysSince(l.out_at))) }} tone="muted" />
-                ) : <Chip text={l.status === 'sold' ? 'loan.sold' : l.status === 'cancelled' ? 'del.deleted' : 'loan.returned'} tone={l.status === 'sold' ? 'ink' : l.status === 'cancelled' ? 'muted' : 'ok'} />}
+                ) : <Chip text={l.status === 'sold' ? 'loan.sold' : l.status === 'cancelled' ? 'del.deleted' : 'loan.returned'} tone={l.status === 'sold' ? 'info' : l.status === 'cancelled' ? 'muted' : 'ok'} />}
               </button>
               <div className="flex items-center gap-3 rounded-2xl bg-ground px-3 py-2">
                 <Store size={18} className="shrink-0 text-muted" />
@@ -146,7 +146,7 @@ export default function LoansPage() {
                   </span>
                 </span>
                 {l.status !== 'cancelled' ? <WaShare kind="loan" id={l.id} look="row" /> : null}
-                <button type="button" onClick={() => nav(`/parties/${l.party_id}`)} className={`tap flex h-10 items-center gap-1.5 rounded-xl border border-line bg-surface px-3 font-bold ${small}`}><Phone size={15} />{pick('loan.shopPage')}</button>
+                <button type="button" onClick={() => nav(`/parties/${l.party_id}`)} className={`tap flex h-10 items-center gap-1.5 rounded-xl border border-line bg-surface px-3 font-bold ${small}`}><Phone size={16} />{pick('loan.shopPage')}</button>
               </div>
               {l.status === 'out' ? (
                 <div className="grid grid-cols-2 gap-2">
@@ -155,7 +155,7 @@ export default function LoansPage() {
                 </div>
               ) : null}
               {/* ADR-177: the return date or the note typed wrongly is corrected while it is out */}
-              {l.status === 'out' ? <button type="button" onClick={() => startEdit(l)} className={`tap inline-flex min-h-10 items-center gap-1.5 self-start rounded-xl border border-line bg-surface px-3 font-bold ${small}`} data-testid="loan-edit"><Pencil size={15} />{pick('loan.edit')}</button> : null}
+              {l.status === 'out' ? <button type="button" onClick={() => startEdit(l)} className={`tap inline-flex min-h-10 items-center gap-1.5 self-start rounded-xl border border-line bg-surface px-3 font-bold ${small}`} data-testid="loan-edit"><Pencil size={16} />{pick('loan.edit')}</button> : null}
               {/* ADR-090: a loan entered by mistake is cancelled (the phone back in stock) */}
               {l.status === 'out' && canVoid ? <span className="flex justify-end">{cancel(l)}</span> : null}
               {l.status === 'sold' && l.invoice_id ? <BiButton text="exchange.viewBill" size="sm" variant="ghost" full onClick={() => nav(`/sales/${l.invoice_id}`)} /> : null}
@@ -181,12 +181,12 @@ export default function LoansPage() {
         {returning ? (
           <div className="flex flex-col gap-3">
             <div className="card flex items-center gap-3">
-              <span className="well h-11 w-11 shrink-0 bg-stockt text-stockt-fg"><Smartphone size={20} /></span>
+              <span className="well h-11 w-11 shrink-0 bg-stockt-soft text-stockt-icon"><Smartphone size={20} /></span>
               <span className="flex min-w-0 flex-col"><span className="font-bold">{returning.device_label}</span><span className="text-xs text-muted">{returning.party_name}</span></span>
             </div>
             <BiLabel text="loan.confirmBack" size="md" />
             <ErrorText error={ret.error} />
-            <BiButton text="loan.yesBack" icon={<Check size={22} />} full loading={ret.isPending} onClick={async () => { await ret.mutateAsync({ id: returning.id }); setReturning(null); setDone('loan.backDone'); inv('loans', 'devices', 'dashboard') }} />
+            <BiButton text="loan.yesBack" icon={<Check size={20} />} full loading={ret.isPending} onClick={async () => { await ret.mutateAsync({ id: returning.id }); setReturning(null); setDone('loan.backDone'); inv('loans', 'devices', 'dashboard') }} />
           </div>
         ) : null}
       </Sheet>
@@ -195,7 +195,7 @@ export default function LoansPage() {
         {selling ? (
           <div className="flex flex-col gap-3">
             <div className="card flex items-center gap-3">
-              <span className="well h-11 w-11 shrink-0 bg-stockt text-stockt-fg"><Smartphone size={20} /></span>
+              <span className="well h-11 w-11 shrink-0 bg-stockt-soft text-stockt-icon"><Smartphone size={20} /></span>
               <span className="flex min-w-0 flex-col"><span className="font-bold">{selling.device_label}</span><span className="text-xs text-muted">{selling.party_name}</span></span>
             </div>
             <BiInput label="loan.price" help={<Help term="loan.price" size="sm" />} type="number" inputMode="numeric" min={0} value={price} onChange={(e) => setPrice(e.target.value)} className="num text-2xl" autoFocus />
@@ -205,7 +205,7 @@ export default function LoansPage() {
               <span className="num text-2xl" dir="ltr">{n(Number(price || 0) - Number(paid || 0))}</span>
             </div>
             <ErrorText error={sell.error} />
-            <BiButton text="common.confirm" icon={<Check size={22} />} full loading={sell.isPending} disabled={!price || Number(paid || 0) > Number(price)} onClick={async () => { await sell.mutateAsync({ id: selling.id, price: Number(price), paid: Number(paid || 0) }); setSelling(null); setDone('loan.soldDone'); inv('loans', 'devices', 'parties', 'dashboard') }} />
+            <BiButton text="common.confirm" icon={<Check size={20} />} full loading={sell.isPending} disabled={!price || Number(paid || 0) > Number(price)} onClick={async () => { await sell.mutateAsync({ id: selling.id, price: Number(price), paid: Number(paid || 0) }); setSelling(null); setDone('loan.soldDone'); inv('loans', 'devices', 'parties', 'dashboard') }} />
           </div>
         ) : null}
       </Sheet>
@@ -257,7 +257,7 @@ function GiveSheet({ open, onClose, onDone }: { open: boolean; onClose: () => vo
             <BiInput label="common.notes" help={<Help term="common.notes" size="sm" />} value={notes} onChange={(e) => setNotes(e.target.value)} />
             <BiLabel text="loan.giveHint" size="sm" tone="text-muted" />
             <ErrorText error={m.error} />
-            <BiButton text="loan.new" icon={<Check size={22} />} full loading={m.isPending} disabled={!shop} onClick={async () => { await m.mutateAsync({ device_id: dev.id, party_id: shop!.id, expected_back_at: days ? isoDay(days) : undefined, notes: notes || undefined }); reset(); onDone() }} />
+            <BiButton text="loan.new" icon={<Check size={20} />} full loading={m.isPending} disabled={!shop} onClick={async () => { await m.mutateAsync({ device_id: dev.id, party_id: shop!.id, expected_back_at: days ? isoDay(days) : undefined, notes: notes || undefined }); reset(); onDone() }} />
           </>
         ) : null}
       </div>

@@ -2,7 +2,7 @@
  *  the sticker change at once; print it from here. The size and copies are in "More options" (the
  *  usual sticker sheet), and the choice is remembered the same way as there. */
 
-import { Check, Printer, SlidersHorizontal, Tag } from 'lucide-react'
+import { Barcode, Check, Printer, SlidersHorizontal } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { BiButton, BiLabel, useLang } from '@/components/Bilingual'
 import Help from '@/components/Help'
@@ -49,7 +49,7 @@ export default function StickerPreview({ deviceId, onMore }: { deviceId: string;
   return (
     <section className="card flex flex-col gap-3" data-testid="sticker-preview">
       <span className="flex items-center gap-2">
-        <span className="well h-9 w-9 shrink-0 rounded-xl bg-emerald-tint text-emerald-deep"><Tag size={18} /></span>
+        <span className="well h-9 w-9 shrink-0 bg-paper-tint text-paper"><Barcode size={18} /></span>
         <span className="flex-1"><BiLabel text="dview.sticker" size="md" bold /></span>
         <Help term="label.sheet" size="sm" />
       </span>
@@ -62,7 +62,7 @@ export default function StickerPreview({ deviceId, onMore }: { deviceId: string;
           const on = p.fields.includes(f)
           return (
             <button key={f} type="button" role="checkbox" aria-checked={on} onClick={() => toggle(f)} className={`tap inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-[13px] font-bold ${on ? 'border-emerald bg-emerald-tint text-emerald-deep' : 'border-line bg-surface text-muted'}`} data-testid={`sticker-f-${f}`}>
-              <span className={`flex h-4 w-4 items-center justify-center rounded border ${on ? 'border-emerald bg-emerald text-white' : 'border-line'}`}>{on ? <Check size={11} strokeWidth={3} /> : null}</span>
+              <span className={`flex h-4 w-4 items-center justify-center rounded border ${on ? 'border-emerald bg-emerald text-white' : 'border-line'}`}>{on ? <Check size={12} /> : null}</span>
               {pick(`label.f.${f}`)}
             </button>
           )

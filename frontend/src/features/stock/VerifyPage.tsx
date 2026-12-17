@@ -93,24 +93,24 @@ export default function VerifyPage() {
   if (done) {
     // an owner's override clears the phone even while papers are missing
     const r = done.result === 'flagged' ? 'flagged' : done.result === 'clear' || done.override_reason ? 'clear' : 'pending'
-    const tone = r === 'clear' ? 'bg-sell text-sell-fg' : r === 'flagged' ? 'bg-payable-tint text-payable' : 'bg-khata text-khata-fg'
+    const tone = r === 'clear' ? 'bg-ok-tint text-ok' : r === 'flagged' ? 'bg-payable-tint text-payable' : 'bg-warn-tint text-warn'
     const Icon = r === 'clear' ? ShieldCheck : r === 'flagged' ? ShieldAlert : CheckCircle2
     return (
       <div className="flex flex-col gap-3">
         <PageHeader title="verify.title" help={<Help term="idcheck" />} />
         <div className={`flex flex-col items-center gap-2 rounded-3xl px-5 py-7 text-center ${tone}`}>
-          <span className="well mb-1 h-16 w-16 rounded-full bg-surface text-current"><Icon size={34} strokeWidth={2.4} /></span>
+          <span className="well mb-1 h-16 w-16 rounded-full bg-surface text-current"><Icon size={34} /></span>
           <BiLabel text="verify.saved" size="lg" bold tone="text-current" align="center" />
           <span className={`font-semibold ${ur ? cls('md') : 'text-[15px]'}`}>
             {r === 'clear' ? pick('verify.doneClear') : r === 'flagged' ? pick('verify.doneFlagged') : pick('verify.donePending').replace('{{missing}}', missingText(done))}
           </span>
           <span className="text-sm opacity-80">{device.brand_name} {device.model_name} · <span dir="ltr">{device.imei1}</span></span>
         </div>
-        {r === 'clear' && device.status === 'in_stock' ? <BiButton text="verify.sellNow" icon={<Tag size={22} />} full onClick={() => nav(`/sale/new?device=${id}`)} /> : null}
-        <BiButton text="verify.backToPhone" icon={<Smartphone size={22} />} full variant={r === 'clear' ? 'secondary' : 'primary'} onClick={() => nav(`/stock/${id}`)} />
+        {r === 'clear' && device.status === 'in_stock' ? <BiButton text="verify.sellNow" icon={<Tag size={20} />} full onClick={() => nav(`/sale/new?device=${id}`)} /> : null}
+        <BiButton text="verify.backToPhone" icon={<Smartphone size={20} />} full variant={r === 'clear' ? 'secondary' : 'primary'} onClick={() => nav(`/stock/${id}`)} />
         <DocLangPicker />
-        <BiButton text="verify.printDeclaration" icon={<Printer size={22} />} full variant="secondary" onClick={() => openPrintable(`/api/v1/devices/${id}/verification/declaration`)} />
-        <BiButton text="verify.editAgain" icon={<Pencil size={22} />} full variant="ghost" onClick={() => setDone(null)} />
+        <BiButton text="verify.printDeclaration" icon={<Printer size={20} />} full variant="secondary" onClick={() => openPrintable(`/api/v1/devices/${id}/verification/declaration`)} />
+        <BiButton text="verify.editAgain" icon={<Pencil size={20} />} full variant="ghost" onClick={() => setDone(null)} />
       </div>
     )
   }

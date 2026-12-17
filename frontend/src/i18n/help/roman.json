@@ -6765,6 +6765,11 @@
       "title": "Pehle jaisa karein",
       "body": "Appearance ki har pasand app ki asal halat par wapas.",
       "example": "Rang aazmane ke baad dabayein → roshan theme, Classic design, asal rang."
+    },
+    "acts": {
+      "title": "Buttons ke rang",
+      "body": "Ek rang ka har jagah ek hi matlab hai: hara jo paise aa gaye aur farokht, laal jo aap ne diye ya dene hain, neela jo abhi lene hain. Theek karna, delete, print aur wapsi ke apne rang hain. Yeh pasand sirf isi phone ya computer par rehti hai. Haalat (stock mein, late, warranty) aur WhatsApp ka rang nahi badalta.",
+      "example": "Aap chahte hain \"Print\" gulabi ho: Print ki line dabayen, phir Gulabi. Har print button gulabi ho jayega."
     }
   },
   "bal": {

@@ -21,6 +21,7 @@ from app.core.clock import today as shop_today
 from app.db.base import ZERO
 from app.modules.auth import profile
 from app.modules.auth.models import Shop
+from app.modules.exports import tones
 from app.modules.ledger.service import money
 
 UTC = dt.UTC
@@ -317,7 +318,7 @@ h2 {{ font-size: 13px; letter-spacing: .06em; text-transform: uppercase; margin:
 table {{ width: 100%; border-collapse: collapse; }}
 th, td {{ border: 1px solid #ccc; padding: 5px 6px; text-align: {side}; vertical-align: top; }}
 th {{ background: #f1f1f1; font-size: 11px; }}
-td.n, th.n {{ text-align: {other}; white-space: nowrap; }} .o {{ color: #b42318; }} .g {{ color: #067647; }}
+td.n, th.n {{ text-align: {other}; white-space: nowrap; }} .o {{ color: {tones.OUT}; }} .g {{ color: {tones.IN}; }}
 .l {{ direction: ltr; unicode-bidi: isolate; display: inline-block; }}
 small {{ color: #555; }}
 .foot {{ display: flex; justify-content: space-between; margin-top: 18px; font-size: 11px; color: #444; }}

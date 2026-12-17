@@ -387,7 +387,7 @@ def report_html(
 
     from app.modules.auth import profile
     from app.modules.auth.models import Shop
-    from app.modules.exports import frame
+    from app.modules.exports import frame, tones
     from app.modules.ledger.service import party_statement
 
     shop = db.get(Shop, shop_id)
@@ -447,8 +447,8 @@ def report_html(
                 "channels",
                 [
                     ("method", T["method"][i], lambda c: e(METHOD.get(c["method"], (c["method"],) * 2)[i]), "", True),
-                    ("in", T["in"][i], lambda c: rs(c["in"]), "n", True),
-                    ("out", T["out"][i], lambda c: rs(c["out"]), "n", True),
+                    ("in", T["in"][i], lambda c: rs(c["in"]), "n g", True),
+                    ("out", T["out"][i], lambda c: rs(c["out"]), "n o", True),
                 ],
                 k["channels"],
             )
@@ -551,7 +551,7 @@ h2 {{ font-size: 13px; letter-spacing: .05em; text-transform: uppercase; margin:
 table {{ width: 100%; border-collapse: collapse; }}
 th, td {{ border: 1px solid #ccc; padding: 5px 6px; text-align: {side}; vertical-align: top; }}
 th {{ background: #f1f1f1; font-size: 11px; }}
-td.n, th.n {{ text-align: {other}; white-space: nowrap; }} .o {{ color: #b42318; }} .g {{ color: #067647; }}
+td.n, th.n {{ text-align: {other}; white-space: nowrap; }} .o {{ color: {tones.OUT}; }} .g {{ color: {tones.IN}; }} {tones.CSS}
 .l {{ direction: ltr; unicode-bidi: isolate; display: inline-block; }}
 small {{ color: #555; }}
 .phones table {{ font-size: 10.5px; }} .phones .l {{ white-space: nowrap; }} .phones th {{ font-size: 9.5px; }} .phones th, .phones td {{ padding: 4px 4px; }} .sum td {{ background: #f1f1f1; }}

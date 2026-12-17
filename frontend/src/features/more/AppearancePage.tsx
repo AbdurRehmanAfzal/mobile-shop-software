@@ -2,10 +2,11 @@
  *  the dashboard and the laptop side panel, the colours, the main colour, text size, corners and
  *  font. Every choice shows straight away and is kept on this phone or computer (lib/theme.ts). */
 
-import { Check, Monitor, Moon, RotateCcw, Sun, type LucideIcon } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { ArrowDownLeft, ArrowUpRight, Check, Clock, Monitor, Moon, Pencil, Plus, Printer, RotateCcw, Sun, Trash2, Undo2, type LucideIcon } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
 import { BiButton, BiLabel, useLang } from '@/components/Bilingual'
 import Help from '@/components/Help'
+import { ACTS, DEFAULT_ACTS, FILL, HUES, SOFT, type Act, type Hue } from '@/lib/actions'
 import { ACCENTS, DEFAULT_LOOK, useTheme, type Accent, type Corners, type Font, type Layout, type Look, type Palette, type TextSize, type Theme } from '@/lib/theme'
 
 const THEMES: { v: Theme; text: string; Icon: LucideIcon }[] = [
@@ -29,10 +30,12 @@ const TEXTS: { v: TextSize; px: string }[] = [{ v: 'normal', px: '15px' }, { v: 
 const CORNER_SET: { v: Corners; r: string }[] = [{ v: 'auto', r: '12px' }, { v: 'round', r: '20px' }, { v: 'soft', r: '10px' }, { v: 'square', r: '3px' }]
 const FONT_SET: { v: Font; family: string }[] = [{ v: 'auto', family: 'var(--font-sans)' }, { v: 'inter', family: 'Inter' }, { v: 'manrope', family: 'Manrope' }, { v: 'system', family: 'system-ui' }]
 
+const ACT_ICON: Record<Act, LucideIcon> = { in: ArrowDownLeft, out: ArrowUpRight, get: Clock, add: Plus, edit: Pencil, del: Trash2, paper: Printer, undo: Undo2 }
+
 export default function AppearancePage() {
   const look = useTheme()
   const set = (p: Partial<Look>) => look.setLook(p)
-  const changed = (Object.keys(DEFAULT_LOOK) as (keyof Look)[]).some((k) => look[k] !== DEFAULT_LOOK[k])
+  const changed = (Object.keys(DEFAULT_LOOK) as (keyof Look)[]).some((k) => JSON.stringify(look[k]) !== JSON.stringify(DEFAULT_LOOK[k]))
   return (
     <div className="flex flex-col gap-5" data-testid="appearance-page">
       <div className="flex flex-col gap-1">
@@ -91,6 +94,8 @@ export default function AppearancePage() {
         </div>
       </Section>
 
+      <ActionColours />
+
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         <Section title="look.text" help="look.text">
           <div className="grid grid-cols-3 gap-2">
@@ -129,6 +134,53 @@ export default function AppearancePage() {
         <Help term="look.reset" size="sm" />
       </div>
     </div>
+  )
+}
+
+/** ADR-187: what each colour means, and another colour for the action the shopkeeper wants changed */
+function ActionColours() {
+  const { pick, ur, cls } = useLang()
+  const look = useTheme()
+  const [open, setOpen] = useState<Act | null>(null)
+  const small = ur ? cls('sm') : 'text-xs font-semibold'
+  const change = (a: Act, h: Hue) => {
+    const acts = { ...look.acts }
+    if (h === DEFAULT_ACTS[a]) delete acts[a]
+    else acts[a] = h
+    look.setLook({ acts })
+  }
+  return (
+    <Section title="look.acts.title" help="look.acts">
+      <BiLabel text="look.acts.hint" size="sm" tone="text-muted" />
+      <div className="grid grid-cols-1 gap-2 md:grid-cols-2" data-testid="look-acts">
+        {ACTS.map((a) => {
+          const Icon = ACT_ICON[a]
+          const now = look.acts[a] ?? DEFAULT_ACTS[a]
+          return (
+            <div key={a} className={`rounded-2xl border bg-surface ${open === a ? 'border-ink/40' : 'border-line'}`}>
+              <button type="button" aria-expanded={open === a} onClick={() => setOpen(open === a ? null : a)} className="tap flex min-h-16 w-full items-center gap-3 px-3 py-2 text-start" data-testid={`look-act-${a}`}>
+                <span className={`well h-10 w-10 shrink-0 ${SOFT[a]}`}><Icon size={20} /></span>
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <BiLabel text={`look.acts.${a}.t`} size="md" bold />
+                  <span className={`text-muted ${small}`}>{pick(`look.acts.${a}.d`)}</span>
+                </span>
+                <span className={`inline-flex min-h-9 shrink-0 items-center rounded-xl px-3 font-bold ${FILL[a]} ${small}`} data-testid={`look-act-${a}-now`}>{pick(`look.hues.${now}`)}</span>
+              </button>
+              {open === a ? (
+                <div role="radiogroup" aria-label={pick(`look.acts.${a}.t`)} className="grid grid-cols-5 gap-1.5 border-t border-line p-3">
+                  {(Object.keys(HUES) as Hue[]).map((h) => (
+                    <button key={h} type="button" role="radio" aria-checked={now === h} onClick={() => change(a, h)} className="tap flex min-h-16 flex-col items-center justify-center gap-1" data-testid={`look-act-${a}-${h}`}>
+                      <span className={`flex h-9 w-9 items-center justify-center rounded-full text-white ring-offset-2 ring-offset-surface ${now === h ? 'ring-2 ring-ink' : ''}`} style={{ background: `rgb(${HUES[h].light[0]})` }}>{now === h ? <Check size={18} /> : null}</span>
+                      <span className={`${now === h ? 'text-ink' : 'text-muted'} ${ur ? cls('sm') : 'text-[11px] font-semibold'}`}>{pick(`look.hues.${h}`)}</span>
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          )
+        })}
+      </div>
+    </Section>
   )
 }
 

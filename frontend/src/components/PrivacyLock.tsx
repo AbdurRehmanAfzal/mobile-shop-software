@@ -108,11 +108,11 @@ export default function PrivacyLock() {
       {on ? (
         token ? (
           <button type="button" onClick={close} className={`tap inline-flex min-h-7 items-center gap-1 rounded-full bg-emerald-tint px-2.5 text-emerald-deep ${small}`} data-testid="privacy-chip" data-state="open">
-            <LockOpen size={13} /><span className="num" dir="ltr">{mmss(until - Date.now())}</span><span>· {pick('privacy.lockNow')}</span>
+            <LockOpen size={14} /><span className="num" dir="ltr">{mmss(until - Date.now())}</span><span>· {pick('privacy.lockNow')}</span>
           </button>
         ) : (
           <button type="button" onClick={() => setAsk(true)} className={`tap inline-flex min-h-7 items-center gap-1 rounded-full bg-ink px-2.5 text-ground ${small}`} data-testid="privacy-chip" data-state="locked">
-            <Lock size={13} /><span>{pick('privacy.locked')}</span>
+            <Lock size={14} /><span>{pick('privacy.locked')}</span>
           </button>
         )
       ) : null}

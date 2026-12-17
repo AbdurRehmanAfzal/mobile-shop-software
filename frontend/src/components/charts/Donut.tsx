@@ -6,7 +6,7 @@ import { useLang } from '@/components/Bilingual'
 
 export interface Slice { label: string; value: number; key?: string; hint?: string }
 
-const PALETTE = ['rgb(var(--emerald))', 'rgb(var(--receivable))', 'rgb(var(--payable))', 'rgb(var(--ink))', 'rgb(var(--emerald-deep))', '#7C6FF2', '#F59E0B', '#64748B']
+const PALETTE = ['rgb(var(--emerald))', 'rgb(var(--a-warn-fill))', 'rgb(var(--payable))', 'rgb(var(--ink))', 'rgb(var(--emerald-deep))', '#7C6FF2', '#F59E0B', '#64748B']
 const n = (v: number) => v.toLocaleString('en-US', { maximumFractionDigits: 0 })
 
 export default function Donut({ data, size = 120, onTap, testid, empty, unit = '' }: { data: Slice[]; size?: number; onTap?: (s: Slice, i: number) => void; testid?: string; empty?: string; unit?: string }) {

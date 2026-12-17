@@ -56,8 +56,8 @@ export default function AuditLayout({ children, right }: { children: ReactNode; 
       {/* ADR-143: the books behind the audit, one tap away */}
       {role === 'owner' || role === 'manager' ? (
         <div className="pills pill-tabs flex flex-wrap gap-1.5" data-testid="audit-books">
-          <Link to="/reports/ledger" className={`${chip(false)} inline-flex items-center gap-1.5`}><BookOpen size={15} />{pick('autr.masterLedger')}</Link>
-          <Link to="/accounts" className={`${chip(false)} inline-flex items-center gap-1.5`}><Scale size={15} />{pick('autr.accounts')}</Link>
+          <Link to="/reports/ledger" className={`${chip(false)} inline-flex items-center gap-1.5`}><BookOpen size={16} />{pick('autr.masterLedger')}</Link>
+          <Link to="/accounts" className={`${chip(false)} inline-flex items-center gap-1.5`}><Scale size={16} />{pick('autr.accounts')}</Link>
         </div>
       ) : null}
       <section className="card flex flex-col gap-2" data-testid="audit-period">

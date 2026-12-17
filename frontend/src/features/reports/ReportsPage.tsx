@@ -163,12 +163,12 @@ export default function ReportsPage() {
           <div className="card divide-y divide-line p-0">
             {top.map((t, i) => (
               <div key={t.name + i} className="flex items-center gap-3 px-4 py-3">
-                <span className={`well h-10 w-10 shrink-0 text-sm font-extrabold ${t.kind === 'device' ? 'bg-stockt text-stockt-fg' : 'bg-sell text-sell-fg'}`}>{i + 1}</span>
+                <span className={`well h-10 w-10 shrink-0 text-sm font-extrabold ${t.kind === 'device' ? 'bg-stockt-soft text-stockt-icon' : 'bg-sell-soft text-sell-icon'}`}>{i + 1}</span>
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate text-[15px] font-extrabold">{t.name}</span>
                   <span className={`text-muted ${small}`}><span className="num">{t.qty}</span> {pick('counter.soldQty')} · <span className="num" dir="ltr">{n(t.amount)}</span></span>
                 </span>
-                {t.profit !== null ? <span className={`num text-base ${Number(t.profit) < 0 ? 'text-payable' : 'text-emerald'}`} dir="ltr">{Number(t.profit) < 0 ? signed(t.profit) : `+${n(t.profit)}`}</span> : null}
+                {t.profit !== null ? <span className={`num text-base ${Number(t.profit) < 0 ? 'text-out' : 'text-in'}`} dir="ltr">{Number(t.profit) < 0 ? signed(t.profit) : `+${n(t.profit)}`}</span> : null}
               </div>
             ))}
           </div>
@@ -270,11 +270,11 @@ export default function ReportsPage() {
                   <div key={i} className="flex flex-col gap-1 px-4 py-3">
                     <div className="flex items-center justify-between gap-2">
                       <span className="flex min-w-0 flex-col"><span className="truncate font-bold">{r.label} <span className="font-medium text-muted" dir="ltr">· {r.imei1}</span></span><span className={`text-muted ${small}`}>{r.user_name ?? '—'} · <span dir="ltr">{new Date(r.at).toLocaleDateString('en-GB')}</span>{r.invoice_no ? <span dir="ltr"> · {r.invoice_no}</span> : null}</span></span>
-                      <span className={`rounded-full px-2.5 py-1 font-bold ${r.kind === 'below_asking' ? 'bg-payable-tint text-payable' : 'bg-receivable-tint text-receivable'} ${ur ? cls('sm') : 'text-xs'}`}>{pick(r.kind === 'below_asking' ? 'prices.underAsking' : r.source === 'checkout' ? 'prices.changedAtSale' : 'prices.changed')}</span>
+                      <span className={`rounded-full px-2.5 py-1 font-bold ${r.kind === 'below_asking' ? 'bg-payable-tint text-payable' : 'bg-warn-tint text-warn'} ${ur ? cls('sm') : 'text-xs'}`}>{pick(r.kind === 'below_asking' ? 'prices.underAsking' : r.source === 'checkout' ? 'prices.changedAtSale' : 'prices.changed')}</span>
                     </div>
                     <div className={`flex flex-wrap gap-x-3 ${small}`} dir="auto">
                       {r.kind === 'asking_changed' ? <span className="num" dir="ltr">{n(r.old_asking)} → {n(r.new_asking)}</span> : <span className="num" dir="ltr">{pick('confirm.asking')} {n(r.old_asking)} · {pick('unit.soldFor')} {n(r.sold_price)}</span>}
-                      {r.diff ? <span className={`num ${Number(r.diff) < 0 ? 'text-payable' : 'text-emerald-deep'}`} dir="ltr">{Number(r.diff) < 0 ? '−' : '+'}{n(r.diff)}</span> : null}
+                      {r.diff ? <span className={`num ${Number(r.diff) < 0 ? 'text-out' : 'text-in'}`} dir="ltr">{Number(r.diff) < 0 ? '−' : '+'}{n(r.diff)}</span> : null}
                       {r.profit != null ? <span className="text-muted">{pick('confirm.profit')} <span className={`num ${Number(r.profit) < 0 ? 'text-payable' : ''}`} dir="ltr">{signed(r.profit)}</span></span> : null}
                       {r.reason ? <span className="text-muted">{r.reason}</span> : null}
                       {r.approved_by ? <span className="text-muted">{pick('unit.approved')}: {r.approved_by}</span> : null}

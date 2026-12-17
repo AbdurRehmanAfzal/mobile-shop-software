@@ -3,6 +3,7 @@
  *  why, who took them back; and each return with everything about it in a sheet. One component for
  *  the Returns list (its own dates) and the Shop Audit (the audit's period). */
 
+import { stockTone } from '@/lib/actions'
 import { ChevronRight } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -91,7 +92,7 @@ export default function ReturnsReport({ url, qk }: { url: string; qk: unknown[] 
         {tile('ret.t.count', t.count, trade.devices ? `${t.phones} ${pick('ret.t.phones')}` : undefined)}
         {tile('ret.t.amount', rs(t.amount))}
         {tile(sale ? 'ret.t.refund' : 'ret.t.refundGot', rs(t.refund))}
-        {tile(sale ? 'ret.t.kept' : 'ret.t.cutLost', rs(t.kept), undefined, Number(t.kept) ? (sale ? 'text-emerald-deep' : 'text-payable') : '')}
+        {tile(sale ? 'ret.t.kept' : 'ret.t.cutLost', rs(t.kept), undefined, Number(t.kept) ? (sale ? 'text-in' : 'text-payable') : '')}
         {tile('ret.t.toKhata', rs(t.to_khata))}
         {d.show_cost && sale ? tile('ret.t.undone', rs(t.profit_undone)) : null}
         {d.show_cost ? <div className="flex min-w-0 flex-col rounded-2xl bg-surface px-3 py-2.5 shadow-sm ring-1 ring-line" data-testid="ret-net"><span className="flex items-center gap-1"><span className={`text-muted ${ur ? cls('sm') : 'text-[11px] font-semibold'}`}>{pick('ret.t.net')}</span><Help term="ret.net" size="sm" /></span><MoneyText value={t.net} tone="auto" size="md" signed /></div> : null}
@@ -171,7 +172,7 @@ function Detail({ r, showCost, manage, onSaved }: { r: ReturnRow; showCost: bool
           </div>
           <KV k={sale ? 'ret.d.soldFor' : 'ret.d.boughtFor'} v={<span className="num" dir="ltr">{rs(i.price)}</span>} />
           {showCost && i.cost != null ? <KV k="ret.d.cost" v={<span className="num" dir="ltr">{rs(i.cost)}</span>} /> : null}
-          {i.status_now ? <KV k="ret.d.now" v={<Chip text={`stock.status.${i.status_now}`} tone={i.status_now === 'in_stock' ? 'ok' : i.status_now === 'sold' ? 'ink' : 'warn'} />} /> : null}
+          {i.status_now ? <KV k="ret.d.now" v={<Chip text={`stock.status.${i.status_now}`} tone={stockTone(i.status_now)} />} /> : null}
           {i.sold_again ? <KV k="ret.d.again" v={<span dir="ltr"><span className="num">{rs(i.sold_again.price)}</span> · {fmtDate(i.sold_again.date)}</span>} /> : null}
           {i.sold_again?.profit != null ? <KV k="ret.d.againProfit" v={<MoneyText value={i.sold_again.profit} tone="auto" size="sm" signed />} /> : null}
         </div>

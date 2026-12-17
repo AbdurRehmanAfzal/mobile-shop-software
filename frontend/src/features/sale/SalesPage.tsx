@@ -1,3 +1,4 @@
+import WarrantyChip from '@/components/WarrantyChip'
 import BillActions from '@/features/more/BillActions'
 import DeleteBlockers from '@/components/DeleteBlockers'
 import DeleteWarning from '@/components/DeleteWarning'
@@ -49,8 +50,8 @@ export function SalesPage() {
         right={
           <div className="flex gap-2">
           <DownloadButton path="/api/v1/exports/sales" name="sales" />
-          <button type="button" aria-label={pick('sale.title')} onClick={() => nav('/sale/new')} className="tap flex min-h-14 min-w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-1.5 py-1 bg-ink text-ground">
-            <Plus size={22} />
+          <button type="button" aria-label={pick('sale.title')} onClick={() => nav('/sale/new')} className="tap flex min-h-14 min-w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-1.5 py-1 bg-add-fill text-white">
+            <Plus size={20} />
           <BtnText k={'sale.title'} /></button>
           </div>
         }
@@ -149,13 +150,13 @@ export function SaleDetailPage() {
                 {l.qty > 1 ? <span dir="ltr">× {l.qty}</span> : null}
                 {l.accessories_given.length ? <Chip text={{ en: l.accessories_given.join(', '), ur: l.accessories_given.map((g) => pick(`stock.acc.${g}`)).join('، ') }} tone="ok" /> : null}
                 {l.accessories_pending.length ? <Chip text={{ en: `pending: ${l.accessories_pending.map((p) => p.kind).join(', ')}`, ur: `باقی: ${l.accessories_pending.map((p) => pick(`stock.acc.${p.kind}`)).join('، ')}` }} tone="warn" /> : null}
-                {l.warranty_days ? <Chip text={{ en: `${l.warranty_days}d warranty`, ur: `${l.warranty_days} دن وارنٹی` }} /> : null}
+                {l.warranty_days && active && !l.returned_at ? <WarrantyChip from={inv.date} days={l.warranty_days} /> : null}
               </span>
             }
             right={
               <div className="flex flex-col items-end">
                 <MoneyText value={l.line_total} tone="ink" />
-                {l.profit != null ? <span className="text-[11px] font-bold text-emerald-deep" dir="ltr">+{Number(l.profit).toLocaleString('en-US')}</span> : null}
+                {l.profit != null ? <span className="text-[11px] font-bold text-in" dir="ltr">+{Number(l.profit).toLocaleString('en-US')}</span> : null}
               </div>
             }
             onClick={l.device_id ? () => nav(`/stock/${l.device_id}`) : undefined}
@@ -170,14 +171,14 @@ export function SaleDetailPage() {
         <KV k="common.paid" help="sale.paidSoFar" v={<MoneyText value={inv.paid} tone="ink" />} />
         {Number(inv.returned_total) > 0 ? <KV k="sale.return" help="sale.returnedTotal" v={<MoneyText value={-Number(inv.returned_total)} tone="ink" />} /> : null}
         <div className="mt-1 flex items-center justify-between border-t border-white/15 pt-2">
-          <span className="flex items-center gap-1"><BiLabel text="common.due" size="md" tone="text-gold-text" bold /><span className="[&_button]:text-gold-text"><Help term="common.remaining" size="sm" /></span></span>
+          <span className="flex items-center gap-1"><BiLabel text="common.due" size="md" tone="text-current" bold /><span className="[&_button]:text-current"><Help term="common.remaining" size="sm" /></span></span>
           <MoneyText value={inv.balance_due} tone="ink" size="lg" />
         </div>
         {inv.profit != null ? <KV k="dashboard.profit" help="sale.billProfit" v={<MoneyText value={inv.profit} tone="ink" />} /> : null}
       </div>
       <DocLangPicker />
       <div className="grid grid-cols-2 gap-2">
-        <BiButton text="sale.printThermal" size="md" onClick={() => openPrintable(`/api/v1/sales/${inv.id}/receipt?format=thermal`)} />
+        <BiButton text="sale.printThermal" act="paper" size="md" onClick={() => openPrintable(`/api/v1/sales/${inv.id}/receipt?format=thermal`)} />
         <BiButton text="sale.printA4" size="md" variant="secondary" onClick={() => openPrintable(`/api/v1/sales/${inv.id}/receipt?format=a4`)} />
         {active && inv.party_id ? <BiButton text="sale.return" size="md" variant="secondary" onClick={() => { setSelected(inv.lines.filter((l) => !l.returned_at).map((l) => l.id)); setReturning(true) }} /> : null}
         {/* ADR-090: edit the lines / prices / payment — the form opens filled; saving replaces this bill */}

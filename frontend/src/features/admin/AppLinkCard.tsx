@@ -17,9 +17,9 @@ export const PC_LINK = `${SITE}/MobileShop-Setup.exe`
 
 type Kind = 'web' | 'android' | 'pc'
 const LINKS: { kind: Kind; url: string; icon: ReactNode; file: boolean }[] = [
-  { kind: 'web', url: SITE, icon: <Globe size={22} />, file: false },
-  { kind: 'android', url: APP_LINK, icon: <Smartphone size={22} />, file: true },
-  { kind: 'pc', url: PC_LINK, icon: <Monitor size={22} />, file: true },
+  { kind: 'web', url: SITE, icon: <Globe size={20} />, file: false },
+  { kind: 'android', url: APP_LINK, icon: <Smartphone size={20} />, file: true },
+  { kind: 'pc', url: PC_LINK, icon: <Monitor size={20} />, file: true },
 ]
 
 /** is the file there? A release whose Android or Windows build failed has none (the site answers 404,
@@ -108,7 +108,7 @@ export default function AppLinkCard() {
                 <ExternalLink size={18} /> {pick('appLink.open')}
               </button>
             )}
-            <a href={wa(text(l.kind, l.url))} target="_blank" rel="noopener noreferrer" className={`${small} bg-emerald text-white`}>
+            <a href={wa(text(l.kind, l.url))} target="_blank" rel="noopener noreferrer" className={`${small} bg-wa-fill text-white`}>
               <MessageCircle size={18} /> WhatsApp
             </a>
             <button type="button" onClick={() => copy(l.kind, l.url)} className={`${small} border border-line bg-surface text-ink`}>
@@ -119,7 +119,7 @@ export default function AppLinkCard() {
       ))}
 
       <div className="grid grid-cols-2 gap-2">
-        <a href={wa(all)} target="_blank" rel="noopener noreferrer" className="tap flex min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-emerald px-3 text-center text-[13px] font-bold text-white" data-testid="links-all-wa">
+        <a href={wa(all)} target="_blank" rel="noopener noreferrer" className="tap flex min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-wa-fill px-3 text-center text-[13px] font-bold text-white" data-testid="links-all-wa">
           <MessageCircle size={20} /> {pick('appLink.allWa')}
         </a>
         <button type="button" onClick={share} className="tap flex min-h-[52px] items-center justify-center gap-2 rounded-2xl border border-line bg-surface px-3 text-center text-[13px] font-bold text-ink" data-testid="links-all-share">

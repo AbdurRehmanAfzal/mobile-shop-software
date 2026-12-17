@@ -4,7 +4,7 @@
  *  invoice), returns, adjustments and price changes. Cost figures only for owner / manager. */
 
 import i18next from 'i18next'
-import { ArrowDownLeft, ArrowUpRight, Pencil, RefreshCw, Tag, Trash2, Wrench } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, Barcode, Pencil, RefreshCw, Tag, Trash2, Wrench } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { BiButton, BiInput, BiLabel, useLang } from '@/components/Bilingual'
@@ -94,7 +94,7 @@ export default function AccessoryDetailPage() {
 
       <div className="grid grid-cols-2 gap-2">
         {canCost ? <div className="flex items-center gap-1"><div className="min-w-0 flex-1"><BiButton text="acc.adjust" icon={<RefreshCw size={18} />} variant="secondary" full onClick={() => { setDelta(''); setCost(''); setNote(''); setAdjusting(true) }} /></div><Help term="items.adjust" size="sm" /></div> : null}
-        <div className="flex items-center gap-1"><div className="min-w-0 flex-1"><BiButton text="label.button" icon={<Tag size={18} />} variant="secondary" full onClick={() => setLabels(true)} /></div><Help term="items.labels" size="sm" /></div>
+        <div className="flex items-center gap-1"><div className="min-w-0 flex-1"><BiButton text="label.button" icon={<Barcode size={18} />} variant="secondary" full onClick={() => setLabels(true)} /></div><Help term="items.labels" size="sm" /></div>
       </div>
       <ItemReserve itemId={it.id} qty={it.qty} />
       {canCost && multiShop && it.qty > 0 ? <div className="flex items-center gap-1"><div className="min-w-0 flex-1"><BiButton text="transfer.sendBranch" variant="secondary" full onClick={() => nav(`/transfers/new?item=${it.id}`)} /></div><Help term="transfer.page" size="sm" /></div> : null}
@@ -157,13 +157,13 @@ export default function AccessoryDetailPage() {
               ) : (
                 <div key={i} className="flex items-center">
                 <button type="button" disabled={!r.document_id || !(r.document_type === 'purchase' || r.document_type === 'invoice')} onClick={() => nav(r.document_type === 'purchase' ? `/purchases/${r.document_id}` : `/sales/${r.document_id}`)} className="flex w-full items-center gap-3 py-2 text-start first:pt-0 last:pb-0 disabled:cursor-default">
-                  <span className={`well h-9 w-9 shrink-0 ${r.qty_delta > 0 ? 'bg-emerald-tint text-emerald-deep' : 'bg-payable-tint text-payable'}`}>{r.reason === 'adjust' ? <Wrench size={16} /> : r.qty_delta > 0 ? <ArrowDownLeft size={16} /> : <ArrowUpRight size={16} />}</span>
+                  <span className={`well h-9 w-9 shrink-0 ${r.qty_delta > 0 ? 'bg-ok-tint text-ok' : 'bg-payable-tint text-payable'}`}>{r.reason === 'adjust' ? <Wrench size={16} /> : r.qty_delta > 0 ? <ArrowDownLeft size={16} /> : <ArrowUpRight size={16} />}</span>
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-sm font-bold">{pick(`acc.move.${r.reason}`)}{r.party_name ? ` · ${r.party_name}` : ''}{r.doc_no && r.doc_no !== 'Opening stock' ? <span className="num text-muted" dir="ltr"> · {r.doc_no}</span> : null}</div>
                     <div className={`text-muted ${small}`} dir="ltr">{fmtDateTime(r.at)}{r.amount != null ? ` · ${withCur(Number(r.amount).toLocaleString('en-US'))}` : ''}{r.remaining != null && Number(r.remaining) > 0 ? ` · ${pick('common.due')} ${Number(r.remaining).toLocaleString('en-US')}` : ''}</div>
                   </div>
                   <div className="flex flex-col items-end">
-                    <span className={`num text-sm ${r.qty_delta > 0 ? 'text-emerald-deep' : 'text-payable'}`} dir="ltr">{r.qty_delta > 0 ? '+' : ''}{r.qty_delta}</span>
+                    <span className={`num text-sm ${r.qty_delta > 0 ? 'text-in' : 'text-out'}`} dir="ltr">{r.qty_delta > 0 ? '+' : ''}{r.qty_delta}</span>
                     <span className={`num text-muted ${small}`} dir="ltr">= {r.qty_after}{canCost && r.unit_cost ? ` · ${Number(r.unit_cost).toLocaleString('en-US')}` : ''}</span>
                   </div>
                 </button>

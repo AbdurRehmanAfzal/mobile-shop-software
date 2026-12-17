@@ -94,7 +94,7 @@ export default function AdminPricing() {
                   <BiInput label="admin.addonRoman" value={a.roman} onChange={(e) => set({ roman: e.target.value })} />
                   <BiInput label="admin.addonPrice" type="number" inputMode="numeric" min={0} value={a.price} onChange={(e) => set({ price: e.target.value })} className="num" />
                   <label className="flex flex-col gap-1"><BiLabel text="admin.addonPer" size="sm" tone="text-muted" /><select value={a.per} onChange={(e) => set({ per: e.target.value as Addon['per'] })} className="min-h-12 rounded-2xl border border-line bg-surface px-3 text-sm font-bold">{(['month', 'year', 'once'] as const).map((x) => <option key={x} value={x}>{pick(`landing.per.${x}`)}</option>)}</select></label>
-                  <button type="button" onClick={() => setP({ ...p, addons: p.addons.filter((_, j) => j !== i) })} className="tap col-span-2 flex min-h-10 items-center justify-center gap-1 rounded-xl text-sm font-bold text-payable"><Trash2 size={15} />{pick('crud.delete')}</button>
+                  <button type="button" onClick={() => setP({ ...p, addons: p.addons.filter((_, j) => j !== i) })} className="tap col-span-2 flex min-h-10 items-center justify-center gap-1 rounded-xl text-sm font-bold text-payable"><Trash2 size={16} />{pick('crud.delete')}</button>
                 </div>
               )
             })}

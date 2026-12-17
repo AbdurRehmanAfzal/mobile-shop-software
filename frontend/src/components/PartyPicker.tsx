@@ -37,7 +37,7 @@ export default function PartyPicker({ value, onChange, kind, label, allowNone }:
         <div className="flex-1">
           <SearchBox value={q} onChange={setQ} placeholder="party.searchPlaceholder" />
         </div>
-        <button type="button" aria-label={pick('party.new')} onClick={() => setAdding(true)} className="well tap h-12 w-12 shrink-0 bg-emerald text-white">
+        <button type="button" aria-label={pick('party.new')} onClick={() => setAdding(true)} className="well tap h-12 w-12 shrink-0 bg-add-fill text-white">
           <Plus size={20} />
         </button>
       </div>

@@ -148,7 +148,7 @@ export default function ReturnsLedger({ side }: { side: Side }) {
             {tile('retl.pieces', t.pieces)}
             {tile('ret.t.amount', rs(t.amount))}
             {tile(sale ? 'ret.t.refund' : 'ret.t.refundGot', rs(t.refund))}
-            {tile(sale ? 'ret.t.kept' : 'ret.t.cutLost', rs(t.kept), Number(t.kept) ? (sale ? 'text-emerald-deep' : 'text-payable') : '')}
+            {tile(sale ? 'ret.t.kept' : 'ret.t.cutLost', rs(t.kept), Number(t.kept) ? (sale ? 'text-in' : 'text-payable') : '')}
             {tile('ret.t.toKhata', rs(t.to_khata))}
           </div>
           <span className={`rounded-2xl bg-ground px-3 py-2 text-muted ${small}`}>{pick(`retl.khataNote.${side}`)}</span>

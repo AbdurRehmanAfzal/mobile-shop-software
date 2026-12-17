@@ -69,8 +69,8 @@ export default function TrendCharts() {
             {fig('counter.toGive', data.totals.to_give)}
           </div>
           <Lines labels={labels} height={130} empty="audit.noData" series={[
-            { label: pick('counter.toGet'), color: 'rgb(var(--receivable))', values: num('to_get') },
-            { label: pick('counter.toGive'), color: 'rgb(var(--payable))', values: num('to_give'), dash: true },
+            { label: pick('counter.toGet'), color: 'rgb(var(--a-get-fill))', values: num('to_get') },
+            { label: pick('counter.toGive'), color: 'rgb(var(--a-out-fill))', values: num('to_give'), dash: true },
           ]} />
         </div>
       </div>

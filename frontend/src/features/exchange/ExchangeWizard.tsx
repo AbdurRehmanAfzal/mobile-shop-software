@@ -110,7 +110,7 @@ export default function ExchangeWizard() {
 
   const oldCard = old ? (
     <div className="card flex items-center gap-3">
-      <span className="well h-12 w-12 shrink-0 rounded-2xl bg-buy text-buy-fg"><Smartphone size={22} /></span>
+      <span className="well h-12 w-12 shrink-0 bg-buy-soft text-buy-icon"><Smartphone size={20} /></span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="truncate text-[15px] font-bold">{old.brand_name} {old.model_name}</span>
         <span className={`text-muted ${small}`} dir="ltr">{old.imei1}</span>
@@ -128,7 +128,7 @@ export default function ExchangeWizard() {
       {!result ? (
         <>
           <div className="flex items-center gap-3 rounded-3xl bg-sell p-4 text-sell-fg">
-            <span className="well h-12 w-12 shrink-0 rounded-2xl bg-white/15 text-current"><ArrowLeftRight size={22} /></span>
+            <span className="well h-12 w-12 shrink-0 bg-white/15 text-current"><ArrowLeftRight size={20} /></span>
             <BiLabel text="counter.exchangeHint" size="sm" tone="text-current" className="opacity-90" />
           </div>
           <Stepper steps={STEPS} current={Math.min(step, 3)} onStep={result ? undefined : setStep} />
@@ -138,7 +138,7 @@ export default function ExchangeWizard() {
       {step === 0 ? (
         <>
           <PartyPicker value={party} onChange={setParty} kind="customer" label="sale.selectCustomer" />
-          <BiButton text="common.next" icon={<Check size={22} />} full disabled={!party} onClick={() => setStep(1)} />
+          <BiButton text="common.next" icon={<Check size={20} />} full disabled={!party} onClick={() => setStep(1)} />
         </>
       ) : null}
 
@@ -150,8 +150,8 @@ export default function ExchangeWizard() {
               {oldCard}
               <BiButton text="exchange.changeOld" icon={<Pencil size={18} />} variant="ghost" full onClick={() => setEditingOld(true)} />
             </>
-          ) : <BiButton text="exchange.addOld" icon={<Plus size={22} />} variant="secondary" full onClick={() => setEditingOld(true)} />}
-          <BiButton text="common.next" icon={<Check size={22} />} full disabled={!old || !tradeIn} onClick={() => setStep(2)} />
+          ) : <BiButton text="exchange.addOld" icon={<Plus size={20} />} variant="secondary" full onClick={() => setEditingOld(true)} />}
+          <BiButton text="common.next" icon={<Check size={20} />} full disabled={!old || !tradeIn} onClick={() => setStep(2)} />
         </>
       ) : null}
 
@@ -162,8 +162,8 @@ export default function ExchangeWizard() {
               <div className="card p-0"><DeviceRow d={newDev} onClick={() => setPicking(true)} /></div>
               <BiInput label="sale.price" help={<Help term="exchange.newPrice" size="sm" />} type="number" inputMode="numeric" min={0} value={price} onChange={(e) => setPrice(e.target.value)} className="num text-2xl" />
             </>
-          ) : <BiButton text="exchange.pickNew" icon={<Smartphone size={22} />} variant="secondary" full onClick={() => setPicking(true)} />}
-          <BiButton text="common.next" icon={<Check size={22} />} full disabled={!newDev || !total} onClick={() => setStep(3)} />
+          ) : <BiButton text="exchange.pickNew" icon={<Smartphone size={20} />} variant="secondary" full onClick={() => setPicking(true)} />}
+          <BiButton text="common.next" icon={<Check size={20} />} full disabled={!newDev || !total} onClick={() => setStep(3)} />
         </>
       ) : null}
 
@@ -176,7 +176,7 @@ export default function ExchangeWizard() {
             <KV k="exchange.tradeValue" help="exchange.tradeValue" v={<span className="num" dir="ltr">− {n(tradeIn)}</span>} />
             {previous ? <KV k="exchange.previous" help="exchange.previous" v={<span className="num" dir="ltr">{n(previous)}</span>} /> : null}
           </div>
-          <div className={`flex flex-col gap-1 rounded-3xl p-4 ${diff > 0 ? 'bg-khata text-khata-fg' : diff < 0 ? 'bg-payable-tint text-payable' : 'bg-emerald-tint text-emerald-deep'}`}>
+          <div className={`flex flex-col gap-1 rounded-3xl p-4 ${diff > 0 ? 'bg-get-tint text-get' : diff < 0 ? 'bg-payable-tint text-payable' : 'bg-ok-tint text-ok'}`}>
             <span className="flex items-center gap-1"><BiLabel text={diff > 0 ? 'exchange.customerPays' : diff < 0 ? 'exchange.shopPays' : 'exchange.even'} size="md" bold tone="text-current" /><span className="[&_button]:text-current"><Help term="exchange.difference" size="sm" /></span></span>
             {diff !== 0 ? <span className="num text-[32px] leading-none" dir="ltr">{withCur(n(Math.abs(diff)))}</span> : null}
           </div>
@@ -190,29 +190,29 @@ export default function ExchangeWizard() {
           <div className="flex flex-col gap-2 rounded-3xl border border-line bg-surface p-3" data-testid="exchange-old-check">
             <span className="flex items-center gap-1"><BiLabel text="exchange.oldCheck" size="sm" bold /><Help term="idcheck" size="sm" /></span>
             <div className="grid grid-cols-2 gap-2">
-              <button type="button" aria-pressed={!skipOld} onClick={() => setSkipOld(false)} className={chip(!skipOld)}><ShieldCheck size={22} />{pick('exchange.oldCheckLater')}</button>
-              <button type="button" aria-pressed={skipOld} onClick={() => setSkipOld(true)} className={chip(skipOld)}><UserCheck size={22} />{pick('counter.skipCheck')}</button>
+              <button type="button" aria-pressed={!skipOld} onClick={() => setSkipOld(false)} className={chip(!skipOld)}><ShieldCheck size={20} />{pick('exchange.oldCheckLater')}</button>
+              <button type="button" aria-pressed={skipOld} onClick={() => setSkipOld(true)} className={chip(skipOld)}><UserCheck size={20} />{pick('counter.skipCheck')}</button>
             </div>
           </div>
           {check === 'flagged' ? (
             <div className="flex flex-col gap-2 rounded-3xl bg-expense p-3 text-expense-fg" data-testid="exchange-flagged">
-              <div className="flex items-center gap-2"><ShieldAlert size={22} /><BiLabel text="counter.flaggedSale" size="md" bold tone="text-current" /><span className="[&_button]:text-current"><Help term="sale.flagged" size="sm" /></span></div>
+              <div className="flex items-center gap-2"><ShieldAlert size={20} /><BiLabel text="counter.flaggedSale" size="md" bold tone="text-current" /><span className="[&_button]:text-current"><Help term="sale.flagged" size="sm" /></span></div>
               {isOwner ? <BiInput label="sale.override" help={<Help term="sale.override" size="sm" />} value={why} onChange={(e) => setWhy(e.target.value)} /> : null}
             </div>
           ) : check === 'pending' ? (
             <div className="flex flex-col gap-2 rounded-3xl bg-khata p-3 text-khata-fg" data-testid="exchange-pending">
-              <div className="flex items-center gap-2"><ShieldAlert size={22} /><BiLabel text="exchange.pendingNew" size="md" bold tone="text-current" /><span className="[&_button]:text-current"><Help term="sale.pendingCheck" size="sm" /></span></div>
+              <div className="flex items-center gap-2"><ShieldAlert size={20} /><BiLabel text="exchange.pendingNew" size="md" bold tone="text-current" /><span className="[&_button]:text-current"><Help term="sale.pendingCheck" size="sm" /></span></div>
               <div className="grid grid-cols-2 gap-2">
                 {/* in another window: the exchange being filled stays as it is, and the phone's state is read again on return */}
-                <button type="button" onClick={checkNow} className={chip(false)} data-testid="exchange-check-now"><ShieldCheck size={22} />{pick('counter.checkNow')}</button>
-                <button type="button" aria-pressed={skipNew} onClick={() => setSkipNew(!skipNew)} className={chip(skipNew)} data-testid="exchange-skip"><UserCheck size={22} />{pick('exchange.skipAndGive')}</button>
+                <button type="button" onClick={checkNow} className={chip(false)} data-testid="exchange-check-now"><ShieldCheck size={20} />{pick('counter.checkNow')}</button>
+                <button type="button" aria-pressed={skipNew} onClick={() => setSkipNew(!skipNew)} className={chip(skipNew)} data-testid="exchange-skip"><UserCheck size={20} />{pick('exchange.skipAndGive')}</button>
               </div>
             </div>
           ) : null}
           <ErrorText error={m.error} />
           <BiButton
             text="exchange.confirm"
-            icon={<Check size={22} />}
+            icon={<Check size={20} />}
             full
             loading={m.isPending}
             disabled={!checkOk || paidNow > Math.max(0, diff) || (moneyMoves && !payReady(pay))}
@@ -236,19 +236,19 @@ export default function ExchangeWizard() {
       {result ? (
         <div className="flex flex-col gap-3">
           <div className="flex flex-col items-center gap-1 rounded-3xl bg-sell px-5 py-7 text-sell-fg">
-            <span className="well mb-1 h-16 w-16 rounded-full bg-emerald text-white"><Check size={34} strokeWidth={2.6} /></span>
+            <span className="well mb-1 h-16 w-16 rounded-full bg-emerald text-white"><Check size={34} /></span>
             <BiLabel text="exchange.done" size="lg" bold tone="text-current" align="center" />
             <span className="num text-sm opacity-80" dir="ltr">{result.no}{result.invoice_no ? ` · ${result.invoice_no}` : ''}</span>
             <span className={ur ? cls('sm') : 'text-sm font-semibold'} data-testid="exchange-result-balance">{pick(owesWord(Number(result.new_balance)))}{Number(result.new_balance) ? <>: <span className="num" dir="ltr">{n(Math.abs(Number(result.new_balance)))}</span></> : null}</span>
             {result.original_invoice_no ? <span className="num text-xs opacity-80" dir="ltr">{pick('exchange.firstBill')} {result.original_invoice_no}</span> : null}
           </div>
           <DocLangPicker />
-          <BiButton text="sale.printThermal" icon={<Printer size={22} />} full onClick={() => openPrintable(`/api/v1/sales/${result.invoice_id}/receipt?format=thermal`)} />
-          <BiButton text="sale.printA4" icon={<FileText size={22} />} full variant="secondary" onClick={() => openPrintable(`/api/v1/sales/${result.invoice_id}/receipt?format=a4`)} />
+          <BiButton text="sale.printThermal" icon={<Printer size={20} />} full onClick={() => openPrintable(`/api/v1/sales/${result.invoice_id}/receipt?format=thermal`)} />
+          <BiButton text="sale.printA4" icon={<FileText size={20} />} full variant="secondary" onClick={() => openPrintable(`/api/v1/sales/${result.invoice_id}/receipt?format=a4`)} />
           {result.invoice_id ? <WaShare kind="sale" id={result.invoice_id} /> : null}
           <DocActions path={`/api/v1/sales/${result.invoice_id}/receipt?format=a4`} name={`invoice-${result.invoice_no ?? result.no}`} title={result.no} picker={false} />
-          <BiButton text="exchange.another" icon={<Plus size={22} />} full variant="ghost" onClick={reset} />
-          <BiButton text="exchange.viewBill" icon={<Receipt size={22} />} full variant="ghost" onClick={() => nav(`/sales/${result.invoice_id}`)} />
+          <BiButton text="exchange.another" icon={<Plus size={20} />} full variant="ghost" onClick={reset} />
+          <BiButton text="exchange.viewBill" icon={<Receipt size={20} />} full variant="ghost" onClick={() => nav(`/sales/${result.invoice_id}`)} />
         </div>
       ) : null}
 

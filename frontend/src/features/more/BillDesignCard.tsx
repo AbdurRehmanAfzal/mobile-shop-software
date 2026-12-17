@@ -65,7 +65,7 @@ export default function BillDesignCard({ Card, current }: { Card: CardT; current
   }
   const small = ur ? cls('sm') : 'text-xs font-semibold'
   return (
-    <Card icon={<LayoutTemplate size={22} />} tone="bg-sell text-sell-fg" title="bdesign.title" hint="bdesign.hint" help="bdesign.card">
+    <Card icon={<LayoutTemplate size={20} />} tone="bg-sell text-sell-fg" title="bdesign.title" hint="bdesign.hint" help="bdesign.card">
       <div className="flex flex-col gap-3" data-testid="bill-designs">
         <BiSegmented<Paper> value={paper} onChange={setPaper} options={[{ value: 'a4', text: 'bdesign.a4Tab' }, { value: '80', text: 'bdesign.slip' }]} />
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">

@@ -183,7 +183,7 @@ function PlanPopup() {
     <div className="fixed inset-0 z-40 flex items-end justify-center bg-ink/60 p-0 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true" data-testid="plan-popup">
       <div className="flex max-h-[94dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-ground shadow-hero sm:rounded-3xl">
         <div className={`flex items-start gap-3 px-5 pb-4 pt-5 text-white ${tone}`}>
-          <span className="well mt-1 h-11 w-11 shrink-0 bg-white/20 text-white">{data.stage === 'locked' ? <Lock size={22} /> : <AlertTriangle size={22} />}</span>
+          <span className="well mt-1 h-11 w-11 shrink-0 bg-white/20 text-white">{data.stage === 'locked' ? <Lock size={20} /> : <AlertTriangle size={20} />}</span>
           <div className="min-w-0 flex-1"><Tri k={title[0]} vars={title[1]} size="lg" tone="text-white" /></div>
           <button type="button" onClick={() => void closePopup(true)} aria-label={i18next.t('plan.pop.close', { lng: 'en' })} className="tap flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/20 text-white" data-testid="plan-close"><X size={20} /></button>
         </div>
@@ -195,7 +195,7 @@ function PlanPopup() {
           </div>
           {Number(data.fee_unpaid ?? 0) > 0 ? <div className="rounded-2xl bg-payable-tint px-4 py-3" data-testid="plan-unpaid"><Tri k="plan.pop.unpaid" vars={{ amount: withCur(Number(data.fee_unpaid).toLocaleString('en-US')) }} size="sm" bold tone="text-payable" /></div> : null}
           <div className="rounded-2xl border border-payable/30 bg-payable-tint/40 px-4 py-3"><Tri k="plan.pop.warning" size="sm" tone="text-payable" /></div>
-          {data.clock_rolled_back ? <div className="rounded-2xl bg-receivable-tint px-4 py-2"><Tri k="plan.pop.clock" size="sm" tone="text-receivable" /></div> : null}
+          {data.clock_rolled_back ? <div className="rounded-2xl bg-warn-tint px-4 py-2"><Tri k="plan.pop.clock" size="sm" tone="text-warn" /></div> : null}
           {b && (b.note?.en || b.note?.ur || b.note?.roman) ? (
             <div className="rounded-2xl bg-surface px-4 py-3 text-sm">
               {b.note.en ? <p dir="ltr">{b.note.en}</p> : null}{b.note.ur ? <p className="ur" dir="rtl">{b.note.ur}</p> : null}{b.note.roman ? <p dir="ltr" className="opacity-80">{b.note.roman}</p> : null}
@@ -288,7 +288,7 @@ function LockScreen({ d }: { d: Reminder }) {
             <Download size={18} /> {i18next.t('plan.lock.backup', { lng: 'en' })} · <span className="ur">{i18next.t('plan.lock.backup', { lng: 'ur' })}</span>
           </button>
         ) : null}
-        <a href={waLink(d)} target="_blank" rel="noopener noreferrer" className="tap flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-emerald font-bold text-white"><MessageCircle size={18} /> WhatsApp</a>
+        <a href={waLink(d)} target="_blank" rel="noopener noreferrer" className="tap flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-wa-fill font-bold text-white"><MessageCircle size={18} /> WhatsApp</a>
       </div>
     </div>
   )
@@ -303,7 +303,7 @@ function ThanksCard() {
   return (
     <div className="fixed inset-0 z-40 flex items-center justify-center bg-ink/60 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" data-testid="plan-thanks">
       <div className="flex w-full max-w-md flex-col gap-3 rounded-3xl bg-ground p-5 shadow-hero">
-        <div className="flex items-center gap-3 text-emerald-deep"><span className="well h-12 w-12 bg-emerald-tint text-emerald-deep"><Check size={26} /></span><Tri k="plan.thanks.title" size="lg" tone="text-emerald-deep" /></div>
+        <div className="flex items-center gap-3 text-emerald-deep"><span className="well h-12 w-12 bg-emerald-tint text-emerald-deep"><Check size={24} /></span><Tri k="plan.thanks.title" size="lg" tone="text-emerald-deep" /></div>
         <Tri k="plan.thanks.body" vars={{ date: r.until ? fmtDate(r.until) : '—' }} size="sm" />
         {r.receipt_no ? <span className="num text-sm font-bold" dir="ltr">{i18next.t('plan.thanks.receipt', { lng: 'en' }).replace('{{no}}', r.receipt_no)}</span> : null}
         <div className="grid grid-cols-2 gap-2">

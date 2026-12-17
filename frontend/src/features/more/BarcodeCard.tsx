@@ -46,7 +46,7 @@ export default function BarcodeCard({ Card }: { Card: (p: { icon: ReactNode; ton
   const small = ur ? cls('sm') : 'text-xs font-semibold'
   const warn = f.type === 'ean13' && f.value_mode === 'imei' ? 'barcode.eanImeiWarn' : f.type === 'ean13' && /[^0-9]/.test(f.prefix) ? 'barcode.eanPrefixWarn' : null
   return (
-    <Card icon={<ScanLine size={22} />} tone="bg-buy text-buy-fg" title="barcode.title" hint="barcode.hint" help="barcode.card">
+    <Card icon={<ScanLine size={20} />} tone="bg-buy text-buy-fg" title="barcode.title" hint="barcode.hint" help="barcode.card">
       <Head text="barcode.type" help="barcode.type" />
       <BiSegmented<string> value={f.type} onChange={(v) => { setOk(false); setF({ ...f, type: v }) }} options={(data?.types ?? [{ key: 'code128', label: 'Code 128' }]).map((t) => ({ value: t.key, text: { en: t.label, ur: t.label, roman: t.label } }))} />
       <BiLabel text="barcode.typeNote" size="sm" tone="text-muted" />
@@ -73,7 +73,7 @@ export default function BarcodeCard({ Card }: { Card: (p: { icon: ReactNode; ton
         <BiInput label="barcode.testScanBox" value={typed} onChange={(e) => setTyped(e.target.value)} dir="ltr" className="num" data-testid="test-scan" />
       </form>
       {scanned ? (
-        <div className={`rounded-2xl px-4 py-3 ${scanned.kind === 'none' ? 'bg-payable-tint/40 text-payable' : 'bg-emerald-tint/50 text-emerald-deep'}`} data-testid="test-scan-result">
+        <div className={`rounded-2xl px-4 py-3 ${scanned.kind === 'none' ? 'bg-payable-tint/40 text-payable' : 'bg-emerald-tint/50 text-in'}`} data-testid="test-scan-result">
           <div className="num text-sm font-bold" dir="ltr">{scanned.code}</div>
           <div className={small}>
             {scanned.kind === 'device' && scanned.device ? `${pick('barcode.read')}: ${scanned.device.brand_name} ${scanned.device.model_name} · ${scanned.device.imei1} (${scanned.matched})` : null}

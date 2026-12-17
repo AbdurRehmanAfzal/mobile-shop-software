@@ -32,7 +32,7 @@ export default function QuickAdd({
         onClick={() => { setValue(initial); setError(null); setOpen(true) }}
         className="tap inline-flex items-center gap-1 rounded-full border border-dashed border-emerald px-3 py-1.5 text-sm font-bold text-emerald-deep"
       >
-        <Plus size={15} />
+        <Plus size={16} />
         {pick(label)}
       </button>
     )

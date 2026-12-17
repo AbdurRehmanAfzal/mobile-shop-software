@@ -85,7 +85,7 @@ export default function OldDealingWizard({ party, open, onClose, onSaved }: { pa
   /** a big answer to a question: icon, the answer, a line that says what it means */
   const Answer = ({ on, Icon, title, text, say, onClick, testid }: { on: boolean; Icon: LucideIcon; title: string; text: string; say?: string; onClick: () => void; testid: string }) => (
     <button type="button" aria-pressed={on} onClick={onClick} className={`tap flex min-h-[76px] w-full items-center gap-3 rounded-2xl border-2 px-4 py-3 text-start shadow-sm active:translate-y-px ${on ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'}`} data-testid={testid}>
-      <span className={`well h-12 w-12 shrink-0 rounded-2xl ${on ? 'bg-ground/15 text-ground' : 'bg-emerald-tint text-emerald-deep'}`}><Icon size={24} /></span>
+      <span className={`well h-12 w-12 shrink-0 ${on ? 'bg-ground/15 text-ground' : 'bg-emerald-tint text-emerald-deep'}`}><Icon size={24} /></span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className={ur ? cls('md') : 'text-base font-extrabold'}>{pick(title)}</span>
         <span className={`${small} ${on ? 'text-ground/80' : 'text-muted'}`}>{pick(text)}</span>
@@ -155,7 +155,7 @@ export default function OldDealingWizard({ party, open, onClose, onSaved }: { pa
                     const Icon = ICON[k]
                     return (
                       <button key={k} type="button" onClick={() => setKind(k)} className="tap flex min-h-[72px] flex-col items-center justify-center gap-1 rounded-2xl border-2 border-line bg-surface px-1 text-ink" data-testid={`old-type-${k}`}>
-                        <Icon size={22} />
+                        <Icon size={20} />
                         <span className={`text-center leading-tight ${ur ? cls('sm') : 'text-[13px] font-bold'}`}>{pick(DEVICE.includes(k) ? `devcat.${k}` : `old.type.${k}`)}</span>
                       </button>
                     )
@@ -165,7 +165,7 @@ export default function OldDealingWizard({ party, open, onClose, onSaved }: { pa
             ) : (
               <div className="flex flex-col gap-3 rounded-2xl border-2 border-emerald bg-emerald-tint/30 p-3" data-testid="old-item">
                 <span className="flex items-center gap-2">
-                  {(() => { const Icon = ICON[kind]; return <span className="well h-9 w-9 shrink-0 rounded-xl bg-emerald text-white"><Icon size={18} /></span> })()}
+                  {(() => { const Icon = ICON[kind]; return <span className="well h-9 w-9 shrink-0 bg-emerald-tint text-emerald-deep"><Icon size={18} /></span> })()}
                   <span className={`flex-1 ${ur ? cls('md') : 'text-[15px] font-extrabold'}`}>{pick(device ? `devcat.${kind}` : `old.type.${kind}`)}</span>
                   <button type="button" onClick={clearItem} className={`tap rounded-xl px-2 py-1 font-bold text-muted underline-offset-4 hover:underline ${ur ? cls('sm') : 'text-sm'}`} data-testid="old-item-change">{pick('old.changeType')}</button>
                 </span>
@@ -240,7 +240,7 @@ export default function OldDealingWizard({ party, open, onClose, onSaved }: { pa
             <BiInput label="old.asOf" help={null} type="date" value={asOf} onChange={(e) => setAsOf(e.target.value)} />
             <BiInput label="common.notes" help={null} value={memo} onChange={(e) => setMemo(e.target.value)} maxLength={200} />
             <ErrorText error={err} />
-            <BiButton text="common.save" icon={<Check size={22} />} full loading={busy} disabled={!canSave} onClick={save} data-testid="old-save" />
+            <BiButton text="common.save" icon={<Check size={20} />} full loading={busy} disabled={!canSave} onClick={save} data-testid="old-save" />
             <Back />
           </>
         ) : null}

@@ -46,7 +46,7 @@ export function FaultSheet({ open, onClose, deviceId, current }: { open: boolean
         </div>
         <div className="flex items-end gap-2">
           <div className="min-w-0 flex-1"><BiInput label="faulty.addOwn" value={own} onChange={(e) => setOwn(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addOwn() } }} maxLength={40} placeholder={pick('faulty.addPlaceholder')} data-testid="fault-own" /></div>
-          <button type="button" onClick={addOwn} disabled={!own.trim()} aria-label={pick('faulty.add')} className="tap mb-0.5 flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-ink text-ground disabled:opacity-40" data-testid="fault-own-add"><Plus size={22} /></button>
+          <button type="button" onClick={addOwn} disabled={!own.trim()} aria-label={pick('faulty.add')} className="tap mb-0.5 flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-add-fill text-white disabled:opacity-40" data-testid="fault-own-add"><Plus size={20} /></button>
         </div>
         <BiInput label="faulty.note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} help={<Help term="common.notes" size="sm" />} />
         <ErrorText error={ev.error} />
@@ -88,7 +88,7 @@ export function FaultPicker({ value, onChange }: { value: string[]; onChange: (v
       </div>
       <div className="flex items-end gap-2">
         <div className="min-w-0 flex-1"><BiInput label="faulty.addOwn" value={own} onChange={(e) => setOwn(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addOwn() } }} maxLength={40} placeholder={pick('faulty.addPlaceholder')} /></div>
-        <button type="button" onClick={addOwn} disabled={!own.trim()} aria-label={pick('faulty.add')} className="tap mb-0.5 flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-ink text-ground disabled:opacity-40"><Plus size={22} /></button>
+        <button type="button" onClick={addOwn} disabled={!own.trim()} aria-label={pick('faulty.add')} className="tap mb-0.5 flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-add-fill text-white disabled:opacity-40"><Plus size={20} /></button>
       </div>
     </div>
   )

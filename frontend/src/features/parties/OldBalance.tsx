@@ -38,7 +38,7 @@ export default function OldBalance({ party }: { party: Party }) {
   return (
     <section className="card flex flex-col gap-3" data-testid="old-balance">
       <span className="flex items-center gap-2">
-        <span className="well h-9 w-9 shrink-0 rounded-xl bg-khata text-khata-fg"><History size={18} /></span>
+        <span className="well h-9 w-9 shrink-0 bg-khata-soft text-khata-icon"><History size={18} /></span>
         <span className="flex-1"><BiLabel text="old.title" size="md" bold /></span>
         <Help term="old.page" size="sm" />
       </span>
@@ -59,7 +59,7 @@ export default function OldBalance({ party }: { party: Party }) {
               </span>
               <span className="flex shrink-0 flex-col items-end gap-1">
                 <MoneyText value={r.party_owes ? r.amount : -Number(r.amount)} tone={r.party_owes ? 'ink' : undefined} size="sm" />
-                {!r.deleted ? <button type="button" aria-label={pick('old.undo')} onClick={() => { setWhy(''); setErr(null); setUndo(r) }} className={`tap inline-flex h-9 items-center gap-1 rounded-xl px-2 text-payable ${small}`} data-testid="old-undo"><Trash2 size={15} />{pick('crud.delete')}</button> : null}
+                {!r.deleted ? <button type="button" aria-label={pick('old.undo')} onClick={() => { setWhy(''); setErr(null); setUndo(r) }} className={`tap inline-flex h-9 items-center gap-1 rounded-xl px-2 text-payable ${small}`} data-testid="old-undo"><Trash2 size={16} />{pick('crud.delete')}</button> : null}
               </span>
             </div>
           ))}

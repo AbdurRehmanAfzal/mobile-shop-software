@@ -100,7 +100,7 @@ export function StaffMoney() {
           <span className="flex items-center gap-1"><BiLabel text="stx.giveBack" size="md" bold /><Help term="expense.paidBy" size="sm" /></span>
           {owed.map((p) => (
             <Link key={p.ref} to={`/parties/${p.party_id}`} className="tap flex min-h-12 items-center gap-3 rounded-2xl border border-line bg-surface px-3" data-testid="staff-owed-row">
-              <UserRound size={18} className="shrink-0 text-muted" /><b className="min-w-0 flex-1 truncate" dir="auto">{p.name}</b><span className="num text-payable" dir="ltr">{rs(p.owed)}</span><span className={`inline-flex items-center gap-1 font-bold text-emerald-deep ${small}`}><HandCoins size={16} />{pick('stx.pay')}</span>
+              <UserRound size={18} className="shrink-0 text-muted" /><b className="min-w-0 flex-1 truncate" dir="auto">{p.name}</b><span className="num text-out" dir="ltr">{rs(p.owed)}</span><span className={`inline-flex items-center gap-1 font-bold text-in ${small}`}><HandCoins size={16} />{pick('stx.pay')}</span>
             </Link>
           ))}
         </div>

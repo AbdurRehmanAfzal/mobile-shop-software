@@ -23,11 +23,11 @@ export default function DeviceActions({ d, small = false }: { d: Device; small?:
   return (
     <span className="flex shrink-0 items-center gap-1" data-testid="device-actions">
       <button type="button" aria-label={pick('del.rowEdit')} title={pick('del.rowEdit')} onClick={(e) => go(e, `/stock/${d.id}?edit=1`)} className={`${btn} text-emerald-deep`} data-testid="device-edit">
-        <Pencil size={15} />
+        <Pencil size={16} />
       </button>
       {canDelete ? (
         <button type="button" aria-label={pick('del.rowDelete')} title={pick('del.rowDelete')} onClick={(e) => go(e, `/stock/${d.id}?delete=1`)} className={`${btn} text-payable`} data-testid="device-delete">
-          <Trash2 size={15} />
+          <Trash2 size={16} />
         </button>
       ) : null}
     </span>

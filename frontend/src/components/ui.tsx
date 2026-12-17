@@ -1,5 +1,6 @@
 /** Shared layout pieces on the design system: page header, sheet, rows, chips, money, empty/loading states. */
 
+import type { ChipTone } from '@/lib/actions'
 import { ChevronLeft, ChevronRight, Search, X } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
@@ -20,7 +21,7 @@ export function PageHeader({ title, back = true, right, help, onBack }: { title:
     <div className="mb-3 flex flex-wrap items-center gap-2">
       {back ? (
         <button type="button" aria-label="Back" onClick={() => (onBack ? onBack() : nav(-1))} className="tap phone-head flex min-h-14 min-w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-1.5 py-1 border border-line bg-surface">
-          <Back size={22} />
+          <Back size={20} />
         <BtnText k={'common.back'} /></button>
       ) : null}
       <div className="flex min-w-[110px] flex-[1000] items-center gap-1">
@@ -105,7 +106,7 @@ export function List({ children }: { children: ReactNode }) {
  *  that can be a loss (owner 2026-11-05: a minus must never read as a plus). */
 export function MoneyText({ value, tone, size = 'md', signed }: { value: string | number | null | undefined; tone?: 'auto' | 'ink' | 'muted'; size?: 'sm' | 'md' | 'lg'; signed?: boolean }) {
   const n = Number(value ?? 0)
-  const colour = tone === 'ink' ? 'text-ink' : tone === 'muted' ? 'text-muted' : n > 0 ? 'text-receivable' : n < 0 ? 'text-payable' : 'text-muted'
+  const colour = tone === 'ink' ? 'text-ink' : tone === 'muted' ? 'text-muted' : n > 0 ? 'text-get' : n < 0 ? 'text-out' : 'text-muted'
   const sz = size === 'lg' ? 'text-2xl' : size === 'sm' ? 'text-sm' : 'text-base'
   const minus = n < 0 && (signed || tone === 'ink' || tone === 'muted')
   return (
@@ -125,19 +126,20 @@ export function BalanceLabel({ value }: { value: string | number | null | undefi
   return (
     <div className="flex flex-col items-end">
       <MoneyText value={n} />
-      <span className={`max-w-[116px] text-xs font-semibold lg:max-w-none ${n > 0 ? 'text-receivable' : n < 0 ? 'text-payable' : 'text-muted'}`}>{pick(key)}</span>
+      <span className={`max-w-[116px] text-xs font-semibold lg:max-w-none ${n > 0 ? 'text-get' : n < 0 ? 'text-out' : 'text-muted'}`}>{pick(key)}</span>
     </div>
   )
 }
 
-export function Chip({ text, tone = 'muted' }: { text: string | BiText; tone?: 'ok' | 'warn' | 'bad' | 'muted' | 'ink' }) {
+export function Chip({ text, tone = 'muted' }: { text: string | BiText; tone?: ChipTone }) {
   const { pick } = useLang()
   const cls = {
-    ok: 'bg-emerald-tint text-emerald-deep',
-    warn: 'bg-receivable-tint text-receivable',
+    ok: 'bg-ok-tint text-ok',
+    warn: 'bg-warn-tint text-warn',
     bad: 'bg-payable-tint text-payable',
     muted: 'bg-ground text-muted border border-line',
-    ink: 'bg-ink text-ground',
+    ink: 'bg-see-tint text-see',
+    info: 'bg-get-tint text-get',
   }[tone]
   return <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-bold ${cls}`}><Glossed text={pick(text)} /></span>
 }
