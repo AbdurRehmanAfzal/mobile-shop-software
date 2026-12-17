@@ -3243,3 +3243,12 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 - Verified: `tsc` clean; vitest 86; `list-table` extended (17 lists, stock and 8 ledger addresses at 320 to 1920 px, the lists in three languages: no table wider than its place; the money bar right above the tabs and the last row clear of it); the related browser tests (see the pull request); pictures looked at.
 - Also repaired: `cpid-simlock-party` looked for a button renamed earlier.
 - Pushed to `develop` and a PR to `main` opened on the owner's word.
+
+## 2026-12-17 — One person's phones on paper (ADR-186)
+
+- #213 merged and live as build `8dbdaab5afae`.
+- Shopkeepers: the full ledger report for in-shop / sold / returned phones only, with the phone's details as on the tally sheet, and the tally sheet for one dealer or customer.
+- Done: `state` and the facts in `khata-report`; `GET /exports/parties/{id}/stock-tally`; `PartyTally.tsx`; a line in the list of reports; three languages.
+- Found from the owner's PDF: printed times were five hours behind (UTC); fixed on every report that prints a time. The brand bars of the tally sheet printed pale; fixed.
+- Verified: `tsc` clean; vitest 86; server tests of the khata, tally, share messages, access, PIN, screen hide and units; Playwright `party-tally` (new) and `party-khata-full`; both A4 pages looked at with every fact shown.
+- Not run: the full server suite (the pull request's checks run it).

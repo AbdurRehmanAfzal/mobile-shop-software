@@ -362,6 +362,19 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-186 · 2026-12-17 · Accepted · A person's report for some phones only, every fact of a phone, their own tally sheet
+
+**Context.** Shopkeepers want a dealer's or customer's ledger report for the phones in the shop only (or sold only, or returned only), with the phone's details as the stock tally sheet has them (PTA, RAM, GB, colour), and that tally sheet for one person.
+
+**Decision.**
+- `khata-report?state=in_shop,sold,returned,sold_to,other`: the phone tables hold only those phones, and the page says which. The balance, the money by channel and the entries are the whole account's; a running balance cannot be cut by phone, so the app unticks those two sections when a state is picked and a tick brings them back.
+- `units/phonecols.py` is the one list of a phone's facts for a person's papers: several facts to a cell, each left out by its own eye (`units.<fact>` in `hide`); a fact no phone on the page has takes no room. New money facts: what was paid for that phone, what is left, the asking price (in-shop phones only). The table ends with the server's totals.
+- `GET /exports/parties/{id}/stock-tally` (page, Excel, CSV, WhatsApp message): the tally sheet of one person's phones, opened by the button beside the full ledger report. Cost is the price on their bill, as in the khata, so the two agree. Same gates as the khata report; cost only with VIEW_COST.
+- With a state picked, the report window's Excel button gives those phones instead of the statement.
+- Printed times use the shop's clock (`core.clock.now`): reports said five hours less, the server's clock being UTC.
+
+**Consequences.** The shop's own tally sheet is as it was, apart from the time and its brand bars now printing dark. The dates of the report still narrow only the entries, not the phones.
+
 ## ADR-185 · 2026-12-17 · Accepted · Tables that never slide sideways, the money buttons at the foot
 
 **Context.** Shopkeepers: the table layout (ADR-183) had to be slid sideways, on the computer as on the phone, with columns cut under the buttons; and the two money buttons of Udhaar lay over the rows.

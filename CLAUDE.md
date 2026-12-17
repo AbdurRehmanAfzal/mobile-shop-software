@@ -138,6 +138,10 @@ Owner / product decision-maker: **Abdur Rehman Afzal**.
 - Read ADR-183 before touching `components/ListView.tsx`, `lib/listView.ts`, `StockViews.tsx` or a list screen.
 - Rules: a new list is made with `ListView` (its columns, its row's buttons, its cards as `children`) — never a table or a switch of its own; cards stay the default and the choice is one for all lists; the row's buttons are the live ones and nothing is edited in place; the table adds nothing up; a cost / profit column shows only what the server sent (`auto`, or the screen's own cost rule); column names are `lv.c.*` in three languages; `e2e/list-table.spec.ts` pins it.
 
+## One person's phones on paper (shopkeepers 2026-12-17, ADR-186)
+- Read ADR-186 before touching `units/phonecols.py`, the `state` of `khata-report`, `tally.person_page` or `PartyTally.tsx`.
+- Rules: a new fact of a phone is added once in `phonecols.py` (and `FACTS` + `pkh.col.*` in three languages), never in one page only; a state filter narrows the phones, never the balance or the entries, and the page says so; the person's sheet uses the bill's price and must agree with the khata; a printed time is `core.clock.now()`, never `datetime.now()`.
+
 ## Tables that fit, money buttons at the foot (shopkeepers 2026-12-17, ADR-185)
 - Read ADR-185 before touching `Table` in `ListView.tsx`, `fitCols`, `FitTable.tsx`, `MoneyDock.tsx` or `StockTable`.
 - Rules: a table never slides sideways and never hides a picked column — what does not fit stands under its row (`Col.main` says what stays beside the name); a ledger drawn by hand goes into `FitTable`; never `overflow-x-auto` around a table or a row of tabs; money buttons that must stay in sight are a `MoneyDock`, never a floating bar over the rows; `e2e/list-table.spec.ts` pins both.

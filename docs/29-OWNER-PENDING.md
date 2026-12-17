@@ -386,6 +386,12 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 | [ ] | In that private window send the request form | the request in the control room says "Came from: test1"; the card shows 1 request for `test1` |
 | [ ] | Every link you post ends with `?utm_source=facebook` / `tiktok` / `youtube` / `whatsapp` / `instagram` / `google_ad` | each channel gets its own row |
 
+### One person's phones on paper (ADR-186, 2026-12-17)
+- [ ] People & khata → a dealer → **Full ledger report** → Which phones: **In shop**. Only those phones are on the page, with storage, RAM, colour, PTA, condition. Tap an eye: that detail goes.
+- [ ] The same with **Sold** and **Returned**; two at once.
+- [ ] **Stock tally sheet** beside it: print, PDF, Excel, WhatsApp. For a customer it lists what was sold to them.
+- [ ] Any printed report: the time on it is the time now in Pakistan.
+
 ### Tables without sliding, money buttons at the foot (ADR-185, 2026-12-17)
 - [ ] Accessories, Stock, Udhaar → **Table**, on a phone and on a computer: nothing slides sideways; what does not fit beside the name is under it, with its name.
 - [ ] **Order by** above the table: pick a field, press the arrow to turn the order round.
