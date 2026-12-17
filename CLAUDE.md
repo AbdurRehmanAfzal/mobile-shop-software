@@ -138,6 +138,10 @@ Owner / product decision-maker: **Abdur Rehman Afzal**.
 - Read ADR-183 before touching `components/ListView.tsx`, `lib/listView.ts`, `StockViews.tsx` or a list screen.
 - Rules: a new list is made with `ListView` (its columns, its row's buttons, its cards as `children`) — never a table or a switch of its own; cards stay the default and the choice is one for all lists; the row's buttons are the live ones and nothing is edited in place; the table adds nothing up; a cost / profit column shows only what the server sent (`auto`, or the screen's own cost rule); column names are `lv.c.*` in three languages; `e2e/list-table.spec.ts` pins it.
 
+## Tables that fit, money buttons at the foot (shopkeepers 2026-12-17, ADR-185)
+- Read ADR-185 before touching `Table` in `ListView.tsx`, `fitCols`, `FitTable.tsx`, `MoneyDock.tsx` or `StockTable`.
+- Rules: a table never slides sideways and never hides a picked column — what does not fit stands under its row (`Col.main` says what stays beside the name); a ledger drawn by hand goes into `FitTable`; never `overflow-x-auto` around a table or a row of tabs; money buttons that must stay in sight are a `MoneyDock`, never a floating bar over the rows; `e2e/list-table.spec.ts` pins both.
+
 ## The phone view (shopkeepers 2026-12-16, ADR-184)
 - Read ADR-184 before touching `app/menu.ts`, `PhoneMenu.tsx`, the top bar in `Shell.tsx`, `OtherJobs` on the home screen or the ADR-184 part of `index.css`.
 - Rules: a page of the side panel is added in `app/menu.ts` only (the panel and the phone's menu both read it); a row of pills gets the class `pills` (tabs with an icon: `pills pill-tabs`) and never a sideways scroll of its own; phone sizes live in that one media rule (pills 44 px, top buttons 48 px), never per screen; the computer's look stays; `e2e/phone-view.spec.ts` pins the menu, the sizes and the widths (320 / 360 / 390 px, three languages).

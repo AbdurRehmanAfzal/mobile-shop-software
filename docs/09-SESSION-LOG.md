@@ -3234,3 +3234,12 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 - Seen, not from this work: `urdu.spec` reports the Latin words USB, LAN and CP on Settings and the build mark on More.
 - Pushed to `develop` and a PR to `main` opened on the owner's word.
 - Open: the server sometimes gives no SSH answer to GitHub; worth looking at its firewall / fail2ban if it repeats.
+
+## 2026-12-17 — Tables that never slide sideways, money buttons at the foot (ADR-185)
+
+- #212 merged and live as build `b927ded57fdd`.
+- Shopkeepers (five pictures): the table layout slides sideways on the computer and the phone; the money buttons of Udhaar lie over the rows.
+- Done: `Table` in `ListView.tsx` keeps what fits beside the name (`fitCols`) and puts the rest under the row with its name; `StockTable` on the same table; `FitTable` round the hand-drawn ledgers; `MoneyDock` on Udhaar, a person's page and len-den; tab rows and the stock's count cards wrap on every width; "Order by" in three languages.
+- Verified: `tsc` clean; vitest 86; `list-table` extended (17 lists, stock and 8 ledger addresses at 320 to 1920 px, the lists in three languages: no table wider than its place; the money bar right above the tabs and the last row clear of it); the related browser tests (see the pull request); pictures looked at.
+- Also repaired: `cpid-simlock-party` looked for a button renamed earlier.
+- Pushed to `develop` and a PR to `main` opened on the owner's word.

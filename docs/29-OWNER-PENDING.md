@@ -386,6 +386,11 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 | [ ] | In that private window send the request form | the request in the control room says "Came from: test1"; the card shows 1 request for `test1` |
 | [ ] | Every link you post ends with `?utm_source=facebook` / `tiktok` / `youtube` / `whatsapp` / `instagram` / `google_ad` | each channel gets its own row |
 
+### Tables without sliding, money buttons at the foot (ADR-185, 2026-12-17)
+- [ ] Accessories, Stock, Udhaar → **Table**, on a phone and on a computer: nothing slides sideways; what does not fit beside the name is under it, with its name.
+- [ ] **Order by** above the table: pick a field, press the arrow to turn the order round.
+- [ ] Udhaar, a person's page and its len-den tab on a phone: the two money buttons stay above the bottom tabs, and the last row can be seen in full.
+
 ### The phone view (ADR-184, 2026-12-17)
 - [ ] On a phone, press **Menu** at the top: every page of the computer's side panel is there (Sale & purchase, Shop audit, Cash & bank, Purchases, Staff, Settings). Tap one: it opens and the menu closes.
 - [ ] Change the language in the same menu (also in Profile).

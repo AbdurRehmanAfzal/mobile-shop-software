@@ -362,6 +362,20 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-185 · 2026-12-17 · Accepted · Tables that never slide sideways, the money buttons at the foot
+
+**Context.** Shopkeepers: the table layout (ADR-183) had to be slid sideways, on the computer as on the phone, with columns cut under the buttons; and the two money buttons of Udhaar lay over the rows.
+
+**Decision.**
+- `ListView`'s `Table` measures its columns and keeps beside the name those that fit, by importance (`Col.main`, else money, then counts and the state, then the rest: `fitCols`). Every other column stands under the same row in an even grid with its name over the value. Nothing is hidden and nothing slides. The row's buttons keep a column of their own while there is room, else they go to the foot of the row.
+- What stands under the rows is sorted from "Order by" above the table; headings still sort. A column that is empty on the whole page is left out of the part under the rows.
+- The stock table is the same component (`StockTable` only says its columns), so it pages like the others; its total is of all rows found.
+- The ledgers drawn by hand go into `FitTable`: a table while it fits, each row an even grid when it does not.
+- `MoneyDock`: the two money buttons of Udhaar, a person's page and len-den stand in a bar of their own right above the phone's tabs; the page leaves room for it. On a computer Udhaar's bar is at the foot; the person's page keeps its big buttons.
+- Tab rows and the stock's count cards wrap on every width.
+
+**Consequences.** A wide list shows taller rows on a phone; "Fields" makes them shorter. No server change.
+
 ## ADR-184 · 2026-12-17 · Accepted · The phone view: the side panel's pages, one size for everything
 
 **Context.** Shopkeepers who open the software in a phone's browser said that options of the desktop's side panel are not seen there, and asked for a phone view that is easy, attractive, aligned and of standard sizes. Measured on 50 screens at 360 px: the top bar took 148 px in three uneven lines, rows of pills broke into 2-5 ragged lines of four different heights, some tab rows hid their last tabs past the edge, and the Return screen slid sideways.
