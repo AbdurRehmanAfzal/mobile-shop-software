@@ -386,6 +386,12 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 | [ ] | In that private window send the request form | the request in the control room says "Came from: test1"; the card shows 1 request for `test1` |
 | [ ] | Every link you post ends with `?utm_source=facebook` / `tiktok` / `youtube` / `whatsapp` / `instagram` / `google_ad` | each channel gets its own row |
 
+### A faulty phone does what a good one does (ADR-189, 2026-12-18)
+- [ ] Mark a phone faulty, open its page: **Give on loan (amanat)** and the hold for a customer are there. Give it on amanat, then take it back: it is Faulty again with the same faults.
+- [ ] Amanat → **Give a phone on amanat**: the faulty phone is in the list with "Faulty: …".
+- [ ] Sell a faulty phone, then delete that sale: the phone is back as Faulty (before, it came back as good stock).
+- [ ] With two branches: send a faulty phone to the other branch; it arrives there as Faulty.
+
 ### Cash & bank, day by day (ADR-188, 2026-12-17)
 - [ ] With UK Traders, after the deploy: More → Cash & bank → the red box → **Old udhaar was written as paid**. Tick only the dues from before the software, look at the preview (cash before → after), then **Move to old balance**. Open Ali Saleh's khata: what they owe is the same as before.
 - [ ] Cash & bank → **Opening money**: write cash and each bank / wallet, Save. The list below shows who wrote it and when.

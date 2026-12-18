@@ -3270,3 +3270,13 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 - Verified: full server suite (the 10 tests that failed because the PC's disk was full passed when run again with space), `ruff`, `tsc`, vitest 93, build; Playwright `cash-days` (new), `cash-bank`, `why-minus`, `transfer`, `edit-undo`, `force-delete`, `crud-gaps`, `accounts-ledger`, `phone-view`, `reports-hub`, `action-colours`.
 - Not green here: `list-table` stopped near its end because the local dev server failed to send a file (the page had passed in English and Urdu); `urdu` reports USB / LAN / CP on Settings and "fc" on More, screens this work did not touch.
 - Open: UK Traders has to move its old dues itself (Cash & bank → "Old udhaar was written as paid"); its data was not touched.
+
+## 2026-12-18 — A faulty phone does what a good one does (ADR-189)
+
+- #216 merged; its Deploy run was still in progress when this was written.
+- Shopkeepers: a faulty phone must be lent on amanat and handled like any other phone.
+- Done: three moves in `state.TRANSITIONS`, `back_as` (a phone that left faulty comes back Faulty), loans / reserve / transfers take a faulty phone, a branch receives it as faulty; the app's amanat, exchange and branch pickers, the phone's page and the stock table's Sell button; the WhatsApp offer names the faults.
+- Verified: `ruff`, `tsc`, vitest 93, build; server tests `test_faulty_like_any` (new) with the faulty, loans, reserve, branch transfer, returns audit, devices, stock screen and CRUD tests (42 passed); Playwright `faulty-like-any` (new).
+- Not green here: `faulty-and-models` stops right after login, waiting for the home search box; it does the same without this work. `list-table` failed in the same run and was not looked into.
+- Not run: the full server suite (the pull request's checks run it).
+- Next: a receipt for a payment / len-den entry at any time, 80 mm and A4, in the shop's chosen design (shopkeepers 2026-12-18).

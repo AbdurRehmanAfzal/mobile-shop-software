@@ -362,6 +362,18 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-189 · 2026-12-18 · Accepted · A faulty phone does what a good phone does
+
+**Context.** A faulty phone could be sold and sent to repair (ADR-066), but amanat answered "not in stock". Shopkeepers lend, hold, exchange and move faulty phones like any other.
+
+**Decision.**
+- A faulty phone is on the shelf like a good one: it goes out on amanat, to a customer to look at, to a branch, on an exchange; it can be held for a customer and offered on WhatsApp. The three new moves are lines of `state.TRANSITIONS`.
+- **It comes back as what it was.** When a phone returns to the shop (amanat returned or its entry deleted, back from a customer, a sale returned or deleted, back from a branch) and it still has its faults and was faulty when it last stood on the shelf, it is Faulty again (`state.back_as`, asked only in `devices.service.apply_event`). A phone that left as good stock comes back as good stock.
+- A faulty phone that reaches a branch is faulty there, with the same faults.
+- The app: every picker that offered only good stock for these jobs now asks `with_faulty`; the phone's row already says "Faulty: …". The WhatsApp offer of a faulty phone names its faults.
+
+**Consequences.** No migration, no new status, no new posting. Before this, a faulty phone whose sale was deleted came back as good stock while still listing its faults; it now comes back Faulty. A damaged return still goes to Faulty by its own rule (ADR-101). `tests/test_faulty_like_any.py` and `e2e/faulty-like-any.spec.ts` pin it.
+
 ## ADR-188 · 2026-12-17 · Accepted · Cash & bank, day by day, in the shopkeeper's own words
 
 **Context.** A new shop typed its customers' old udhaar as "Money paid" from the cash. The cash showed −2,653,500; the 86,000 of opening money and the 41,000 received could not be seen in it. The shopkeeper keeps a notebook — each day what was there, what came, what went, what was left, per bank and wallet — and wants the same here, old days included.
