@@ -3279,4 +3279,12 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 - Verified: `ruff`, `tsc`, vitest 93, build; server tests `test_faulty_like_any` (new) with the faulty, loans, reserve, branch transfer, returns audit, devices, stock screen and CRUD tests (42 passed); Playwright `faulty-like-any` (new).
 - Not green here: `faulty-and-models` stops right after login, waiting for the home search box; it does the same without this work. `list-table` failed in the same run and was not looked into.
 - Not run: the full server suite (the pull request's checks run it).
-- Next: a receipt for a payment / len-den entry at any time, 80 mm and A4, in the shop's chosen design (shopkeepers 2026-12-18).
+
+## 2026-12-18 — A payment's receipt at any time, in the shop's design (ADR-190)
+
+- Shopkeepers: a paper for money given / taken (payment, len-den, udhaar) at any later time, on 80 mm and A4, in a style chosen in the shop's settings.
+- Found: the receipt and its route existed; missing were the A4 choice on most rows and the shop's design.
+- Done: `_receipt_pieces` hands the payment to the bill designs; `P["W"]` and `P["plain"]` in `sales/designs.py`; `?design=`; `PayReceipt.tsx` on the payment's done screen, the khata's ledger and payments tabs, len-den entries and a phone's money lines; a line on the design card in three languages.
+- Verified: `ruff`, `tsc`, vitest 93, build; server tests `test_payment_receipt_designs` (new, every design on both papers), bill designs, thermal ink, lending, units, share messages (73 passed with the faulty tests); Playwright `pay-receipt` (new) and `party-khata-full`; the navy A4 page and the Urdu 80 mm slip looked at.
+- Not green here: `lending-cancel` stops at the 5-second wait for the home screen after login (as `faulty-and-models` does, without this work); `lending` fails where it checks the address WhatsApp opens. Neither was looked into further.
+- Not run: the full server suite (the pull request's checks run it).

@@ -386,6 +386,12 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 | [ ] | In that private window send the request form | the request in the control room says "Came from: test1"; the card shows 1 request for `test1` |
 | [ ] | Every link you post ends with `?utm_source=facebook` / `tiktok` / `youtube` / `whatsapp` / `instagram` / `google_ad` | each channel gets its own row |
 
+### A payment's receipt at any time, in the shop's design (ADR-190, 2026-12-18)
+- [ ] People & khata → a person → **Len-den** tab: on an old entry tap the printer button, then **80 mm slip** and **A4 page**. Both open.
+- [ ] Same on the **Ledger** tab and the **Payments** tab, for a payment made days ago.
+- [ ] Settings → the bill's design: choose another A4 and 80 mm design, print a payment receipt again: it has that look. Choose Classic: it is the old receipt.
+- [ ] Take money from a person: the "done" screen shows both buttons.
+
 ### A faulty phone does what a good one does (ADR-189, 2026-12-18)
 - [ ] Mark a phone faulty, open its page: **Give on loan (amanat)** and the hold for a customer are there. Give it on amanat, then take it back: it is Faulty again with the same faults.
 - [ ] Amanat → **Give a phone on amanat**: the faulty phone is in the list with "Faulty: …".

@@ -555,6 +555,7 @@ Plan, research, assumptions `docs/34-REPAIR-LABS-PLAN.md`, ADR-044.
 - [x] 2026-12-17 — One colour per action and one icon style in the whole app (ADR-187): buttons, amounts, stock, warranty and printed reports by meaning; the user changes the colours under Appearance.
 - [x] 2026-12-17 — Cash & bank, day by day (ADR-188): opening + in − out = now for the whole and for each account, closing a day per account, opening money with its history, notebook days, old udhaar moved out of the cash, own money in; on the daily hisaab too.
 - [x] 2026-12-18 — A faulty phone does what a good one does (ADR-189): amanat, to a customer to look at, a hold, an exchange and a move to a branch for a faulty phone; it comes back Faulty with its faults.
+- [x] 2026-12-18 — A payment's receipt at any time (ADR-190): 80 mm and A4 from every place a payment or len-den entry is shown, printed in the shop's chosen bill design; classic unchanged.
 
 ## Owner side (open)
 Server env variables, server commands, manual testing and decisions: `docs/29-OWNER-PENDING.md` — none done yet (2026-11-01).
