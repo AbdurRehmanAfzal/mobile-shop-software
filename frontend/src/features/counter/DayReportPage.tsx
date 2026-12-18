@@ -2,6 +2,7 @@
  *  profit, and the list of what was sold. `?from=&to=` (or `?date=`) picks the period; default today. */
 
 import { useTrade } from '@/lib/modules'
+import { DayMoney } from '@/features/cash/CashDays'
 import DownloadButton from '@/components/DownloadButton'
 import { useAuth, useCan } from '@/lib/auth'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -32,6 +33,7 @@ const IN_HELP: Record<string, { helpKey: string }> = {
   sales: { helpKey: 'counter.why.sales' },
   udhaar_back: { helpKey: 'counter.why.udhaarBack' },
   repairs: { helpKey: 'counter.why.repairs' },
+  owner: { helpKey: 'cashDays.ownerIn' },
   lending: { helpKey: 'counter.why.lendingIn' },
   transfer: { helpKey: 'counter.why.transfer' },
   other: { helpKey: 'counter.why.other' },
@@ -53,6 +55,7 @@ export default function DayReportPage() {
   const role = useAuth((x) => x.me?.user.role)
   const manager = role === 'owner' || role === 'manager'
   const canWhy = [useCan('view_cost'), useCan('reports_all')].every(Boolean) // ADR-178
+  const seesCash = useCan('view_cost') && manager // ADR-188
   const one = params.get('date')
   const period: Period = manager ? { from: params.get('from') || one || isoDay(0), to: params.get('to') || one || isoDay(0) } : { from: isoDay(0), to: isoDay(0) }
   const span = period.from === period.to ? period.from : `${period.from}-to-${period.to}`
@@ -73,6 +76,9 @@ export default function DayReportPage() {
             </span>
             <span className="num text-[30px]" dir="ltr">{withCur(n(data.sales_total))}</span>
           </section>
+
+          {/* ADR-188: the cash of that day — there was, came, went, should be — and closing it */}
+          {seesCash && period.from === period.to ? <DayMoney date={period.from} /> : null}
 
           <section className="flex flex-col gap-1 rounded-3xl bg-hero px-5 py-4 text-hero-text">
             <div className="flex items-center gap-1"><BiLabel text="counter.netCash" size="md" bold tone="text-current" /><span className="text-hero-text [&_button]:text-current"><Help term="inHand" /></span></div>

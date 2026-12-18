@@ -68,7 +68,7 @@ function fixes(d: WhyOut): Fix[] {
     ...(below.length ? [{ key: 'opening', to: '/more/cash' }] : []),
     ...(step('stock') < 0 ? [{ key: 'udhaar', to: '/purchases', vars: { amount: rs(step('stock')) } }] : []),
     ...(num(d.position?.to_get) > 0 ? [{ key: 'received', to: '/khata?f=get', vars: { amount: rs(d.position!.to_get) } }] : []),
-    ...(below.length && above.length ? [{ key: 'moved', to: '/more/cash' }] : []),
+    ...(below.length && above.length ? [{ key: 'moved', to: '/more/cash?tab=book' }] : []),
     { key: 'borrowed', to: '/khata' },
     ...(step('expenses') < 0 ? [{ key: 'twice', to: d.figure === 'in_hand' ? `/expenses?${days}` : '/expenses' }] : []),
   ]

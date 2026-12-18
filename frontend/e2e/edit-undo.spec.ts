@@ -42,7 +42,7 @@ test('payment edit and cash move undo', async ({ browser, request }) => {
   await expect(page.getByText('Deleted').first()).toBeVisible()
 
   // the cash move: undo after the warning
-  await page.goto('/more/cash')
+  await page.goto('/more/cash?tab=book')
   await page.getByTestId('transfers').getByTestId('row-delete').click()
   await expect(page.getByTestId('delete-warning')).toContainText('the money goes back')
   await page.getByLabel('Why?').fill('wrong account')

@@ -48,9 +48,9 @@ _RULES: list[tuple[frozenset[Cap], re.Pattern[str]]] = [
         frozenset({Cap.VIEW_LEDGER}),
         re.compile(
             rf"^/api/v1/(?:ledger/parties/{_ID}/(?:statement|opening-balances)$"
-            rf"|ledger/groups/|ledger/accounts/{_ID}/book$"
+            rf"|ledger/groups/|ledger/accounts/{_ID}/book$|cash-days"
             rf"|parties/{_ID}/(?:khata|khata-report)$"
-            rf"|exports/khata$|exports/general-ledger$"
+            rf"|exports/khata$|exports/general-ledger$|exports/cash-days$"
             rf"|exports/parties/{_ID}/(?:ledger|statement|statement\.csv|journey|stock-tally)$"
             r"|reports/(?:general-ledger|trial-balance|chart-of-accounts)$)"
         ),

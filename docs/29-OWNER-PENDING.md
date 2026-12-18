@@ -386,6 +386,14 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 | [ ] | In that private window send the request form | the request in the control room says "Came from: test1"; the card shows 1 request for `test1` |
 | [ ] | Every link you post ends with `?utm_source=facebook` / `tiktok` / `youtube` / `whatsapp` / `instagram` / `google_ad` | each channel gets its own row |
 
+### Cash & bank, day by day (ADR-188, 2026-12-17)
+- [ ] With UK Traders, after the deploy: More → Cash & bank → the red box → **Old udhaar was written as paid**. Tick only the dues from before the software, look at the preview (cash before → after), then **Move to old balance**. Open Ali Saleh's khata: what they owe is the same as before.
+- [ ] Cash & bank → **Opening money**: write cash and each bank / wallet, Save. The list below shows who wrote it and when.
+- [ ] **Close the day**: write cash 5,000, UBL 6,000, MCB 8,000, Easypaisa 6,000, JazzCash 3,000, SadaPay 6,000 ("Add a bank or wallet" makes a missing one). Total 34,000; the difference shows per account.
+- [ ] **Write from notebook**: one old day with two lines, then "Save and next day": the next morning starts from that night.
+- [ ] **Day by day**: cards and table, "With a difference", tap a day, Download as PDF, WhatsApp.
+- [ ] Daily hisaab of today: the cash of the day is on top, with Close the day.
+
 ### Colours by action, one icon style (ADR-187, 2026-12-17)
 - [ ] Udhaar and a person's page: **Money received** is green, **Money paid** red; what you will get is blue, what you have to give red.
 - [ ] Any list: Edit is violet, Delete red, Print / Download / Share teal, WhatsApp green, Return orange.

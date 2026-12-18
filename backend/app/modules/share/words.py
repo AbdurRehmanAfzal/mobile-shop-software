@@ -222,6 +222,7 @@ REPORTS: dict[str, tuple[str, str, str]] = {
     "ledger": ("Khata ledger", "کھاتہ لیجر", "Khata ledger"),
     "general-ledger": ("General ledger", "جنرل لیجر", "General ledger"),
     "cash-book": ("Cash book", "کیش بک", "Cash book"),
+    "cash-days": ("Cash & bank, day by day", "کیش اور بینک، دن بہ دن", "Cash aur bank, din ba din"),
     "partner-ledger": ("Partner's account", "پارٹنر کا حساب", "Partner ka hisaab"),
     "history": ("Phone history", "فون کی ہسٹری", "Phone ki history"),
     "journey": ("Account journey", "کھاتے کا سفر", "Khate ka safar"),

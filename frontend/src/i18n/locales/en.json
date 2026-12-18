@@ -1403,7 +1403,8 @@
       "repairs": "Repairs",
       "other": "Other",
       "transfer": "Moved in from own account",
-      "lending": "Len-den taken (le liye)"
+      "lending": "Len-den taken (le liye)",
+      "owner": "Your own money put in"
     },
     "outWhy": {
       "stock": "Stock bought",
@@ -3659,7 +3660,8 @@
       "transfer_out": "Moved to own account",
       "other_out": "Other out",
       "lent": "Len-den given (de diye)",
-      "borrowed": "Len-den taken (le liye)"
+      "borrowed": "Len-den taken (le liye)",
+      "owner_money": "Owner's own money"
     },
     "rank": {
       "hint": "Top customers and suppliers by the metric you pick; tap a person for their whole journey.",
@@ -5473,7 +5475,11 @@
       "example": "Phone sold on 5 installments by mistake, Rs. 45,000 left → the plan stops, Ahmed owes Rs. 45,000 as udhaar."
     },
     "cancelPlan": "Cancel this plan",
-    "phoneNoDelete": "This phone cannot be deleted from here: it has moved on (loaned, in repair, returned, sent to a branch …). Undo that step first — or, if it was sold, delete or return its sale."
+    "phoneNoDelete": "This phone cannot be deleted from here: it has moved on (loaned, in repair, returned, sent to a branch …). Undo that step first — or, if it was sold, delete or return its sale.",
+    "ownerMoney": {
+      "effect": "Your own money is taken out of this account again. The line stays in the book as Deleted.",
+      "example": "Rs. 50,000 put in by mistake → the cash is Rs. 50,000 less, profit unchanged."
+    }
   },
   "pedit": {
     "hint": "Change the amount, date or note. The old entry is kept as Deleted (\"Edited, replaced by …\") and a corrected one takes its place; the khata and the bills it paid follow."
@@ -6164,6 +6170,10 @@
       "personTally": {
         "t": "One dealer's or customer's stock sheet",
         "d": "Open a person, press Stock tally sheet: only their phones — in the shop, sold or returned — with the details you pick."
+      },
+      "cashDays": {
+        "t": "Cash & bank, day by day",
+        "d": "Each day's opening, in, out, closing and count."
       }
     }
   },
@@ -7516,7 +7526,8 @@
       "return": "Return",
       "repair": "Repair",
       "correction": "Correction",
-      "exchange": "Exchange"
+      "exchange": "Exchange",
+      "owner_money": "Own money"
     }
   },
   "autr": {
@@ -7724,7 +7735,8 @@
     "moneyMoved": "Money moved",
     "staff": "Staff added",
     "settings": "Settings saved",
-    "queued": "Saved on this phone. It will be sent when the internet is back."
+    "queued": "Saved on this phone. It will be sent when the internet is back.",
+    "dayClosed": "Day closed"
   },
   "appUpdate": {
     "title": "A new version of the app is ready",
@@ -8073,7 +8085,8 @@
       "cogs": "What those goods had cost you",
       "repair_income": "Earned from repairs",
       "other_income": "Other earnings",
-      "shop_expenses": "Shop expenses"
+      "shop_expenses": "Shop expenses",
+      "owner_money": "You put in your own money"
     },
     "where": "Which account is below zero",
     "expensesTitle": "Where the expenses went",
@@ -8460,5 +8473,150 @@
     "left": "Warranty: {{n}} days left",
     "soon": "Warranty: last {{n}} days",
     "over": "Warranty over"
+  },
+  "cd": {
+    "tab": {
+      "today": "Today",
+      "days": "Day by day",
+      "book": "Accounts & entries"
+    },
+    "span": {
+      "today": "Today",
+      "month": "This month",
+      "start": "Since the start"
+    },
+    "first": {
+      "today": "In the morning",
+      "month": "On the 1st",
+      "start": "First day"
+    },
+    "was": "Opening",
+    "cameIn": "Came in",
+    "wentOut": "Went out",
+    "shouldBe": "Closing",
+    "nowShould": "Now",
+    "atStart": "At the start",
+    "atEnd": "At the end",
+    "counted": "Counted",
+    "difference": "Difference",
+    "date": "Date",
+    "status": "Day",
+    "same": "Equal",
+    "short": "Short",
+    "over": "Extra",
+    "st": {
+      "closed": "Closed",
+      "part": "Partly counted",
+      "open": "Not closed",
+      "notebook": "From notebook"
+    },
+    "changed": "Changed later",
+    "changedHint": "An entry of this day was added or deleted after it was counted. Count again if needed.",
+    "cameFrom": "Came in from",
+    "wentFor": "Went out for",
+    "nothing": "Nothing",
+    "do": {
+      "close": {
+        "t": "Close the day",
+        "d": "Count the cash, banks and wallets"
+      },
+      "opening": {
+        "t": "Opening money",
+        "d": "What you had on the first day"
+      },
+      "notebook": {
+        "t": "Write from notebook",
+        "d": "Your old days, one by one"
+      }
+    },
+    "below": "{{name}} is below zero: more was written as paid out than came in. If old udhaar from before the software was written as \"Money paid\", move it to the old balance — the person still owes you the same and your cash comes back.",
+    "belowDues": "Old udhaar was written as paid",
+    "belowOpening": "Write the opening money",
+    "perAccount": "Each account",
+    "lastCount": "Last counted",
+    "seeToday": "See all of today's entries",
+    "seeDay": "See the whole day",
+    "pickDates": "Choose dates",
+    "allAccounts": "All accounts",
+    "daysClosed": "Days closed",
+    "daysOpen": "Days not closed",
+    "daysNotebook": "Days from notebook",
+    "notebookApart": "Notebook days are a record only and not in the sum above:",
+    "chart": "In and out, day by day",
+    "only": {
+      "all": "All days",
+      "closed": "Closed",
+      "open": "Not closed",
+      "diff": "With a difference",
+      "notebook": "From notebook"
+    },
+    "nDays": "{{n}} days",
+    "noDays": "No days here yet.",
+    "noDay": "No money moved this day.",
+    "hisaab": "Cash & bank of this day",
+    "allDays": "All accounts and all days",
+    "close": "Close the day",
+    "closeHint": "Write what is really there tonight: cash, each bank, each wallet. The total is added by itself.",
+    "useSame": "Same as this",
+    "totalCounted": "Total tonight",
+    "closeNoMove": "This is only a note of your count. No money moves in the books.",
+    "closeSave": "Close the day",
+    "closeDone": "The day is closed.",
+    "diffHint": "A difference usually means an expense, a payment or money received was not written. Write it and count again.",
+    "addAccount": "Add a bank or wallet",
+    "group": {
+      "cash": "Cash",
+      "bank": "Bank",
+      "wallet": "Wallet"
+    },
+    "opening": "Opening money",
+    "openingHint": "What was in the cash, each bank and each wallet on the day you started the software. It counts as yours, not as a sale.",
+    "openingDate": "From which date",
+    "openingTotal": "Total opening money",
+    "openingHistory": "When it was written and changed",
+    "openingNone": "No opening money written yet.",
+    "openingLine": "Opening money (first day)",
+    "before": "before",
+    "notebook": "A day from your notebook",
+    "notebookHint": "Write an old day as it stands in your notebook: what you had, what came, what went, what was left. It is a record only and changes no khata and no cash.",
+    "notebookAdd": "Write from notebook",
+    "notebookSaved": "{{day}} is saved.",
+    "notebookBusy": "The software already has entries for this day. Open it under \"Day by day\" and close it there.",
+    "notebookDiff": "By these lines {{should}} should be left — a difference of {{n}}. It is kept as you wrote it.",
+    "notebookDelHint": "This notebook day is taken off the list. The books do not change.",
+    "morning": "In the morning",
+    "night": "At night",
+    "noteIn": "Came in",
+    "noteOut": "Went out",
+    "addIn": "Add money in",
+    "addOut": "Add money out",
+    "fromWhom": "From whom / for what",
+    "toWhom": "To whom / for what",
+    "saveNext": "Save and next day",
+    "editNotebook": "Correct this day",
+    "fromNotebook": "Lines from the notebook",
+    "writtenBy": "Written by",
+    "closedBy": "Counted by",
+    "day": "The whole day",
+    "prevDay": "Day before",
+    "nextDay": "Next day",
+    "entries": "Every entry of the day",
+    "deleted": "Deleted",
+    "reopenHint": "The count of this day is taken back for every account. The entries stay as they are.",
+    "oldDues": "Old udhaar written as paid",
+    "oldDuesHint": "Tick the payments that were really old udhaar from before the software. Each becomes an old balance of that person: they owe you the same, and the money comes back into your cash.",
+    "duesNone": "No such payments.",
+    "duesSearch": "Name or amount",
+    "duesAll": "Tick all shown",
+    "duesPicked": "{{n}} ticked",
+    "duesSame": "No one's udhaar changes. Only the cash comes back.",
+    "duesSave": "Move to old balance",
+    "duesDone": "{{n}} moved to the old balance. Your cash is right again.",
+    "ownerIn": "I put in my own money",
+    "ownerSave": "Put it in",
+    "ownerDone": "{{n}} of your own money is now in {{name}}.",
+    "payOldHint": "Only for money you hand over now. Old udhaar from before the software goes into \"Old balance\" — otherwise your cash drops.",
+    "byBooks": "Should be",
+    "undoneRow": "Taken back"
   }
 }

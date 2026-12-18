@@ -362,6 +362,23 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-188 · 2026-12-17 · Accepted · Cash & bank, day by day, in the shopkeeper's own words
+
+**Context.** A new shop typed its customers' old udhaar as "Money paid" from the cash. The cash showed −2,653,500; the 86,000 of opening money and the 41,000 received could not be seen in it. The shopkeeper keeps a notebook — each day what was there, what came, what went, what was left, per bank and wallet — and wants the same here, old days included.
+
+**Decision.**
+- `/more/cash` has three tabs. **Today**: opening + came in − went out = now, each figure on its own, for today, this month or since the start; each account's own sum; the reasons. **Day by day**: every day as a card or a table row, with chart, filters and file. **Accounts & entries**: the earlier page (ADR-142), with the opening money as a line of the book.
+- One server module, `cashdays`, derives every figure from the ledger. A deleted entry is neither in nor out. A move between own accounts shows per account, not in the whole.
+- **Closing a day** takes a count for every account at once, in one transaction. It is still a note (ADR-177): it posts nothing, can be counted again and opened again. A day whose entries changed after the count says so.
+- **Opening money** is written for all accounts in one form, with its history (who, when, from, to) read from the audit log.
+- **Notebook days** (`cash_notebook`) are a record of days before the software. They post nothing, are not in the sums, are shown apart, and are refused for a day the books already know.
+- **Old udhaar written as paid** is moved by undoing the payment and posting the same amount as an old balance on the same khata, dated as the payment, all in one transaction, after a preview that is the same run rolled back. The person's balance does not change; the cash comes back.
+- **The owner's own money put in** is Dr cash, Cr owner's capital (`owner_money`), undone by reversal. It is the one entry by hand into cash beside the opening balance; everything else still comes with its bill or person (docs/38 §4).
+- Reading needs the cost permission; closing and the notebook the expenses permission; reopen, delete and moving old udhaar the void permission; opening money and own money only the owner.
+- The "Money paid" form now says that old udhaar belongs in "Old balance".
+
+**Consequences.** The day report's "came in" and "went out" are now the sums of their reasons, net of deleted entries. Closing on the expenses page stays as it was (the counter's cash only) and links here.
+
 ## ADR-187 · 2026-12-17 · Accepted · One colour per action, one icon style, colours the user may change
 
 **Context.** Shopkeepers want the buttons coloured by what they do, and the words, reports, stock and warranty by what they mean; the colours to be changeable; and the icons, some filled and some outlined, in one standard.

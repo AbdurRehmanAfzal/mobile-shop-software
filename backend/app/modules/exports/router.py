@@ -46,6 +46,13 @@ Lang = Annotated[str | None, Query(pattern="^(en|ur)$")]
 # chosen just before it is made; English unless Urdu is picked)
 UR_HEADERS = {
     "#": "#",
+    "Account": "کھاتہ",
+    "Opening": "شروع میں",
+    "Money in": "آئے",
+    "Money out": "گئے",
+    "Should be": "ہونے چاہئیں",
+    "Counted": "گنے",
+    "Difference": "فرق",
     "Active": "فعال",
     "Advice / expected sale": "مشورہ / متوقع فروخت",
     "Amount": "رقم",
@@ -119,6 +126,7 @@ UR_TITLES = {
     "expenses": "خرچے",
     "day": "دن کا حساب",
     "khata": "ادھار کھاتہ",
+    "cash-days": "کیش اور بینک، دن بہ دن",
     "stock-summary": "اسٹاک کی مالیت",
     "profit-loss": "منافع و نقصان",
     "top-sellers": "سب سے زیادہ بِکنے والے",
@@ -862,6 +870,78 @@ def cash_book(
             ("out", sum((x["out"] or Decimal(0) for x in book["rows"]), Decimal(0))),
         ],
         title=f"Cash book — {account.name}",
+    )
+
+
+@router.get("/cash-days")
+def cash_days(
+    ctx: Ctx,
+    db: DB,
+    format: Fmt = "csv",
+    lang: Lang = None,
+    date_from: dt.date | None = None,
+    date_to: dt.date | None = None,
+    account_id: uuid.UUID | None = None,
+):
+    """cash and bank day by day (ADR-188): the rows the screen shows (`cashdays.service.days`); with
+    no account picked, a line for each account under its day"""
+    from app.modules.cashdays import service as cashdays
+
+    ctx.require(Cap.VIEW_COST)
+    d = cashdays.days(db, ctx.shop_id, date_from, date_to, account_id)
+    ur = lang == "ur"
+    words = {
+        "closed": ("Closed", "بند"),
+        "part": ("Partly counted", "کچھ گنا"),
+        "open": ("Not closed", "بند نہیں"),
+        "notebook": ("From the notebook", "کاپی سے"),
+    }
+    everything = ("All accounts", "تمام کھاتے")
+    rows = []
+    for x in d["days"]:
+        accounts = x["accounts"]
+        lines = [(x, everything[ur])] if len(accounts) != 1 else []
+        for y, name in lines + [(a, a["name"]) for a in accounts]:
+            rows.append(
+                [
+                    x["date"],
+                    name,
+                    y["opening"],
+                    y["cash_in"],
+                    y["cash_out"],
+                    y["expected"],
+                    y["counted"],
+                    y["difference"],
+                    words[x["status"]][ur] if y is x or not lines else "",
+                ]
+            )
+    t = d["totals"]
+    return _file(
+        format,
+        ctx,
+        db,
+        lang,
+        "cash-days",
+        [
+            "Date",
+            "Account",
+            "Opening",
+            "Money in",
+            "Money out",
+            "Should be",
+            "Counted",
+            "Difference",
+            "Status",
+        ],
+        rows,
+        sums=[
+            ("opening", t["opening"]),
+            ("in", t["cash_in"]),
+            ("out", t["cash_out"]),
+            ("closing", t["expected"]),
+        ],
+        own_total=True,
+        title=f"Cash and bank, day by day — {d['date_from']:%d-%m-%Y} to {d['date_to']:%d-%m-%Y}",
     )
 
 

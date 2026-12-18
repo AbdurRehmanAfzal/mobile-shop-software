@@ -31,7 +31,7 @@ test('cash & bank: figures, accounts, the book, money out, opening filled', asyn
   await page.getByRole('button', { name: 'Login' }).click()
   await expect(page.getByPlaceholder("IMEI, phone or person's name")).toBeVisible({ timeout: 60_000 })
 
-  await page.goto('/more/cash')
+  await page.goto('/more/cash?tab=book')
   // the figures: the server's balances, cash and bank apart
   await expect(page.getByTestId('cashx-f-cash')).toContainText(fmt(bal(cash.id)))
   await expect(page.getByTestId('cashx-f-bank')).toContainText(fmt(bal(hbl.id)))
@@ -106,7 +106,7 @@ test('cash & bank: figures, accounts, the book, money out, opening filled', asyn
   await page.getByLabel('Password').fill('e2e-secret-2')
   await page.getByRole('button', { name: 'Login' }).click()
   await expect(page.getByPlaceholder("IMEI, phone or person's name")).toBeVisible({ timeout: 60_000 })
-  await page.goto('/more/cash')
+  await page.goto('/more/cash?tab=book')
   await expect(page.getByTestId('cashx-accounts')).toBeVisible()
   await expect(page.getByTestId('cashx-rows')).toHaveCount(0)
   await expect(page.getByTestId('cashx-manual')).toHaveCount(0)

@@ -54,6 +54,9 @@ const RULES: [RegExp, string, string?][] = [
   [/^\/api\/v1\/loans$/, 'toast.amanat', 'POST'],
   [/^\/api\/v1\/transfers$/, 'toast.transfer', 'POST'],
   [/^\/api\/v1\/ledger\/transfers$/, 'toast.moneyMoved', 'POST'],
+  [/^\/api\/v1\/cash-days\/close$/, 'toast.dayClosed', 'POST'],
+  [/^\/api\/v1\/cash-days\/day\/[^/]+\/reopen$/, 'toast.undone', 'POST'],
+  [/^\/api\/v1\/cash-days\/notebook\/[^/]+\/delete$/, 'toast.deleted', 'POST'],
   [/^\/api\/v1\/staff$/, 'toast.staff', 'POST'],
   [/^\/api\/v1\/(?:shops\/current|notifications\/settings|security\/rules|barcodes\/settings|privacy\/(?:pin|areas|reset|pin\/remove))$/, 'toast.settings'],
 ]

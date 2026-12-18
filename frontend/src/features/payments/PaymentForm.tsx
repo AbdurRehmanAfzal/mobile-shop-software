@@ -125,6 +125,8 @@ export default function PaymentForm({ party, direction, onDone, allocation, allo
           <span className="flex flex-col items-end"><BiLabel text={direction === 'in' ? 'unit.stillToGet' : 'unit.stillToPay'} size="sm" tone="text-current" /><span className="num text-lg" dir="ltr">{manyTotal.toLocaleString('en-US')}</span></span>
         </div>
       ) : null}
+      {/* ADR-188: old udhaar typed here as money paid pulled a shop's cash far below zero */}
+      {direction === 'out' && !allocation && !many ? <BiLabel text="cd.payOldHint" size="sm" tone="text-muted" /> : null}
       {lending ? <span className="flex items-center gap-1"><BiLabel text={direction === 'in' ? 'lending.formHintIn' : 'lending.formHintOut'} size="sm" tone="text-muted" /><Help term="payment.lending" size="sm" /></span> : null}
       <BiInput label="common.amount" help={lending ? <Help term="payment.lendAmount" size="sm" /> : <Help term="payment.amount" size="sm" />} type="number" inputMode="decimal" min={1} step="1" value={amount} onChange={(e) => setAmount(e.target.value)} required autoFocus hint={allocation && Number(amount) > allocation.remaining ? 'unit.moreThanLeft' : undefined} />
       <span className="flex items-center gap-1"><BiLabel text="pay.method" size="md" tone="text-muted" /><Help term="common.method" size="sm" /></span>

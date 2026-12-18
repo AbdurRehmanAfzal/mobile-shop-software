@@ -26,7 +26,7 @@ test('move money between accounts: balances move, profit and hisaab reasons stay
   await post('/sales', { devices: [{ device_id: pur.lines[0].device_id, price: 1000 }], paid: 1000 })
   await post('/ledger/accounts', { kind: 'bank', name: 'HBL' })
 
-  await page.goto('/more/cash')
+  await page.goto('/more/cash?tab=book')
   await page.getByRole('button', { name: 'Move money between accounts' }).click()
   await page.getByRole('button', { name: 'HBL', exact: true }).last().click()
   await page.getByLabel('Amount').fill('150')

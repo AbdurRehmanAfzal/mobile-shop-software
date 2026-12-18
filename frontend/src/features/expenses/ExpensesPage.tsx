@@ -1,7 +1,7 @@
 import DownloadButton from '@/components/DownloadButton'
 import { BarChart3, Lock, Pencil, Plus, Tags, Trash2, Users, Wallet } from 'lucide-react'
 import { useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { BiButton, BiInput, BiLabel, useLang } from '@/components/Bilingual'
 import Help from '@/components/Help'
 import ListView, { amt, type Col } from '@/components/ListView'
@@ -61,6 +61,7 @@ export default function ExpensesPage() {
   // ADR-090: the owner / manager edit and delete (the server checks it too)
   const role = useAuth((s) => s.me?.user.role)
   const canVoid = role === 'owner' || role === 'manager'
+  const nav = useNavigate()
   const seeReports = useCan('reports_all') // ADR-146: the figures are a report
   // ADR-179: whose salary it is, and the staff member who paid from his own pocket ('' = the shop's cash)
   const [staff, setStaff] = useState('')
@@ -364,6 +365,8 @@ export default function ExpensesPage() {
             )}
             {/* ADR-177: the closed days — seen again, counted again, opened again */}
             <DayCloses canChange={canVoid} />
+            {/* ADR-188: every account at once, and every day's opening and closing */}
+            {canVoid ? <BiButton text="cd.allDays" variant="secondary" size="md" full onClick={() => nav('/more/cash?tab=days')} /> : null}
           </div>
         ) : <Loading />}
       </Sheet>

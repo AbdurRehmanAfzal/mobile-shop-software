@@ -553,6 +553,7 @@ Plan, research, assumptions `docs/34-REPAIR-LABS-PLAN.md`, ADR-044.
 - [x] 2026-12-17 — Tables that never slide sideways (ADR-185): the columns that fit beside the name, the others under the row with their names, on every list, the stock and the ledgers; the money buttons of Udhaar, a person and len-den fixed above the phone's tabs.
 - [x] 2026-12-17 — A person's ledger report for the phones in the shop / sold / returned only, every fact of a phone with its eye, and that person's own stock tally sheet (ADR-186); printed times on the shop's clock.
 - [x] 2026-12-17 — One colour per action and one icon style in the whole app (ADR-187): buttons, amounts, stock, warranty and printed reports by meaning; the user changes the colours under Appearance.
+- [x] 2026-12-17 — Cash & bank, day by day (ADR-188): opening + in − out = now for the whole and for each account, closing a day per account, opening money with its history, notebook days, old udhaar moved out of the cash, own money in; on the daily hisaab too.
 
 ## Owner side (open)
 Server env variables, server commands, manual testing and decisions: `docs/29-OWNER-PENDING.md` — none done yet (2026-11-01).

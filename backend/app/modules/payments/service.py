@@ -1,3 +1,4 @@
+import datetime as dt
 import uuid
 from decimal import Decimal
 
@@ -293,6 +294,7 @@ def void_payment(
     payment_id: uuid.UUID,
     reason: str,
     commit: bool = True,
+    at: dt.datetime | None = None,
 ) -> Payment:
     if not ctx.can(Cap.VOID):
         raise Forbidden()
@@ -311,7 +313,7 @@ def void_payment(
             -1,
         )
     if p.ledger_group_id:
-        reverse(db, shop_id, ctx.id, p.ledger_group_id, f"Void {p.no}: {reason}")
+        reverse(db, shop_id, ctx.id, p.ledger_group_id, f"Void {p.no}: {reason}", at=at)
     p.status = "voided"
     p.void_reason = reason
     p.updated_at = utcnow()

@@ -69,7 +69,7 @@ test('why minus: profit, in hand, cash & bank', async ({ browser, request }) => 
   await sheet.getByRole('button', { name: 'English', exact: true }).click()
   await page.getByTestId('why-fix-opening').getByRole('link').click()
   await expect(page).toHaveURL(/\/more\/cash/)
-  await expect(page.getByTestId('cash-below-zero').getByTestId('why-cash_bank')).toBeVisible()
+  await expect(page.getByTestId('cd-below').getByTestId('why-cash_bank')).toBeVisible()
 
   // the true opening money written: the minus is gone, and so is the question
   const acc = (await (await request.get('/api/v1/ledger/accounts', { headers: h })).json())[0]
