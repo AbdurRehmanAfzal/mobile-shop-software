@@ -12,6 +12,7 @@
  *  correction for that kind of entry (change the customer / dealer, what was paid, delete with a
  *  reason — ADR-090 / ADR-099). Cost and profit only for the owner and the manager. */
 
+import PayReceipt from '@/components/PayReceipt'
 import { CalendarCheck, ClipboardCheck, Copy, Download, Eye, EyeOff, FileSpreadsheet, FileText, MessageCircle, Pencil, Phone, Printer, Tag, Trash2, Undo2, X } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
@@ -318,7 +319,7 @@ export function KhataBook({ party, rows, kh, canCost, showProfit, right, only }:
                     {!r.reversed ? (
                       <div className="flex items-center justify-end gap-2">
                         {rowWa(r) ? <WaShare {...rowWa(r)!} look="row" /> : null}
-                        {isPay ? <button type="button" aria-label={pick('unit.printReceipt')} onClick={() => void openPrintable(`/api/v1/payments/${r.document_id}/receipt?format=thermal`)} className="tap inline-flex min-h-9 items-center rounded-xl border border-line bg-surface px-2.5 text-ink"><Printer size={14} /></button> : null}
+                        {isPay ? <PayReceipt id={r.document_id!} /> : null}
                         <button type="button" onClick={() => setFixing(r)} className="tap inline-flex min-h-9 items-center gap-1 rounded-xl border border-line bg-surface px-2.5 font-bold text-ink" data-testid="pkh-fix">
                           <Pencil size={14} className="text-edit" /><span className={tiny}>{pick('pkh.fix')}</span>
                         </button>
@@ -426,7 +427,7 @@ export function KhataBook({ party, rows, kh, canCost, showProfit, right, only }:
                   </div>
                   <span className={`num text-base ${p.direction === 'in' ? 'text-in' : 'text-out'}`} dir="ltr">{p.amount != null ? `${p.direction === 'in' ? '+' : '−'}${n0(p.amount)}` : '••••'}</span>
                   <WaShare kind="payment" id={p.id} look="row" />
-                  <button type="button" aria-label={pick('unit.printReceipt')} onClick={() => void openPrintable(`/api/v1/payments/${p.id}/receipt?format=thermal`)} className="tap rounded-full border border-line p-2 text-ink"><Printer size={14} /></button>
+                  <PayReceipt id={p.id} className="tap rounded-full border border-line p-2 text-ink" />
                 </div>
               ))}
             </div>
@@ -461,7 +462,7 @@ function FixSheet({ row, canCost, docName, onClose }: { row: StatementRow | null
     acts.push({ key: 'open', label: 'pkh.fx.openBill', run: () => nav(`/purchases/${id}`) })
     if (canCost) acts.push({ key: 'seller', label: 'purchase.fix.partyButton', run: () => nav(`/purchases/${id}?change=1`) }, { key: 'paid', label: 'purchase.paidFix.button', run: () => nav(`/purchases/${id}?paid=1`) }, { key: 'del', label: 'del.deletePurchase', run: () => nav(`/purchases/${id}?delete=1`), danger: true })
   } else if ((row.document_type === 'payment' || row.document_type === 'lending') && id) {
-    acts.push({ key: 'receipt', label: 'unit.printReceipt', run: () => void openPrintable(`/api/v1/payments/${id}/receipt?format=a4`) })
+    acts.push({ key: 'receipt80', label: 'dl.styles.thermal', run: () => void openPrintable(`/api/v1/payments/${id}/receipt?format=thermal`) }, { key: 'receipt', label: 'dl.styles.a4', run: () => void openPrintable(`/api/v1/payments/${id}/receipt?format=a4`) })
     if (canCost) acts.push({ key: 'void', label: 'pkh.fx.deletePayment', run: () => setUndo({ kind: 'pay', id }), danger: true })
   } else if (row.document_type === 'opening_balance') {
     if (canCost) acts.push({ key: 'void', label: 'pkh.fx.deleteOld', run: () => setUndo({ kind: 'old', id: row.group_id }), danger: true })

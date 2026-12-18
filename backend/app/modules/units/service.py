@@ -469,8 +469,156 @@ def _unit_row(db: Session, shop_id: uuid.UUID, dev: Device, side: dict) -> dict:
 # ---- the payment receipt / voucher ---------------------------------------------------------
 
 
+def _receipt_pieces(db, shop, p, party, docs, bal_after, method, T, fmt, design) -> dict:
+    """ADR-190: a payment's facts as the pieces a bill design lays out (`sales/designs.py`). Every
+    figure here is the payment's own or the ledger's; a design adds none."""
+    import html
+
+    from app.core.clock import shop_tz
+    from app.core.words import amount_in_words
+    from app.modules.auth import profile
+
+    e = html.escape
+    bi = design == "bilingual"
+    ur = False if bi else T["ur"]
+    lending = p.purpose == "lending"
+    inn = p.direction == "in"
+    # (English, Urdu) — the designs print one, or both on the two-language design
+    title = (
+        (
+            ("Len-den — money taken", "لین دین — رقم لی")
+            if inn
+            else ("Len-den — money given", "لین دین — رقم دی")
+        )
+        if lending
+        else (
+            ("Payment received", "وصولی کی رسید")
+            if inn
+            else ("Payment voucher", "ادائیگی کا واؤچر")
+        )
+    )
+    who = (
+        (("Taken from", "سے لی") if inn else ("Given to", "کو دی"))
+        if lending
+        else (("Received from", "سے وصول") if inn else ("Paid to", "کو ادا"))
+    )
+    plain_line = (
+        (("Money with no bill (len-den)", "بغیر بل کے رقم (لین دین)"))
+        if lending
+        else ("On account (khata)", "کھاتے میں")
+    )
+
+    def w(pair: tuple[str, str]) -> str:
+        return f"{pair[0]} / {pair[1]}" if bi else pair[1 if ur else 0]
+
+    amount = e(profile.money(shop, p.amount))
+    lines = [
+        {
+            "title": e(f"{w(('Bill', 'بل'))} {d['no']}"),
+            "bits_html": f"<div><small>{e(' / '.join(d['phones']))}</small></div>"
+            if d["phones"]
+            else "",
+            "imei": "",
+            "imei_raw": "",
+            "extra": "",
+            "qty": "",
+            "price": f"{d['left']:,.0f}",
+            "total": f"{d['amount']:,.0f}",
+        }
+        for d in docs
+    ] or [
+        {
+            "title": e(w(plain_line)),
+            "bits_html": "",
+            "imei": "",
+            "imei_raw": "",
+            "extra": e(p.notes) if p.notes else "",
+            "qty": "",
+            "price": "",
+            "total": f"{p.amount:,.0f}",
+        }
+    ]
+    tot = f'<tr class="tot"><td colspan="3">{w(("Amount", "رقم"))}</td><td class="n">{amount}</td></tr>'
+    tot += f'<tr><td colspan="3">{w(("Paid by", "طریقہ"))}</td><td class="n">{e(method)}{(" · " + e(p.reference)) if p.reference else ""}</td></tr>'
+    if bal_after is not None and bal_after != 0:
+        side = ("they owe", "گاہک پر") if bal_after > 0 else ("shop owes", "دکان پر")
+        tot += f'<tr><td colspan="3">{w(("Account balance after", "کھاتے کا بقایا"))} ({w(side)})</td><td class="n">{abs(bal_after):,.0f}</td></tr>'
+    if docs and p.notes:
+        tot += f'<tr><td colspan="4"><small>{e(p.notes)}</small></td></tr>'
+    void = (
+        f'<div style="border:2px solid #000;text-align:center;font-weight:800;font-size:16px;padding:2px;margin-top:4px">{w(("VOID", "منسوخ"))}</div>'
+        if p.status != "posted"
+        else ""
+    )
+    made = p.created_at
+    when = p.date.strftime("%d-%m-%Y") + (
+        " " + made.astimezone(shop_tz()).strftime("%I:%M %p")
+        if made is not None and made.tzinfo
+        else ""
+    )
+    F = dict(profile.footer_parts(shop, ur))
+    for k in ("terms", "terms_en", "terms_ur"):  # the bill's terms are about goods sold
+        F[k] = ""
+    if not inn:
+        F["bank"] = ""  # "pay to" the shop's bank has no place on money the shop gave
+    return {
+        "lang": "ur" if ur else "en",
+        "dir": "rtl" if ur else "ltr",
+        "ur": ur,
+        "bi": bi,
+        "thermal": fmt == "thermal",
+        "num": "left" if ur else "right",
+        "plain": True,
+        "W": {
+            "invoice": title,
+            "billTo": who,
+            "device": title,
+            "signC": ("Giver's signature", "دینے والے کے دستخط")
+            if inn
+            else ("Receiver's signature", "لینے والے کے دستخط"),
+            "thumb": ("Thumb", "انگوٹھا"),
+        },
+        "T": {
+            "item": w(title),
+            "qty": "",
+            "price": w(("Left now", "اب باقی")) if docs else "",
+            "total": w(("Amount", "رقم")),
+            "cashier": w(("Recorded by", "درج کیا")),
+            "grand": w(("Amount", "رقم")),
+            "paid": w(("Received", "وصول") if inn else ("Paid", "ادا")),
+            "due": w(("Balance", "بقایا")),
+        },
+        "H": profile.header_parts(shop, ur),
+        "F": F,
+        "no": e(p.no),
+        "no_raw": p.no,
+        "when": when,
+        "party": e(party.name) if party else "—",
+        "party_phone": e(party.phone) if party is not None and party.phone else "",
+        "party_cnic": "",
+        "cashier": e(user_name(db, p.created_by) or ""),
+        "lines": lines,
+        "tot_rows": tot,
+        "grand": amount,
+        "paid": f"{p.amount:,.0f}",
+        "due": f"{abs(bal_after):,.0f}" if bal_after else "0",
+        "clear": True,
+        "words": e(amount_in_words(p.amount, "ur" if ur else "en")),
+        "fbr_html": void,
+        "pending_html": "",
+        "qr_svg": "",
+        "qr_hint": "",
+        "thanks": e(T["thanks"]),
+    }
+
+
 def payment_receipt_html(
-    db: Session, shop_id: uuid.UUID, payment_id: uuid.UUID, fmt: str, lang: str | None
+    db: Session,
+    shop_id: uuid.UUID,
+    payment_id: uuid.UUID,
+    fmt: str,
+    lang: str | None,
+    design: str | None = None,
 ) -> str:
     import html
 
@@ -504,6 +652,7 @@ def payment_receipt_html(
         "notes": "نوٹ" if ur else "Notes",
         "thanks": shop.receipt_footer_ur or "شکریہ" if ur else shop.receipt_footer or "Thank you",
         "void": "منسوخ" if ur else "VOID",
+        "ur": ur,
     }
     if p.purpose == "lending":  # len-den, no bill (docs/32)
         T["in"] = "لین دین — رقم لی" if ur else "Len-den — money taken"
@@ -538,6 +687,7 @@ def payment_receipt_html(
                 or 0
             )
     rows = ""
+    docs: list[dict] = []
     for a in p.allocations or []:
         doc_id = uuid.UUID(a["document_id"])
         if a["document_type"] == "invoice":
@@ -567,7 +717,19 @@ def payment_receipt_html(
             o = get_device_out(db, shop_id, ln.device_id)
             phones.append(f"{o['brand_name']} {o['model_name']} · {o['imei1']}")
         left = money(doc.total - doc.paid) if doc else ZERO
+        docs.append(
+            {"no": a["document_no"], "phones": phones, "amount": money(a["amount"]), "left": left}
+        )
         rows += f"<tr><td>{e(a['document_no'])}<br><small>{e(' / '.join(phones))}</small></td><td class='n'>{money(a['amount']):,.0f}</td><td class='n'>{left:,.0f}</td></tr>"
+    # shopkeepers 2026-12-18 (ADR-190): the receipt follows the look the shop chose for its bills.
+    # "classic" is the page below, as it always was; another design lays out these same facts.
+    from app.modules.sales import designs
+
+    design = designs.pick(shop, fmt, design)
+    if design != "classic":
+        return designs.render(
+            design, _receipt_pieces(db, shop, p, party, docs, bal_after, method, T, fmt, design)
+        )
     width = "72mm" if fmt == "thermal" else "190mm"
     shop_name = e(shop.name_ur) if ur and shop.name_ur else e(shop.name)
     who = T["from"] if p.direction == "in" else T["to"]

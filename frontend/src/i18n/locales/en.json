@@ -7701,7 +7701,8 @@
         "d": "The bill's QR first, terms in a box, a strip to cut off for the shop"
       }
     },
-    "a4Tab": "A4 page"
+    "a4Tab": "A4 page",
+    "payToo": "The receipt of a payment or a len-den entry prints in the same design."
   },
   "busy": {
     "title": "Please wait",

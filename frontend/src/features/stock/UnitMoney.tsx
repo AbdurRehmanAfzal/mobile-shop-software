@@ -2,7 +2,8 @@
  *  who bought it and what is still to come in, every payment on it, the margin, and one timeline
  *  from the first day — with "pay / receive for this phone" that allocates to its bill. */
 
-import { ArrowDown, ArrowUp, Printer, Receipt, RotateCcw, Tag, Wallet } from 'lucide-react'
+import PayReceipt from '@/components/PayReceipt'
+import { ArrowDown, ArrowUp, Receipt, RotateCcw, Tag, Wallet } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { BiLabel, useLang } from '@/components/Bilingual'
@@ -10,7 +11,6 @@ import Help from '@/components/Help'
 import { Chip, Loading, Section, Sheet, fmtDate } from '@/components/ui'
 import PaymentForm, { type Allocation } from '@/features/payments/PaymentForm'
 import { useAuth } from '@/lib/auth'
-import { openPrintable } from '@/lib/files'
 import DownloadButton from '@/components/DownloadButton'
 import { useGet, useInvalidate } from '@/lib/queries'
 import type { Party } from '@/lib/types'
@@ -78,7 +78,7 @@ export default function UnitMoney({ deviceId, historyOnly, noTiles }: { deviceId
             {side.payments.map((p) => (
               <div key={p.payment_id} className="flex items-center justify-between gap-2">
                 <span className={`flex min-w-0 items-center gap-1 ${small}`}><span dir="ltr">{p.no}</span> · <span dir="ltr">{fmtDate(p.date)}</span>{p.method !== 'cash' ? <span>· {pick(`pay.m.${p.method}`)}</span> : null}</span>
-                <span className="flex shrink-0 items-center gap-2"><span className="num" dir="ltr">{n(p.amount)}</span><WaShare kind="payment" id={p.payment_id} look="row" /><button type="button" aria-label={pick('unit.printReceipt')} onClick={() => openPrintable(`/api/v1/payments/${p.payment_id}/receipt?format=thermal`)} className="tap rounded-full border border-line bg-surface p-1.5"><Printer size={14} /></button></span>
+                <span className="flex shrink-0 items-center gap-2"><span className="num" dir="ltr">{n(p.amount)}</span><WaShare kind="payment" id={p.payment_id} look="row" /><PayReceipt id={p.payment_id} className="tap rounded-full border border-line bg-surface p-1.5" /></span>
               </div>
             ))}
           </div>
@@ -166,7 +166,7 @@ function TimelineRow({ t, first, canCost }: { t: Record<string, unknown>; first:
             <span className="num text-ink" dir="ltr">{withCur(Number(amount).toLocaleString('en-US'))}</span>
             {kind === 'purchase' || kind === 'sale' ? <span className="text-muted">{pick(kind === 'purchase' ? 'unit.upfrontPaid' : 'unit.upfrontReceived')} <span className="num" dir="ltr">{Number(t.upfront ?? 0).toLocaleString('en-US')}</span></span> : null}
             {after != null ? <span className="text-muted">{pick(kind === 'payment_out' || kind === 'purchase' ? 'unit.leftToPay' : 'unit.leftToGet')} <span className="num" dir="ltr">{Number(after).toLocaleString('en-US')}</span></span> : null}
-            {kind === 'payment_in' || kind === 'payment_out' ? <button type="button" onClick={(e) => { e.stopPropagation(); void openPrintable(`/api/v1/payments/${String(t.payment_id)}/receipt?format=thermal`) }} className="tap inline-flex items-center gap-1 rounded-full border border-line px-2 py-0.5 text-ink"><Printer size={12} />{pick('unit.printReceipt')}</button> : null}
+            {kind === 'payment_in' || kind === 'payment_out' ? <PayReceipt id={String(t.payment_id)} label className="tap inline-flex items-center gap-1 rounded-full border border-line px-2 py-0.5 text-ink" /> : null}
           </div>
         ) : null}
         {kind === 'event' && t.event === 'price_changed' && t.data ? <div className={`${small}`} dir="auto"><span className="num" dir="ltr">{Number((t.data as Record<string, unknown>).from ?? 0).toLocaleString('en-US')} → {Number((t.data as Record<string, unknown>).to ?? 0).toLocaleString('en-US')}</span>{(t.data as Record<string, unknown>).source === 'checkout' ? ` · ${pick('unit.atCheckout')}` : ''}{(t.data as Record<string, unknown>).reason ? ` · ${String((t.data as Record<string, unknown>).reason)}` : ''}{(t.data as Record<string, unknown>).approved_by ? ` · ${pick('unit.approved')}` : ''}</div> : null}

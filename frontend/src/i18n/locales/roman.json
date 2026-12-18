@@ -7701,7 +7701,8 @@
         "d": "Pehle bill ka QR, sharait khane mein, dukaan ke liye kaatne ki patti"
       }
     },
-    "a4Tab": "A4 page"
+    "a4Tab": "A4 page",
+    "payToo": "Paise dene, lene aur len-den ki raseed bhi isi design mein chhapti hai."
   },
   "busy": {
     "title": "Baraye meharbani intezar karein",

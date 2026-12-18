@@ -155,5 +155,6 @@ def payment_receipt(
     db: DB,
     format: str = Query(default="thermal", pattern="^(thermal|a4)$"),
     lang: str | None = Query(default=None, pattern="^(en|ur)$"),
+    design: str | None = Query(default=None, max_length=20),
 ):
-    return service.payment_receipt_html(db, ctx.shop_id, payment_id, format, lang)
+    return service.payment_receipt_html(db, ctx.shop_id, payment_id, format, lang, design)

@@ -61,7 +61,8 @@ _CHECKS = (
 
 
 def _w(P: dict, key: str) -> str:
-    en, ur = _W[key]
+    # ADR-190: another document laid out by these designs (a payment receipt) names its own words
+    en, ur = P.get("W", {}).get(key) or _W[key]
     return f"{en} / {ur}" if P["bi"] else (ur if P["ur"] else en)
 
 
@@ -366,6 +367,7 @@ def _a4_inspection(P: dict) -> str:
     T = P["T"]
     H = P["H"]
     lines = " · ".join(_head_lines(P))
+    plain = bool(P.get("plain"))  # ADR-190: no phone is handed over on a payment receipt
     checks = "".join(
         f"<div><span></span>{f'{en} / {ur}' if P['bi'] else (ur if P['ur'] else en)}</div>"
         for en, ur in _CHECKS
@@ -390,9 +392,9 @@ def _a4_inspection(P: dict) -> str:
   <div style="text-align:end"><div class="mono" style="font-size:17px;font-weight:900">{P["no"]}</div><small>{P["when"]}</small></div></div>
 <div class="two"><div class="card"><div class="lab">{_w(P, "billTo")}</div>{_who(P)}{f"<div><small>{T['cashier']}: {P['cashier']}</small></div>" if P["cashier"] else ""}</div>
   <div class="card strong"><div class="lab" style="color:#555">{_w(P, "device")}</div>{_items(P)}</div></div>
-<div class="qc"><b>{_w(P, "checks")}</b><div class="grid">{checks}</div></div>
+{f'<div class="qc"><b>{_w(P, "checks")}</b><div class="grid">{checks}</div></div>' if not plain else ""}
 <div class="money">{_tots(P)}{_tail(P)}</div>
-<div class="last"><div class="decl"><p style="margin:0 0 2mm">{_w(P, "declare")}</p>{_terms(P)}{_bank(P)}</div>
+<div class="last"><div class="decl">{f'<p style="margin:0 0 2mm">{_w(P, "declare")}</p>' if not plain else ""}{_terms(P)}{_bank(P)}</div>
   <div class="sig"><div class="thumb">{_w(P, "thumb")}</div><div class="sline"><div>{_w(P, "signC")}</div></div></div></div>
 <div class="foot row"><div><b>{P["thanks"]}</b></div>{_qr(P, "0.7in")}</div>
 """
