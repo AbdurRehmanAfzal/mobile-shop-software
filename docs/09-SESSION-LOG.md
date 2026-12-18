@@ -3261,3 +3261,12 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 - Verified: `tsc` and `ruff` clean; vitest 93; server tests of the reports, khata, tally, units and share messages; Playwright `action-colours` (new), `appearance`, `look-sets`, `phone-view`; the related browser tests (see the pull request); pictures looked at in light, dark, Urdu, phone and laptop.
 - Not run: the full server suite (the pull request's checks run it).
 - Open: customised colours stay on the device and do not reach printed reports.
+
+## 2026-12-17 — Cash & bank, day by day (ADR-188)
+
+- #215 merged and live (Deploy run succeeded).
+- A new shop could not find its opening 86,000 and saw only a minus; it keeps its days in a notebook.
+- Done: server module `cashdays` (table `cash_notebook`, migration `2d5f7b9c1e3a`), `features/cash` (Today, Day by day, the day's page, close the day per account, opening money with history, notebook days, old udhaar moved out of the cash, own money in), a section on the daily hisaab, the list of reports, the cash-days file and message; three languages.
+- Verified: full server suite (the 10 tests that failed because the PC's disk was full passed when run again with space), `ruff`, `tsc`, vitest 93, build; Playwright `cash-days` (new), `cash-bank`, `why-minus`, `transfer`, `edit-undo`, `force-delete`, `crud-gaps`, `accounts-ledger`, `phone-view`, `reports-hub`, `action-colours`.
+- Not green here: `list-table` stopped near its end because the local dev server failed to send a file (the page had passed in English and Urdu); `urdu` reports USB / LAN / CP on Settings and "fc" on More, screens this work did not touch.
+- Open: UK Traders has to move its old dues itself (Cash & bank → "Old udhaar was written as paid"); its data was not touched.

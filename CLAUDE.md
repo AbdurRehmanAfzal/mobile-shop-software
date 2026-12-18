@@ -99,7 +99,7 @@ Owner / product decision-maker: **Abdur Rehman Afzal**.
 
 ## Cash & bank (owner 2026-11-26, ADR-142)
 - Read ADR-142 before touching `features/more/CashAccountsPage.tsx` or the `cashx.*` texts.
-- Rules: balances and book rows are the server's (`/ledger/accounts`, `/ledger/accounts/{id}/book`, `/reports/cash-flow`); there is no free cash entry — money out by hand is an expense paid from the account, money in is recorded where its bill or person is (docs/38 §4); the book, cash flow and CSV only for owner / manager; a move between accounts stays `/ledger/transfers` with undo by reversal.
+- Rules: balances and book rows are the server's (`/ledger/accounts`, `/ledger/accounts/{id}/book`, `/cash-days`); the page is the third tab of `/more/cash` (ADR-188); there is no free cash entry — money out by hand is an expense paid from the account, money in is recorded where its bill or person is (docs/38 §4); the book, cash flow and CSV only for owner / manager; a move between accounts stays `/ledger/transfers` with undo by reversal.
 
 ## Stock: tabs, stock by dealer, the stock ledger (owner 2026-11-26, ADR-141)
 - Read ADR-141 before touching `features/stock/StockHub.tsx` or `backend/app/modules/stockhub`.
@@ -137,6 +137,10 @@ Owner / product decision-maker: **Abdur Rehman Afzal**.
 ## Every list as cards or as a table (shopkeepers 2026-12-16, ADR-183)
 - Read ADR-183 before touching `components/ListView.tsx`, `lib/listView.ts`, `StockViews.tsx` or a list screen.
 - Rules: a new list is made with `ListView` (its columns, its row's buttons, its cards as `children`) — never a table or a switch of its own; cards stay the default and the choice is one for all lists; the row's buttons are the live ones and nothing is edited in place; the table adds nothing up; a cost / profit column shows only what the server sent (`auto`, or the screen's own cost rule); column names are `lv.c.*` in three languages; `e2e/list-table.spec.ts` pins it.
+
+## Cash & bank, day by day (shopkeepers 2026-12-17, ADR-188)
+- Read ADR-188 before touching `modules/cashdays`, `features/cash`, the `cd.*` texts, `reports.came_key` / `went_key` or `cash_notebook`.
+- Rules: opening + came in − went out = now, each figure shown on its own, never only the minus; every figure is the server's (`/cash-days`) and a deleted entry is neither in nor out; a count and a notebook day post nothing, and notebook days stay out of the sums; old udhaar typed as paid is moved only through `/cash-days/old-dues` (preview = the same run rolled back, the khata unchanged, the cash back); the only money by hand into cash is the opening money and the owner's own (`owner_money`), owner only; `tests/test_cash_days.py` and `e2e/cash-days.spec.ts` pin it.
 
 ## Colours by action, the icon standard (shopkeepers 2026-12-17, ADR-187)
 - Read ADR-187 before touching `lib/actions.ts`, the ADR-187 block of `index.css`, `ActionColours` on the Appearance page, `WarrantyChip.tsx` or `exports/tones.py`.
