@@ -3288,3 +3288,13 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 - Verified: `ruff`, `tsc`, vitest 93, build; server tests `test_payment_receipt_designs` (new, every design on both papers), bill designs, thermal ink, lending, units, share messages (73 passed with the faulty tests); Playwright `pay-receipt` (new) and `party-khata-full`; the navy A4 page and the Urdu 80 mm slip looked at.
 - Not green here: `lending-cancel` stops at the 5-second wait for the home screen after login (as `faulty-and-models` does, without this work); `lending` fails where it checks the address WhatsApp opens. Neither was looked into further.
 - Not run: the full server suite (the pull request's checks run it).
+
+## 2026-12-18 — Cash & bank: correct and delete from the line (ADR-191)
+
+- #217 merged; its Deploy run is noted below.
+- Shopkeepers: an entry typed wrong must be corrected, deleted and made from wherever it is seen in Cash & bank.
+- Audit (table in ADR-191): accounts, opening money, day close and notebook days were complete; missing were the correction of a move and of the owner's own money, any edit from a book line, and all buttons on a day's entries.
+- Done: `PUT` / `GET /ledger/transfers/{id}`, `PUT` / `GET /cash-days/owner-money/{id}`; `EntryFix.tsx` (`EntryActions`, two correction sheets) on the book, the day's page and the moves; `/expenses?edit=<id>`; row names wrap to two lines; texts and one help term in three languages.
+- Verified: `ruff`, `tsc`, vitest 93, build; server tests `test_cash_crud` (new) with cash days, CRUD gaps, why figures, accounts reports and shop data (22 passed); Playwright `cash-crud` (new), `cash-days`, `cash-bank`, `edit-undo`, `transfer`, `crud-gaps`, `force-delete` (10 passed).
+- Not run: the full server suite (the pull request's checks run it).
+- Open: money moved to the old balance has no one-tap undo (it is undone on the person's page).

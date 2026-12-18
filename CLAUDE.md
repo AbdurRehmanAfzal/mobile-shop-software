@@ -138,6 +138,10 @@ Owner / product decision-maker: **Abdur Rehman Afzal**.
 - Read ADR-183 before touching `components/ListView.tsx`, `lib/listView.ts`, `StockViews.tsx` or a list screen.
 - Rules: a new list is made with `ListView` (its columns, its row's buttons, its cards as `children`) — never a table or a switch of its own; cards stay the default and the choice is one for all lists; the row's buttons are the live ones and nothing is edited in place; the table adds nothing up; a cost / profit column shows only what the server sent (`auto`, or the screen's own cost rule); column names are `lv.c.*` in three languages; `e2e/list-table.spec.ts` pins it.
 
+## Cash & bank: every line corrected and deleted where it is seen (shopkeepers 2026-12-18, ADR-191)
+- Read ADR-191 before touching `features/cash/EntryFix.tsx`, `ledger.service.replace_transfer`, `cashdays.entries.edit_owner_money` or the `?edit=` start of `ExpensesPage.tsx`.
+- Rules: a line of money in Cash & bank (the book, a day's entries, the moves) carries `EntryActions` — never its own edit or delete button; it only hands over to the entry's live correction and delete; a correction of money that moved is undo + re-entry in one transaction with a reason, the old entry kept; a new kind of entry that reaches an account's book gets its case in `EntryActions` in the same piece of work; `tests/test_cash_crud.py` and `e2e/cash-crud.spec.ts` pin it.
+
 ## A payment's receipt: any time, both papers, the shop's design (shopkeepers 2026-12-18, ADR-190)
 - Read ADR-190 before touching `units.service.payment_receipt_html` / `_receipt_pieces`, `P["W"]` / `P["plain"]` in `sales/designs.py` or `PayReceipt.tsx`.
 - Rules: wherever a payment or a len-den entry is shown, `PayReceipt` offers its receipt on both papers — never a button of its own that opens one size; the receipt is the server's page and holds only the payment's and the ledger's facts; "classic" must keep printing exactly what it printed; a design never prints a sale's words, terms or checklist on a receipt; a new thing on the receipt is added to `_receipt_pieces` and to the classic page together.
