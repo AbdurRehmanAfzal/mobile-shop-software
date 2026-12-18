@@ -35,6 +35,7 @@ from app.modules.parties.models import Party
 from app.modules.payments.models import Payment
 
 OWNER_MONEY = "owner_money"
+OWNER_MEMO = "Owner put money in"
 
 # ---- the money there was on the first day ------------------------------------------------------
 
@@ -208,11 +209,17 @@ def drop_notebook(
 def owner_money(db: Session, shop_id: uuid.UUID, user_id: uuid.UUID, data) -> dict:
     """Debit the account, credit the owner's capital: neither a sale nor profit. Taking money out
     stays the "owner drawing" expense; this is undone by a reversing entry like any move."""
+    g, a = _post_owner_money(db, shop_id, user_id, data, data.date, "create")
+    db.commit()
+    return {"id": str(g.id), "balance": str(cash_balance(db, shop_id, a.id))}
+
+
+def _post_owner_money(db, shop_id, user_id, data, day, action: str, before: dict | None = None):
     a = service.own(db, shop_id, [data.account_id])[data.account_id]
-    if data.date:
-        service.not_future(data.date)
+    if day:
+        service.not_future(day)
     amount, note = money(data.amount), (data.note or "").strip()
-    p = Posting(document_type=OWNER_MONEY, memo=note or "Owner put money in", at=at_for(data.date))
+    p = Posting(document_type=OWNER_MONEY, memo=note or OWNER_MEMO, at=at_for(day))
     p.debit(acc.cash_account(a.id), amount).credit(acc.SysAccount.EQUITY, amount)
     g = post(db, shop_id, user_id, p)
     record_audit(
@@ -221,11 +228,65 @@ def owner_money(db: Session, shop_id: uuid.UUID, user_id: uuid.UUID, data) -> di
         user_id=user_id,
         entity="owner_money",
         entity_id=g.id,
-        action="create",
+        action=action,
+        before=before,
         after={"amount": str(amount), "account": str(a.id), "note": note or None},
     )
+    return g, a
+
+
+def _owner_group(db: Session, shop_id: uuid.UUID, group_id: uuid.UUID) -> LedgerGroup:
+    g = db.get(LedgerGroup, group_id)
+    if g is None or g.shop_id != shop_id or g.document_type != OWNER_MONEY:
+        raise NotFound(code="owner_money_not_found")
+    return g
+
+
+def owner_money_out(db: Session, shop_id: uuid.UUID, group_id: uuid.UUID) -> dict:
+    from app.core.clock import shop_tz
+
+    g = _owner_group(db, shop_id, group_id)
+    line = next(e for e in g.entries if e.cash_account_id is not None)
+    return {
+        "id": g.id,
+        "account_id": line.cash_account_id,
+        "amount": line.debit,
+        "date": g.at.astimezone(shop_tz()).date(),
+        "note": None if g.memo == OWNER_MEMO else g.memo,
+        "reversed": g.reversed_by_group_id is not None,
+    }
+
+
+def edit_owner_money(
+    db: Session, shop_id: uuid.UUID, user_id: uuid.UUID, group_id: uuid.UUID, data
+) -> dict:
+    """ADR-191: typed wrong — the old entry is taken back and the right one posted, on the old
+    entry's own day unless another is given. One transaction: both or neither."""
+    from app.modules.ledger.service import reverse
+
+    old = owner_money_out(db, shop_id, group_id)
+    if old["reversed"]:
+        raise Conflict(
+            code="already_reversed",
+            message_en="This entry was already taken back",
+            message_ur="یہ اندراج پہلے ہی واپس ہو چکا ہے",
+        )
+    reverse(db, shop_id, user_id, group_id, f"Corrected: {data.reason.strip()}")
+    g, _ = _post_owner_money(
+        db,
+        shop_id,
+        user_id,
+        data,
+        data.date or old["date"],
+        "edit",
+        before={
+            "amount": str(old["amount"]),
+            "account": str(old["account_id"]),
+            "was": str(group_id),
+        },
+    )
     db.commit()
-    return {"id": str(g.id), "balance": str(cash_balance(db, shop_id, a.id))}
+    return owner_money_out(db, shop_id, g.id)
 
 
 # ---- money written as paid from the cash that was an old due --------------------------------

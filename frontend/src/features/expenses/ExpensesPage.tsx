@@ -1,6 +1,6 @@
 import DownloadButton from '@/components/DownloadButton'
 import { BarChart3, Lock, Pencil, Plus, Tags, Trash2, Users, Wallet } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { BiButton, BiInput, BiLabel, useLang } from '@/components/Bilingual'
 import Help from '@/components/Help'
@@ -9,7 +9,7 @@ import RemoveSheet from '@/components/RemoveSheet'
 import BillActions from '@/features/more/BillActions'
 import { useAuth, useCan } from '@/lib/auth'
 import { BtnText, Chip, ErrorText, fmtDate, KV, List, Loading, MoneyText, PageHeader, Row, Sheet } from '@/components/ui'
-import { api, post } from '@/lib/api'
+import { api, get, post } from '@/lib/api'
 import { useDocMutation, useGet, useInvalidate } from '@/lib/queries'
 import { isoDay, withCur } from '@/lib/format'
 import { PeriodPicker, type PeriodKey } from './period'
@@ -81,6 +81,20 @@ export default function ExpensesPage() {
     setWhose(NOBODY)
     setDate(isoDay(0))
   }
+  // ADR-191: another screen (Cash & bank) hands an expense over to be corrected: ?edit=<id>.
+  // It may be older than the list shows, so it is fetched by itself and kept for the save.
+  const [asked, setAsked] = useState<Expense | null>(null)
+  const editAsk = params.get('edit')
+  useEffect(() => {
+    if (!editAsk || !canVoid) return
+    void get<Expense>(`/api/v1/expenses/${editAsk}`).then((x) => {
+      if (x.status === 'posted') { setAsked(x); startEdit(x) }
+    }).catch(() => undefined).finally(() => {
+      const p = new URLSearchParams(params)
+      p.delete('edit')
+      setParams(p, { replace: true })
+    })
+  }, [editAsk]) // eslint-disable-line react-hooks/exhaustive-deps
   function startEdit(x: Expense) {
     setCatId(x.category_id)
     setAmount(String(Number(x.amount)))
@@ -252,7 +266,7 @@ export default function ExpensesPage() {
             data-testid="exp-save"
             onClick={async () => {
               const body = { category_id: catId, amount: Number(amount), description: desc || undefined, date, ...whoseBody(whose), staff: isPay ? staff || null : null, paid_by: canPocket && pocket ? paidBy : null }
-              const old = data?.find((x) => x.id === editingId)
+              const old = data?.find((x) => x.id === editingId) ?? (asked?.id === editingId ? asked : undefined)
               // edit = the old expense is cancelled and a corrected one is posted; keep its account and links
               if (old) await edit.mutateAsync({ ...body, id: old.id, cash_account_id: old.cash_account_id, ...(old.staff ? {} : { party_id: old.party_id, staff_user_id: old.staff_user_id }), notes: old.notes })
               else await create.mutateAsync(body)

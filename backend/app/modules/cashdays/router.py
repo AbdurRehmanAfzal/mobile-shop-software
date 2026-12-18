@@ -18,7 +18,9 @@ from app.modules.cashdays.schemas import (
     OldDuesResult,
     OpeningIn,
     OpeningOut,
+    OwnerMoneyEdit,
     OwnerMoneyIn,
+    OwnerMoneyOut,
 )
 
 router = APIRouter(prefix="/api/v1/cash-days", tags=["cash-days"])
@@ -84,6 +86,17 @@ def drop_notebook(date: dt.date, data: ReasonIn, ctx: Void, db: DB):
 @router.post("/owner-money", status_code=201)
 def owner_money(data: OwnerMoneyIn, ctx: Settings, db: DB):
     return entries.owner_money(db, ctx.shop_id, ctx.id, data)
+
+
+@router.get("/owner-money/{group_id}", response_model=OwnerMoneyOut)
+def one_owner_money(group_id: uuid.UUID, ctx: Settings, db: DB):
+    return entries.owner_money_out(db, ctx.shop_id, group_id)
+
+
+@router.put("/owner-money/{group_id}", response_model=OwnerMoneyOut)
+def edit_owner_money(group_id: uuid.UUID, data: OwnerMoneyEdit, ctx: Settings, db: DB):
+    """ADR-191: correct the owner's own money — the old entry is taken back, the right one posted"""
+    return entries.edit_owner_money(db, ctx.shop_id, ctx.id, group_id, data)
 
 
 @router.get("/old-dues", response_model=OldDuesOut)

@@ -7223,6 +7223,11 @@
       "title": "Aap ki apni raqam",
       "body": "Jo raqam aap ghar ya jeb se dukan mein dalte hain. Ye aap ki hai: na bikri, na munafa, na kisi ka udhaar.",
       "example": "Aap ne cash mein 50,000 dale → cash +50,000, munafa wahi."
+    },
+    "fix": {
+      "title": "Entry ki durusti",
+      "body": "Jo raqam move ho chuki use dobara nahi likha jata. Ghalat entry wapas hoti hai aur nayi sahi entry save hoti hai, dono ek sath. Purani entry kati hui, aap ki wajah ke sath, book mein rehti hai.",
+      "example": "Rs. 5,000 UBL mein likhe gaye magar MCB mein gaye the: theek karein, UBL pehle jaisa aur MCB mein 5,000."
     }
   }
 }

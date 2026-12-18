@@ -362,6 +362,31 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-191 · 2026-12-18 · Accepted · Cash & bank: every entry corrected and deleted where it is seen
+
+**Context.** A shopkeeper types an entry wrong and wants to put it right from the screen he is on. An audit of Cash & bank:
+
+| Entry | Make | See | Correct | Delete / undo |
+|---|---|---|---|---|
+| Account | yes | yes | yes | yes |
+| Opening money | yes | history | saved again | saved as 0 |
+| Day close | yes | yes | count again | open again |
+| Notebook day | yes | yes | yes | yes |
+| Move between accounts | yes | yes | **missing** | in the list of moves only |
+| Owner's own money | yes | yes | **missing** | in the book only |
+| Payment / len-den line | elsewhere | yes | **not from here** | in the book only |
+| Expense line | yes | yes | **not from here** | in the book only |
+| Sale / purchase line | elsewhere | yes | opens the bill | in the book only (owner) |
+| A day's entries | — | yes | **missing** | **missing** |
+
+**Decision.**
+- One component, `EntryActions` (`features/cash/EntryFix.tsx`), on every line of the account's book, of a day's page and of the list of moves. It only hands over: a payment or len-den to `PaymentEditSheet` and its delete, an expense to its own form (`/expenses?edit=<id>`) and its delete, a bill to its page and the owner's delete with what hangs on it.
+- Two corrections did not exist and are new on the server, both as undo + re-entry in one transaction (ADR-177): `PUT /ledger/transfers/{id}` and `PUT /cash-days/owner-money/{id}`. The old entry is reversed with the reason and stays in the book; the right one is posted on the old entry's own day unless another is given. `GET` of each gives the form its values.
+- Who: owner and manager for payments, expenses and moves (the server's `VOID` decides); the owner alone for his own money and for a bill's delete, as before.
+- Left as they are: money moved to the old balance (`/cash-days/old-dues`) is taken back on the person's page — undo the old balance there and enter the payment again; opening money is corrected by saving it again. A repair, a return or an exchange line opens its own page, where its correction lives.
+
+**Consequences.** No migration, no new kind of posting. `tests/test_cash_crud.py` and `e2e/cash-crud.spec.ts` pin it.
+
 ## ADR-190 · 2026-12-18 · Accepted · A payment's receipt at any time, on both papers, in the shop's bill design
 
 **Context.** Shopkeepers give and take money with people (payments, len-den, udhaar) and often hand over the paper later. The receipt existed (`GET /payments/{id}/receipt`, 80 mm and a plain page), but most rows opened only the 80 mm one, and it ignored the design the shop chose for its bills.

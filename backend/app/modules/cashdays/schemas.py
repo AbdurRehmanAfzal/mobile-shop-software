@@ -170,6 +170,19 @@ class OwnerMoneyIn(BaseModel):
     note: str | None = Field(default=None, max_length=200)
 
 
+class OwnerMoneyEdit(OwnerMoneyIn):
+    reason: str = Field(min_length=3, max_length=300)
+
+
+class OwnerMoneyOut(BaseModel):
+    id: uuid.UUID
+    account_id: uuid.UUID
+    amount: Decimal
+    date: dt.date
+    note: str | None
+    reversed: bool
+
+
 class OldDue(BaseModel):
     payment_id: uuid.UUID
     no: str

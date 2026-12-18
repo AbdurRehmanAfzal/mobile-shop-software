@@ -386,6 +386,13 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 | [ ] | In that private window send the request form | the request in the control room says "Came from: test1"; the card shows 1 request for `test1` |
 | [ ] | Every link you post ends with `?utm_source=facebook` / `tiktok` / `youtube` / `whatsapp` / `instagram` / `google_ad` | each channel gets its own row |
 
+### Cash & bank: correct and delete from the line (ADR-191, 2026-12-18)
+- [ ] More → Cash & bank → **Accounts & entries** → an account: every line of money has a pencil and a bin.
+- [ ] Move money to the wrong bank, then tap the pencil on that line: change the bank and the amount, write why, Save. Both banks show the right money; the old move stays crossed out.
+- [ ] Put your own money in with a wrong amount, pencil, correct it: the account shows the right amount.
+- [ ] Pencil on a payment line: its amount / date / note form opens. Pencil on an expense line: the expense form opens with that expense.
+- [ ] **Day by day** → a day: its entries have the same buttons.
+
 ### A payment's receipt at any time, in the shop's design (ADR-190, 2026-12-18)
 - [ ] People & khata → a person → **Len-den** tab: on an old entry tap the printer button, then **80 mm slip** and **A4 page**. Both open.
 - [ ] Same on the **Ledger** tab and the **Payments** tab, for a payment made days ago.

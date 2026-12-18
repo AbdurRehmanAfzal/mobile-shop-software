@@ -20,6 +20,7 @@ from app.modules.ledger.schemas import (
     ReverseRequest,
     StatementOut,
     TransferCreate,
+    TransferEdit,
     TransferOut,
     UndoOpeningRequest,
 )
@@ -114,6 +115,30 @@ def transfers(
     limit: int = 100,
 ):
     return service.list_transfers(db, ctx.shop_id, date_from, date_to, min(limit, 500))
+
+
+@router.get("/transfers/{group_id}", response_model=TransferOut)
+def one_transfer(group_id: uuid.UUID, ctx: Money, db: DB):
+    return service.transfer_out(db, service.get_transfer(db, ctx.shop_id, group_id))
+
+
+@router.put("/transfers/{group_id}", response_model=TransferOut)
+def edit_transfer(group_id: uuid.UUID, data: TransferEdit, ctx: Void, db: DB):
+    """ADR-191: correct a move between accounts — the old one is taken back, the right one posted"""
+    g = service.replace_transfer(
+        db,
+        ctx.shop_id,
+        ctx.id,
+        group_id,
+        from_account_id=data.from_account_id,
+        to_account_id=data.to_account_id,
+        amount=data.amount,
+        day=data.date,
+        note=data.note,
+        reason=data.reason,
+    )
+    db.commit()
+    return service.transfer_out(db, service.get_group(db, ctx.shop_id, g.id))
 
 
 @router.get("/parties/{party_id}/statement", response_model=StatementOut)
