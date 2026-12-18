@@ -25,7 +25,8 @@ def create_loan(db: Session, shop_id: uuid.UUID, user_id: uuid.UUID, data: LoanC
         raise NotFound(code="party_not_found")
     # owner 2026-11-18 (ADR-106): amanat goes to anyone in the shop's people — a customer, a
     # dealer, another shop or a technician — not only to another shop
-    if device.status != DeviceStatus.IN_STOCK:
+    # ADR-189: a faulty phone is lent like any other
+    if device.status not in (DeviceStatus.IN_STOCK, DeviceStatus.FAULTY):
         raise Conflict(
             code="device_not_in_stock",
             message_en=f"Device is {device.status}",

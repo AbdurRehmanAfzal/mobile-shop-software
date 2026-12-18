@@ -1,3 +1,4 @@
+import PayReceipt from '@/components/PayReceipt'
 import { useState, type FormEvent } from 'react'
 import Say from '@/components/Say'
 import { BiAlert, BiButton, BiInput, BiLabel, useLang } from '@/components/Bilingual'
@@ -6,8 +7,6 @@ import GoodsInstead from '@/components/GoodsInstead'
 import PayPicker, { newPay, payInfo, payReady, remitPkr, type PayState } from '@/components/PayPicker'
 import Help from '@/components/Help'
 import { ErrorText, MoneyText } from '@/components/ui'
-import { Printer } from 'lucide-react'
-import { openPrintable } from '@/lib/files'
 import { useDocMutation } from '@/lib/queries'
 import { uid } from '@/lib/id'
 import type { Party, Payment } from '@/lib/types'
@@ -93,7 +92,7 @@ export default function PaymentForm({ party, direction, onDone, allocation, allo
           <span className="flex items-center gap-1"><BiLabel text="party.balance" size="sm" tone="text-muted" /><Help term="payment.balance" size="sm" /></span>
           <MoneyText value={result.party_balance_after} />
         </div>
-        <BiButton text="unit.printReceipt" icon={<Printer size={20} />} variant="secondary" full onClick={() => openPrintable(`/api/v1/payments/${result.id}/receipt?format=thermal`)} />
+        <PayReceipt id={result.id} big />
         <WaShare kind="payment" id={result.id} />
         <BiButton text="common.done" full onClick={() => onDone(result)} />
       </div>

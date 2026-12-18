@@ -172,7 +172,7 @@ export function StockTable({ rows, fields, by, onSort, onOpen, picked, onPick, o
       sel={onPick ? { has: (d) => !!picked?.includes(d.id), toggle: onPick } : undefined}
       actions={onPick ? undefined : (d) => (
         <>
-          {onSell && d.status === 'in_stock' ? <RowBtn Icon={TicketPercent} label="lv.sell" solid onClick={() => onSell(d)} testid="lv-sell" /> : null}
+          {onSell && (d.status === 'in_stock' || d.status === 'faulty') && d.verification_status !== 'flagged' ? <RowBtn Icon={TicketPercent} label="lv.sell" solid onClick={() => onSell(d)} testid="lv-sell" /> : null}
           {onLabel ? <RowBtn Icon={Barcode} label="lv.sticker" onClick={() => onLabel(d)} testid="lv-sticker" /> : null}
           <DeviceActions d={d} />
         </>

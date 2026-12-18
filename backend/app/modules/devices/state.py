@@ -178,6 +178,11 @@ TRANSITIONS: dict[tuple[DeviceStatus | None, EventType], DeviceStatus] = {
     (S.ON_LOAN, E.LOAN_RETURNED): S.IN_STOCK,
     (S.ON_LOAN, E.SOLD): S.SOLD,  # loan settled as a sale to that shop
     (S.IN_STOCK, E.APPROVAL_OUT): S.WITH_CUSTOMER_FOR_APPROVAL,
+    # shopkeepers 2026-12-18 (ADR-189): a faulty phone goes out like a good one — on amanat, to
+    # a customer to look at, to a branch; when it comes back it is faulty again (`back_as`)
+    (S.FAULTY, E.LOANED_OUT): S.ON_LOAN,
+    (S.FAULTY, E.APPROVAL_OUT): S.WITH_CUSTOMER_FOR_APPROVAL,
+    (S.FAULTY, E.TRANSFERRED_OUT): S.TRANSFERRED,
     (S.WITH_CUSTOMER_FOR_APPROVAL, E.APPROVAL_RETURNED): S.IN_STOCK,
     (S.WITH_CUSTOMER_FOR_APPROVAL, E.SOLD): S.SOLD,
     (S.IN_STOCK, E.SOLD): S.SOLD,
@@ -201,6 +206,22 @@ TRANSITIONS: dict[tuple[DeviceStatus | None, EventType], DeviceStatus] = {
     (S.IN_STOCK, E.USED_FOR_PARTS): S.USED_FOR_PARTS,  # ADR-085
     (S.FAULTY, E.USED_FOR_PARTS): S.USED_FOR_PARTS,
 }
+
+
+# ADR-189: the ways a phone comes back into the shop's own stock
+BACK_EVENTS = frozenset(
+    {E.LOAN_RETURNED, E.APPROVAL_RETURNED, E.SALE_RETURNED, E.TRANSFERRED_IN}
+)
+# where a phone lies when it is the shop's and on its shelf: what is sold, lent, held, sent
+ON_SHELF = (S.IN_STOCK, S.FAULTY)
+
+
+def back_as(new: DeviceStatus, event: EventType, faults, shelf_before) -> DeviceStatus:
+    """A phone that left the shelf faulty and still has its faults comes back faulty, not as
+    good stock. `shelf_before` is the status it had when it last lay on the shelf."""
+    if new == S.IN_STOCK and event in BACK_EVENTS and faults and shelf_before == S.FAULTY:
+        return S.FAULTY
+    return new
 
 
 def next_status(current: DeviceStatus | None, event: EventType) -> DeviceStatus | None:

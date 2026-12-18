@@ -362,6 +362,31 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-190 · 2026-12-18 · Accepted · A payment's receipt at any time, on both papers, in the shop's bill design
+
+**Context.** Shopkeepers give and take money with people (payments, len-den, udhaar) and often hand over the paper later. The receipt existed (`GET /payments/{id}/receipt`, 80 mm and a plain page), but most rows opened only the 80 mm one, and it ignored the design the shop chose for its bills.
+
+**Decision.**
+- No new document and no new route: the same receipt, for any payment or len-den entry, at any time after it was made.
+- It follows the shop's bill design (`print_prefs.design_a4` / `design_80`, ADR-150). `payment_receipt_html` hands the payment's facts to `sales/designs.py` as the pieces a design lays out (`_receipt_pieces`): the kind of entry as the heading, the person, the bills it paid with what is left on each, the amount, how it was paid, the khata's balance after, the note, VOID when deleted. `?design=` asks for one by name.
+- "classic" stays the page it always was, byte for byte, and is the default — a shop that chose nothing sees no change.
+- A design prints nothing of a sale on a receipt: the designs take their words from `P["W"]` when the document names its own, the bill's terms are left out, the bank line only on money received, and the inspection page drops its checklist and declaration (`P["plain"]`).
+- The app: one component, `PayReceipt`. A row keeps its one small button, which asks "80 mm slip / A4 page" (with WhatsApp); a "done" screen shows both buttons. It stands after a payment, on the khata's ledger and payments tabs, on each len-den entry and on a phone's money lines.
+
+**Consequences.** No migration, no posting, no figure of the app's own. A shop that had already chosen a bill design now gets its payment receipts in that design too. `tests/test_payment_receipt_designs.py` and `e2e/pay-receipt.spec.ts` pin it.
+
+## ADR-189 · 2026-12-18 · Accepted · A faulty phone does what a good phone does
+
+**Context.** A faulty phone could be sold and sent to repair (ADR-066), but amanat answered "not in stock". Shopkeepers lend, hold, exchange and move faulty phones like any other.
+
+**Decision.**
+- A faulty phone is on the shelf like a good one: it goes out on amanat, to a customer to look at, to a branch, on an exchange; it can be held for a customer and offered on WhatsApp. The three new moves are lines of `state.TRANSITIONS`.
+- **It comes back as what it was.** When a phone returns to the shop (amanat returned or its entry deleted, back from a customer, a sale returned or deleted, back from a branch) and it still has its faults and was faulty when it last stood on the shelf, it is Faulty again (`state.back_as`, asked only in `devices.service.apply_event`). A phone that left as good stock comes back as good stock.
+- A faulty phone that reaches a branch is faulty there, with the same faults.
+- The app: every picker that offered only good stock for these jobs now asks `with_faulty`; the phone's row already says "Faulty: …". The WhatsApp offer of a faulty phone names its faults.
+
+**Consequences.** No migration, no new status, no new posting. Before this, a faulty phone whose sale was deleted came back as good stock while still listing its faults; it now comes back Faulty. A damaged return still goes to Faulty by its own rule (ADR-101). `tests/test_faulty_like_any.py` and `e2e/faulty-like-any.spec.ts` pin it.
+
 ## ADR-188 · 2026-12-17 · Accepted · Cash & bank, day by day, in the shopkeeper's own words
 
 **Context.** A new shop typed its customers' old udhaar as "Money paid" from the cash. The cash showed −2,653,500; the 86,000 of opening money and the 41,000 received could not be seen in it. The shopkeeper keeps a notebook — each day what was there, what came, what went, what was left, per bank and wallet — and wants the same here, old days included.

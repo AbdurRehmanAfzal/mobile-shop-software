@@ -223,7 +223,8 @@ function GiveSheet({ open, onClose, onDone }: { open: boolean; onClose: () => vo
   const [shop, setShop] = useState<Party | null>(null)
   const [days, setDays] = useState<number | null>(7)
   const [notes, setNotes] = useState('')
-  const { data: stock } = useDevices({ status: 'in_stock', q: q || undefined })
+  // ADR-189: a faulty phone goes out on amanat like a good one (its row says it is faulty)
+  const { data: stock } = useDevices({ status: 'in_stock', with_faulty: true, q: q || undefined })
   const m = useDocMutation<{ device_id: string; party_id: string; expected_back_at?: string; notes?: string }, Loan>('POST', () => '/api/v1/loans')
   const reset = () => { setDev(null); setQ(''); setShop(null); setDays(7); setNotes(''); m.reset() }
   return (

@@ -64,7 +64,7 @@ export default function ExchangeWizard() {
   const [pay, setPay] = useState<PayState>(() => newPay())
   const [idem, setIdem] = useState(uid)
   const [result, setResult] = useState<ExchangeOut | null>(null)
-  const { data: stock } = useDevices({ status: 'in_stock', q: q || undefined })
+  const { data: stock } = useDevices({ status: 'in_stock', with_faulty: true, q: q || undefined }) // ADR-189
   const m = useDocMutation<Record<string, unknown>, ExchangeOut>('POST', () => '/api/v1/exchanges', undefined, undefined, { key: () => idem })
   const small = ur ? cls('sm') : 'text-xs font-semibold'
   // ADR-164: a sale's "phone instead of money" opens the exchange on that customer and that phone
@@ -75,7 +75,7 @@ export default function ExchangeWizard() {
     const did = sp.get('device')
     void (async () => {
       const [p, d] = await Promise.all([pid ? get<Party>(`/api/v1/parties/${pid}`).catch(() => null) : null, did ? get<Device>(`/api/v1/devices/${did}`).catch(() => null) : null])
-      if (d && d.status === 'in_stock') { setNewDev(d); setPrice(sp.get('price') || (d.asking_price ? String(Number(d.asking_price)) : '')) }
+      if (d && (d.status === 'in_stock' || d.status === 'faulty')) { setNewDev(d); setPrice(sp.get('price') || (d.asking_price ? String(Number(d.asking_price)) : '')) }
       if (p) { setParty(p); setStep(1) }
     })()
   }, []) // eslint-disable-line react-hooks/exhaustive-deps

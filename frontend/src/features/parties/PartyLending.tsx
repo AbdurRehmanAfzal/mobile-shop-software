@@ -3,6 +3,7 @@
  *  entries, and — when money already given / taken could pay their open bills — an adjust button.
  *  Return dates (§7): when it is due back, a WhatsApp reminder, and changing the date. */
 
+import PayReceipt from '@/components/PayReceipt'
 import { ArrowDownLeft, ArrowUpRight, BellRing, CalendarClock, HandCoins } from 'lucide-react'
 import ActionButton from '@/components/ActionButton'
 import MoneyDock from '@/components/MoneyDock'
@@ -185,6 +186,7 @@ export default function PartyLending({ party }: { party: Party }) {
                 ) : null}
               </span>
               <span className={`num font-bold ${e.direction === 'out' ? 'text-out' : 'text-in'}`} dir="ltr">{e.direction === 'out' ? '-' : '+'}{n(e.amount)}</span>
+              <PayReceipt id={e.id} />
               {/* ADR-090: correct the amount / date / note in place */}
               {canCancel && e.status === 'posted' ? <button type="button" onClick={() => setEditing({ ...e, purpose: 'lending' })} className={`tap min-h-9 shrink-0 rounded-xl border border-line px-2 font-bold text-emerald-deep ${small}`} data-testid="lending-edit">{pick('del.rowEdit')}</button> : null}
               {canCancel && e.status === 'posted' ? <button type="button" onClick={() => { setWhy(''); setErr(null); setCancelling(e) }} className={`tap min-h-9 shrink-0 rounded-xl border border-line px-2 font-bold text-payable ${small}`} data-testid="lending-cancel">{pick('lending.cancel')}</button> : null}

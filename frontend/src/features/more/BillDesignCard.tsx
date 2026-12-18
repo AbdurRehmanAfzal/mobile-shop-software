@@ -91,6 +91,7 @@ export default function BillDesignCard({ Card, current }: { Card: CardT; current
         </div>
         {!bill ? <BiLabel text="bdesign.noBill" size="sm" tone="text-muted" /> : null}
         <span className="flex items-center gap-1"><BiLabel text="bdesign.note" size="sm" tone="text-muted" /><Help term="bdesign.card" size="sm" /></span>
+        <BiLabel text="bdesign.payToo" size="sm" tone="text-muted" />
         <ErrorText error={error} />
       </div>
       <Sheet open={seeing !== null} onClose={() => setSeeing(null)} title={seeing ? `bdesign.${paper}.${seeing}.t` : ''}>

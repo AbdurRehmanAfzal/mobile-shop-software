@@ -138,6 +138,14 @@ Owner / product decision-maker: **Abdur Rehman Afzal**.
 - Read ADR-183 before touching `components/ListView.tsx`, `lib/listView.ts`, `StockViews.tsx` or a list screen.
 - Rules: a new list is made with `ListView` (its columns, its row's buttons, its cards as `children`) — never a table or a switch of its own; cards stay the default and the choice is one for all lists; the row's buttons are the live ones and nothing is edited in place; the table adds nothing up; a cost / profit column shows only what the server sent (`auto`, or the screen's own cost rule); column names are `lv.c.*` in three languages; `e2e/list-table.spec.ts` pins it.
 
+## A payment's receipt: any time, both papers, the shop's design (shopkeepers 2026-12-18, ADR-190)
+- Read ADR-190 before touching `units.service.payment_receipt_html` / `_receipt_pieces`, `P["W"]` / `P["plain"]` in `sales/designs.py` or `PayReceipt.tsx`.
+- Rules: wherever a payment or a len-den entry is shown, `PayReceipt` offers its receipt on both papers — never a button of its own that opens one size; the receipt is the server's page and holds only the payment's and the ledger's facts; "classic" must keep printing exactly what it printed; a design never prints a sale's words, terms or checklist on a receipt; a new thing on the receipt is added to `_receipt_pieces` and to the classic page together.
+
+## A faulty phone does what a good one does (shopkeepers 2026-12-18, ADR-189)
+- Read ADR-189 before touching `state.back_as` / `BACK_EVENTS` / `ON_SHELF`, the hook in `devices.service.apply_event` or a check that takes only `IN_STOCK`.
+- Rules: a job a good phone in stock can do, a faulty one can do too — a new such check takes `ON_SHELF` and its picker asks `with_faulty`; a phone that left the shelf faulty comes back Faulty with its faults, and only `apply_event` decides that; a faulty phone is never offered or sold without its faults being said (the row's chip, the bill's "Sold as faulty", the WhatsApp offer); `tests/test_faulty_like_any.py` and `e2e/faulty-like-any.spec.ts` pin it.
+
 ## Cash & bank, day by day (shopkeepers 2026-12-17, ADR-188)
 - Read ADR-188 before touching `modules/cashdays`, `features/cash`, the `cd.*` texts, `reports.came_key` / `went_key` or `cash_notebook`.
 - Rules: opening + came in − went out = now, each figure shown on its own, never only the minus; every figure is the server's (`/cash-days`) and a deleted entry is neither in nor out; a count and a notebook day post nothing, and notebook days stay out of the sums; old udhaar typed as paid is moved only through `/cash-days/old-dues` (preview = the same run rolled back, the khata unchanged, the cash back); the only money by hand into cash is the opening money and the owner's own (`owner_money`), owner only; `tests/test_cash_days.py` and `e2e/cash-days.spec.ts` pin it.

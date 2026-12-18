@@ -27,7 +27,7 @@ import { DeviceReserve } from './ReserveCard'
 import { StyleSwitch, loadStyle, saveStyle, type Act, type DeviceStyle } from './DeviceLayouts'
 import DeviceSheetPreview from './DeviceSheetPreview'
 import { isApple } from '@/features/purchase/AppleVariant'
-import { FaultSheet } from './Faults'
+import { FaultSheet, faultText } from './Faults'
 import { openExternal } from '@/lib/open'
 
 
@@ -141,6 +141,8 @@ export default function DeviceDetailPage() {
 
   if (isLoading || !d) return <Loading />
   const inStock = d.status === 'in_stock'
+  // ADR-189: a faulty phone is on the shelf too — it is lent, held, offered and moved like a good one
+  const onShelf = inStock || d.status === 'faulty'
   // an old-stock entry typed by mistake can be removed while nothing but verification happened to it
   const opening = history?.find((e) => e.document_type === 'opening_stock')
   const canRemoveOpening = canSeeCost && inStock && !!opening && history!.every((e) => e.seq <= opening.seq || e.type === 'verified' || (e.type === 'corrected' && e.document_type === 'opening_stock'))
@@ -163,7 +165,7 @@ export default function DeviceDetailPage() {
   const costDiff = newCost.cost !== '' && costBase != null ? Number(newCost.cost) - costBase : 0
   if (costAsked.current && history) { costAsked.current = false; if (canCost) setTimeout(openCost, 0) }
   const pitch = () => {
-    const text = [`*${shopName}*`, `*${d.brand_name} ${d.model_name}*`, specLine(d, pick), d.warranty_months ? `${pick('stock.warranty')}: ${d.warranty_months} ${pick('stock.months')}` : '', d.asking_price ? `*${pick('stock.asking')}: ${withCur(Number(d.asking_price).toLocaleString('en-US'))}*` : ''].filter(Boolean).join('\n')
+    const text = [`*${shopName}*`, `*${d.brand_name} ${d.model_name}*`, specLine(d, pick), d.warranty_months ? `${pick('stock.warranty')}: ${d.warranty_months} ${pick('stock.months')}` : '', d.faults?.length ? `${pick('faulty.chip')}: ${faultText(d.faults, pick)}` : '', d.asking_price ? `*${pick('stock.asking')}: ${withCur(Number(d.asking_price).toLocaleString('en-US'))}*` : ''].filter(Boolean).join('\n')
     void navigator.clipboard?.writeText(text).catch(() => undefined)
     openExternal(`https://wa.me/?text=${encodeURIComponent(text)}`)
   }
@@ -172,7 +174,7 @@ export default function DeviceDetailPage() {
     d.verification_status === 'pending' || d.verification_status === 'flagged' || d.condition !== 'box_pack' ? { key: 'verify', label: 'stock.verify', run: () => nav(`/stock/${d.id}/verify`), tone: d.verification_status === 'pending' ? 'gold' : undefined } : null,
     d.verification_status === 'pending' ? { key: 'skipId', label: 'purchase.skipKnown', testid: 'device-skip-id', run: () => void api('POST', `/api/v1/devices/${d.id}/verification/override`, { reason: pick('purchase.skipReason') }).then(() => { void inv('devices', 'device', 'history', 'dashboard') }) } : null,
     d.status === 'sold' ? { key: 'return', label: 'counter.returnJob', run: () => nav(`/return/new?device=${d.id}`), tone: 'primary' } : null,
-    inStock ? { key: 'loan', label: 'stock.loanOut', run: () => setSheet('loan') } : null,
+    onShelf ? { key: 'loan', label: 'stock.loanOut', run: () => setSheet('loan') } : null,
     inStock ? { key: 'faulty', label: 'stock.markFaulty', testid: 'mark-faulty', run: () => setFaultOpen(true) } : null,
     d.status === 'faulty' ? { key: 'faultEdit', label: 'faulty.edit', testid: 'edit-faults', run: () => setFaultOpen(true) } : null,
     d.status === 'faulty' ? { key: 'faultyCleared', label: 'stock.faultyCleared', run: () => void simple('faulty_cleared') } : null,
@@ -191,13 +193,13 @@ export default function DeviceDetailPage() {
     canSeeCost && OWNED.includes(d.status) ? { key: 'expense', label: 'dled.ex.add', testid: 'device-add-expense', run: () => { setExpKind(''); setExpOpen(true) } } : null,
     canSeeCost && OWNED.includes(d.status) && (phoneLike && d.category !== 'laptop') ? { key: 'ptaTax', label: 'stx.ptaAdd', testid: 'device-pta-tax', run: () => { setExpKind('pta_tax'); setExpOpen(true) } } : null,
     canSeeCost ? { key: 'ledgerSheet', label: 'dled.lg.button', testid: 'device-ledger-sheet', run: () => setLedgerOpen(true) } : null,
-    inStock ? { key: 'pitch', label: 'dled.pitch', testid: 'device-pitch', run: pitch } : null,
+    onShelf ? { key: 'pitch', label: 'dled.pitch', testid: 'device-pitch', run: pitch } : null,
     canSeeCost && soldOn && d.status === 'sold' ? { key: 'changeBuyer', label: 'sale.fix.button', testid: 'device-change-buyer', run: () => nav(`/sales/${soldOn}?change=1`) } : null,
     canSeeCost ? { key: 'balances', label: 'bal.short', testid: 'device-balances', run: () => nav(`/balances?q=${encodeURIComponent(d.imei1)}`) } : null,
     canSeeCost && phoneLike ? { key: 'fixImei', label: 'stock.fixImei.button', testid: 'fix-imei', run: () => { setFix({ imei1: d.imei1, imei2: d.imei2 ?? '', clear2: false, reason: '' }); setFixErr(null); setSheet('imei') } } : null,
     d.condition !== 'box_pack' ? { key: 'lock', label: 'devx.lock.button', run: () => { setLocks(d.lock_checks ?? {}); setLockNote(''); setSheet('lock') } } : null,
     canSeeCost && d.category !== 'laptop' ? { key: 'retype', label: 'devx.retype', run: () => { setToCat((d.category ?? 'phone') === 'phone' ? 'tablet' : 'phone'); setPreview(null); setRetypeErr(null); setSheet('retype') } } : null,
-    inStock && canSeeCost && multiShop ? { key: 'transfer', label: 'transfer.sendBranch', run: () => nav(`/transfers/new?device=${d.id}`) } : null,
+    onShelf && canSeeCost && multiShop ? { key: 'transfer', label: 'transfer.sendBranch', run: () => nav(`/transfers/new?device=${d.id}`) } : null,
     canRemoveOpening ? { key: 'removeOld', label: 'crud.removeOldStock', run: () => setSheet('remove') } : null,
     // ADR-090: a phone entered by mistake is deleted with its bill (the bill's delete says what happens)
     canSeeCost && boughtOn && inStock && !soldSince ? { key: 'deletePurchase', label: 'del.deletePurchase', testid: 'device-delete-purchase', run: () => nav(`/purchases/${boughtOn}?delete=1`) } : null,
@@ -222,7 +224,7 @@ export default function DeviceDetailPage() {
         aside={<StickerPreview deviceId={d.id} onMore={() => setSheet('label')} />}
         extra={
           <>
-            <DeviceReserve deviceId={d.id} d={d} inStock={inStock} />
+            <DeviceReserve deviceId={d.id} d={d} inStock={onShelf} />
             <LockedPanel d={d} canManage={canSeeCost} onChanged={() => void inv('devices', 'device', 'history', 'stock-status')} />
             <ErrorText error={ev.error ?? loanM.error} />
           </>

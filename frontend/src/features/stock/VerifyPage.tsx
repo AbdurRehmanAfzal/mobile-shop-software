@@ -106,7 +106,7 @@ export default function VerifyPage() {
           </span>
           <span className="text-sm opacity-80">{device.brand_name} {device.model_name} · <span dir="ltr">{device.imei1}</span></span>
         </div>
-        {r === 'clear' && device.status === 'in_stock' ? <BiButton text="verify.sellNow" icon={<Tag size={20} />} full onClick={() => nav(`/sale/new?device=${id}`)} /> : null}
+        {r === 'clear' && (device.status === 'in_stock' || device.status === 'faulty') ? <BiButton text="verify.sellNow" icon={<Tag size={20} />} full onClick={() => nav(`/sale/new?device=${id}`)} /> : null}
         <BiButton text="verify.backToPhone" icon={<Smartphone size={20} />} full variant={r === 'clear' ? 'secondary' : 'primary'} onClick={() => nav(`/stock/${id}`)} />
         <DocLangPicker />
         <BiButton text="verify.printDeclaration" icon={<Printer size={20} />} full variant="secondary" onClick={() => openPrintable(`/api/v1/devices/${id}/verification/declaration`)} />
