@@ -106,6 +106,10 @@ class TransferCreate(BaseModel):
     note: str | None = Field(default=None, max_length=200)
 
 
+class TransferEdit(TransferCreate):
+    reason: str = Field(min_length=3, max_length=300)
+
+
 class TransferOut(BaseModel):
     id: uuid.UUID
     at: datetime

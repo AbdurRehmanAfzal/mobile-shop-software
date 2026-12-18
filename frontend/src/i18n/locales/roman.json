@@ -8618,6 +8618,13 @@
     "ownerDone": "Aap ki {{n}} ab {{name}} mein hai.",
     "payOldHint": "Sirf us raqam ke liye jo aap abhi de rahe hain. Software se pehle ka udhaar \"Purana baqaya\" mein likhein — warna aap ka cash kam ho jayega.",
     "byBooks": "Hona chahiye",
-    "undoneRow": "Wapas liya"
+    "undoneRow": "Wapas liya",
+    "fix": {
+      "move": "Yeh move theek karein",
+      "owner": "Apni raqam theek karein",
+      "hint": "Ghalat entry wapas ho jati hai aur us ki jagah sahi entry save hoti hai. Dono book mein rehti hain, kuch gum nahi hota.",
+      "into": "Kis account mein?",
+      "save": "Durusti save karein"
+    }
   }
 }

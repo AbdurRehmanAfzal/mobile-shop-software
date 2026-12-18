@@ -7223,6 +7223,11 @@
       "title": "Your own money",
       "body": "Money you bring from home or your pocket into the shop. It is yours: not a sale, not profit, and nobody owes it.",
       "example": "You put 50,000 in the cash → cash +50,000, profit unchanged."
+    },
+    "fix": {
+      "title": "Correcting an entry",
+      "body": "Money that already moved is never rewritten. The wrong entry is taken back and a new, right one is saved, both at once. The old one stays in the book, crossed out, with your reason.",
+      "example": "Rs. 5,000 was moved to UBL but it went to MCB: correct it, and UBL is as before, MCB has the 5,000."
     }
   }
 }

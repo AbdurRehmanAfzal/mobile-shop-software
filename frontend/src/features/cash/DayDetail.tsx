@@ -13,6 +13,7 @@ import { post } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
 import { isoDay } from '@/lib/format'
 import { useGet, useInvalidate } from '@/lib/queries'
+import EntryActions from './EntryFix'
 import { docLink, num, rs, shiftDay, type DayFull } from './lib'
 import { AccountDays, CountLine, MoneySum, Reasons, StatusChip, useSmall } from './parts'
 
@@ -87,10 +88,14 @@ export default function DayDetail({ date, onDay, onClose, onCount, onNotebook }:
                     const v = num(inn ? e.cash_in : e.cash_out)
                     const why = pick(`counter.${inn ? 'in' : 'out'}Why.${e.reason}`)
                     return (
-                      <button key={e.entry_id} type="button" disabled={!link} onClick={() => link && nav(link)} className={`tap flex w-full items-center gap-3 px-3 py-2.5 text-start disabled:cursor-default ${e.undone ? 'opacity-55' : ''}`} data-testid="cd-entry">
-                        <span className="flex min-w-0 flex-1 flex-col gap-0.5"><span className={`truncate text-sm font-semibold text-ink ${e.undone ? 'line-through' : ''}`} dir="auto">{e.text || why}</span><span className={`flex flex-wrap items-center gap-x-1.5 text-muted ${small}`}>{why} · <span dir="auto">{ur ? e.account_ur : e.account}</span>{e.undone ? <Chip tone="muted" text="cd.deleted" /> : null}</span></span>
+                      <div key={e.entry_id} className={`flex items-center gap-2 px-3 py-2.5 ${e.undone ? 'opacity-55' : ''}`} data-testid="cd-entry">
+                      <button type="button" disabled={!link} onClick={() => link && nav(link)} className="tap flex min-w-0 flex-1 items-center gap-3 text-start disabled:cursor-default">
+                        <span className="flex min-w-0 flex-1 flex-col gap-0.5"><span className={`line-clamp-2 text-sm font-semibold text-ink [overflow-wrap:anywhere] ${e.undone ? 'line-through' : ''}`} dir="auto">{e.text || why}</span><span className={`flex flex-wrap items-center gap-x-1.5 text-muted ${small}`}>{why} · <span dir="auto">{ur ? e.account_ur : e.account}</span>{e.undone ? <Chip tone="muted" text="cd.deleted" /> : null}</span></span>
                         <span className={`num shrink-0 text-base ${inn ? 'text-in' : 'text-out'}`} dir="ltr">{inn === v >= 0 ? '+' : '−'}{rs(v)}</span>
                       </button>
+                      {/* ADR-191: the entry is corrected or deleted from its own line */}
+                      <EntryActions type={e.document_type} id={e.document_id} groupId={e.group_id} name={e.text} undone={e.undone} onDone={() => void refetch()} />
+                      </div>
                     )
                   })}
                 </div>

@@ -444,6 +444,51 @@ def transfer(
     return group
 
 
+def get_transfer(db: Session, shop_id: uuid.UUID, group_id: uuid.UUID) -> LedgerGroup:
+    g = get_group(db, shop_id, group_id)
+    if g.document_type != TRANSFER:
+        raise NotFound(code="transfer_not_found")
+    return g
+
+
+def replace_transfer(
+    db: Session,
+    shop_id: uuid.UUID,
+    user_id: uuid.UUID,
+    group_id: uuid.UUID,
+    *,
+    from_account_id: uuid.UUID,
+    to_account_id: uuid.UUID,
+    amount,
+    day: date | None,
+    note: str | None,
+    reason: str,
+) -> LedgerGroup:
+    """ADR-191: a move typed wrong is corrected as undo + re-entry in one transaction — the old
+    move is reversed (kept, crossed out) and the right one is posted, on the old move's own day
+    unless another is given. Both or neither."""
+    from app.core.clock import shop_tz
+
+    old = get_transfer(db, shop_id, group_id)
+    if old.reversed_by_group_id is not None:
+        raise Conflict(
+            code="already_reversed",
+            message_en="This move was already taken back",
+            message_ur="یہ منتقلی پہلے ہی واپس ہو چکی ہے",
+        )
+    reverse(db, shop_id, user_id, old.id, f"Corrected: {reason}")
+    return transfer(
+        db,
+        shop_id,
+        user_id,
+        from_account_id=from_account_id,
+        to_account_id=to_account_id,
+        amount=amount,
+        day=day or old.at.astimezone(shop_tz()).date(),
+        note=note,
+    )
+
+
 def transfer_out(db: Session, g: LedgerGroup) -> dict:
     from app.db.refs import user_name
 

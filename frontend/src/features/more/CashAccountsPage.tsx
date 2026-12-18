@@ -14,8 +14,6 @@
  *  closing the day, the opening money, the notebook) and "Day by day" are `features/cash`; this page's
  *  accounts and book are the third. A login that may not see the books has only its accounts. */
 
-import ForceDelete from '@/components/ForceDelete'
-import BillActions from './BillActions'
 import { AlertTriangle, ArrowDownLeft, ArrowLeftRight, ArrowUpDown, ArrowUpRight, Banknote, BookOpen, CalendarDays, Landmark, Pencil, Plus, Smartphone, Trash2, Wallet, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -24,12 +22,12 @@ import { BiAlert, BiButton, BiInput, BiLabel, BiSegmented, useLang } from '@/com
 import Help from '@/components/Help'
 import RemoveSheet from '@/components/RemoveSheet'
 import { DaysTab, TodayTab } from '@/features/cash/CashDays'
+import EntryActions from '@/features/cash/EntryFix'
 import type { Days } from '@/features/cash/lib'
 import { periodOf, periodQuery } from '@/features/counter/PeriodPicker'
 import { BtnText, Chip, Empty, ErrorText, fmtDate, MoneyText, PageHeader, SearchBox, Sheet } from '@/components/ui'
 import DownloadButton from '@/components/DownloadButton'
 import { api, ApiError, post } from '@/lib/api'
-import RowActions from '@/components/RowActions'
 import { useAuth, useCan } from '@/lib/auth'
 import { withCur } from '@/lib/format'
 import WhyFigure from '@/features/why/WhyFigure'
@@ -197,7 +195,7 @@ function Accounts({ start }: { start: string | null }) {
                     </div>
                     <MoneyText value={tr.amount} tone="ink" size="sm" />
                     {/* ADR-090: a move made by mistake is undone (both accounts as before), kept crossed out */}
-                    {!tr.reversed ? <RowActions warn="cashTransfer" reason title="del.undoTransfer" name={`${tr.from_name} → ${tr.to_name}`} canDelete onDelete={async (why) => { await post(`/api/v1/ledger/groups/${tr.id}/reverse`, { reason: why }); await inv() }} /> : null}
+                    <EntryActions type="transfer" id={null} groupId={tr.id} name={`${tr.from_name} → ${tr.to_name}`} undone={tr.reversed} onDone={() => void inv()} />
                   </div>
                 ))}
               </div>
@@ -246,22 +244,15 @@ function Accounts({ start }: { start: string | null }) {
                           <div key={r.entry_id} className={`flex items-center gap-3 px-3 py-2.5 ${r.reversed || undo ? 'opacity-55' : ''}`} data-testid="cashx-row">
                             <span className={`well h-9 w-9 shrink-0 ${tr ? 'bg-ground text-ink' : inn ? 'bg-ok-tint text-ok' : 'bg-payable-tint text-payable'}`}>{tr ? <ArrowLeftRight size={16} /> : inn ? <ArrowDownLeft size={16} /> : <ArrowUpRight size={16} />}</span>
                             <button type="button" disabled={!link} onClick={() => link && nav(link)} className="tap min-w-0 flex-1 text-start disabled:cursor-default">
-                              <div className={`truncate text-sm font-semibold text-ink ${r.reversed ? 'line-through' : ''}`} dir="auto">{undo ? `${pick('cd.undoneRow')}: ` : ''}{r.memo || docName(r.document_type)}</div>
+                              <div className={`line-clamp-2 text-sm font-semibold text-ink [overflow-wrap:anywhere] ${r.reversed ? 'line-through' : ''}`} dir="auto">{undo ? `${pick('cd.undoneRow')}: ` : ''}{r.memo || docName(r.document_type)}</div>
                               <div className={`flex flex-wrap items-center gap-x-1.5 text-muted ${tiny}`}><span dir="ltr">{fmtDate(r.at)}</span><Chip text={{ en: docName(r.document_type), ur: docName(r.document_type) }} tone="muted" /></div>
                             </button>
                             <div className="shrink-0 text-end">
                               <div className={`num text-base ${inn ? 'text-in' : 'text-out'}`} dir="ltr">{inn ? `+${rs(r.in)}` : `−${rs(r.out)}`}</div>
                               <div className={`num text-muted ${tiny}`} dir="ltr">= {signed(num(r.balance))}</div>
                             </div>
-                            {/* ADR-165: delete the entry behind this line — a bill with what hangs on it, a payment or an expense by its own delete */}
-                            {role === 'owner' && !r.reversed && r.document_type === 'owner_money' ? <RowActions warn="ownerMoney" reason title="crud.delete" name={r.memo ?? pick('cashx.doc.owner_money')} canDelete onDelete={async (why) => { await post(`/api/v1/ledger/groups/${r.group_id}/reverse`, { reason: why }); await inv() }} /> : null}
-                            {role === 'owner' && !r.reversed && r.document_id ? (
-                              r.document_type === 'invoice' ? <ForceDelete kind="sale" id={r.document_id} name={r.memo ?? undefined} variant="icon" onDone={() => void refetchBook()} />
-                              : r.document_type === 'purchase' ? <ForceDelete kind="purchase" id={r.document_id} name={r.memo ?? undefined} variant="icon" onDone={() => void refetchBook()} />
-                              : r.document_type === 'payment' || r.document_type === 'lending' ? <BillActions kind="payment" id={r.document_id} no={r.memo ?? ''} canDelete editTo={null} onDone={() => void refetchBook()} />
-                              : r.document_type === 'expense' ? <BillActions kind="expense" id={r.document_id} no={r.memo ?? ''} canDelete editTo={null} onDone={() => void refetchBook()} />
-                              : null
-                            ) : null}
+                            {/* ADR-191: correct or delete the entry behind this line — each by its own live correction and delete */}
+                            <EntryActions type={r.document_type} id={r.document_id} groupId={r.group_id} name={r.memo} undone={r.reversed || undo} onDone={() => void refetchBook()} />
                           </div>
                         )
                       })}

@@ -8618,6 +8618,13 @@
     "ownerDone": "{{n}} of your own money is now in {{name}}.",
     "payOldHint": "Only for money you hand over now. Old udhaar from before the software goes into \"Old balance\" — otherwise your cash drops.",
     "byBooks": "Should be",
-    "undoneRow": "Taken back"
+    "undoneRow": "Taken back",
+    "fix": {
+      "move": "Correct this move",
+      "owner": "Correct your own money",
+      "hint": "The wrong entry is taken back and the right one is saved in its place. Both stay in the book, so nothing is lost.",
+      "into": "Into which account?",
+      "save": "Save the correction"
+    }
   }
 }
