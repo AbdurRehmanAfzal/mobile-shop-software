@@ -8,17 +8,24 @@
  *  book as CSV or printed, the opening balance set from the "below zero" hint with the amount that
  *  makes it zero. Moving money, the list of moves with undo, add / edit / delete an account are as
  *  before. Everything is the live server's: `/ledger/accounts`, `/ledger/accounts/{id}/book`,
- *  `/ledger/transfers`, `/reports/cash-flow`; the page only adds the account balances for its cards. */
+ *  `/ledger/transfers`, `/cash-days`; the page only adds the account balances for its cards.
+ *
+ *  Shopkeepers 2026-12-17 (ADR-188): three tabs. "Today" (there was + came in − went out = should be,
+ *  closing the day, the opening money, the notebook) and "Day by day" are `features/cash`; this page's
+ *  accounts and book are the third. A login that may not see the books has only its accounts. */
 
 import ForceDelete from '@/components/ForceDelete'
 import BillActions from './BillActions'
-import { AlertTriangle, ArrowDownLeft, ArrowLeftRight, ArrowUpDown, ArrowUpRight, Banknote, Landmark, Pencil, Plus, Smartphone, Trash2, Wallet, type LucideIcon } from 'lucide-react'
+import { AlertTriangle, ArrowDownLeft, ArrowLeftRight, ArrowUpDown, ArrowUpRight, Banknote, BookOpen, CalendarDays, Landmark, Pencil, Plus, Smartphone, Trash2, Wallet, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { BiAlert, BiButton, BiInput, BiLabel, BiSegmented, useLang } from '@/components/Bilingual'
 import Help from '@/components/Help'
 import RemoveSheet from '@/components/RemoveSheet'
+import { DaysTab, TodayTab } from '@/features/cash/CashDays'
+import type { Days } from '@/features/cash/lib'
+import { periodOf, periodQuery } from '@/features/counter/PeriodPicker'
 import { BtnText, Chip, Empty, ErrorText, fmtDate, MoneyText, PageHeader, SearchBox, Sheet } from '@/components/ui'
 import DownloadButton from '@/components/DownloadButton'
 import { api, ApiError, post } from '@/lib/api'
@@ -32,7 +39,6 @@ import type { CashAccount } from '@/lib/types'
 type Kind = CashAccount['kind']
 interface BookRow { entry_id: string; group_id: string; at: string; document_type: string; document_id: string | null; memo: string | null; in: string; out: string; balance: string; reversed: boolean }
 interface Book { opening_balance: string; closing_balance: string; rows: BookRow[] }
-interface Flow { cash_account_id: string; cash_in: string; cash_out: string; transfers_in: string; transfers_out: string }
 interface Category { id: string; key: string; name: string; name_ur: string | null }
 type Filter = 'all' | 'in' | 'out' | 'transfer'
 
@@ -43,21 +49,48 @@ const KIND_ICON: Record<string, LucideIcon> = { cash: Banknote, bank: Landmark, 
 const isTransfer = (r: BookRow) => r.document_type === 'transfer' || r.document_type === 'reversal:transfer'
 const docLink = (r: BookRow) => (!r.document_id ? null : r.document_type === 'invoice' ? `/sales/${r.document_id}` : r.document_type === 'purchase' ? `/purchases/${r.document_id}` : r.document_type === 'repair' ? `/repairs/${r.document_id}` : r.document_type === 'expense' ? '/expenses' : null)
 
+const TABS = ['today', 'days', 'book'] as const
+
 export default function CashAccountsPage() {
+  const { pick, ur, cls } = useLang()
+  const role = useAuth((s) => s.me?.user.role)
+  const seesCost = useCan('view_cost')
+  const [params, setParams] = useSearchParams()
+  const canSee = (role === 'owner' || role === 'manager') && seesCost
+  const tab = !canSee ? 'book' : (TABS.find((x) => x === params.get('tab')) ?? 'today')
+  const go = (x: string, account?: string) => { const p = new URLSearchParams({ tab: x }); if (account) p.set('account', account); setParams(p, { replace: true }) }
+  return (
+    <div className="flex flex-col gap-3">
+      <PageHeader title="cash.title" help={<Help term="more.tile.cash" />} />
+      {canSee ? (
+        <div className="pills pill-tabs flex flex-wrap gap-1.5" role="tablist">
+          {([['today', Wallet], ['days', CalendarDays], ['book', BookOpen]] as const).map(([k, Icon]) => (
+            <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => go(k)} className={`tap inline-flex min-h-11 items-center gap-1.5 rounded-full border px-4 font-bold ${tab === k ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'} ${ur ? cls('sm') : 'text-sm'}`} data-testid={`cd-tab-${k}`}><Icon size={18} />{pick(`cd.tab.${k}`)}</button>
+          ))}
+        </div>
+      ) : null}
+      {tab === 'today' ? <TodayTab onBook={(id) => go('book', id)} /> : tab === 'days' ? <DaysTab /> : <Accounts key={params.get('account') ?? ''} start={params.get('account')} />}
+    </div>
+  )
+}
+
+/** the accounts, and the book of the chosen one */
+function Accounts({ start }: { start: string | null }) {
   const { ur, pick, cls } = useLang()
   const { t } = useTranslation()
   const nav = useNavigate()
   const role = useAuth((s) => s.me?.user.role)
   const { data } = useCashAccounts()
   const [adding, setAdding] = useState(false)
-  const [picked, setPicked] = useState<string | null>(null)
+  const [picked, setPicked] = useState<string | null>(start)
   const [f, setF] = useState({ kind: 'easypaisa' as Kind, name: '', account_no: '', opening_balance: '' })
   const canSee = role === 'owner' || role === 'manager'
   const list = data ?? []
   // the chosen account: the one tapped, else the counter's cash
   const sel = list.find((a) => a.id === picked) ?? list.find((a) => a.is_default) ?? list[0] ?? null
   const { data: book, refetch: refetchBook } = useGet<Book>(['book', sel?.id], sel && canSee ? `/api/v1/ledger/accounts/${sel.id}/book` : null)
-  const { data: flow } = useGet<Flow[]>(['cash-flow-month'], canSee ? '/api/v1/reports/cash-flow' : null)
+  // ADR-188: this month as the Today tab says it — a deleted entry is neither in nor out
+  const { data: flow } = useGet<Days>(['cash-days', 'month', periodOf('month').from], canSee ? `/api/v1/cash-days?${periodQuery(periodOf('month'))}` : null)
   const create = useDocMutation<Record<string, unknown>, CashAccount>('POST', () => '/api/v1/ledger/accounts')
   const [editing, setEditing] = useState<CashAccount | null>(null)
   const [removing, setRemoving] = useState<CashAccount | null>(null)
@@ -84,8 +117,8 @@ export default function CashAccountsPage() {
   // the cards: the account balances added up for the heading (the balances themselves are the server's)
   const cashBal = list.filter((a) => a.kind === 'cash').reduce((s, a) => s + num(a.balance), 0)
   const bankBal = list.filter((a) => a.kind !== 'cash').reduce((s, a) => s + num(a.balance), 0)
-  const flowIn = (flow ?? []).reduce((s, x) => s + num(x.cash_in) - num(x.transfers_in), 0)
-  const flowOut = (flow ?? []).reduce((s, x) => s + num(x.cash_out) - num(x.transfers_out), 0)
+  const flowIn = num(flow?.totals.cash_in)
+  const flowOut = num(flow?.totals.cash_out)
 
   const docName = (dt: string): string => { const base = dt.startsWith('reversal:') ? dt.slice(9) : dt; const k = `cashx.doc.${base}`; const v = pick(k); return v === k ? base.replace(/_/g, ' ') : v }
   const query = q.trim().toLowerCase()
@@ -97,6 +130,7 @@ export default function CashAccountsPage() {
     return !query || (r.memo ?? '').toLowerCase().includes(query) || docName(r.document_type).toLowerCase().includes(query) || fmtDate(r.at).includes(query) || String(num(r.in) + num(r.out)).includes(query.replace(/[,\s]/g, ''))
   })
 
+  const opens = !!book && num(book.opening_balance) !== 0 && !query && (filter === 'all' || filter === 'in')
   const tiny = ur ? cls('sm') : 'text-xs font-semibold'
   const small = ur ? cls('sm') : 'text-[13px]'
   const chip = (on: boolean) => `tap h-10 shrink-0 rounded-full border-2 px-3.5 font-bold ${on ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'} ${small}`
@@ -111,7 +145,6 @@ export default function CashAccountsPage() {
 
   return (
     <div className="flex flex-col gap-3">
-      <PageHeader title="cash.title" help={<Help term="more.tile.cash" />} right={role === 'owner' ? <button type="button" aria-label="add" onClick={() => setAdding(true)} className="tap flex min-h-14 min-w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-1.5 py-1 bg-add-fill text-white"><Plus size={20} /><BtnText k={'cash.new'} /></button> : undefined} />
 
       {/* ADR-142: the money at a glance */}
       {list.length ? (
@@ -126,7 +159,7 @@ export default function CashAccountsPage() {
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)] lg:items-start">
         {/* the accounts */}
         <div className="flex min-w-0 flex-col gap-3">
-          <BiLabel text="cashx.accounts" size="sm" tone="text-muted" bold />
+          <span className="flex items-center justify-between gap-2"><BiLabel text="cashx.accounts" size="sm" tone="text-muted" bold />{role === 'owner' ? <button type="button" aria-label="add" onClick={() => setAdding(true)} className="tap flex min-h-11 items-center gap-1.5 rounded-xl bg-add-fill px-3 text-white"><Plus size={18} /><BtnText k="cash.new" /></button> : null}</span>
           <div className="flex flex-col gap-2" data-testid="cashx-accounts">
             {list.map((a) => {
               const Icon = KIND_ICON[a.kind] ?? Wallet
@@ -201,18 +234,19 @@ export default function CashAccountsPage() {
                 <div className="pills flex flex-wrap gap-1.5" role="group">
                   {(['all', 'in', 'out', 'transfer'] as Filter[]).map((k) => <button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)} className={chip(filter === k)} data-testid={`cashx-flt-${k}`}>{pick(`cashx.f.${k}`)}</button>)}
                 </div>
-                {!book ? null : !rows.length ? <Empty text="cashx.noRows" /> : !shown.length ? <Empty text="cashx.noMatch" /> : (
+                {!book ? null : !rows.length && !num(book.opening_balance) ? <Empty text="cashx.noRows" /> : !shown.length && !opens ? <Empty text="cashx.noMatch" /> : (
                   <>
                     <div className="card divide-y divide-line p-0" data-testid="cashx-rows">
                       {shown.map((r) => {
                         const tr = isTransfer(r)
                         const inn = num(r.in) > 0
                         const link = docLink(r)
+                        const undo = r.document_type.startsWith('reversal:') // the other half of a deleted entry
                         return (
-                          <div key={r.entry_id} className={`flex items-center gap-3 px-3 py-2.5 ${r.reversed ? 'opacity-55' : ''}`} data-testid="cashx-row">
+                          <div key={r.entry_id} className={`flex items-center gap-3 px-3 py-2.5 ${r.reversed || undo ? 'opacity-55' : ''}`} data-testid="cashx-row">
                             <span className={`well h-9 w-9 shrink-0 ${tr ? 'bg-ground text-ink' : inn ? 'bg-ok-tint text-ok' : 'bg-payable-tint text-payable'}`}>{tr ? <ArrowLeftRight size={16} /> : inn ? <ArrowDownLeft size={16} /> : <ArrowUpRight size={16} />}</span>
                             <button type="button" disabled={!link} onClick={() => link && nav(link)} className="tap min-w-0 flex-1 text-start disabled:cursor-default">
-                              <div className={`truncate text-sm font-semibold text-ink ${r.reversed ? 'line-through' : ''}`} dir="auto">{r.memo || docName(r.document_type)}</div>
+                              <div className={`truncate text-sm font-semibold text-ink ${r.reversed ? 'line-through' : ''}`} dir="auto">{undo ? `${pick('cd.undoneRow')}: ` : ''}{r.memo || docName(r.document_type)}</div>
                               <div className={`flex flex-wrap items-center gap-x-1.5 text-muted ${tiny}`}><span dir="ltr">{fmtDate(r.at)}</span><Chip text={{ en: docName(r.document_type), ur: docName(r.document_type) }} tone="muted" /></div>
                             </button>
                             <div className="shrink-0 text-end">
@@ -220,6 +254,7 @@ export default function CashAccountsPage() {
                               <div className={`num text-muted ${tiny}`} dir="ltr">= {signed(num(r.balance))}</div>
                             </div>
                             {/* ADR-165: delete the entry behind this line — a bill with what hangs on it, a payment or an expense by its own delete */}
+                            {role === 'owner' && !r.reversed && r.document_type === 'owner_money' ? <RowActions warn="ownerMoney" reason title="crud.delete" name={r.memo ?? pick('cashx.doc.owner_money')} canDelete onDelete={async (why) => { await post(`/api/v1/ledger/groups/${r.group_id}/reverse`, { reason: why }); await inv() }} /> : null}
                             {role === 'owner' && !r.reversed && r.document_id ? (
                               r.document_type === 'invoice' ? <ForceDelete kind="sale" id={r.document_id} name={r.memo ?? undefined} variant="icon" onDone={() => void refetchBook()} />
                               : r.document_type === 'purchase' ? <ForceDelete kind="purchase" id={r.document_id} name={r.memo ?? undefined} variant="icon" onDone={() => void refetchBook()} />
@@ -230,6 +265,13 @@ export default function CashAccountsPage() {
                           </div>
                         )
                       })}
+                      {opens && book ? (
+                        <div className="flex items-center gap-3 bg-see-tint px-3 py-2.5" data-testid="cashx-opening">
+                          <span className="well h-9 w-9 shrink-0 bg-surface text-see"><Wallet size={16} /></span>
+                          <span className="min-w-0 flex-1 text-sm font-bold text-ink">{pick('cd.openingLine')}</span>
+                          <span className="num text-base text-in" dir="ltr">+{rs(book.opening_balance)}</span>
+                        </div>
+                      ) : null}
                     </div>
                     <span className={`text-muted ${tiny}`}>{t('cashx.showing', { n: shown.length, total: rows.length })}</span>
                   </>
@@ -329,6 +371,7 @@ function ManualSheet({ open, acc, name, onClose }: { open: boolean; acc: CashAcc
   const { t } = useTranslation()
   const nav = useNavigate()
   const inv = useInvalidate()
+  const owner = useAuth((s) => s.me?.user.role === 'owner')
   const { data: cats } = useGet<Category[]>(['exp-cats'], open ? '/api/v1/expenses/categories' : null)
   const [dir, setDir] = useState<'in' | 'out'>('out')
   const [cat, setCat] = useState('')
@@ -345,6 +388,14 @@ function ManualSheet({ open, acc, name, onClose }: { open: boolean; acc: CashAcc
       setDone(t('cashx.paidOut', { n: rs(Number(amount)), name })); setAmount(''); setDesc('')
     } catch (e) { setErr(e instanceof ApiError ? (ur ? e.messageUr || e.messageEn : e.messageEn) : String(e)) } finally { setBusy(false) }
   }
+  async function putIn() {
+    setBusy(true); setErr(''); setDone('')
+    try {
+      await post('/api/v1/cash-days/owner-money', { account_id: acc.id, amount: Number(amount), note: desc.trim() || null })
+      await inv()
+      setDone(t('cd.ownerDone', { n: rs(Number(amount)), name })); setAmount(''); setDesc('')
+    } catch (e) { setErr(e instanceof ApiError ? (ur ? e.messageUr || e.messageEn : e.messageEn) : String(e)) } finally { setBusy(false) }
+  }
   const small = ur ? cls('sm') : 'text-sm'
   return (
     <Sheet open={open} onClose={onClose} title={{ en: t('cashx.manualIn', { name }), ur: t('cashx.manualIn', { name }) }}>
@@ -355,6 +406,16 @@ function ManualSheet({ open, acc, name, onClose }: { open: boolean; acc: CashAcc
         </div>
         {dir === 'in' ? (
           <>
+            {owner ? (
+              <div className="flex flex-col gap-2 rounded-2xl border border-line p-3" data-testid="cd-owner-money">
+                <span className="flex items-center gap-1"><BiLabel text="cd.ownerIn" size="md" bold /><Help term="cashDays.ownerIn" size="sm" /></span>
+                <BiInput label="cash.amount" type="number" inputMode="decimal" min={1} value={amount} onChange={(e) => setAmount(e.target.value)} dir="ltr" data-testid="cd-owner-amount" />
+                <BiInput label="cash.note" value={desc} onChange={(e) => setDesc(e.target.value)} maxLength={200} />
+                {err ? <BiAlert text={{ en: err, ur: err }} /> : null}
+                {done ? <BiAlert text={{ en: done, ur: done }} kind="success" /> : null}
+                <BiButton text="cd.ownerSave" full loading={busy} disabled={!(Number(amount) > 0)} onClick={() => void putIn()} data-testid="cd-owner-save" />
+              </div>
+            ) : null}
             <BiLabel text="cashx.inHelp" size="sm" tone="text-muted" />
             <BiButton text="party.title" full onClick={() => nav('/parties')} data-testid="cashx-in-people" />
             <BiButton text="counter.sell" variant="secondary" full onClick={() => nav('/sale/new')} />

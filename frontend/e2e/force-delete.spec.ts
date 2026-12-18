@@ -59,7 +59,7 @@ test('demo entries are deleted with everything attached', async ({ page, request
   expect((await get(`/api/v1/parties/${cust.id}`)).balance).toBe('0.00')
 
   // the cash book: the owner's delete on a line
-  await page.goto('/more/cash')
+  await page.goto('/more/cash?tab=book')
   await expect(page.getByTestId('cashx-row').first()).toBeVisible()
   await expect(page.getByTestId('cashx-row').getByTestId('fdel-open').first()).toBeVisible()
 

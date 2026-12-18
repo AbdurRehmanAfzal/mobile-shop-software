@@ -12,6 +12,7 @@ from app.modules.attendance import models as _attendance_models  # noqa: F401
 from app.modules.audit import models as _audit_models  # noqa: F401
 from app.modules.auth import models as _auth_models  # noqa: F401
 from app.modules.bulk import models as _bulk_models  # noqa: F401
+from app.modules.cashdays import models as _cashdays_models  # noqa: F401
 from app.modules.catalogue import models as _catalogue_models  # noqa: F401
 from app.modules.credentials import models as _credentials_models  # noqa: F401
 from app.modules.devices import models as _devices_models  # noqa: F401

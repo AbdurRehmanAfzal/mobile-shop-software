@@ -1403,7 +1403,8 @@
       "repairs": "Marammat",
       "other": "Kuch aur",
       "transfer": "Apne account se aaya",
-      "lending": "Len-den mein li"
+      "lending": "Len-den mein li",
+      "owner": "Apni raqam dali"
     },
     "outWhy": {
       "stock": "Stock khareeda",
@@ -3659,7 +3660,8 @@
       "transfer_out": "Apne account mein gaya",
       "other_out": "Deegar kharch",
       "lent": "Len-den mein di",
-      "borrowed": "Len-den mein li"
+      "borrowed": "Len-den mein li",
+      "owner_money": "Malik ki apni raqam"
     },
     "rank": {
       "hint": "Chune hue paimane par sab se bare gahak aur supplier; kisi bande ko dabayein to poora safar.",
@@ -5473,7 +5475,11 @@
       "example": "Ghalti se phone 5 qiston par becha, Rs. 45,000 baqi → plan ruka, Ahmed par Rs. 45,000 udhaar."
     },
     "cancelPlan": "Ye plan cancel karein",
-    "phoneNoDelete": "Ye phone yahan se delete nahi ho sakta: ye aage ja chuka hai (amanat, repair, wapsi, branch …). Pehle wo qadam wapas karein — ya agar bik gaya tha to us ki sale delete ya return karein."
+    "phoneNoDelete": "Ye phone yahan se delete nahi ho sakta: ye aage ja chuka hai (amanat, repair, wapsi, branch …). Pehle wo qadam wapas karein — ya agar bik gaya tha to us ki sale delete ya return karein.",
+    "ownerMoney": {
+      "effect": "Aap ki apni raqam is account se wapas nikal jayegi. Line khate mein \"Delete hua\" ke tor par rahegi.",
+      "example": "Ghalti se 50,000 dale → cash 50,000 kam ho jayega, munafa wahi."
+    }
   },
   "pedit": {
     "hint": "Raqam, tareekh ya note badlein. Purani entry Deleted ke naam se rahegi (\"Edited, replaced by …\") aur us ki jagah sahi wali aa jayegi; khata aur jo bill is se ada hue the wo bhi theek ho jayenge."
@@ -6164,6 +6170,10 @@
       "personTally": {
         "t": "Ek dealer ya gahak ki stock sheet",
         "d": "Banda kholein, Stock ginti sheet dabayein: sirf us ke phone — dukaan mein, bike ya wapas — aap ki chuni hui tafseel ke sath."
+      },
+      "cashDays": {
+        "t": "Cash aur bank, din ba din",
+        "d": "Har din ka shuru, aaya, gaya, aakhir aur ginti."
       }
     }
   },
@@ -7516,7 +7526,8 @@
       "return": "Wapsi",
       "repair": "Murammat",
       "correction": "Durusti",
-      "exchange": "Exchange"
+      "exchange": "Exchange",
+      "owner_money": "Apni raqam"
     }
   },
   "autr": {
@@ -7724,7 +7735,8 @@
     "moneyMoved": "Raqam muntaqil ho gayi",
     "staff": "Mulazim shamil ho gaya",
     "settings": "Settings save ho gayin",
-    "queued": "Is phone par save ho gaya. Internet aane par bhej diya jayega."
+    "queued": "Is phone par save ho gaya. Internet aane par bhej diya jayega.",
+    "dayClosed": "Din band ho gaya"
   },
   "appUpdate": {
     "title": "App ka naya version tayyar hai",
@@ -8073,7 +8085,8 @@
       "cogs": "Woh maal aap ko itne ka para tha",
       "repair_income": "Repair ki kamai",
       "other_income": "Baqi kamai",
-      "shop_expenses": "Dukaan ke kharche"
+      "shop_expenses": "Dukaan ke kharche",
+      "owner_money": "Aap ne apni raqam dali"
     },
     "where": "Kaun sa account minus mein hai",
     "expensesTitle": "Kharche kahan gaye",
@@ -8460,5 +8473,150 @@
     "left": "Warranty: {{n}} din baqi",
     "soon": "Warranty: aakhri {{n}} din",
     "over": "Warranty khatam"
+  },
+  "cd": {
+    "tab": {
+      "today": "Aaj",
+      "days": "Din ba din",
+      "book": "Accounts aur entries"
+    },
+    "span": {
+      "today": "Aaj",
+      "month": "Is mahine",
+      "start": "Shuru se ab tak"
+    },
+    "first": {
+      "today": "Subah tha",
+      "month": "Pehli tareekh ko tha",
+      "start": "Pehle din tha"
+    },
+    "was": "Shuru mein",
+    "cameIn": "Aaya",
+    "wentOut": "Gaya",
+    "shouldBe": "Aakhir mein",
+    "nowShould": "Ab hona chahiye",
+    "atStart": "Shuru mein",
+    "atEnd": "Aakhir mein",
+    "counted": "Gina gaya",
+    "difference": "Farq",
+    "date": "Tareekh",
+    "status": "Din",
+    "same": "Barabar",
+    "short": "Kam",
+    "over": "Zyada",
+    "st": {
+      "closed": "Band",
+      "part": "Kuch gina gaya",
+      "open": "Band nahi hua",
+      "notebook": "Notebook se"
+    },
+    "changed": "Baad mein badla",
+    "changedHint": "Ginti ke baad is din ki koi entry dali ya delete ki gayi. Zaroorat ho to dobara ginein.",
+    "cameFrom": "Kahan se aaya",
+    "wentFor": "Kahan gaya",
+    "nothing": "Kuch nahi",
+    "do": {
+      "close": {
+        "t": "Din band karein",
+        "d": "Cash, bank aur wallet ginein"
+      },
+      "opening": {
+        "t": "Shuru ki raqam",
+        "d": "Pehle din aap ke paas kya tha"
+      },
+      "notebook": {
+        "t": "Notebook se likhein",
+        "d": "Purane din, aik aik kar ke"
+      }
+    },
+    "below": "{{name}} sifr se neeche hai: jitna aaya us se zyada diya hua likha hai. Agar software se pehle ka udhaar \"Raqam di\" mein likha tha to use purane baqaya mein le jayein — bande se lena utna hi rahega aur aap ka cash wapas aa jayega.",
+    "belowDues": "Purana udhaar \"diya\" likha tha",
+    "belowOpening": "Shuru ki raqam likhein",
+    "perAccount": "Har account alag",
+    "lastCount": "Aakhri ginti",
+    "seeToday": "Aaj ki sab entries dekhein",
+    "seeDay": "Poora din dekhein",
+    "pickDates": "Tareekh chunein",
+    "allAccounts": "Sab accounts",
+    "daysClosed": "Din band hue",
+    "daysOpen": "Din band nahi hue",
+    "daysNotebook": "Notebook ke din",
+    "notebookApart": "Notebook ke din sirf record hain, upar ke hisaab mein shamil nahi:",
+    "chart": "Har din ka aana aur jana",
+    "only": {
+      "all": "Sab din",
+      "closed": "Band",
+      "open": "Band nahi",
+      "diff": "Farq wale",
+      "notebook": "Notebook se"
+    },
+    "nDays": "{{n}} din",
+    "noDays": "Abhi koi din nahi.",
+    "noDay": "Is din koi raqam nahi hili.",
+    "hisaab": "Is din ka cash aur bank",
+    "allDays": "Sab accounts aur sab din",
+    "close": "Din band karein",
+    "closeHint": "Aaj raat asal mein jo maujood hai wo likhein: cash, har bank, har wallet. Total khud jama ho jayega.",
+    "useSame": "Itna hi hai",
+    "totalCounted": "Raat ko total",
+    "closeNoMove": "Ye sirf aap ki ginti ka note hai. Khaton mein koi raqam nahi hilti.",
+    "closeSave": "Din band karein",
+    "closeDone": "Din band ho gaya.",
+    "diffHint": "Farq ka matlab aam tor par ye hai ke koi kharcha, payment ya mili hui raqam likhi nahi gayi. Use likhein aur dobara ginein.",
+    "addAccount": "Bank ya wallet add karein",
+    "group": {
+      "cash": "Cash",
+      "bank": "Bank",
+      "wallet": "Wallet"
+    },
+    "opening": "Shuru ki raqam",
+    "openingHint": "Jis din software shuru kiya us din cash, har bank aur har wallet mein kitna tha. Ye aap ki apni raqam hai, bikri nahi.",
+    "openingDate": "Kis tareekh se",
+    "openingTotal": "Shuru ki total raqam",
+    "openingHistory": "Kab likhi aur badli gayi",
+    "openingNone": "Abhi shuru ki raqam nahi likhi.",
+    "openingLine": "Shuru ki raqam (pehla din)",
+    "before": "pehle",
+    "notebook": "Notebook ka aik din",
+    "notebookHint": "Purana din waisa hi likhein jaisa notebook mein hai: kitna tha, kya aaya, kya gaya, kitna bacha. Ye sirf record hai, kisi khate ya cash ko nahi badalta.",
+    "notebookAdd": "Notebook se likhein",
+    "notebookSaved": "{{day}} save ho gaya.",
+    "notebookBusy": "Is din ki entries software mein pehle se hain. Ise \"Din ba din\" mein khol kar band karein.",
+    "notebookDiff": "In lines se {{should}} bachna chahiye — {{n}} ka farq hai. Jaisa aap ne likha waisa hi rahega.",
+    "notebookDelHint": "Notebook ka ye din list se hat jayega. Khate nahi badalte.",
+    "morning": "Subah kitna tha",
+    "night": "Raat ko kitna bacha",
+    "noteIn": "Kya aaya",
+    "noteOut": "Kya gaya",
+    "addIn": "Aayi raqam likhein",
+    "addOut": "Gayi raqam likhein",
+    "fromWhom": "Kis se / kis cheez ki",
+    "toWhom": "Kis ko / kis cheez ki",
+    "saveNext": "Save karein, agla din",
+    "editNotebook": "Ye din durust karein",
+    "fromNotebook": "Notebook ki lines",
+    "writtenBy": "Likha",
+    "closedBy": "Gina",
+    "day": "Poora din",
+    "prevDay": "Pichla din",
+    "nextDay": "Agla din",
+    "entries": "Din ki har entry",
+    "deleted": "Delete hua",
+    "reopenHint": "Is din ki ginti har account se hat jayegi. Entries waise hi rahengi.",
+    "oldDues": "Purana udhaar jo \"diya\" likha",
+    "oldDuesHint": "Wo payments tick karein jo asal mein software se pehle ka udhaar thin. Har aik us bande ka purana baqaya ban jayegi: lena utna hi rahega aur raqam aap ke cash mein wapas aa jayegi.",
+    "duesNone": "Aisi koi payment nahi.",
+    "duesSearch": "Naam ya raqam",
+    "duesAll": "Jo nazar aa rahe hain sab tick karein",
+    "duesPicked": "{{n}} tick kiye",
+    "duesSame": "Kisi ka udhaar nahi badalta. Sirf cash wapas aata hai.",
+    "duesSave": "Purane baqaya mein le jayein",
+    "duesDone": "{{n}} purane baqaya mein chale gaye. Aap ka cash durust ho gaya.",
+    "ownerIn": "Main ne apni raqam dali",
+    "ownerSave": "Raqam dalein",
+    "ownerDone": "Aap ki {{n}} ab {{name}} mein hai.",
+    "payOldHint": "Sirf us raqam ke liye jo aap abhi de rahe hain. Software se pehle ka udhaar \"Purana baqaya\" mein likhein — warna aap ka cash kam ho jayega.",
+    "byBooks": "Hona chahiye",
+    "undoneRow": "Wapas liya"
   }
 }

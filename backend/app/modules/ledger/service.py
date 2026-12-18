@@ -145,7 +145,12 @@ def _check_account_belongs(db: Session, shop_id: uuid.UUID, ln: Line) -> None:
 
 
 def reverse(
-    db: Session, shop_id: uuid.UUID, user_id: uuid.UUID, group_id: uuid.UUID, reason: str
+    db: Session,
+    shop_id: uuid.UUID,
+    user_id: uuid.UUID,
+    group_id: uuid.UUID,
+    reason: str,
+    at: datetime | None = None,
 ) -> LedgerGroup:
     original = get_group(db, shop_id, group_id)
     if original.reversed_by_group_id is not None:
@@ -160,6 +165,7 @@ def reverse(
         document_type=f"reversal:{original.document_type}",
         document_id=original.document_id,
         memo=reason,
+        at=at,
     )
     for e in original.entries:
         posting.lines.append(
@@ -522,7 +528,11 @@ def create_cash_account(db: Session, shop_id: uuid.UUID, user_id: uuid.UUID, dat
         entity="cash_account",
         entity_id=account.id,
         action="create",
-        after={"name": account.name, "kind": account.kind},
+        after={
+            "name": account.name,
+            "kind": account.kind,
+            "opening_balance": str(account.opening_balance),
+        },
     )
     db.commit()
     return {**_acc_dict(account), "balance": cash_balance(db, shop_id, account.id)}
@@ -622,6 +632,8 @@ def post_party_opening_balance(
     amount: Decimal,
     party_owes: bool,
     memo: str | None,
+    at: datetime | None = None,
+    commit: bool = True,
 ) -> LedgerGroup:
     amount = money(amount)
     if amount <= ZERO:
@@ -633,6 +645,7 @@ def post_party_opening_balance(
         document_type="opening_balance",
         memo=memo or "Opening balance / پرانا بقایا",
         document_id=party_id,
+        at=at,
     )
     if party_owes:
         p.debit(acc.party_account(party_id), amount).credit(acc.SysAccount.EQUITY, amount)
@@ -648,7 +661,8 @@ def post_party_opening_balance(
         action="opening_balance",
         after={"amount": str(amount), "party_owes": party_owes},
     )
-    db.commit()
+    if commit:
+        db.commit()
     return group
 
 

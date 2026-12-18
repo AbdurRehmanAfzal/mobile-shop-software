@@ -20,6 +20,7 @@ from app.modules.balances.router import router as balances_router
 from app.modules.barcodes.router import router as barcodes_router
 from app.modules.billshub.router import router as billshub_router
 from app.modules.bulk.router import router as bulk_router
+from app.modules.cashdays.router import router as cashdays_router
 from app.modules.catalogue.router import router as catalogue_router
 from app.modules.credentials.router import router as credentials_router
 from app.modules.delcheck.router import router as delcheck_router
@@ -191,6 +192,7 @@ def create_app() -> FastAPI:
     app.include_router(catalogue_router)
     app.include_router(parties_router)
     app.include_router(ledger_router)
+    app.include_router(cashdays_router)
     app.include_router(devices_router)
     app.include_router(verification_router)
     app.include_router(verification_shop_router)

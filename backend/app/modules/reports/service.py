@@ -489,7 +489,7 @@ _IN = {
     "repair_advance": "repairs",
     "repair_bill": "repairs",
     "transfer": "transfer",
-    "reversal:transfer": "transfer",
+    "owner_money": "owner",  # the owner's own money put in (ADR-188)
 }
 _OUT = {
     "purchase": "stock",
@@ -499,14 +499,22 @@ _OUT = {
     "payment": "paid_out",
     "lending": "lending",
     "transfer": "transfer",
-    "reversal:transfer": "transfer",
 }
+
+
+def came_key(doc: str) -> str:
+    return _IN.get(doc, "other")
+
+
+def went_key(doc: str) -> str:
+    return _OUT.get(doc, "other")
 
 
 def _cash_by_reason(
     db: Session, shop_id: uuid.UUID, d_from: dt.date, d_to: dt.date
 ) -> tuple[dict, dict]:
-    """Money in / out of cash, bank and Easypaisa in the period, grouped into shop words."""
+    """Money in / out of cash, bank and Easypaisa in the period, grouped into shop words. A deleted
+    entry is in neither: its reversal takes the same words back (ADR-188)."""
     from app.modules.ledger.models import LedgerGroup
 
     came_in = {k: ZERO for k in ("sales", "udhaar_back", "lending", "repairs", "transfer", "other")}
@@ -529,9 +537,11 @@ def _cash_by_reason(
         )
         .group_by(LedgerGroup.document_type)
     ).all():
-        k_in, k_out = _IN.get(doc_type, "other"), _OUT.get(doc_type, "other")
-        came_in[k_in] = money(came_in[k_in] + money(dr))
-        went_out[k_out] = money(went_out[k_out] + money(cr))
+        base = doc_type.removeprefix("reversal:")
+        k_in, k_out = came_key(base), went_key(base)
+        inn, out = (dr, cr) if base == doc_type else (-cr, -dr)
+        came_in[k_in] = money(came_in.get(k_in, ZERO) + money(inn))
+        went_out[k_out] = money(went_out[k_out] + money(out))
     return came_in, went_out
 
 
@@ -664,10 +674,9 @@ def day_report(
     ).one()
     # money that actually moved through cash / bank / Easypaisa today (sales, udhaar back, returns,
     # expenses, payments to dealers...): what is left in hand is in - out
-    flows = cash_flow(db, shop_id, day, day_to)
-    money_in = money(sum((f["cash_in"] for f in flows), ZERO))
-    money_out = money(sum((f["cash_out"] for f in flows), ZERO))
     came_in, went_out = _cash_by_reason(db, shop_id, day, day_to)
+    money_in = money(sum(came_in.values(), ZERO))
+    money_out = money(sum(went_out.values(), ZERO))
     return {
         "date": day,
         "date_from": day,

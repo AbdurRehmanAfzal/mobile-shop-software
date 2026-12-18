@@ -59,6 +59,8 @@ def _reason(doc: str, came: bool) -> str:
         return "lending_in" if came else "lending_out"
     if doc == "transfer":
         return "transfer"
+    if doc == "owner_money":
+        return "owner_money"
     return "other"
 
 
@@ -251,6 +253,7 @@ def explain(
             "opening",
             "sales",
             "received",
+            "owner_money",
             "lending_in",
             "repairs",
             "stock",

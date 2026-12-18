@@ -139,6 +139,7 @@ IN_REASON = {
     "transfer": "transfer_in",
     "reversal:transfer": "transfer_in",
     "opening_balance": "opening",
+    "owner_money": "owner_money",
     "exchange": "sales_now",
 }
 OUT_REASON = {
@@ -161,6 +162,7 @@ IN_KEYS = (
     "refund_from_supplier",
     "transfer_in",
     "opening",
+    "owner_money",
     "other_in",
 )
 OUT_KEYS = (

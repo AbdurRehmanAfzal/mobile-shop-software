@@ -7182,5 +7182,47 @@
       "body": "Choose how lists are shown. Cards are big and easy on a phone. A table shows one line for each entry with its columns, and the buttons (open, edit, delete and others) at the end of the line. Press a heading to sort by it. \"Fields\" chooses the columns. Your choice is used on every list and kept on this device.",
       "example": "On the khata, choose Table and press \"To get\": the person who owes you most comes first or last, with the Receive button on the same line."
     }
+  },
+  "cashDays": {
+    "sum": {
+      "title": "The day's sum",
+      "body": "What was there, plus what came in, minus what went out, is what should be there now. Opening money and money received are shown on their own, so you always see what you have put in.",
+      "example": "Opening 86,000 + came in 41,000 − went out 30,000 = 97,000."
+    },
+    "close": {
+      "title": "Closing the day",
+      "body": "At night count the cash and look at each bank and wallet, and write what is there. The software shows whether it is equal, short or extra. It is a note only: no money moves, and you can count again or open the day again.",
+      "example": "Cash 5,000, UBL 6,000, MCB 8,000, Easypaisa 6,000, JazzCash 3,000, SadaPay 6,000 = 34,000."
+    },
+    "opening": {
+      "title": "Opening money",
+      "body": "The money in each account on the day you started the software. Write it once; if you change it, the list below shows who changed it, when, and from what to what.",
+      "example": "Cash 86,000 on the first day → every day after starts from it."
+    },
+    "notebook": {
+      "title": "Days from your notebook",
+      "body": "For the days before the software. Write them as they are in your notebook and they show in \"Day by day\" beside the new days. They change no khata, no stock and no cash.",
+      "example": "5 December: had 20,000, came in 15,000 from Ali, 5,000 for rent, 30,000 left."
+    },
+    "oldDues": {
+      "title": "Old udhaar written as paid",
+      "body": "When you wrote old udhaar with \"Money paid\", the software thought the cash left your drawer today. Moving it keeps the udhaar and returns the cash. The old entry stays as Deleted.",
+      "example": "Ali owes 33,000 from last year, written as paid → cash +33,000, Ali still owes 33,000."
+    },
+    "accounts": {
+      "title": "Each account",
+      "body": "Every account with its own opening, in, out and what should be there. Tap one to see its entries. Money moved between your own accounts shows here, but not in the total above, because it never left you.",
+      "example": "10,000 from the cash to UBL: cash −10,000, UBL +10,000, total unchanged."
+    },
+    "days": {
+      "title": "Day by day",
+      "body": "One row for each day on which money moved, was counted, or was written from your notebook. A day's closing is the next day's opening.",
+      "example": "Monday closing 97,000 → Tuesday opening 97,000."
+    },
+    "ownerIn": {
+      "title": "Your own money",
+      "body": "Money you bring from home or your pocket into the shop. It is yours: not a sale, not profit, and nobody owes it.",
+      "example": "You put 50,000 in the cash → cash +50,000, profit unchanged."
+    }
   }
 }

@@ -7182,5 +7182,47 @@
       "body": "Chunein ke list kaise dikhe. Cards bare hote hain aur phone par aasan. Table mein har entry ki ek line aur us ke khane hote hain, aur line ke aakhir mein button (kholein, edit, delete waghera). Kisi khane ke naam par dabayein to usi tarteeb se lag jata hai. \"Fields\" se chunein ke kya dikhe. Aap ki pasand har list par lagti hai aur isi phone / computer par mehfooz rehti hai.",
       "example": "Khata par Table chunein aur \"Lene hain\" par dabayein: jis se sab se zyada lene hain wo sab se upar ya neeche aa jayega, aur paise lene ka button usi line mein hoga."
     }
+  },
+  "cashDays": {
+    "sum": {
+      "title": "Din ka hisaab",
+      "body": "Jo tha, us mein jo aaya jama, jo gaya minus — itna ab hona chahiye. Shuru ki raqam aur aayi hui raqam alag dikhti hai taake aap ko hamesha pata ho aap ne kya dala.",
+      "example": "Shuru 86,000 + aaya 41,000 − gaya 30,000 = 97,000."
+    },
+    "close": {
+      "title": "Din band karna",
+      "body": "Raat ko cash ginein, har bank aur wallet dekhein aur jo hai wo likhein. Software batayega barabar hai, kam hai ya zyada. Ye sirf note hai: koi raqam nahi hilti, aur aap dobara gin sakte ya din dobara khol sakte hain.",
+      "example": "Cash 5,000, UBL 6,000, MCB 8,000, Easypaisa 6,000, JazzCash 3,000, SadaPay 6,000 = 34,000."
+    },
+    "opening": {
+      "title": "Shuru ki raqam",
+      "body": "Jis din software shuru kiya us din har account ki raqam. Aik bar likhein; badlein to neeche ki list batati hai kis ne, kab aur kitne se kitna kiya.",
+      "example": "Pehle din cash 86,000 → is ke baad har din yahin se chalta hai."
+    },
+    "notebook": {
+      "title": "Notebook ke din",
+      "body": "Software se pehle ke dinon ke liye. Jaise notebook mein hain waise likhein, \"Din ba din\" mein naye dinon ke saath dikhenge. Kisi khate, stock ya cash ko nahi badalte.",
+      "example": "5 December: 20,000 the, Ali se 15,000 aaye, kiraya 5,000, 30,000 bache."
+    },
+    "oldDues": {
+      "title": "Purana udhaar jo diya likha",
+      "body": "Jab purana udhaar \"Raqam di\" se likha to software samjha cash aaj galle se nikla. Yahan se udhaar wahi rehta hai aur cash wapas aata hai. Purani entry \"Delete hua\" ke tor par rehti hai.",
+      "example": "Ali se pichle saal ke 33,000 lene hain, \"diya\" likha tha → cash +33,000, Ali se lena 33,000 hi."
+    },
+    "accounts": {
+      "title": "Har account",
+      "body": "Har account ka apna shuru, aaya, gaya aur jo hona chahiye. Entries dekhne ke liye dabayein. Apne accounts mein hilayi raqam yahan dikhti hai magar upar ke total mein nahi, kyunke wo aap ke paas hi hai.",
+      "example": "Cash se UBL mein 10,000: cash −10,000, UBL +10,000, total wahi."
+    },
+    "days": {
+      "title": "Din ba din",
+      "body": "Har us din ki aik line jis mein raqam hili, gini gayi ya notebook se likhi gayi. Aik din ka aakhir agle din ka shuru hai.",
+      "example": "Peer ka aakhir 97,000 → Mangal ka shuru 97,000."
+    },
+    "ownerIn": {
+      "title": "Aap ki apni raqam",
+      "body": "Jo raqam aap ghar ya jeb se dukan mein dalte hain. Ye aap ki hai: na bikri, na munafa, na kisi ka udhaar.",
+      "example": "Aap ne cash mein 50,000 dale → cash +50,000, munafa wahi."
+    }
   }
 }

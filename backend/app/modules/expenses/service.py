@@ -362,7 +362,9 @@ def day_preview(
     }
 
 
-def close_day(db: Session, shop_id: uuid.UUID, user_id: uuid.UUID, data: DayCloseIn) -> DayClose:
+def close_day(
+    db: Session, shop_id: uuid.UUID, user_id: uuid.UUID, data: DayCloseIn, commit: bool = True
+) -> DayClose:
     account = _account(db, shop_id, data.cash_account_id)
     day = data.date or shop_today()
     if db.scalar(
@@ -403,7 +405,8 @@ def close_day(db: Session, shop_id: uuid.UUID, user_id: uuid.UUID, data: DayClos
         action="create",
         after={"date": day.isoformat(), "expected": str(expected), "counted": str(counted)},
     )
-    db.commit()
+    if commit:
+        db.commit()
     return row
 
 
@@ -421,6 +424,7 @@ def recount_day(
     close_id: uuid.UUID,
     counted: Decimal,
     notes: str | None,
+    commit: bool = True,
 ) -> DayClose:
     """ADR-177: the cash was counted wrongly when the day was closed. The close is a note of the
     count, not a posting: the count is corrected, the day's figures are read again from the books
@@ -446,11 +450,19 @@ def recount_day(
         before=before,
         after={"counted": str(row.counted), "expected": str(row.expected), "notes": row.notes},
     )
-    db.commit()
+    if commit:
+        db.commit()
     return row
 
 
-def reopen_day(db: Session, shop_id: uuid.UUID, ctx, close_id: uuid.UUID, reason: str) -> None:
+def reopen_day(
+    db: Session,
+    shop_id: uuid.UUID,
+    ctx,
+    close_id: uuid.UUID,
+    reason: str,
+    commit: bool = True,
+) -> None:
     """ADR-177: a day closed by mistake is opened again. No money moves (a close posts nothing);
     the audit log keeps what the close said and why it was opened."""
     if not ctx.can(Cap.VOID):
@@ -473,7 +485,8 @@ def reopen_day(db: Session, shop_id: uuid.UUID, ctx, close_id: uuid.UUID, reason
         after={"reason": reason},
     )
     db.delete(row)
-    db.commit()
+    if commit:
+        db.commit()
 
 
 def list_day_closes(db: Session, shop_id: uuid.UUID, limit: int) -> list[DayClose]:
