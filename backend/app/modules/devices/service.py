@@ -21,12 +21,15 @@ from app.modules.devices.schemas import (
     clean_serial,
 )
 from app.modules.devices.state import (
+    BACK_EVENTS,
     MONEY_EVENTS,
+    ON_SHELF,
     DeviceCondition,
     DeviceStatus,
     EventType,
     PtaStatus,
     VerificationStatus,
+    back_as,
     next_status,
 )
 from app.modules.ledger import accounts as acc
@@ -62,6 +65,15 @@ def apply_event(
     new_status = next_status(current, event_type)
     if new_status is None:
         raise InvalidTransition(details={"status": device.status, "event": event_type})
+    if event_type in BACK_EVENTS and device.faults and device.event_count:
+        # ADR-189: it went out faulty, it comes back faulty
+        shelf = db.scalar(
+            select(DeviceEvent.status_after)
+            .where(DeviceEvent.device_id == device.id, DeviceEvent.status_after.in_(ON_SHELF))
+            .order_by(DeviceEvent.seq.desc())
+            .limit(1)
+        )
+        new_status = back_as(new_status, event_type, device.faults, shelf)
     at = at or utcnow()
     if party_id is not None:
         party = db.get(Party, party_id)
@@ -257,7 +269,8 @@ def list_devices(
         )
     if reserved:
         stmt = stmt.where(
-            Device.status == DeviceStatus.IN_STOCK, Device.reserved_party_id.is_not(None)
+            Device.status.in_((DeviceStatus.IN_STOCK, DeviceStatus.FAULTY)),  # ADR-189
+            Device.reserved_party_id.is_not(None),
         )
     if location:
         stmt = stmt.where(Device.location.ilike(f"%{location.strip()}%"))

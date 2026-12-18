@@ -119,8 +119,8 @@ export function TransferNewPage() {
   const [q, setQ] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<unknown>(null)
-  const { data: stock } = useDevices({ status: 'in_stock', q: q || undefined, limit: 50 })
-  const { data: chosen } = useDevices({ status: 'in_stock', limit: 500 })
+  const { data: stock } = useDevices({ status: 'in_stock', with_faulty: true, q: q || undefined, limit: 50 }) // ADR-189
+  const { data: chosen } = useDevices({ status: 'in_stock', with_faulty: true, limit: 500 })
   // opened from an item's page: that item is on the list already
   const { data: preItem } = useGet<StockItem>(['transfer-item', pendingItem], pendingItem ? `/api/v1/accessories/${pendingItem}` : null)
   useEffect(() => {

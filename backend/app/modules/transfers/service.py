@@ -193,7 +193,7 @@ def create(db: Session, user_id: uuid.UUID, shop: Shop, data: TransferIn) -> dic
     seq = 0
     for device_id in data.devices:
         dev = get_device(db, shop.id, device_id)
-        if dev.status != DeviceStatus.IN_STOCK:
+        if dev.status not in (DeviceStatus.IN_STOCK, DeviceStatus.FAULTY):  # ADR-189
             raise Conflict(
                 code="device_not_in_stock",
                 message_en=f"IMEI {dev.imei1} is not in stock here",
@@ -201,6 +201,8 @@ def create(db: Session, user_id: uuid.UUID, shop: Shop, data: TransferIn) -> dic
             )
         cost = money(dev.cost_price or ZERO)
         target = _copy_device(db, dev, dst)
+        # ADR-189: the row there says what the unit is now, not what it was when it last left
+        target.faults = list(dev.faults) if dev.faults else None
         info = {"no": t.no, "note": data.note}
         events.append(
             apply_event(
@@ -240,6 +242,18 @@ def create(db: Session, user_id: uuid.UUID, shop: Shop, data: TransferIn) -> dic
             )
         )
         target.asking_price = dev.asking_price
+        if dev.faults:
+            # ADR-189: the other branch receives it as what it is — faulty, with its faults
+            apply_event(
+                db,
+                dst.id,
+                user_id,
+                target,
+                EventType.MARKED_FAULTY,
+                document_type=DOC,
+                document_id=t.id,
+                data={"faults": list(dev.faults), "no": t.no},
+            )
         if cost > 0:
             out.credit(acc.SysAccount.INVENTORY, cost, device_id=dev.id, memo=dev.imei1)
             into.debit(acc.SysAccount.INVENTORY, cost, device_id=target.id, memo=dev.imei1)

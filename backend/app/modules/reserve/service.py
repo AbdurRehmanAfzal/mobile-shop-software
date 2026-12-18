@@ -45,7 +45,7 @@ def reserve_device(
     note: str | None,
 ) -> Device:
     d = get_device(db, shop_id, device_id)
-    if d.status != DeviceStatus.IN_STOCK:
+    if d.status not in (DeviceStatus.IN_STOCK, DeviceStatus.FAULTY):  # ADR-189
         raise Conflict(
             code="not_in_stock",
             message_en="Only a phone in stock can be reserved",
