@@ -64,8 +64,9 @@ def test_change_own_password_and_pin(client, owner):
         ("pin", "set", "self"),
         ("password", "changed", "self"),
     ]
-    # the values are never in it
-    text = json.dumps(h)
+    # the values are never in it (random ids and the clock are left out: four digits of a PIN
+    # can turn up inside a uuid or a timestamp by chance)
+    text = json.dumps([{k: v for k, v in x.items() if k not in ("id", "user_id", "at")} for x in h])
     for secret in ("newpass99", "secret123", "7391", "8246"):
         assert secret not in text
 
