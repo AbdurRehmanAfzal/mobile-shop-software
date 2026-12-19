@@ -30,6 +30,7 @@ from app.modules.parties import models as _parties_models  # noqa: F401
 from app.modules.payments import models as _payments_models  # noqa: F401
 from app.modules.paymode import models as _paymode_models  # noqa: F401
 from app.modules.plan import models as _plan_models  # noqa: F401
+from app.modules.porders import models as _porders_models  # noqa: F401
 from app.modules.privacy import models as _privacy_models  # noqa: F401
 from app.modules.public import router as _public_models  # noqa: F401
 from app.modules.purchases import models as _purchases_models  # noqa: F401
@@ -39,5 +40,6 @@ from app.modules.sales import models as _sales_models  # noqa: F401
 from app.modules.security import models as _security_models  # noqa: F401
 from app.modules.shopaudit import models as _shopaudit_models  # noqa: F401
 from app.modules.staffaccess import models as _staffaccess_models  # noqa: F401
+from app.modules.staffpay import models as _staffpay_models  # noqa: F401
 from app.modules.transfers import models as _transfers_models  # noqa: F401
 from app.modules.verification import models as _verification_models  # noqa: F401

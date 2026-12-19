@@ -22,6 +22,8 @@ export interface Party {
   is_active: boolean
   /** owner addendum 5: a dealer gets the wholesale price of items */
   wholesale?: boolean
+  /** ADR-193: the most udhaar this person may owe; null = no limit */
+  credit_limit?: Money | null
   created_at: string
 }
 

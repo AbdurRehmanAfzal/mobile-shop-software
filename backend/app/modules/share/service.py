@@ -27,7 +27,19 @@ from app.modules.parties.models import Party
 from app.modules.share.words import METHODS, REPORTS, F, W, pick
 
 MAX_LINES = 25  # a WhatsApp link has a length limit; a longer bill says how many more there are
-KINDS = ("sale", "purchase", "return", "payment", "party", "loan", "repair", "lab", "plan", "item")
+KINDS = (
+    "sale",
+    "purchase",
+    "return",
+    "payment",
+    "party",
+    "loan",
+    "repair",
+    "lab",
+    "plan",
+    "item",
+    "order",
+)
 
 
 def day(d) -> str:
@@ -495,10 +507,38 @@ def _item(m: Msg, doc_id: uuid.UUID) -> dict:
     return m.out()
 
 
+def _order(m: Msg, doc_id: uuid.UUID) -> dict:
+    """ADR-192: what the shop asks a supplier to send — the list, the agreed rates and the date"""
+    from app.modules.porders import service as orders
+
+    _need(m.ctx, Cap.VIEW_COST)
+    o = orders.get(m.db, m.ctx.shop_id, doc_id)
+    p = _party(m.db, o.party_id)
+    m.hello(p)
+    m.add(m.t("order_cancelled" if o.status == "cancelled" else "order"))
+    m.add(f"{m.t('order_no')}: {o.no} · {day(o.date)}")
+    m.add()
+    for i, x in enumerate(o.lines[:MAX_LINES], 1):
+        rate = money(x["rate"])
+        m.add(f"{i}. {x['name']} × {x['qty']}{f' — {m.amt(rate)}' if rate else ''}")
+    if len(o.lines) > MAX_LINES:
+        m.add(m.t("and_more", n=len(o.lines) - MAX_LINES))
+    if o.status == "cancelled":
+        return m.out(p)
+    m.add()
+    if o.total:
+        m.kv("total", m.amt(o.total), bold=True)
+    if o.expected_date:
+        m.kv("order_by", day(o.expected_date))
+    if o.notes:
+        m.add(o.notes)
+    return m.out(p)
+
+
 _MAKE = dict(
     zip(
         KINDS,
-        (_sale, _purchase, _return, _payment, _khata, _loan, _repair, _lab, _plan, _item),
+        (_sale, _purchase, _return, _payment, _khata, _loan, _repair, _lab, _plan, _item, _order),
         strict=True,
     )
 )

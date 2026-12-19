@@ -3298,3 +3298,14 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 - Verified: `ruff`, `tsc`, vitest 93, build; server tests `test_cash_crud` (new) with cash days, CRUD gaps, why figures, accounts reports and shop data (22 passed); Playwright `cash-crud` (new), `cash-days`, `cash-bank`, `edit-undo`, `transfer`, `crud-gaps`, `force-delete` (10 passed).
 - Not run: the full server suite (the pull request's checks run it).
 - Open: money moved to the old balance has no one-tap undo (it is undone on the person's page).
+
+## 2026-12-19 — What the feature list still lacked (ADR-192 to ADR-195)
+
+- #218 merged; its Deploy run finished with success, as did #217's.
+- Owner: pasted a feature list, asked which parts exist, then asked for everything missing or half done.
+- Found already there: items' quality (`grade`), low-stock alert (overview and daily report), a week's figures (period pickers).
+- Done: orders to suppliers (`porders`, `OrdersPage.tsx`, WhatsApp kind `order`); a customer's udhaar limit (`parties.credit_limit`, the sale screen's warning and `over_limit_ok`); salary and commission sheet (`staffpay`, `StaffPayPage.tsx`, `/expenses?pay=`); items' sub-category (form, filter, table column); the guide for what to pay (`devices/valuation.py`, `BuyGuide.tsx`); warranties about to end (`reports/warranty.py`, `WarrantyEndingPage.tsx`, two overview alerts); three entries in the reports list; texts and ten help terms in three languages; one additive migration.
+- Verified: `ruff`, `tsc`, vitest 93, build; migration up, down and up on the local database; server tests `test_missing_modules` (new, 7) with sales, items, people, staff expenses, WhatsApp messages, overview, import, exchange, goods instead, instalments, amanat, returns audit, CRUD gaps, expense figures, faulty phones and shop data (147 passed); Playwright `missing-modules` (new) and 30 older tests around the touched screens.
+- Not green here, also without this work: `purchase-return` (the dealer's balance stays 25,000 after the return on the phone's page; the server's own purchase-return tests pass), `pricehint` (no "Change asking price" button on the phone's page), `whatsapp-share` (the PDF download never starts). `accessories.spec` passed on its second run.
+- Not done: the landing page, `index.html` and `llms.txt` do not name the new features yet (ADR-115).
+- Not run: the full server suite (the pull request's checks run it).

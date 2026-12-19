@@ -6,6 +6,7 @@ import PurchaseReturnSheet from './PurchaseReturnSheet'
 import DownloadButton from '@/components/DownloadButton'
 import Help from '@/components/Help'
 import { useState } from 'react'
+import { ClipboardList } from 'lucide-react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import PeriodPicker, { periodOf, periodQuery, type Period } from '@/features/counter/PeriodPicker'
 import ReturnsReport from './ReturnsReport'
@@ -39,6 +40,12 @@ export function PurchasesPage() {
   return (
     <div className="flex flex-col gap-3">
       <PageHeader title="more.purchases" help={<Help term="more.tile.purchases" />} right={<DownloadButton path="/api/v1/exports/purchases" name="purchases" />} />
+      {/* ADR-192: what was asked of a supplier and has not come yet */}
+      {listRole === 'owner' || listRole === 'manager' ? (
+        <button type="button" onClick={() => nav('/purchases/orders')} className="tap flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-line bg-surface px-3 text-sm font-bold" data-testid="open-orders">
+          <ClipboardList size={18} />{pick('po.open')}
+        </button>
+      ) : null}
       {isLoading ? <Loading /> : !data?.length ? <Empty text="common.nothingFound" /> : (
         <ListView
           id="purchases"

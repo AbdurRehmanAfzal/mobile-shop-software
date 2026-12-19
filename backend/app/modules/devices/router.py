@@ -297,6 +297,23 @@ def sheet_options(ctx: Ctx):
     }
 
 
+@router.get("/valuation")
+def valuation(
+    ctx: Ctx,
+    db: DB,
+    model_id: uuid.UUID,
+    storage_id: uuid.UUID | None = None,
+    used: bool = True,
+):
+    """ADR-195: what this shop paid and got for the same model lately — a guide for a trade-in"""
+    from app.core.errors import Forbidden
+    from app.modules.devices import valuation as val
+
+    if not ctx.can(Cap.VIEW_COST):
+        raise Forbidden(code="forbidden")
+    return val.guide(db, ctx.shop_id, model_id, storage_id, used)
+
+
 @router.get("/options")
 def options(ctx: Ctx, db: DB):
     """grades, lock keys, spec keys and the shop's device settings (for the forms); the Apple

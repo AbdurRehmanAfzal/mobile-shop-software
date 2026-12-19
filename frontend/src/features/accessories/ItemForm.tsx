@@ -18,7 +18,7 @@ import { LibraryHits, VariantPicker, variantBody, type LibEntry, type Variant, t
 import { gradeLabel, type Item, type ItemOptions } from './types'
 
 interface Form {
-  name: string; category: string; price: string; reorder_level: string; opening_qty: string; opening_cost: string
+  name: string; category: string; subcategory: string; price: string; reorder_level: string; opening_qty: string; opening_cost: string
   brand: string; compatible: string; grade: string; color: string; size: string; capacity: string; connector: string; wattage: string
   warranty_days: string; warranty_by: 'shop' | 'supplier'; warranty_terms: string
   box: string; carton: string
@@ -33,7 +33,7 @@ const n = (v: string | null | undefined) => (v == null || v === '' ? '' : String
 
 function fromItem(it?: Item): Form {
   return {
-    name: it?.name ?? '', category: it?.category ?? 'charger', price: n(it?.price), reorder_level: String(it?.reorder_level ?? 3), opening_qty: '', opening_cost: '',
+    name: it?.name ?? '', category: it?.category ?? 'charger', subcategory: it?.subcategory ?? '', price: n(it?.price), reorder_level: String(it?.reorder_level ?? 3), opening_qty: '', opening_cost: '',
     brand: it?.brand ?? '', compatible: it?.compatible ?? '', grade: it?.grade ?? 'unspecified', color: it?.color ?? '', size: it?.size ?? '', capacity: it?.capacity ?? '', connector: it?.connector ?? '', wattage: it?.wattage ?? '',
     warranty_days: String(it?.warranty_days ?? 0), warranty_by: it?.warranty_by ?? 'shop', warranty_terms: it?.warranty_terms ?? '',
     box: s(it?.pack_units?.box), carton: s(it?.pack_units?.carton),
@@ -61,7 +61,7 @@ function toBody(f: Form, creating: boolean): Record<string, unknown> {
   if (Number(f.box) >= 1) pack.box = Number(f.box)
   if (Number(f.carton) >= 1) pack.carton = Number(f.carton)
   return {
-    name: f.name.trim(), category: f.category, price: Number(f.price || 0), reorder_level: Number(f.reorder_level || 0),
+    name: f.name.trim(), category: f.category, subcategory: f.subcategory.trim() || null, price: Number(f.price || 0), reorder_level: Number(f.reorder_level || 0),
     ...(creating ? { name_ur: null, opening_qty: Number(f.opening_qty || 0), opening_cost: Number(f.opening_cost || 0) } : {}),
     brand: f.brand.trim() || null, compatible: f.compatible.trim() || null, grade: f.grade || 'unspecified', color: f.color.trim() || null, size: f.size.trim() || null,
     capacity: f.capacity.trim() || null, connector: f.connector.trim() || null, wattage: f.wattage.trim() || null,
@@ -115,6 +115,7 @@ export default function ItemForm({ item, compact = false, initialName = '', from
     }, 350)
     return () => clearTimeout(t)
   }, [creating, f.name, f.brand, f.color])
+  const subs = (opts?.subcategories ?? []).filter((x) => x.category === f.category).map((x) => x.name)
   const grades = opts?.grades ?? ['unspecified', 'original', 'oem', 'a_grade', 'copy', 'used']
   const chip = (on: boolean) => `tap h-10 shrink-0 rounded-full border-2 px-3.5 text-[13px] font-bold ${on ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'}`
   const Toggle = ({ on, onChange, text }: { on: boolean; onChange: (v: boolean) => void; text: string }) => (
@@ -157,6 +158,13 @@ export default function ItemForm({ item, compact = false, initialName = '', from
           <button type="button" onClick={() => setKindOpen(true)} className="tap rounded-xl px-2 py-1 text-sm font-bold text-emerald-deep underline-offset-4 hover:underline">{pick('buy.kindChange')}</button>
         </div>
       ) : <KindChooser value={f.category} onChange={(category) => setF({ ...f, category })} />}
+      {/* ADR-195: the shop's own shelf under a kind ("Fast chargers" under Chargers) — typed once, then a tap */}
+      <BiInput label="acc.subcategory" help={<Help term="items.subcategory" size="sm" />} value={f.subcategory} onChange={set('subcategory')} maxLength={40} data-testid="item-subcategory" />
+      {subs.length ? (
+        <div className="pills flex flex-wrap gap-1.5" data-testid="item-subcategories">
+          {subs.map((x) => <button key={x} type="button" aria-pressed={f.subcategory === x} onClick={() => setF({ ...f, subcategory: f.subcategory === x ? '' : x })} className={chip(f.subcategory === x)}>{x}</button>)}
+        </div>
+      ) : null}
       {up.length ? (
         <div className="grid grid-cols-2 gap-2" data-testid="kind-details">
           {up.includes('compatible') ? <div className="col-span-2"><BiInput label="acc.compatible" help={<Help term="items.compatible" size="sm" />} value={f.compatible} onChange={set('compatible')} placeholder={pick('acc.compatiblePh')} maxLength={200} /></div> : null}

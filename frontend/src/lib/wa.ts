@@ -6,7 +6,7 @@
 import { create } from 'zustand'
 import { waNumber } from './phone'
 
-export type WaDoc = 'sale' | 'purchase' | 'return' | 'payment' | 'party' | 'loan' | 'repair' | 'lab' | 'plan' | 'item'
+export type WaDoc = 'sale' | 'purchase' | 'return' | 'payment' | 'party' | 'loan' | 'repair' | 'lab' | 'plan' | 'item' | 'order'
 export type WaLang = 'en' | 'ur' | 'roman'
 export interface WaMessage { text: string; name: string | null; phone: string | null; has_cost: boolean }
 export type WaSrc =

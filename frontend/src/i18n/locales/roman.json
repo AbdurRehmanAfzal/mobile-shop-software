@@ -185,7 +185,8 @@
     "phoneOpt": "Mobile number (agar ho)",
     "alreadySaved": "Yeh number pehle se is ke naam save hai:",
     "useThis": "Yahi chunein",
-    "staff": "Staff"
+    "staff": "Staff",
+    "creditLimit": "Udhaar ki hadd (optional)"
   },
   "stock": {
     "title": "Stock",
@@ -1000,7 +1001,9 @@
       "repair": "Repair mein laga"
     },
     "tierFor": "Is customer ki qeemat",
-    "showAll": "Saare {{n}} dikhayein"
+    "showAll": "Saare {{n}} dikhayein",
+    "subcategory": "Sub-category (optional)",
+    "allSubs": "Tamam sub-categories"
   },
   "exchange": {
     "title": "Exchange",
@@ -5110,7 +5113,9 @@
     "rOpen": "Abhi jaari",
     "rAtLab": "lab mein",
     "rIncome": "Repair ke bill",
-    "rProfit": "Repair ka munafa"
+    "rProfit": "Repair ka munafa",
+    "warrantyEnding": "7 din mein khatam hone wali warranties",
+    "ordersLate": "Supplier ke late order"
   },
   "plist": {
     "button": "Qeemat list",
@@ -6174,6 +6179,18 @@
       "cashDays": {
         "t": "Cash aur bank, din ba din",
         "d": "Har din ka shuru, aaya, gaya, aakhir aur ginti."
+      },
+      "orders": {
+        "t": "Supplier ko order",
+        "d": "Har supplier se kya mangwaya, kya abhi aana hai aur kya late hai."
+      },
+      "warrantyEnding": {
+        "t": "Khatam hone wali warranties",
+        "d": "Beche gaye mobile aur cheezein jin ki warranty agle dinon mein khatam ho rahi hai, customer ke sath."
+      },
+      "staffPay": {
+        "t": "Tankhwah aur commission",
+        "d": "Har mulazim ki tankhwah, farokht par commission, jo diya gaya aur jo baqi hai, mahina-war."
       }
     }
   },
@@ -8465,7 +8482,11 @@
       "salesRs": "Sale ki raqam",
       "buysN": "Khareedari",
       "buysRs": "Khareedari ki raqam",
-      "backBy": "Kab wapsi"
+      "backBy": "Kab wapsi",
+      "supplier": "Supplier",
+      "orderNo": "Order number",
+      "neededBy": "Kab tak chahiye",
+      "subcategory": "Sub-category"
     },
     "sortBy": "Tarteeb",
     "turn": "Tarteeb ulat dein"
@@ -8626,5 +8647,94 @@
       "into": "Kis account mein?",
       "save": "Durusti save karein"
     }
+  },
+  "po": {
+    "title": "Supplier ko order",
+    "open": "Supplier ko diye gaye order",
+    "add": "Naya order",
+    "editTitle": "Order durust karein",
+    "hint": "Supplier se jo saman mangwaya us ki list. Ye sirf yaad-dasht hai: stock aur khata tab badalta hai jab khareedari ka bill banta hai.",
+    "s": {
+      "open": "Intezar mein",
+      "received": "Aa gaya",
+      "cancelled": "Cancel"
+    },
+    "search": "Supplier, order number ya cheez",
+    "openTotal": "Jo order abhi aane hain un ki maliyat",
+    "none": "Koi order intezar mein nahin. Likhne ke liye \"Naya order\" dabayein.",
+    "late": "Late",
+    "supplier": "Supplier",
+    "lines": "Kya bhejna hai",
+    "item": "Cheez",
+    "qty": "Adad",
+    "rate": "Fi adad rate",
+    "lineAdd": "Ek aur cheez",
+    "neededBy": "Kab tak chahiye (optional)",
+    "receive": "Saman aa gaya",
+    "receiveHint": "Pehle jo saman aaya us ka khareedari ka bill banayein. Phir wo bill yahan chunein taake order par likha rahe ke saman kis bill par aaya.",
+    "writeBill": "Abhi khareedari ka bill banayein",
+    "pickBill": "Saman kis bill par aaya?",
+    "noBills": "Order ke baad is supplier ka koi khareedari ka bill nahin.",
+    "receiveWith": "Is bill par aaya hua likhein",
+    "receiveNoBill": "Bill ke baghair aaya hua likhein",
+    "cancel": "Order cancel karein",
+    "cancelHint": "Order list mein cancel likha rahe ga, aap ki wajah ke sath. Ise dobara khola ja sakta hai.",
+    "reopen": "Dobara kholein"
+  },
+  "climit": {
+    "over": "Is customer ke udhaar ki hadd {{limit}} hai. Is bill ke baad un par {{after}} ho jayein ge.",
+    "allow": "Is baar hadd se upar ijazat dein",
+    "blocked": "Abhi zyada raqam lein, ya malik / manager se ijazat lein."
+  },
+  "spay": {
+    "title": "Tankhwah aur commission",
+    "open": "Tankhwah aur commission ki sheet",
+    "hint": "Har mulazim ke liye: tankhwah, is mahine ki farokht par commission, jo pehle diya ja chuka aur jo baqi hai. Adaigi tankhwah ke kharch ke taur par likhi jati hai.",
+    "prev": "Pichhla mahina",
+    "thisMonth": "Ye mahina",
+    "none": "Abhi koi mulazim nahin. Staff ke page par mulazim shamil karein, ya tankhwah likhte waqt helper ka naam likhein.",
+    "salary": "Tankhwah",
+    "sold": "Farokht",
+    "pct": "Commission ka rate",
+    "commission": "Commission",
+    "earned": "Kamaya",
+    "given": "Diya ja chuka",
+    "left": "Dena baqi",
+    "attendance": "Haazri",
+    "days": "{{p}} haazir, {{h}} aadha din, {{l}} chhutti, {{a}} ghair haazir",
+    "pay": "Tankhwah dein",
+    "terms": "Tankhwah aur commission ka rate",
+    "noCommission": "Commission nahin",
+    "soldLine": "Is mahine {{n}} bill, {{amount}} ki farokht",
+    "salaryField": "Mahana tankhwah",
+    "pctField": "Commission %",
+    "onLabel": "Commission kis par",
+    "on": {
+      "sales": "farokht par",
+      "profit": "munafa par"
+    },
+    "termsHint": "Ise save karne se koi raqam nahin hilti. Ye sirf batata hai ke sheet kaise bane gi."
+  },
+  "wend": {
+    "title": "Khatam hone wali warranties",
+    "hint": "Jo aap ne becha aur jis ki warranty jald khatam ho rahi hai. Khatam hone se pehle customer ko bata dein.",
+    "today": "Aaj khatam",
+    "daysLeft": "{{n}} din baqi",
+    "until": "Khatam hone ki tareekh",
+    "left": "Baqi din",
+    "by": "Warranty kis ki",
+    "next": "Agle {{n}} din",
+    "sold": "Customers ko becha hua",
+    "noneSold": "In dinon mein koi warranty khatam nahin ho rahi.",
+    "stock": "Aap ke apne stock mein",
+    "stockHint": "In par supplier ki warranty agle {{n}} dinon mein khatam ho rahi hai."
+  },
+  "tguide": {
+    "title": "Is model ke aap ne kitne diye",
+    "titleExact": "Is model aur storage ke aap ne kitne diye",
+    "bought": "Pichhle saal mein {{n}} khareede: {{a}} se {{b}}",
+    "last": "Aakhri {{d}} ko {{p}} mein",
+    "sold": "In mein se {{n}} bike, ausatan {{p}} mein",
+    "use": "{{p}} likhein"
   }
 }

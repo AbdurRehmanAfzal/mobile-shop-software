@@ -75,6 +75,9 @@ const ExpensesPage = page('ExpensesPage')
 const PartnersPage = page('PartnersPage')
 const PartnerLedgerPage = page('PartnerLedgerPage')
 const ExpenseStatsPage = page('ExpenseStatsPage')
+const StaffPayPage = page('StaffPayPage')
+const OrdersPage = page('OrdersPage')
+const WarrantyEndingPage = page('WarrantyEndingPage')
 const MyExpensesPage = page('MyExpensesPage')
 const NewRepairPage = page('NewRepairPage')
 const RepairDetailPage = page('RepairDetailPage')
@@ -197,7 +200,9 @@ export const router = createBrowserRouter([
           { path: '/stock/:id/verify', element: <VerifyPage /> },
           { path: '/purchase/new', element: <PurchaseWizard /> },
           { path: '/purchases', element: <PurchasesPage /> },
+          { path: '/purchases/orders', element: <PinGate cap="view_cost"><OrdersPage /></PinGate> },
           { path: '/purchases/:id', element: <PurchaseDetailPage /> },
+          { path: '/warranty-ending', element: <WarrantyEndingPage /> },
           { path: '/sale', element: <SalesPage /> },
           { path: '/sales', element: <SalesPage /> },
           { path: '/sale/new', element: <SaleWizard /> },
@@ -216,6 +221,7 @@ export const router = createBrowserRouter([
           { path: '/expenses', element: <ModuleGate module="expenses"><ExpensesPage /></ModuleGate> },
           { path: '/my-expenses', element: <ModuleGate module="expenses"><MyExpensesPage /></ModuleGate> },
           { path: '/expenses/stats', element: <ModuleGate module="expenses"><ExpenseStatsPage /></ModuleGate> },
+          { path: '/staff-pay', element: <ModuleGate module="expenses"><StaffPayPage /></ModuleGate> },
           { path: '/partners', element: <ModuleGate module="expenses"><PartnersPage /></ModuleGate> },
           { path: '/partners/:id', element: <ModuleGate module="expenses"><PartnerLedgerPage /></ModuleGate> },
           { path: '/repairs', element: <ModuleGate module="repairs"><RepairsPage /></ModuleGate> },

@@ -469,6 +469,7 @@ def list_accessories(
     location: str | None = None,
     out_only: bool = False,
     sale_only: bool = False,
+    subcategory: str | None = None,
 ) -> list[Accessory]:
     from app.modules.accessories.models import AccessoryBatch, AccessorySupplierSku
 
@@ -493,6 +494,8 @@ def list_accessories(
         )
     if category:
         stmt = stmt.where(Accessory.category == category)
+    if subcategory:
+        stmt = stmt.where(func.lower(Accessory.subcategory) == subcategory.strip().lower())
     if brand:
         stmt = stmt.where(Accessory.brand.ilike(brand))
     if grade:

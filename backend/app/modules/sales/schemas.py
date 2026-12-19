@@ -59,6 +59,8 @@ class SaleCreate(BaseModel):
     override_reason: str | None = Field(default=None, max_length=500)
     # owner/manager confirms a sale below the phone's buying price (a loss)
     below_cost_ok: bool = False
+    # ADR-193: the owner / manager lets this bill take the customer above their udhaar limit
+    over_limit_ok: bool = False
     # the owner's PIN, when the shop's price rules ask for it (below asking / asking change)
     approval_pin: str | None = Field(default=None, max_length=8)
 

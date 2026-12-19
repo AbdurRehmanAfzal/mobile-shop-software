@@ -43,6 +43,7 @@ from app.modules.otp.router import router as otp_router
 from app.modules.parties.router import router as parties_router
 from app.modules.payments.router import router as payments_router
 from app.modules.plan.router import router as plan_router
+from app.modules.porders.router import router as porders_router
 from app.modules.privacy.router import router as privacy_router
 from app.modules.public.router import router as public_router
 from app.modules.purchases.router import router as purchases_router
@@ -55,6 +56,7 @@ from app.modules.security.router import router as security_router
 from app.modules.share.router import router as share_router
 from app.modules.shopaudit.router import router as shopaudit_router
 from app.modules.staffaccess.router import router as staffaccess_router
+from app.modules.staffpay.router import router as staffpay_router
 from app.modules.stockhub.router import router as stockhub_router
 from app.modules.transfers.router import router as transfers_router
 from app.modules.units.router import router as units_router
@@ -236,6 +238,8 @@ def create_app() -> FastAPI:
     app.include_router(security_router)
     app.include_router(credentials_router)
     app.include_router(share_router)
+    app.include_router(porders_router)
+    app.include_router(staffpay_router)
     if settings.web_dir:
         _mount_web(app, settings.web_dir)
     return app

@@ -27,6 +27,7 @@ export default function ItemList({ rows, children, fixed }: { rows: Item[]; chil
     { key: 'name', label: 'lv.c.item', get: (a) => [name(a), a.variant].filter(Boolean).join(' · ') },
     { key: 'category', label: 'lv.c.kind', get: (a) => kindLabel(pick, a.category) },
     { key: 'brand', label: 'lv.c.brand', get: (a) => a.brand, auto: true },
+    { key: 'sub', label: 'lv.c.subcategory', get: (a) => a.subcategory, auto: true },
     { key: 'qty', label: 'lv.c.pieces', get: (a) => a.qty, num: true, main: 0, cell: (a) => <span className={a.qty <= 0 ? 'text-payable' : ''}>{a.qty}</span> },
     { key: 'status', label: 'lv.c.status', get: (a) => (a.qty <= 0 ? pick('acc.outOfStock') : a.low_stock ? pick('acc.low') : pick('stock.status.in_stock')), cell: (a) => (a.qty <= 0 ? <Chip text="acc.outOfStock" tone="bad" /> : a.low_stock ? <Chip text="acc.low" tone="warn" /> : <Chip text="stock.status.in_stock" tone="ok" />) },
     { key: 'cost', label: 'lv.c.cost', get: (a) => amt(a.avg_cost), money: true, auto: true },

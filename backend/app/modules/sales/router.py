@@ -25,7 +25,7 @@ def create(
 ):
     # the same Idempotency-Key (a phone's offline queue sending again) returns the first bill
     def make():
-        inv = service.create_sale(db, ctx.shop_id, ctx, data)
+        inv = service.create_sale(db, ctx.shop_id, ctx, data, limit_check=True)
         return service.to_out(db, inv, ctx.can(Cap.VIEW_COST))
 
     out = idempotent(db, ctx.shop_id, idem, "sales", make)

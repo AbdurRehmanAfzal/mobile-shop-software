@@ -6,6 +6,7 @@ export interface Item {
   name: string
   name_ur: string | null
   category: string
+  subcategory?: string | null
   qty: number
   avg_cost: string | null
   price: string
@@ -57,6 +58,8 @@ export interface ItemOptions {
   grades: string[]
   brands: string[]
   locations: string[]
+  /** ADR-195: the shop's own sub-categories, each under its kind */
+  subcategories?: { category: string; name: string }[]
 }
 
 export interface Batch {

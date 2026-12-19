@@ -2670,6 +2670,11 @@
       "title": "Rang, size aur doosri qismein",
       "body": "Ek hi cheez aksar kai rangon, lambaiyon ya size mein aati hai. Jo rakhte hain un par tick lagayein (ya apna shamil karein) to har ek apna alag item banta hai: apni ginti, apna barcode, apna sticker — taake hamesha pata ho kitne kaale aur kitne safed bache hain. Yeh ek hi naam ke neeche ikatthe rehte hain, aur item ke page se baad mein ek aur rang shamil kar sakte hain.",
       "example": "Anker Nano Charger 65W kaala (5), safed (3) aur surkh (0) → teen item, har ek ka apna stock."
+    },
+    "subcategory": {
+      "title": "Sub-category",
+      "body": "Kisi qism ke andar aap ka apna chhota group. Ek baar likhein; agli baar ye button ban jata hai. Cheezon ki list is se filter ho sakti hai.",
+      "example": "Charger ke andar: \"Fast charger\", \"Car charger\"."
     }
   },
   "repair": {
@@ -3174,6 +3179,11 @@
       "title": "Brand aur model ke hisaab se mobile",
       "body": "Is shakhs se khareede ya ise beche har mobile, pehle brand phir model ke hisaab se, har satah par kitne hain aur kitne dene (hum ne dene) ya lene (unhon ne dene) baqi hain, aur sab ka jor. Brand phir model dabayein to har mobile; mobile dabayein to us ka page, us ka apna raqam ka hisaab aur history. Brand ya model par Dein / Wusool karein us ke khule bill purane se pehle ada karta hai; har mobile ka apna button bhi hai. \"Ek list\" sab mobile ek list mein.",
       "example": "Ali: Apple 3 mobile (40,000 lene hain) → iPhone 13 × 2 (25,000 lene hain) → har mobile apne bill ke saath."
+    },
+    "creditLimit": {
+      "title": "Udhaar ki hadd",
+      "body": "Ye shakhs dukan ka zyada se zyada kitna maqrooz ho sakta hai. Jo farokht ise is hadd se upar le jaye wo rok di jati hai, jab tak malik ya manager us bill ke liye ijazat na dein. Khali ka matlab koi hadd nahin.",
+      "example": "Hadd 20,000 hai aur us par pehle 15,000 hain: 8,000 ka naya udhaar rok diya jaye ga."
     }
   },
   "lending": {
@@ -7228,6 +7238,54 @@
       "title": "Entry ki durusti",
       "body": "Jo raqam move ho chuki use dobara nahi likha jata. Ghalat entry wapas hoti hai aur nayi sahi entry save hoti hai, dono ek sath. Purani entry kati hui, aap ki wajah ke sath, book mein rehti hai.",
       "example": "Rs. 5,000 UBL mein likhe gaye magar MCB mein gaye the: theek karein, UBL pehle jaisa aur MCB mein 5,000."
+    }
+  },
+  "po": {
+    "page": {
+      "title": "Supplier ko order",
+      "body": "Supplier se jo saman mangwaya us ki list, tay-shuda rate ke sath. Is se stock ya khata nahin badalta. Saman aaye to khareedari ka bill banayein aur order ko aaya hua likh dein.",
+      "example": "Aap ne Hall Road Traders se 120 ke rate par 50 cable mangwayin. Cable aane tak order yahan intezar mein rahe ga."
+    },
+    "lines": {
+      "title": "Kya bhejna hai",
+      "body": "Har cheez ki ek line: naam, kitne adad aur ek adad ka rate. Rate abhi tay nahin to khali chhor dein.",
+      "example": "Type-C cable, 50 adad, 120 fi adad."
+    },
+    "neededBy": {
+      "title": "Kab tak chahiye",
+      "body": "Jis din tak saman pohanch jana chahiye. Us din ke baad order late dikhaya jata hai jab tak aa na jaye ya cancel na ho.",
+      "example": "Jumme tak chahiye: hafte ko is par \"Late\" likha aaye ga."
+    }
+  },
+  "spay": {
+    "page": {
+      "title": "Tankhwah aur commission ki sheet",
+      "body": "Chune hue mahine ke liye: har mulazim ki tankhwah, us ke banaye billon par commission, jo tankhwah aur advance diya ja chuka, aur jo baqi hai. Sheet sirf dikhati hai; raqam tab hilti hai jab aap tankhwah ka kharch likhte hain.",
+      "example": "Tankhwah 30,000, farokht 500,000 par 1%: commission 5,000, kul 35,000. Advance 10,000 diya: 25,000 baqi."
+    },
+    "salary": {
+      "title": "Mahana tankhwah",
+      "body": "Jo aap ne is shakhs ko har mahine dena tay kiya. Ye sirf sheet banane ke liye istemal hoti hai.",
+      "example": "30,000 mahana."
+    },
+    "commission": {
+      "title": "Commission",
+      "body": "Is shakhs ki mahine ki farokht ka hissa: billon ki raqam par (wapsi nikal kar), ya un billon ke munafe par. Delete kiye gaye bill nahin gine jate.",
+      "example": "300,000 ki farokht par 2% yani 6,000."
+    }
+  },
+  "wend": {
+    "page": {
+      "title": "Khatam hone wali warranties",
+      "body": "Aap ke beche gaye mobile aur cheezein jin ki warranty chune hue dinon mein khatam ho rahi hai, aur aap ka apna stock jis par supplier ki warranty khatam hone wali hai. Bill ya mobile kholne ke liye line dabayein.",
+      "example": "5 din pehle 7 din ki warranty par becha gaya mobile \"2 din baqi\" dikhaye ga."
+    }
+  },
+  "tguide": {
+    "page": {
+      "title": "Pehle kitne diye",
+      "body": "Pichhle saal ki aap ki apni khareedari se: is model ke kam se kam aur zyada se zyada kitne diye, aakhri kitne ka liya, aur aise mobile phir kitne mein bike. Is se qeemat lagane mein madad milti hai. Sirf aap ki dukan ke apne figures istemal hote hain.",
+      "example": "4 khareede: 38,000 se 45,000. Ausatan 47,000 mein bike."
     }
   }
 }

@@ -24,10 +24,11 @@ export default function PartyForm({ party, defaultKinds = ['customer'], onDone }
     notes: party?.notes ?? '',
     kinds: (party?.kinds ?? defaultKinds) as PartyKind[],
     wholesale: party?.wholesale ?? false,
+    limit: party?.credit_limit != null ? String(Number(party.credit_limit)) : '',
   })
   // owner 2026-11-06: name, phone and type first; the rest only when "more details" is ticked
   // (open by itself when an existing person already has any of it)
-  const [extra, setExtra] = useState(!!(party?.cnic || party?.city || party?.address || party?.notes || party?.wholesale))
+  const [extra, setExtra] = useState(!!(party?.cnic || party?.city || party?.address || party?.notes || party?.wholesale || party?.credit_limit != null))
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value })
   const toggle = (k: PartyKind) => setF({ ...f, kinds: f.kinds.includes(k) ? f.kinds.filter((x) => x !== k) : [...f.kinds, k] })
   const busy = create.isPending || update.isPending
@@ -39,8 +40,11 @@ export default function PartyForm({ party, defaultKinds = ['customer'], onDone }
 
   async function submit(e: FormEvent) {
     e.preventDefault()
+    const { limit, ...rest } = f
     const body = {
-      ...f,
+      ...rest,
+      // ADR-193: empty = no limit (an existing limit is taken off)
+      ...(limit !== '' || party?.credit_limit != null ? { credit_limit: limit === '' ? null : String(Number(limit)) } : {}),
       // one name and one phone: WhatsApp messages go to the phone number
       name_ur: null,
       whatsapp: null,
@@ -88,6 +92,7 @@ export default function PartyForm({ party, defaultKinds = ['customer'], onDone }
           <BiInput label="party.city" help={<Help term="party.city" size="sm" />} value={f.city} onChange={set('city')} />
           <BiInput label="party.address" help={<Help term="common.address" size="sm" />} value={f.address} onChange={set('address')} />
           <BiInput label="common.notes" help={<Help term="common.notes" size="sm" />} value={f.notes} onChange={set('notes')} />
+          <BiInput label="party.creditLimit" help={<Help term="party.creditLimit" size="sm" />} type="number" inputMode="numeric" min={0} value={f.limit} onChange={set('limit')} className="num" data-testid="party-limit" />
           {/* owner addendum 5: a dealer / wholesale customer is sold items at the wholesale price */}
           <div className="flex items-center gap-1">
           <button type="button" role="switch" aria-checked={f.wholesale} onClick={() => setF({ ...f, wholesale: !f.wholesale })} className="tap flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-2 text-start" data-testid="party-wholesale">

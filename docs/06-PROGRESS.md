@@ -557,6 +557,10 @@ Plan, research, assumptions `docs/34-REPAIR-LABS-PLAN.md`, ADR-044.
 - [x] 2026-12-18 — A faulty phone does what a good one does (ADR-189): amanat, to a customer to look at, a hold, an exchange and a move to a branch for a faulty phone; it comes back Faulty with its faults.
 - [x] 2026-12-18 — A payment's receipt at any time (ADR-190): 80 mm and A4 from every place a payment or len-den entry is shown, printed in the shop's chosen bill design; classic unchanged.
 - [x] 2026-12-18 — Cash & bank, correct and delete from the line (ADR-191): edit and delete on every line of the book, a day's entries and the moves; a move and the owner's own money corrected as undo + re-entry.
+- [x] 2026-12-19 — Orders to suppliers (ADR-192): the order with its list, rates and date, received on a bill, cancelled, opened again, sent on WhatsApp; late orders on the overview.
+- [x] 2026-12-19 — A customer's udhaar limit (ADR-193): set on the person, said on the sale screen before the tap, allowed above it only by the owner / manager.
+- [x] 2026-12-19 — Salary and commission sheet (ADR-194): salary and commission terms per staff member, the month's sheet derived from bills, salary / advance expenses and attendance.
+- [x] 2026-12-19 — Items' sub-category, the guide for what to pay, warranties about to end (ADR-195).
 
 ## Owner side (open)
 Server env variables, server commands, manual testing and decisions: `docs/29-OWNER-PENDING.md` — none done yet (2026-11-01).

@@ -42,6 +42,12 @@ export const REPORTS: Report[] = [
   { id: 'cash', group: 'daily', to: at('/more/cash?tab=book'), managers: true },
   // ADR-188: every day's opening, in, out, closing and count
   { id: 'cashDays', group: 'daily', to: at('/more/cash?tab=days'), managers: true, download: { path: (p) => `/api/v1/exports/cash-days?${dates(p)}`, name: 'cash-days' } },
+  // ADR-192: what was asked of a supplier and has not come yet
+  { id: 'orders', group: 'daily', to: at('/purchases/orders'), managers: true },
+  // ADR-195: the warranties that end in the next days
+  { id: 'warrantyEnding', group: 'sales', to: at('/warranty-ending') },
+  // ADR-194: the month's salary and commission of every staff member
+  { id: 'staffPay', group: 'staff', to: at('/staff-pay'), module: 'expenses', managers: true },
   // ADR-169: who spent what for the shop and who took what, per partner
   { id: 'partners', group: 'money', to: at('/partners'), module: 'expenses', managers: true },
   // ADR-173: what was spent in a period — by category, by day, by partner

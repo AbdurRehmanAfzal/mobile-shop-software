@@ -52,6 +52,8 @@ class Accessory(UUIDPk, ShopScoped, Timestamped, Base):
     name: Mapped[str] = mapped_column(String(150), nullable=False, index=True)
     name_ur: Mapped[str | None] = mapped_column(String(150))
     category: Mapped[str] = mapped_column(String(20), nullable=False, default="other")
+    # ADR-195: the shop's own finer kind inside the category ("Fast chargers"); NULL = none
+    subcategory: Mapped[str | None] = mapped_column(String(40), index=True)
     qty: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     avg_cost: Mapped[Decimal] = mapped_column(default=ZERO, nullable=False)
     price: Mapped[Decimal] = mapped_column(default=ZERO, nullable=False)
