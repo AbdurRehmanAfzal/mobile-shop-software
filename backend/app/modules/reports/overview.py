@@ -343,6 +343,8 @@ def _alerts(db: Session, shop_id: uuid.UUID, show_cost: bool) -> dict:
     from app.modules.devices import service as devices
     from app.modules.devices.models import Device
     from app.modules.devices.state import DeviceStatus
+    from app.modules.porders import service as _orders
+    from app.modules.reports import warranty as _warranty
 
     st = devices.stock_status(db, shop_id, category=None, can_cost=show_cost)
     cutoff = dt.datetime.now(dt.UTC) - dt.timedelta(days=60)
@@ -368,6 +370,9 @@ def _alerts(db: Session, shop_id: uuid.UUID, show_cost: bool) -> dict:
         "old_60d": old,
         "items_low": st["items"]["low"],
         "items_out": st["items"]["out"],
+        # ADR-195 / ADR-192: warranties given that end this week, orders the supplier is late on
+        "warranty_ending": _warranty.sold_count(db, shop_id),
+        "orders_late": _orders.late_count(db, shop_id) if show_cost else 0,
     }
 
 

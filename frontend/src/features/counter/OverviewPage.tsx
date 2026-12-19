@@ -28,7 +28,7 @@ interface Overview {
   dues: { to_get: M; to_give: M; to_get_count: number; to_give_count: number; to_get_list: Who[]; to_give_list: Who[] }
   month: { from: string; sales: M; expenses: M; profit: M | null }
   top_sold: { name: string; qty: number; amount: M; profit: M | null }[]
-  alerts: { on_hand: number; available: number; faulty: number; inspection: number; in_repair: number; reserved: number; old_60d: number; items_low: number; items_out: number; locked?: number }
+  alerts: { on_hand: number; available: number; faulty: number; inspection: number; in_repair: number; reserved: number; old_60d: number; items_low: number; items_out: number; locked?: number; warranty_ending?: number; orders_late?: number }
   recent: { at: string; who: string | null; entity: string; action: string; ref: string | null }[]
   counts: { sales: number; purchases: number; returns: number; transfers: number; payments: number }
   repairs?: { came: number; customer: number; own: number; delivered: number; open: number; at_lab: number; income: M; profit: M | null }
@@ -175,6 +175,13 @@ export default function OverviewPage() {
                 <Fig k="ov.itemsLow" v={o.alerts.items_low} tone={o.alerts.items_low ? 'text-gold-text' : ''} />
                 <Fig k="ov.itemsOut" v={o.alerts.items_out} tone={o.alerts.items_out ? 'text-payable' : ''} />
               </div>
+              {/* ADR-192 / ADR-195: what needs a word with a customer or a supplier */}
+              {o.alerts.warranty_ending || o.alerts.orders_late ? (
+                <div className="grid grid-cols-2 gap-2" data-testid="ov-reminders">
+                  {o.alerts.warranty_ending ? <Link to="/warranty-ending" className="tap" data-testid="ov-warranty"><Fig k="ov.warrantyEnding" v={o.alerts.warranty_ending} tone="text-gold-text" /></Link> : null}
+                  {o.alerts.orders_late ? <Link to="/purchases/orders" className="tap" data-testid="ov-orders-late"><Fig k="ov.ordersLate" v={o.alerts.orders_late} tone="text-payable" /></Link> : null}
+                </div>
+              ) : null}
             </Card>
             <Card title="ov.remindGet" help="ov.remind" to="/khata?f=get" testid="ov-get">
               <People rows={o.dues.to_get_list} empty="ov.nobody" tone="text-get" />

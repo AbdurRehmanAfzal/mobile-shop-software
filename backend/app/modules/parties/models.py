@@ -44,6 +44,8 @@ class Party(UUIDPk, ShopScoped, Timestamped, Base):
         Uuid, ForeignKey("users.id", ondelete="SET NULL"), index=True
     )
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    # ADR-193: the most udhaar this person may carry; NULL = no limit, as before
+    credit_limit: Mapped[Decimal | None] = mapped_column()
     # owner addendum 5: a dealer / wholesale customer gets the wholesale price of items
     wholesale: Mapped[bool] = mapped_column(
         Boolean, default=False, server_default="0", nullable=False

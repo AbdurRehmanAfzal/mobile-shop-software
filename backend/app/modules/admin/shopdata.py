@@ -50,6 +50,7 @@ KEPT = {
     "users",
     "user_shops",
     "staff_access",
+    "staff_terms",
     "shop_privacy",
     "login_keys",
     "login_sessions",

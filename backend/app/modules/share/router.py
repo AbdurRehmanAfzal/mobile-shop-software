@@ -11,7 +11,17 @@ from app.modules.share import service
 
 router = APIRouter(prefix="/api/v1/share", tags=["share"])
 Kind = Literal[
-    "sale", "purchase", "return", "payment", "party", "loan", "repair", "lab", "plan", "item"
+    "sale",
+    "purchase",
+    "return",
+    "payment",
+    "party",
+    "loan",
+    "repair",
+    "lab",
+    "plan",
+    "item",
+    "order",
 ]
 
 

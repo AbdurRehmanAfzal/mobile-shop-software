@@ -130,6 +130,7 @@ export default function SaleWizard() {
   const [dueDate, setDueDate] = useDraft('sale.dueDate', '')
   const [overrideReason, setOverrideReason] = useDraft('sale.overrideReason', '')
   const [lossOk, setLossOk] = useDraft('sale.lossOk', false)
+  const [limitOk, setLimitOk] = useDraft('sale.limitOk', false)
   // owner 2026-10-29: sold on installments (qist): advance now, the rest monthly, a guarantor
   const [inst, setInst] = useDraft('sale.inst', { on: false, months: '6', monthly: '', dueDay: '10', firstDue: '', gName: '', gPhone: '', gCnic: '' })
   const setI = (patch: Partial<typeof inst>) => setInst({ ...inst, ...patch })
@@ -231,10 +232,14 @@ export default function SaleWizard() {
   // (the buying price is only sent to them; for others the server refuses with below_cost)
   const belowCost = (l: Line) => l.device.cost_price != null && l.price !== '' && Number(l.price) < Number(l.device.cost_price)
   const lossLine = lines.some(belowCost)
+  // ADR-193: the customer's udhaar limit is said before the tap, never first by the server's refusal
+  const limit = party?.credit_limit != null ? Number(party.credit_limit) : null
+  const owedAfter = (Number(party?.balance) || 0) + (total - paid)
+  const overLimit = limit !== null && owes && owedAfter > limit
   const instRest = Math.max(0, total - paid)
   const instMonthly = inst.monthly !== '' ? Number(inst.monthly) : Math.ceil(instRest / Math.max(1, Number(inst.months) || 1))
   const instOk = !inst.on || (!!party && instRest > 0 && Number(inst.months) >= 1 && instMonthly > 0 && instMonthly * (Number(inst.months) - 1) < instRest)
-  const canSave = instOk && (!lossLine || (manager && lossOk)) && checkOk && total > 0 && billPayReady(pay, part, paid) && (!!party || walkIn) && (!owes || !!party) && lines.every((l) => Number(l.price) > 0) && misc.every((x) => x.description.trim() && Number(x.unit_price) > 0 && (x.stock === undefined || negativeOk || Number(x.qty) <= x.stock))
+  const canSave = instOk && (!lossLine || (manager && lossOk)) && (!overLimit || (manager && limitOk)) && checkOk && total > 0 && billPayReady(pay, part, paid) && (!!party || walkIn) && (!owes || !!party) && lines.every((l) => Number(l.price) > 0) && misc.every((x) => x.description.trim() && Number(x.unit_price) > 0 && (x.stock === undefined || negativeOk || Number(x.qty) <= x.stock))
   // owner addendum 5: the price pre-filled for an item depends on the customer (dealer → wholesale,
   // a running promo → promo, else retail); lines the seller has not touched follow a customer change
   const priceItem = async (it: { id: string; qty: number; price: string; name: string; name_ur: string | null }, pid: string | null) => {
@@ -344,6 +349,7 @@ export default function SaleWizard() {
       payment: pay.method === 'udhaar' ? billPayment(pay, part, paid) : payInfo(pay),
       override_reason: overrideReason || undefined,
       below_cost_ok: lossLine && lossOk,
+      over_limit_ok: overLimit && limitOk ? true : undefined,
       installments: inst.on ? { months: Number(inst.months), monthly: inst.monthly !== '' ? Number(inst.monthly) : null, due_day: Number(inst.dueDay) || 10, first_due: inst.firstDue || null, guarantor_name: inst.gName || null, guarantor_phone: inst.gPhone || null, guarantor_cnic: inst.gCnic || null } : undefined,
     }
     const res = replaceId ? await rep.mutateAsync({ ...body, reason: replaceWhy.trim() }) : await m.mutateAsync(body)
@@ -660,6 +666,21 @@ export default function SaleWizard() {
                 <button type="button" onClick={() => nav(`/stock/${pendingLine.device.id}/verify`)} className={chip(false)}><ShieldCheck size={20} />{pick('counter.checkNow')}</button>
                 <button type="button" aria-pressed={!!overrideReason} onClick={() => setOverrideReason(overrideReason ? '' : pick('purchase.skipReason'))} className={chip(!!overrideReason)}><UserCheck size={20} />{pick('counter.skipAndSell')}</button>
               </div>
+            </div>
+          ) : null}
+
+          {overLimit ? (
+            <div className="flex flex-col gap-2 rounded-2xl bg-expense p-3 text-expense-fg" data-testid="sale-over-limit">
+              <div className="flex items-start gap-2">
+                <TriangleAlert size={20} className="mt-0.5 shrink-0" />
+                <span className={`flex-1 font-semibold ${cls('sm')}`}>{pick('climit.over').replace('{{limit}}', withCur(limit!.toLocaleString('en-US'))).replace('{{after}}', withCur(owedAfter.toLocaleString('en-US')))}</span>
+                <span className="[&_button]:text-current"><Help term="party.creditLimit" size="sm" /></span>
+              </div>
+              {manager ? (
+                <button type="button" aria-pressed={limitOk} onClick={() => setLimitOk(!limitOk)} className={chip(limitOk)} data-testid="sale-over-limit-ok"><Check size={20} />{pick('climit.allow')}</button>
+              ) : (
+                <BiLabel text="climit.blocked" size="sm" bold tone="text-current" />
+              )}
             </div>
           ) : null}
 

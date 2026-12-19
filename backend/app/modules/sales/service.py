@@ -61,8 +61,17 @@ def status_for(total: Decimal, paid: Decimal) -> str:
 
 
 def create_sale(
-    db: Session, shop_id: uuid.UUID, ctx, data: SaleCreate, loan=None, commit: bool = True
+    db: Session,
+    shop_id: uuid.UUID,
+    ctx,
+    data: SaleCreate,
+    loan=None,
+    commit: bool = True,
+    limit_check: bool = False,
 ) -> Invoice:
+    """`limit_check`: the customer's udhaar limit (ADR-193) is checked only for the sale screen,
+    which says it before the tap; an exchange, an amanat turned into a sale and an import run as
+    they always did."""
     user_id = ctx.id
     shop = db.get(Shop, shop_id)
     party: Party | None = None
@@ -274,6 +283,17 @@ def create_sale(
             message_en="Select a customer to sell on credit",
             message_ur="ادھار پر فروخت کے لیے گاہک منتخب کریں",
         )
+    # ADR-193: a customer with an udhaar limit is not taken above it without the owner / manager
+    if limit_check and party is not None and party.credit_limit is not None and total > paid:
+        from app.modules.ledger.service import party_balance
+
+        after = party_balance(db, shop_id, party.id) + (total - paid)
+        if after > party.credit_limit and not (data.over_limit_ok and ctx.can(Cap.VOID)):
+            raise Conflict(
+                code="credit_limit",
+                message_en=f"{party.name}'s udhaar limit is {party.credit_limit:,.0f}. With this bill they would owe {after:,.0f}. Take more now, or the owner / manager can allow it.",
+                message_ur=f"{party.name} کے ادھار کی حد {party.credit_limit:,.0f} ہے۔ اس بل کے بعد ان پر {after:,.0f} ہو جائیں گے۔ ابھی زیادہ رقم لیں، یا مالک / منیجر اجازت دیں۔",
+            )
     cash: CashAccount | None = None
     if paid > ZERO:
         # cash, online, cheque or remittance each land in their own money account
@@ -1365,7 +1385,7 @@ def replace_invoice(
     once a phone has moved on or money / a return / an exchange / installments depend on it."""
     try:
         old = void_invoice(db, shop_id, ctx, invoice_id, f"Edited: {reason}", commit=False)
-        new = create_sale(db, shop_id, ctx, data, commit=False)
+        new = create_sale(db, shop_id, ctx, data, commit=False, limit_check=True)
         old.void_reason = f"Edited, replaced by {new.no}: {reason}"
         db.commit()
     except Exception:

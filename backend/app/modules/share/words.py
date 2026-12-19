@@ -12,6 +12,18 @@ W: dict[str, tuple[str, str, str]] = {
         "ہم نے آپ سے یہ خریدا۔ تفصیل:",
         "Hum ne aap se ye khareeda. Tafseel:",
     ),
+    "order": (
+        "Please send us these items. Our order:",
+        "براہِ کرم یہ سامان بھیج دیں۔ ہمارا آرڈر:",
+        "Barah-e-karam ye saman bhej dein. Hamara order:",
+    ),
+    "order_cancelled": (
+        "This order is cancelled. Please do not send it:",
+        "یہ آرڈر منسوخ ہے۔ براہِ کرم یہ نہ بھیجیں:",
+        "Ye order cancel hai. Barah-e-karam ye na bhejein:",
+    ),
+    "order_no": ("Order", "آرڈر", "Order"),
+    "order_by": ("Needed by", "کب تک چاہیے", "Kab tak chahiye"),
     "ret_sale": (
         "You returned this to us. The details:",
         "آپ نے یہ ہمیں واپس کیا۔ تفصیل:",

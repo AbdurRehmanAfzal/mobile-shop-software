@@ -11,10 +11,11 @@ export const warrantyLeft = (from: string, days: number, now = new Date()) => {
   return Math.round((Date.UTC(y, m - 1, d) + days * DAY - day(now)) / DAY)
 }
 
-export default function WarrantyChip({ from, days }: { from: string | null | undefined; days: number }) {
+/** `until`: the day it ends, where the server already worked that out (the warranty-ending list) */
+export default function WarrantyChip({ from, days = 0, until }: { from?: string | null; days?: number; until?: string | null }) {
   const { pick } = useLang()
-  if (!from || !days) return null
-  const left = warrantyLeft(from, days)
+  if (!until && (!from || !days)) return null
+  const left = until ? warrantyLeft(until, 0) : warrantyLeft(from!, days)
   const text = pick(left < 0 ? 'warr.over' : left <= 7 ? 'warr.soon' : 'warr.left').replace('{{n}}', String(Math.max(left, 0)))
   return <span data-testid="warranty-chip"><Chip text={{ en: text, ur: text }} tone={left < 0 ? 'bad' : left <= 7 ? 'warn' : 'ok'} /></span>
 }

@@ -17,6 +17,7 @@ import { beep, useScan } from '@/lib/scanner'
 import { imeiFrom } from '@/lib/scan'
 import { Chip } from '@/components/ui'
 import PriceHint from '@/components/PriceHint'
+import BuyGuide from '@/components/BuyGuide'
 import { uid } from '@/lib/id'
 import { toLatinDigits } from '@/lib/format'
 import { parseStorage, useBrands, useCatalogueEdit, useColours, useGet, useImeiLookup, useModels, useSerialLookup, useStorages } from '@/lib/queries'
@@ -528,6 +529,7 @@ export default function DeviceLineSheet({ initial, onSave, edit = false, again =
         <BiInput label="devx.askingOpt" help={<Help term="asking" size="sm" />} type="number" inputMode="decimal" min={0} value={d.asking_price} onChange={(e) => set('asking_price', e.target.value)} hint="devx.askingOptHint" error={askingLow ? 'field.askingBelowCost' : null} />
       </div>
       )}
+      {!edit && d.model_id ? <BuyGuide modelId={d.model_id} storageId={d.storage_id || null} used={d.condition !== 'box_pack'} onUse={d.cost === '' ? (p) => set('cost', String(p)) : undefined} /> : null}
       {!edit && d.model_id ? <PriceHint modelId={d.model_id} storageId={d.storage_id || null} condition={d.condition} onUse={(p) => set('asking_price', String(p))} /> : null}
       <BiInput label="stock.shelf" help={<Help term="stock.shelf" size="sm" />} value={d.location ?? ''} onChange={(e) => set('location', e.target.value)} maxLength={60} hint="stock.shelfHint" data-testid="device-shelf" />
       <BiInput label={{ en: 'Warranty (months)', ur: 'وارنٹی (مہینے)' }} help={<Help term="device.warrantyMonths" size="sm" />} type="number" inputMode="numeric" min={0} max={60} value={d.warranty_months} onChange={(e) => set('warranty_months', e.target.value)} />

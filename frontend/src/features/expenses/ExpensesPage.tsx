@@ -1,5 +1,5 @@
 import DownloadButton from '@/components/DownloadButton'
-import { BarChart3, Lock, Pencil, Plus, Tags, Trash2, Users, Wallet } from 'lucide-react'
+import { BarChart3, HandCoins, Lock, Pencil, Plus, Tags, Trash2, Users, Wallet } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { BiButton, BiInput, BiLabel, useLang } from '@/components/Bilingual'
@@ -95,6 +95,20 @@ export default function ExpensesPage() {
       setParams(p, { replace: true })
     })
   }, [editAsk]) // eslint-disable-line react-hooks/exhaustive-deps
+  // ADR-194: the salary sheet's "Pay" opens the salary expense on that staff member: ?pay=<ref>&amount=
+  const payAsk = params.get('pay')
+  useEffect(() => {
+    const salary = cats?.find((c) => c.key === 'salary')
+    if (!payAsk || !salary || !canVoid) return
+    setCatId(salary.id)
+    setStaff(payAsk)
+    setAmount(params.get('amount') ?? '')
+    setAdding(true)
+    const p = new URLSearchParams(params)
+    p.delete('pay')
+    p.delete('amount')
+    setParams(p, { replace: true })
+  }, [payAsk, cats]) // eslint-disable-line react-hooks/exhaustive-deps
   function startEdit(x: Expense) {
     setCatId(x.category_id)
     setAmount(String(Number(x.amount)))
@@ -167,7 +181,7 @@ export default function ExpensesPage() {
         </div>
       ) : null}
       {/* ADR-173: the figures, the shop's own categories, the partners — each one tap away */}
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
         {seeReports ? (
           <Link to={`/expenses/stats${from && to ? `?from=${from}&to=${to}` : ''}`} className={tile} data-testid="exp-stats">
             <BarChart3 size={18} />{pick('exst.open')}
@@ -179,6 +193,11 @@ export default function ExpensesPage() {
         {canVoid ? (
           <Link to="/partners" className={tile} data-testid="exp-partners">
             <Users size={18} />{pick('ptn.open')}
+          </Link>
+        ) : null}
+        {canVoid ? (
+          <Link to="/staff-pay" className={tile} data-testid="exp-staff-pay">
+            <HandCoins size={18} />{pick('spay.open')}
           </Link>
         ) : null}
       </div>

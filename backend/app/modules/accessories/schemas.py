@@ -27,6 +27,7 @@ class AccessoryDetails(BaseModel):
     """The optional product card (owner addendum 5): everything under "More details"."""
 
     brand: str | None = Field(default=None, max_length=80)
+    subcategory: str | None = Field(default=None, max_length=40)
     compatible: str | None = Field(default=None, max_length=200)
     compatible_model_ids: list[uuid.UUID] | None = None
     grade: str | None = Field(default=None, max_length=20)
@@ -177,6 +178,7 @@ class AccessoryOut(BaseModel):
     grade: str = "unspecified"
     variant_group: uuid.UUID | None = None
     variant: str | None = None
+    subcategory: str | None = None
     color: str | None = None
     size: str | None = None
     capacity: str | None = None

@@ -185,7 +185,8 @@
     "phoneOpt": "Mobile number (optional)",
     "alreadySaved": "This number is already saved for:",
     "useThis": "Use this person",
-    "staff": "Staff"
+    "staff": "Staff",
+    "creditLimit": "Udhaar limit (optional)"
   },
   "stock": {
     "title": "Stock",
@@ -1000,7 +1001,9 @@
       "repair": "Used in repair"
     },
     "tierFor": "Price for this customer",
-    "showAll": "Show all {{n}}"
+    "showAll": "Show all {{n}}",
+    "subcategory": "Sub-category (optional)",
+    "allSubs": "All sub-categories"
   },
   "exchange": {
     "title": "Exchange / upgrade",
@@ -5110,7 +5113,9 @@
     "rOpen": "Open now",
     "rAtLab": "at a lab",
     "rIncome": "Repair bills",
-    "rProfit": "Repair profit"
+    "rProfit": "Repair profit",
+    "warrantyEnding": "Warranties ending in 7 days",
+    "ordersLate": "Late orders from suppliers"
   },
   "plist": {
     "button": "Price lists",
@@ -6174,6 +6179,18 @@
       "cashDays": {
         "t": "Cash & bank, day by day",
         "d": "Each day's opening, in, out, closing and count."
+      },
+      "orders": {
+        "t": "Orders to suppliers",
+        "d": "What was asked of each supplier, what is still to come and what is late."
+      },
+      "warrantyEnding": {
+        "t": "Warranties about to end",
+        "d": "Sold phones and items whose warranty ends in the next days, with the customer."
+      },
+      "staffPay": {
+        "t": "Salary and commission",
+        "d": "Each staff member's salary, commission on sales, what was given and what is left, month by month."
       }
     }
   },
@@ -8465,7 +8482,11 @@
       "salesRs": "Sales amount",
       "buysN": "Purchases",
       "buysRs": "Purchases amount",
-      "backBy": "Back by"
+      "backBy": "Back by",
+      "supplier": "Supplier",
+      "orderNo": "Order no.",
+      "neededBy": "Needed by",
+      "subcategory": "Sub-category"
     },
     "sortBy": "Order by",
     "turn": "Turn the order round"
@@ -8626,5 +8647,94 @@
       "into": "Into which account?",
       "save": "Save the correction"
     }
+  },
+  "po": {
+    "title": "Orders to suppliers",
+    "open": "Orders to suppliers",
+    "add": "New order",
+    "editTitle": "Correct the order",
+    "hint": "A list of what you asked a supplier to send. It is only a note: stock and khata change when the purchase bill is written.",
+    "s": {
+      "open": "Waiting",
+      "received": "Received",
+      "cancelled": "Cancelled"
+    },
+    "search": "Supplier, order number or item",
+    "openTotal": "Worth of the orders still to come",
+    "none": "No order is waiting. Tap \"New order\" to write one.",
+    "late": "Late",
+    "supplier": "Supplier",
+    "lines": "What to send",
+    "item": "Item",
+    "qty": "Pieces",
+    "rate": "Rate each",
+    "lineAdd": "One more item",
+    "neededBy": "Needed by (optional)",
+    "receive": "Goods received",
+    "receiveHint": "First write the purchase bill for what came. Then pick that bill here, so the order shows which bill it came on.",
+    "writeBill": "Write the purchase bill now",
+    "pickBill": "Which bill did it come on?",
+    "noBills": "No purchase bill from this supplier since the order.",
+    "receiveWith": "Mark received on this bill",
+    "receiveNoBill": "Mark received without a bill",
+    "cancel": "Cancel the order",
+    "cancelHint": "The order stays in the list as cancelled, with your reason. It can be opened again.",
+    "reopen": "Open again"
+  },
+  "climit": {
+    "over": "The udhaar limit of this customer is {{limit}}. After this bill they would owe {{after}}.",
+    "allow": "Allow above the limit this time",
+    "blocked": "Take more money now, or ask the owner / manager to allow it."
+  },
+  "spay": {
+    "title": "Salary and commission",
+    "open": "Salary and commission sheet",
+    "hint": "For each staff member: the salary, the commission on what they sold this month, what was already given and what is left. Paying is written as a salary expense.",
+    "prev": "Month before",
+    "thisMonth": "This month",
+    "none": "No staff yet. Add staff on the Staff page, or name a helper while writing a salary.",
+    "salary": "Salary",
+    "sold": "Sold",
+    "pct": "Commission rate",
+    "commission": "Commission",
+    "earned": "Earned",
+    "given": "Given",
+    "left": "Left to give",
+    "attendance": "Attendance",
+    "days": "{{p}} present, {{h}} half, {{l}} leave, {{a}} absent",
+    "pay": "Pay salary",
+    "terms": "Salary and commission rate",
+    "noCommission": "No commission",
+    "soldLine": "{{n}} bills, {{amount}} sold this month",
+    "salaryField": "Salary per month",
+    "pctField": "Commission %",
+    "onLabel": "Commission on",
+    "on": {
+      "sales": "on sales",
+      "profit": "on profit"
+    },
+    "termsHint": "Saving this moves no money. It only says how the sheet is worked out."
+  },
+  "wend": {
+    "title": "Warranties about to end",
+    "hint": "What you sold whose warranty ends soon. Tell the customer before it is over.",
+    "today": "Ends today",
+    "daysLeft": "{{n}} days left",
+    "until": "Ends on",
+    "left": "Days left",
+    "by": "Warranty by",
+    "next": "Next {{n}} days",
+    "sold": "Sold to customers",
+    "noneSold": "No warranty ends in these days.",
+    "stock": "In your own stock",
+    "stockHint": "The supplier's warranty on these ends in the next {{n}} days."
+  },
+  "tguide": {
+    "title": "What you paid for this model",
+    "titleExact": "What you paid for this model and storage",
+    "bought": "Bought {{n}} in the last year: {{a}} to {{b}}",
+    "last": "Last one for {{p}} on {{d}}",
+    "sold": "{{n}} of them sold, on average for {{p}}",
+    "use": "Use {{p}}"
   }
 }

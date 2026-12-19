@@ -20,6 +20,7 @@ class PartyBase(BaseModel):
     kinds: list[PartyKind] = Field(min_length=1)
     notes: str | None = None
     wholesale: bool = False  # owner addendum 5: dealer price on items
+    credit_limit: Decimal | None = Field(default=None, ge=0)  # ADR-193; None = no limit
 
     @field_validator("phone", "alt_phone", "whatsapp")
     @classmethod
@@ -54,6 +55,7 @@ class PartyUpdate(BaseModel):
     notes: str | None = None
     is_active: bool | None = None
     wholesale: bool | None = None
+    credit_limit: Decimal | None = Field(default=None, ge=0)
 
     @field_validator("phone", "alt_phone", "whatsapp")
     @classmethod
@@ -84,5 +86,6 @@ class PartyOut(BaseModel):
     balance: Decimal | None  # None: a dealer's, for a login without that permission (ADR-146)
     is_active: bool
     wholesale: bool = False
+    credit_limit: Decimal | None = None
     created_at: datetime
     updated_at: datetime

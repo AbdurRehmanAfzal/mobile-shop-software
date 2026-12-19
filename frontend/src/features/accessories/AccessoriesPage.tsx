@@ -41,6 +41,7 @@ export default function AccessoriesPage() {
   const [filters, setFilters] = useState(false)
   const [brand, setBrand] = useState('')
   const [grade, setGrade] = useState('')
+  const [sub, setSub] = useState('')
   const [out, setOut] = useState(params.get('out') === '1')
   // the stock screen's Spare parts / Other tabs open this list with that category (ADR-059)
   const [category, setCategory] = useState(params.get('category') ?? '')
@@ -49,6 +50,7 @@ export default function AccessoriesPage() {
   if (q.trim()) qs.set('q', q.trim())
   if (brand) qs.set('brand', brand)
   if (grade) qs.set('grade', grade)
+  if (sub) qs.set('subcategory', sub)
   if (out) qs.set('out_only', 'true')
   if (category) qs.set('category', category)
   const { data, isLoading } = useGet<Item[]>(['accessories', tab, qs.toString()], tab === 'pending' ? null : `/api/v1/accessories?${qs}`)
@@ -61,7 +63,9 @@ export default function AccessoriesPage() {
   // a scanned code on this screen: filter the list by it
   useScan((code) => setQ(code))
   const chip = (on: boolean) => `tap h-9 shrink-0 rounded-full border-2 px-3 font-bold ${on ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'} ${ur ? cls('sm') : 'text-[12px]'}`
-  const active = !!brand || !!grade || out
+  const active = !!brand || !!grade || !!sub || out
+  // the sub-categories of the kind being looked at (all of them while no kind is picked)
+  const subs = [...new Set((opts?.subcategories ?? []).filter((x) => !category || x.category === category).map((x) => x.name))]
 
   return (
     <div className="flex flex-col gap-3">
@@ -82,6 +86,7 @@ export default function AccessoriesPage() {
             {canCost ? <Help term="items.reportsLink" size="sm" /> : null}
             {brand ? <span className={chip(true)}>{brand}</span> : null}
             {grade ? <span className={chip(true)}>{gradeLabel(pick, grade, exists)}</span> : null}
+            {sub ? <button type="button" onClick={() => setSub('')} className={chip(true)} data-testid="acc-sub">{sub} ×</button> : null}
             {out ? <span className={chip(true)}>{pick('acc.outOfStock')}</span> : null}
             {category ? <button type="button" onClick={() => setCategory('')} className={chip(true)} data-testid="acc-category">{kindLabel(pick, category)} ×</button> : null}
           </div>
@@ -92,6 +97,15 @@ export default function AccessoriesPage() {
                 <button type="button" aria-pressed={!brand} onClick={() => setBrand('')} className={chip(!brand)}>{pick('acc.allBrands')}</button>
                 {(opts?.brands ?? []).map((b) => <button key={b} type="button" aria-pressed={brand === b} onClick={() => setBrand(brand === b ? '' : b)} className={chip(brand === b)}>{b}</button>)}
               </div>
+              {subs.length ? (
+                <>
+                  <span className="flex items-center gap-1"><BiLabel text="acc.subcategory" size="sm" tone="text-muted" bold /><Help term="items.subcategory" size="sm" /></span>
+                  <div className="pills flex flex-wrap gap-1.5" data-testid="item-filter-subs">
+                    <button type="button" aria-pressed={!sub} onClick={() => setSub('')} className={chip(!sub)}>{pick('acc.allSubs')}</button>
+                    {subs.map((x) => <button key={x} type="button" aria-pressed={sub === x} onClick={() => setSub(sub === x ? '' : x)} className={chip(sub === x)}>{x}</button>)}
+                  </div>
+                </>
+              ) : null}
               <span className="flex items-center gap-1"><BiLabel text="acc.grade" size="sm" tone="text-muted" bold /><Help term="items.grade" size="sm" /></span>
               <div className="pills flex flex-wrap gap-1.5">
                 <button type="button" aria-pressed={!grade} onClick={() => setGrade('')} className={chip(!grade)}>{pick('acc.allGrades')}</button>

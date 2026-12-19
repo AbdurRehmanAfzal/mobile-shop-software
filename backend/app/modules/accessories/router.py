@@ -66,6 +66,7 @@ def list_accessories(
     location: str | None = None,
     out_only: bool = False,
     sale_only: bool = False,
+    subcategory: str | None = Query(default=None, max_length=40),
 ):
     rows = service.list_accessories(
         db,
@@ -80,6 +81,7 @@ def list_accessories(
         location=location,
         out_only=out_only,
         sale_only=sale_only,
+        subcategory=subcategory,
     )
     return [service.to_out(a, ctx.can(Cap.VIEW_COST), shop=ctx.shop) for a in rows]
 
@@ -99,6 +101,16 @@ def options(ctx: Ctx, db: DB):
                     .order_by(Accessory.brand)
                 ).all()
             ),
+            # ADR-195: the shop's own sub-categories, each under its category
+            "subcategories": [
+                {"category": c, "name": s}
+                for c, s in db.execute(
+                    select(Accessory.category, Accessory.subcategory)
+                    .where(Accessory.shop_id == ctx.shop_id, Accessory.subcategory.is_not(None))
+                    .group_by(Accessory.category, Accessory.subcategory)
+                    .order_by(Accessory.category, Accessory.subcategory)
+                ).all()
+            ],
             "locations": list(
                 db.scalars(
                     select(Accessory.location)

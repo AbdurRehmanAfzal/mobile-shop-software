@@ -226,6 +226,15 @@ def stock_summary(ctx: Ctx, db: DB, category: str | None = None):
     return _money(service.stock_summary(db, ctx.shop_id, ctx.can(Cap.VIEW_COST), category=category))
 
 
+@router.get("/warranty-ending")
+def warranty_ending(ctx: Ctx, db: DB, days: int = Query(default=7, ge=1, le=90)):
+    """ADR-195: warranties given to customers that end in the next days, and stock whose own
+    warranty is running out"""
+    from app.modules.reports import warranty
+
+    return warranty.ending(db, ctx.shop_id, days)
+
+
 @router.get("/day")
 def day(
     ctx: Ctx,

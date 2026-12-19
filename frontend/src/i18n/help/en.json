@@ -2670,6 +2670,11 @@
       "title": "Colours, sizes and other kinds",
       "body": "One product often comes in several colours, lengths or sizes. Tick the ones you keep (or add your own) and each becomes its own item: its own count, its own barcode, its own sticker — so you always know how many black and how many white are left. They stay together under the same name, and you can add another colour later from the item's page.",
       "example": "Anker Nano Charger 65W in Black (5), White (3) and Red (0) → three items, each with its own stock."
+    },
+    "subcategory": {
+      "title": "Sub-category",
+      "body": "Your own smaller group inside a kind of item. Type it once; next time it is a button. The items list can be filtered by it.",
+      "example": "Under Chargers: \"Fast chargers\", \"Car chargers\"."
     }
   },
   "repair": {
@@ -3174,6 +3179,11 @@
       "title": "Phones by brand and model",
       "body": "Every phone bought from or sold to this person, grouped by brand, then model, with how many and what is still to give (we owe them) or to get (they owe us) at each level and in all. Tap a brand, then a model, to see each phone; tap a phone to open its page with its own money ledger and history. Pay / Receive at a brand or model pays its open bills, oldest first; each phone also has its own. \"One list\" shows every phone in one list.",
       "example": "Ali: Apple 3 phones (to get 40,000) → iPhone 13 × 2 (to get 25,000) → each phone with its bill."
+    },
+    "creditLimit": {
+      "title": "Udhaar limit",
+      "body": "The most this person may owe the shop. A sale that would take them above it is stopped, unless the owner or manager allows it for that bill. Empty means no limit.",
+      "example": "Limit 20,000 and he already owes 15,000: a new udhaar of 8,000 is stopped."
     }
   },
   "lending": {
@@ -7228,6 +7238,54 @@
       "title": "Correcting an entry",
       "body": "Money that already moved is never rewritten. The wrong entry is taken back and a new, right one is saved, both at once. The old one stays in the book, crossed out, with your reason.",
       "example": "Rs. 5,000 was moved to UBL but it went to MCB: correct it, and UBL is as before, MCB has the 5,000."
+    }
+  },
+  "po": {
+    "page": {
+      "title": "Orders to suppliers",
+      "body": "A list of what you asked a supplier to send, with the rates you agreed. It changes no stock and no khata. When the goods come, write the purchase bill and mark the order received.",
+      "example": "You ask Hall Road Traders for 50 cables at 120. The order waits here until the cables come."
+    },
+    "lines": {
+      "title": "What to send",
+      "body": "One line for each item: its name, how many pieces and the rate for one piece. Leave the rate empty if it is not agreed yet.",
+      "example": "Type-C cable, 50 pieces, 120 each."
+    },
+    "neededBy": {
+      "title": "Needed by",
+      "body": "The day the goods should reach you. After that day the order is shown as late until it is received or cancelled.",
+      "example": "Needed by Friday: on Saturday it shows \"Late\"."
+    }
+  },
+  "spay": {
+    "page": {
+      "title": "Salary and commission sheet",
+      "body": "For the chosen month: each staff member's salary, the commission on the bills they made, the salary and advance already given, and what is left. The sheet only shows; money moves when you write the salary expense.",
+      "example": "Salary 30,000, sold 500,000 at 1%: commission 5,000, earned 35,000. Advance 10,000 given: 25,000 left."
+    },
+    "salary": {
+      "title": "Salary per month",
+      "body": "What you agreed to pay this person each month. It is used only to work out the sheet.",
+      "example": "30,000 per month."
+    },
+    "commission": {
+      "title": "Commission",
+      "body": "A share of what this person sold in the month: of the bill amounts (returns taken off), or of the profit on those bills. Deleted bills are not counted.",
+      "example": "2% on sales of 300,000 is 6,000."
+    }
+  },
+  "wend": {
+    "page": {
+      "title": "Warranties about to end",
+      "body": "Phones and items you sold whose warranty ends in the days you pick, and your own stock whose supplier warranty is running out. Tap a line to open the bill or the phone.",
+      "example": "A phone sold with 7 days warranty 5 days ago shows \"2 days left\"."
+    }
+  },
+  "tguide": {
+    "page": {
+      "title": "What you paid before",
+      "body": "From your own purchases of the last year: the lowest and highest you paid for this model, the last one, and what such phones then sold for. It helps you decide what to offer. Only your shop's own figures are used.",
+      "example": "Bought 4: 38,000 to 45,000. Sold on average for 47,000."
     }
   }
 }
