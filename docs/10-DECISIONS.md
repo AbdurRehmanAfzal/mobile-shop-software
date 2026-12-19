@@ -362,6 +362,47 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-195 · 2026-12-19 · Accepted · An item's sub-category, a guide for what to pay, warranties about to end
+
+**Context.** Three smaller gaps from the owner's feature list. Items had a kind but no group of the shop's own under it. A used phone coming in was priced from memory. A warranty's end was shown on a bill and a phone, but nothing said which ones end soon.
+
+**Decision.**
+- `accessories.subcategory` (free text, 40 letters, NULL = none). The form offers the sub-categories the shop already used under that kind (`/accessories/options.subcategories`); the list filters by it on the server. No table of sub-categories: the list is what the items hold.
+- `GET /devices/valuation` (`devices/valuation.py`): from the shop's own units of the same model (ADR-125) in the last year, what was paid (count, lowest, highest, average, last) and what they sold for. Only with `VIEW_COST`. `BuyGuide.tsx` shows it under the cost box of the device form, so it serves a purchase and an exchange alike; it fills the cost only on a tap and only while the box is empty.
+- `GET /reports/warranty-ending` (`reports/warranty.py`): sold lines whose warranty ends within the asked days, and the shop's stock whose supplier warranty ends within 30 days. The overview's alerts gain `warranty_ending` (7 days). `/warranty-ending` lists them; a row opens the bill or the phone.
+
+**Not built.** No market price from outside (the guide is the shop's own history). No message sent by itself when a warranty ends.
+
+**Consequences.** Items' "quality" needed nothing: it is the existing `grade`. Low stock needed nothing: it is on the overview and in the daily WhatsApp report. A week's figures needed nothing: the period pickers have "Week".
+
+## ADR-194 · 2026-12-19 · Accepted · The month's salary and commission sheet
+
+**Context.** Salary and advances were expenses marked with the staff member (ADR-179) and attendance existed, but nothing said what a person earns in a month, and there was no commission.
+
+**Decision.** `staff_terms` holds, per staff reference, a monthly salary, a commission percent and whether it is on sales or on profit. `GET /staff-pay?month=` derives for each person: the salary, the bills they made in the month (bill totals less returns, deleted bills left out), the commission, what was given (salary + advance expenses of the month), what is left, and the attendance counts. Nothing is stored but the terms and nothing posts. "Pay" opens the live expense form on that person (`/expenses?pay=<ref>&amount=`). Reading needs `EXPENSES` (owner / manager), the terms `MANAGE_STAFF`; profit is left out for a login without it. A shop clear keeps `staff_terms` (`KEPT`).
+
+**Not built.** No payslip page, no deductions for absence, no commission by item or by target. A past month is worked out with today's terms.
+
+**Consequences.** A new way to pay staff stays an expense; a new figure on the sheet is derived in `staffpay/service.py`.
+
+## ADR-193 · 2026-12-19 · Accepted · A customer's udhaar limit
+
+**Context.** A shop gave udhaar without any ceiling per customer.
+
+**Decision.** `parties.credit_limit` (NULL = no limit, as before). On the sale screen's routes (`POST /sales`, the correction of a sale) a bill that would take the person's khata above the limit is refused with `credit_limit`, unless the request says `over_limit_ok` and the login may delete bills (owner / manager). The sale screen works the same sum from the person's balance and says it before the tap, with the tick for the owner / manager. An exchange, an amanat turned into a sale and an import are not checked: they have no such warning yet, and the server's refusal must never be the first word.
+
+**Consequences.** A new screen that sells on udhaar shows the limit first and only then passes `limit_check=True`.
+
+## ADR-192 · 2026-12-19 · Accepted · Orders to suppliers
+
+**Context.** The owner's feature list has purchase orders; the software began at the purchase bill.
+
+**Decision.** `purchase_orders` (module `porders`): a supplier, a date, an optional "needed by" date, lines of name / pieces / rate, notes and a status (open, received, cancelled). An order is a note: it posts nothing and makes no stock. While open it is edited in place (no money moved, ADR-177). Receiving closes it and may name the supplier's purchase bill the goods came on; the bill itself is written on the live purchase form. Cancel asks a reason; a closed order can be opened again. The list, its counts and the worth still to come are the server's. Owner / manager only (`VIEW_COST`). It goes to the supplier through the WhatsApp button (kind `order`, ADR-180). The overview's alerts gain `orders_late`.
+
+**Not built.** An order does not fill the purchase form's lines, and pieces received in parts are not tracked.
+
+**Consequences.** A shop clear removes orders with the other entries.
+
 ## ADR-191 · 2026-12-18 · Accepted · Cash & bank: every entry corrected and deleted where it is seen
 
 **Context.** A shopkeeper types an entry wrong and wants to put it right from the screen he is on. An audit of Cash & bank:

@@ -386,6 +386,16 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 | [ ] | In that private window send the request form | the request in the control room says "Came from: test1"; the card shows 1 request for `test1` |
 | [ ] | Every link you post ends with `?utm_source=facebook` / `tiktok` / `youtube` / `whatsapp` / `instagram` / `google_ad` | each channel gets its own row |
 
+### Orders, udhaar limit, salary sheet, sub-category, warranty list (ADR-192 to ADR-195, 2026-12-19)
+- Server: nothing to do by hand. The deploy runs the migration (`purchase_orders`, `staff_terms`, `parties.credit_limit`, `accessories.subcategory`).
+- [ ] Purchases → **Orders to suppliers** → New order: pick a supplier, write two items with pieces and rates, Save. Send it with the WhatsApp button.
+- [ ] Write a purchase bill from that supplier, then on the order tap **Goods received** and pick that bill. The order moves to Received. Open it again, then cancel it with a reason.
+- [ ] People & khata → a customer → Edit → More details → **Udhaar limit** 5,000. Sell to them on udhaar above it: the sale screen warns, the owner ticks "Allow above the limit", a salesman cannot.
+- [ ] Expenses → **Salary and commission sheet** → pencil on a staff member: salary and commission %. Make a sale from that staff login: the commission shows. **Pay salary** opens the salary expense with the amount.
+- [ ] Items → an item → Edit: write a **Sub-category**. Items → Filters: pick it.
+- [ ] Buy or exchange a used phone of a model bought before: under the cost box the guide shows what was paid before.
+- [ ] Sell a phone with 5 days warranty: Overview → Stock alerts shows "Warranties ending in 7 days"; tap it for the list.
+
 ### Cash & bank: correct and delete from the line (ADR-191, 2026-12-18)
 - [ ] More → Cash & bank → **Accounts & entries** → an account: every line of money has a pencil and a bin.
 - [ ] Move money to the wrong bank, then tap the pencil on that line: change the bank and the amount, write why, Save. Both banks show the right money; the old move stays crossed out.
