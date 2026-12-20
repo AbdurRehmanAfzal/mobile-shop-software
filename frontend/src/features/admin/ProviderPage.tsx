@@ -16,6 +16,7 @@ import { useAuth } from '@/lib/auth'
 import { useGet, useInvalidate } from '@/lib/queries'
 import { SITE } from './AppLinkCard'
 import RenewalInvoice from './RenewalInvoice'
+import LoginCard from './LoginCard'
 import {withCur } from '@/lib/format'
 import { waNumber } from '@/lib/phone'
 import { openExternal } from '@/lib/open'
@@ -291,6 +292,7 @@ function ShopSheet({ r, onOpenAdmin }: { r: ShopRow; onOpenAdmin: () => void }) 
         {wa ? <a href={remind} target="_blank" rel="noopener noreferrer" className="tap flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-wa-fill text-sm font-bold text-white"><MessageCircle size={18} /> {pick('prov.remind')}</a> : null}
         <BiButton text="prov.openAdmin" icon={<Store size={18} />} variant="secondary" onClick={onOpenAdmin} />
       </div>
+      <LoginCard key={`lc-${r.shop_id}`} shopId={r.shop_id} />
       {r.days_left != null ? <RenewalInvoice key={r.shop_id} shopId={r.shop_id} /> : null}
       <span className="flex items-center gap-1"><BiLabel text="prov.tab.payments" size="md" bold /><Help term="provider.shopPayments" size="sm" /></span>
       {!pays?.rows.filter((p) => p.shop_id === r.shop_id).length ? <BiLabel text="prov.none" size="sm" tone="text-muted" /> : (

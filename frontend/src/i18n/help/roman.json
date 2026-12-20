@@ -1720,6 +1720,11 @@
       "body": "Dukaan ki agli fee ka bill, jab us ka package khatam hone wala ho: dukaan, pata, maalik aur us ka number, package, baqi din aur raqam, OOP Solutions ke logo aur rabte ke sath. Raqam wohi hai jo dukaan apne fees wale page par dekhti hai, is liye tay shuda fee ya khaas qeemat is mein shamil hai, aur pichli baqi fee jama ho jati hai. Yeh sirf kaghaz hai: payment wasool hone tak kuch darj nahin hota.",
       "example": "Bilal Mobiles ke Pro package ke 7 din baqi hain: dukaan kholein, 1 mahina chunein, Share PDF daba kar Bilal ko WhatsApp par bhejein. Woh Easypaisa se Rs. 5,000 ada kar ke transaction ID bhej deta hai."
     },
+    "loginCard": {
+      "title": "Login card",
+      "body": "Ek dukaan ke liye visiting card jaisa card: dukaan, maalik, woh number jis se woh login karta hai, web address aur Android app ka link. Peeche likha hai OOP Solutions aur kya karta hai (websites, AI chatbot, AI voice agent, automation) aur aap ka rabta. Password is par kabhi nahin hota, kyun ke software mein koi aisa password nahin rakha jata jo parha ja sake. Jo dukaandar password bhool gaya use “New password” se naya milta hai.",
+      "example": "Bilal ne naya Infinix liya aur poochhta hai login kaise karun: us ki dukaan kholein, login card par Share PDF daba kar use bhej dein. Woh address khol kar 0300 1234567 aur apna password likhta hai."
+    },
     "fees": {
       "title": "Software fees",
       "body": "Dukaandaron ki batayi hui fees ki adaigiyan, raqam, transaction ID aur screenshot ke saath. Wasool dabane se us dukaan ka plan ada kiye gaye mahinon jitna barh jata hai; Mustarad karne par aap ki wajah dukaandar ko jati hai.",

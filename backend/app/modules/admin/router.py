@@ -762,6 +762,34 @@ def renewal_invoice_message(
     return ri.message(db, _shop(db, shop_id), lang=lang, months=months)
 
 
+CardSite = Annotated[str | None, Query(max_length=120)]
+
+
+@router.get("/shops/{shop_id}/login-card", response_class=HTMLResponse)
+def login_card(
+    shop_id: uuid.UUID,
+    _: Super,
+    db: DB,
+    lang: RenewLang = None,
+    site: CardSite = None,
+    format: Annotated[str, Query(pattern="^(a4|thermal)$")] = "a4",
+):
+    """owner 2026-12-20 (ADR-198): how the shop gets in again on a new phone or laptop — its login
+    number and the addresses, as a card with the provider's services. Never a password or a PIN."""
+    from app.modules.admin import logincard
+
+    return HTMLResponse(logincard.page(db, _shop(db, shop_id), lang=lang, fmt=format, site=site))
+
+
+@router.get("/shops/{shop_id}/login-card/message")
+def login_card_message(
+    shop_id: uuid.UUID, _: Super, db: DB, lang: RenewLang = None, site: CardSite = None
+):
+    from app.modules.admin import logincard
+
+    return logincard.message(db, _shop(db, shop_id), lang=lang, site=site)
+
+
 @router.post("/shops/{shop_id}/delete", response_model=AdminShopOut)
 def delete_customer(shop_id: uuid.UUID, data: DeleteIn, current: Super, db: DB):
     """Move the customer (all its branches) to the bin (ADR-054): nobody of theirs can sign in,

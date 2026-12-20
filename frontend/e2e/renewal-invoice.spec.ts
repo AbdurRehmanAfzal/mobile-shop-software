@@ -41,7 +41,7 @@ test('renewal invoice on a shop that has a week left, and the offline app link',
   expect(await links.getByTestId('links-all-wa').getAttribute('href')).not.toContain('offline.apk')
 
   await page.goto(`/control?shop=${shop.id}`)
-  const box = page.getByTestId('renewal-invoice')
+  const box = page.getByTestId('renewal')
   await expect(box).toBeVisible({ timeout: 30_000 })
   await box.scrollIntoViewIfNeeded()
   await expect(box.getByTestId('renewal-no')).toHaveText(/^RN-/)
@@ -55,4 +55,19 @@ test('renewal invoice on a shop that has a week left, and the offline app link',
   await box.getByRole('button', { name: '1 year' }).click()
   await expect(wa).toHaveAttribute('href', /12%20months/)
   await box.screenshot({ path: 'test-results/renewal-invoice.png' })
+
+  // ADR-198: the login card for a shopkeeper who changed his phone — the number, never a password
+  const card = page.getByTestId('login-card')
+  await card.scrollIntoViewIfNeeded()
+  await expect(card.getByTestId('login-card-no')).toHaveText(owner)
+  await expect(card.getByTestId('login-card-a4')).toBeEnabled()
+  await card.getByRole('button', { name: 'English' }).click()
+  const href = decodeURIComponent((await card.getByTestId('login-card-wa').getAttribute('href')) ?? '')
+  expect(href).toContain(`Login number: ${owner}`)
+  expect(href).toContain('AI voice agent')
+  expect(href).not.toContain('hafeez1234')
+  const html = await (await request.get(`/api/v1/admin/shops/${shop.id}/login-card?lang=en`, { headers: auth })).text()
+  expect(html).toContain('Login card')
+  expect(html).not.toContain('hafeez1234')
+  await card.screenshot({ path: 'test-results/login-card.png' })
 })

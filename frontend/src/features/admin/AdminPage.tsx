@@ -18,6 +18,7 @@ import AdminDealCard from './AdminDealCard'
 import FeeReceipt from '@/components/FeeReceipt'
 import FeeCreditCard from './FeeCreditCard'
 import RenewalInvoice from './RenewalInvoice'
+import LoginCard from './LoginCard'
 import BackupsCard from './BackupsCard'
 import ShopBinCard from './ShopBinCard'
 import ShopDataCard, { DataWipes } from './ShopDataCard'
@@ -554,6 +555,8 @@ export default function AdminPage() {
             <BiButton text="admin.recordPayment" icon={<CreditCard size={20} />} variant="secondary" full disabled={!Number(pay.amount)} loading={recordPay.isPending} onClick={async () => { await recordPay.mutateAsync(pay); inv('admin-shops', 'fee-stats'); const rows = await get<AdminShop[]>('/api/v1/admin/shops'); const r = rows.find((x) => x.id === sel.id); if (r) setSel(r) }} data-testid="record-payment" />
 
             <AdminDealCard key={sel.id} shop={sel} onSaved={(r) => { setSel(r); setPlan({ plan: r.plan, monthly_fee: Number(r.monthly_fee) ? String(Number(r.monthly_fee)) : '', expires_on: r.plan_expires_at ? r.plan_expires_at.slice(0, 10) : '', note: r.fee_note ?? '' }); setMods(r.modules_custom ? r.modules : null) }} />
+
+            <LoginCard key={`lc-${sel.id}`} shopId={sel.id} />
 
             {sel.plan_expires_at ? <RenewalInvoice key={sel.id} shopId={sel.id} /> : null}
 

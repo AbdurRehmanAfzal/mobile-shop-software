@@ -1906,6 +1906,11 @@
     "wa": "WhatsApp",
     "note": "WhatsApp carries the words. To send the invoice itself, tap Share PDF and pick the owner's chat."
   },
+  "lcard": {
+    "title": "Login card",
+    "hint": "For a shopkeeper who changed his phone or laptop: his login number, the web address and the app, with your services on the back. Send it at any time.",
+    "note": "The card never shows a password: nobody can see one. If he forgot it, set a new one above and send that."
+  },
   "saleTax": {
     "add": "Add tax to this bill",
     "rate": "Tax %",

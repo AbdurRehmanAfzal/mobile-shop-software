@@ -1906,6 +1906,11 @@
     "wa": "WhatsApp",
     "note": "WhatsApp mein alfaaz jate hain. Bill khud bhejne ke liye Share PDF dabayein aur maalik ki chat chunein."
   },
+  "lcard": {
+    "title": "Login card",
+    "hint": "Us dukaandar ke liye jis ne phone ya laptop badal liya: us ka login number, web address aur app, peeche aap ki services ke sath. Kisi bhi waqt bhejein.",
+    "note": "Card par password kabhi nahin aata: use koi nahin dekh sakta. Agar woh bhool gaya hai to upar naya password laga kar woh bhejein."
+  },
   "saleTax": {
     "add": "Is bill par tax lagayein",
     "rate": "Tax %",
