@@ -386,8 +386,18 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 | [ ] | In that private window send the request form | the request in the control room says "Came from: test1"; the card shows 1 request for `test1` |
 | [ ] | Every link you post ends with `?utm_source=facebook` / `tiktok` / `youtube` / `whatsapp` / `instagram` / `google_ad` | each channel gets its own row |
 
+### The renewal invoice and the offline app's link (ADR-197, 2026-12-20)
+- Server: nothing to do by hand. No new table, no new env key.
+- [ ] Confirm the email printed on the invoice: `oopsolutons786@gmail.com` as typed, or `oopsolutions786@gmail.com`. It is one line (`BRAND` in `backend/app/modules/plan/billing.py`).
+- [ ] Send the OOP Solutions logo file (SVG or PNG). Until then the invoice shows a drawn mark with the name.
+- [ ] Control room → a shop that has an end date → **Renewal invoice**: open A4 and 80 mm. Check the shop, address, owner, number, package, days left and the amount against the shop's fees page.
+- [ ] Change the language and "1 year": the page and the amount follow.
+- [ ] On the phone: **Share PDF** → WhatsApp → the owner's chat. Then **WhatsApp**: the words open in the owner's chat.
+- [ ] Before sending to a real shop: Control room → billing has your real bank / wallet lines (placeholders are left out of the invoice).
+- [ ] After the next release: Control room → links card → the fourth row **Android app, without internet (trial)** downloads `offline.apk`. If it says the file was not made, the release's "Android offline" job failed: tell me.
+
 ### The offline Android app, a trial (ADR-196, 2026-12-20)
-- Server: nothing. It is not part of a release and changes nothing for the shops.
+- Server: nothing. Since ADR-197 a release builds it and the control room's links card offers it; the shops' own app and the website do not change.
 - [ ] After the push: GitHub → Actions → **Android offline**. The job "Run it on an emulator" must be green (it opens the app and makes a shop inside it). The job "APK for a phone" keeps the file under Artifacts (`mobile-shop-offline-…`).
 - [ ] Install that APK on a 64-bit Android phone (Android 7 or later). It appears as **Mobile Shop Offline**, beside the ordinary app.
 - [ ] Switch the phone to flight mode. Open the app: "Opening your shop" shows, then the login page. Note how many seconds the first start and a later start take.

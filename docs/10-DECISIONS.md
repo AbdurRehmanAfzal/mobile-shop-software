@@ -362,6 +362,21 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-197 · 2026-12-20 · Accepted · The renewal invoice the provider sends, and the offline app's link in the control room
+
+**Context.** The owner wants, for a shop with a week left, an invoice he can send on WhatsApp: modern, A4 and 80 mm, OOP Solutions' logo on top, and every detail (shop, address, owner, number, package, days left, price, the provider's email, number and three addresses). The reminder until now was one English line written by the app. He also wants the offline Android app (ADR-196) on the control room's links card.
+
+**Decision.**
+- **Derived, nothing stored.** `plan/renewal_invoice.py` reads the shop, its first owner, the package and `plans.days_left`, and asks `order.quote` for the fee, so an agreed fee, a special price, a running sale and the discount for years are the fees page's own. Fee still unpaid (`fees.dues_left`) is a line of its own and is in the total. A shop on a trial has chosen no package: it gets every package's monthly price and no total. No table, no number sequence: the number is `RN-<end date>-<shop>`. A package with no end date has no invoice (`no_renewal`).
+- **One page, two sizes, three languages.** `GET /admin/shops/{id}/renewal-invoice?format=a4|thermal&lang=&months=` (super admin). Without `lang` it follows the shop's language. The 80 mm slip uses rules and boxes and ends with `THERMAL_INK` (ADR-135).
+- **The provider's name and contact lines** are `billing.BRAND` (a `brand` value in the stored billing setting replaces a line). The logo is the file `plan/brand/logo.svg` or `logo.png` when one is there, else a drawn mark with the name.
+- **WhatsApp.** `…/renewal-invoice/message` gives the words in the asked language and the owner's number. `RenewalInvoice.tsx` (the shop's sheet in the control room and in Business) opens the page, shares its PDF through the device's share sheet and opens WhatsApp with the words. Placeholder bank lines are never sent (`billing.for_shopkeeper`).
+- **The offline app's link.** A release now calls `android-offline.yml` and the site serves the file at `/offline.apk`; a failure never stops the deploy (ADR-154's rule). The links card has a fourth row, marked as a trial, with its own buttons. "All three" stays three.
+
+**Not done.** WhatsApp cannot carry a file from a link, so the PDF goes through the share sheet. The logo is a drawn mark until the owner's file is added. Nothing is sent by itself. The shop does not see this invoice on its own side (it has the fees page and the fee invoice of ADR-053).
+
+**Verified.** `tests/test_renewal_invoice.py` (6), `e2e/renewal-invoice.spec.ts`.
+
 ## ADR-196 · 2026-12-20 · Trial · A second Android app that runs without the internet: the server inside the APK
 
 **Context.** Shopkeepers asked whether the Android app works offline. It opens, shows what it loaded and queues four kinds of entry (`lib/offline.ts`); everything else needs the server. The owner wants both: the online app as it is, and a version that runs on the phone alone, the way the one-PC Windows program does.

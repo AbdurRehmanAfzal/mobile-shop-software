@@ -3320,3 +3320,12 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 - Not verified: nothing was built for Android or run on an emulator or a phone here (no Java or Android tools on this machine). The Gradle changes, the three Java classes and the workflow have never run; the workflow's first run is their first test.
 - Next: push, read the workflow's two jobs, fix what they show; then the owner's phone test (docs/29). After the trial: a backup file from inside the app, how an update reaches the phone, the links card.
 - Open: 32-bit phones cannot run it; the notice's text is English only; the wheel of pydantic-core comes from a third index (pinned by sha256).
+
+## 2026-12-20 — The offline app runs on an emulator; the renewal invoice (ADR-197)
+
+- Offline app: the first workflow run stopped where Chaquopy read the repacked pydantic-core wheel's RECORD; fixed (`b4a48b97`). Run 50609206146: both jobs green. On the emulator (Android 11, x86_64) the server answered after about 10 seconds, a shop was made, the login worked and still worked after the app was closed and opened. The phone's APK (arm64, release-signed, 50 MB) is the run's artifact. Not yet opened on a real phone.
+- Owner: put the offline app's link in the control room; and an invoice for a shop with a week left, to send on WhatsApp, modern, both sizes, with OOP Solutions' logo and contact lines.
+- Done: `plan/renewal_invoice.py` (facts, page, message), two admin routes, `billing.BRAND`; `RenewalInvoice.tsx` on the shop's sheet in the control room and in Business; the release builds the offline app and serves `/offline.apk`; a fourth row on the links card; texts and help in three languages.
+- Verified: `ruff`, `tsc`, vitest 93; `tests/test_renewal_invoice.py` (6) with the admin, fee and plan test files; Playwright `renewal-invoice` (new) and `admin` on a private server; the four sample pages were looked at as pictures.
+- Not verified: the release's new job and `/offline.apk` have never run (first run is the next release); the PDF share was not tried on a phone.
+- Open: the email was typed as `oopsolutons786@gmail.com` (no "i" after "solut"): the owner confirms or corrects it; the real logo file; the offline app's phone test.

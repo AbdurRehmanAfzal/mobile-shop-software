@@ -562,6 +562,8 @@ Plan, research, assumptions `docs/34-REPAIR-LABS-PLAN.md`, ADR-044.
 - [x] 2026-12-19 — Salary and commission sheet (ADR-194): salary and commission terms per staff member, the month's sheet derived from bills, salary / advance expenses and attendance.
 - [x] 2026-12-19 — Items' sub-category, the guide for what to pay, warranties about to end (ADR-195).
 - [ ] 2026-12-20 — The offline Android app, a trial (ADR-196): the server inside the APK, its own workflow with an emulator run. Written; not yet built by GitHub or tried on a phone. After the trial: backup file, updates, the links card.
+- [x] 2026-12-20 — The offline app's first build: both workflow jobs green, tried on an emulator (run 50609206146). The phone test is the owner's.
+- [x] 2026-12-20 — The renewal invoice for a shop about to end, A4 / 80 mm / WhatsApp, and the offline app's link in the control room (ADR-197).
 
 ## Owner side (open)
 Server env variables, server commands, manual testing and decisions: `docs/29-OWNER-PENDING.md` — none done yet (2026-11-01).
