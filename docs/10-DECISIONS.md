@@ -362,6 +362,21 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-199 · 2026-12-20 · Accepted · The provider's own profile in the control room
+
+**Context.** The email on the renewal invoice and the login card was typed wrong (`oopsolutons786`), and it could only be changed in code. The owner wants a profile page where he keeps his own and his company's details.
+
+**Decision.**
+- `admin/profile.py`, setting `provider_profile` in `platform_settings`: the company (name, tagline, email, phone, WhatsApp, address, up to six websites), the person (name, title, number, email) and the services (up to eight lines for each of the three languages). `GET` / `PUT /admin/profile`, super admin only, the change of the main lines audited.
+- **The logo** is one picture (PNG, JPG, WEBP, under 600 KB; no SVG) at `<UPLOAD_DIR>/_provider/brand/logo.*`, sent with `POST /admin/profile/logo`, removed with `DELETE`. Papers inline it; without one the drawn mark stays.
+- **Papers read only `billing.brand`**, which is now the profile with the built-in line wherever one was left empty: a paper never comes out without a name, an email, a number and the websites. `contact_lines` is the one list of contact lines for the invoice, the card and their WhatsApp words. Services typed for a language replace the built-in list for that language only.
+- The built-in email is `oopsolutions786@gmail.com`. `billing.BRAND` and the `plan/brand/` logo folder of ADR-197 are gone.
+- `ProfilePage.tsx` at `/control/profile`, a third tab of the control room.
+
+**Not done.** The profile is not shown to shops anywhere else (the landing page, the app's footer and the reminder popup keep their own lines). The provider's login name, number and password are changed where they always were.
+
+**Verified.** `tests/test_provider_profile.py` (4), `e2e/provider-profile.spec.ts`.
+
 ## ADR-198 · 2026-12-20 · Accepted · The login card the provider sends a shopkeeper
 
 **Context.** A shopkeeper changes his phone or laptop, forgets how to get in and asks the provider for his login details. The owner wants to send them at any time, as a visiting-card kind of page that also names OOP Solutions' other services (websites, AI chatbot, AI voice agent, automation).
