@@ -386,6 +386,15 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 | [ ] | In that private window send the request form | the request in the control room says "Came from: test1"; the card shows 1 request for `test1` |
 | [ ] | Every link you post ends with `?utm_source=facebook` / `tiktok` / `youtube` / `whatsapp` / `instagram` / `google_ad` | each channel gets its own row |
 
+### The offline Android app, a trial (ADR-196, 2026-12-20)
+- Server: nothing. It is not part of a release and changes nothing for the shops.
+- [ ] After the push: GitHub → Actions → **Android offline**. The job "Run it on an emulator" must be green (it opens the app and makes a shop inside it). The job "APK for a phone" keeps the file under Artifacts (`mobile-shop-offline-…`).
+- [ ] Install that APK on a 64-bit Android phone (Android 7 or later). It appears as **Mobile Shop Offline**, beside the ordinary app.
+- [ ] Switch the phone to flight mode. Open the app: "Opening your shop" shows, then the login page. Note how many seconds the first start and a later start take.
+- [ ] Open a new shop (sign-up), add a phone to stock, sell it, print the bill (it opens in Chrome). Close the app fully, open it again: the shop and the sale are there.
+- [ ] If "The shop could not be opened" shows: send a photo of the screen with the text under it.
+- Know before giving it to anyone: the data is on that one phone only, there is no backup button yet, and removing the app deletes the shop.
+
 ### Orders, udhaar limit, salary sheet, sub-category, warranty list (ADR-192 to ADR-195, 2026-12-19)
 - Server: nothing to do by hand. The deploy runs the migration (`purchase_orders`, `staff_terms`, `parties.credit_limit`, `accessories.subcategory`).
 - [ ] Purchases → **Orders to suppliers** → New order: pick a supplier, write two items with pieces and rates, Save. Send it with the WhatsApp button.

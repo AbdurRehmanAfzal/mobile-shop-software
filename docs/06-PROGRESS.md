@@ -561,6 +561,7 @@ Plan, research, assumptions `docs/34-REPAIR-LABS-PLAN.md`, ADR-044.
 - [x] 2026-12-19 — A customer's udhaar limit (ADR-193): set on the person, said on the sale screen before the tap, allowed above it only by the owner / manager.
 - [x] 2026-12-19 — Salary and commission sheet (ADR-194): salary and commission terms per staff member, the month's sheet derived from bills, salary / advance expenses and attendance.
 - [x] 2026-12-19 — Items' sub-category, the guide for what to pay, warranties about to end (ADR-195).
+- [ ] 2026-12-20 — The offline Android app, a trial (ADR-196): the server inside the APK, its own workflow with an emulator run. Written; not yet built by GitHub or tried on a phone. After the trial: backup file, updates, the links card.
 
 ## Owner side (open)
 Server env variables, server commands, manual testing and decisions: `docs/29-OWNER-PENDING.md` — none done yet (2026-11-01).

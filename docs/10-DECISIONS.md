@@ -362,6 +362,27 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-196 · 2026-12-20 · Trial · A second Android app that runs without the internet: the server inside the APK
+
+**Context.** Shopkeepers asked whether the Android app works offline. It opens, shows what it loaded and queues four kinds of entry (`lib/offline.ts`); everything else needs the server. The owner wants both: the online app as it is, and a version that runs on the phone alone, the way the one-PC Windows program does.
+
+**Decision.**
+- **A second app, not a mode.** "Mobile Shop Offline" (`pk.mobileshop.offline`) installs beside the ordinary app and shares nothing with it. The ordinary app, the website and a release are untouched: the offline parts of the Gradle build are read only when `MOBILESHOP_OFFLINE=1`, and only `android-offline.yml` sets it.
+- **The same server, as on Windows.** No second accounting engine: Chaquopy puts Python 3.12 in the APK and `backend/app/android.py` starts the ordinary backend with SQLite in the app's private storage (`LOCAL_MODE`, so the trial and the key are ADR-155's). It listens on `127.0.0.1` only. The app's pages stay in the APK and call it as their API (`VITE_API_URL=http://127.0.0.1:18787`); for that app Capacitor serves its pages over http and cleartext is allowed for `127.0.0.1` / `localhost` only.
+- **Start.** `OfflineApp` starts the server once per process (`LocalServer`); the web app waits on `OfflineStart` until `/health` answers. A failed start leaves its reason in `start-error.txt` (written by Python, or by Java when Python itself did not start) and the wait screen shows it.
+- **A new install does not run every migration on the phone.** The build makes an empty, fully migrated database (`python -m app.android seed`); a first start copies it and then runs the migrations, which is only a look. An updated app migrates the shop's own database the ordinary way.
+- **Staying alive.** `KeepAlive`, a foreground service with a quiet notice, keeps Android from freezing the process while the app is behind another one (a print page opens in Chrome, ADR-153, and must still be answered).
+- **Packages.** `backend/requirements-android.txt`: the versions the tests run on, except where an Android build exists only for another (bcrypt 3.2.2, cryptography 42.0.8, pillow 11.0.0 from Chaquopy's index; webauthn 2.2.0). pydantic-core has no Android build on PyPI or Chaquopy's index: one wheel per ABI is fetched from Flet's index, checked by sha256 and repacked (`offline/fetch_wheels.py`). `anthropic` is left out (the assistant needs the internet and is imported only when called).
+- **Proof before a phone.** The workflow's `try` job builds the app for an emulator, opens it and asks the server over adb: health, a new shop, a login, and the login again after the app was closed.
+
+**What it is not.** One phone is one shop: no second phone, no PC, no sync with the website. Only 64-bit phones with Android 7 or later (Python 3.12 has no 32-bit Android build). WhatsApp reminders sent by the server, FBR and the assistant need the internet and do not run.
+
+**Not built yet (after the trial).** A backup file made and restored from inside the app; the way a new version reaches the phone (`UpdateNotice` asks the site, which this app does not have); the notice's text in the shop's language; a place for the APK on the links card (ADR-154).
+
+**Not known.** Nothing here ran on a phone or an emulator on this machine (no Android tools here). Whether Chaquopy loads the repacked pydantic-core, how long a start takes on a cheap phone, whether printing through Chrome works with the server on the phone, and the APK's size are what the workflow's first run and the owner's phone will show.
+
+**Consequences.** `tests/test_android_entry.py` (the build's empty database, a start from it, the app's page may call the server and another site may not, a failed start leaves its reason). The same server tests pass on the Android versions of the packages (see the session log).
+
 ## ADR-195 · 2026-12-19 · Accepted · An item's sub-category, a guide for what to pay, warranties about to end
 
 **Context.** Three smaller gaps from the owner's feature list. Items had a kind but no group of the shop's own under it. A used phone coming in was priced from memory. A warranty's end was shown on a bill and a phone, but nothing said which ones end soon.
