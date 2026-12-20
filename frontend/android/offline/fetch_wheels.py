@@ -5,6 +5,7 @@ its sha256, and repacked so Chaquopy's importer finds the module:
   - `_pydantic_core.cpython-312.so` becomes `_pydantic_core.so` (Chaquopy's own wheels name their
     modules that way; a plain `.so` is a suffix every Python accepts)
   - the folder of type stubs that has the module's own name is left out
+  - RECORD is written again for the files as they now are
 
     python fetch_wheels.py <folder>      # the folder pip is given with --find-links
 
@@ -13,6 +14,7 @@ backend/requirements-android.txt together (pydantic names the one core version i
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import io
 import sys
@@ -37,19 +39,27 @@ DROP = ("pydantic_core/_pydantic_core/",)
 
 
 def repack(raw: bytes) -> bytes:
+    """The wheel with the module renamed and the stubs left out, and a RECORD that is true again:
+    Chaquopy reads every line of it (path, sha256, size) after pip installed the wheel."""
     out = io.BytesIO()
+    lines: list[str] = []
+    record = ""
     with zipfile.ZipFile(io.BytesIO(raw)) as src, zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as dst:
         for item in src.infolist():
-            if item.filename.startswith(DROP):
+            if item.filename.startswith(DROP) or item.is_dir():
                 continue
-            data = src.read(item)
             if item.filename.endswith(".dist-info/RECORD"):
-                # pip does not check RECORD; keep only the lines that are still true
-                gone = tuple(RENAME) + DROP
-                data = b"".join(
-                    line for line in data.splitlines(keepends=True) if not line.decode().startswith(gone)
-                )
-            dst.writestr(RENAME.get(item.filename, item.filename), data)
+                record = item.filename
+                continue
+            name = RENAME.get(item.filename, item.filename)
+            data = src.read(item)
+            dst.writestr(name, data)
+            digest = base64.urlsafe_b64encode(hashlib.sha256(data).digest()).rstrip(b"=").decode()
+            lines.append(f"{name},sha256={digest},{len(data)}")
+        if not record:
+            raise SystemExit("the wheel has no RECORD")
+        lines.append(f"{record},,")
+        dst.writestr(record, "\n".join(lines) + "\n")
     return out.getvalue()
 
 
