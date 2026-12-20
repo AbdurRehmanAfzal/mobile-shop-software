@@ -1876,6 +1876,10 @@
       "t": "Windows computer, without internet",
       "d": "Installs on one Windows PC and keeps its data on that PC. It is extended with a renewal key."
     },
+    "offline": {
+      "t": "Android app, without internet (trial)",
+      "d": "Installs on an Android phone and works with no internet. The data stays on that one phone. Still on trial: test it on a phone before giving it to a shop."
+    },
     "download": "Download",
     "open": "Open",
     "copy": "Copy",
@@ -1890,8 +1894,17 @@
       "all": "Mobile Shop software. Use whichever suits you:",
       "web": "In a browser (computer or phone). Open and log in:",
       "android": "Android app. Open this link on the phone and install:",
-      "pc": "Windows computer, works without internet. Download on the PC and install:"
+      "pc": "Windows computer, works without internet. Download on the PC and install:",
+      "offline": "Mobile Shop Offline for Android (trial). Works without internet; the data stays on this phone. Open this link on the phone and install:"
     }
+  },
+  "rinv": {
+    "title": "Renewal invoice",
+    "hint": "What this shop pays to keep its package, with your name and contact lines on it. Print it or send it to the owner.",
+    "m1": "1 month",
+    "m12": "1 year",
+    "wa": "WhatsApp",
+    "note": "WhatsApp carries the words. To send the invoice itself, tap Share PDF and pick the owner's chat."
   },
   "saleTax": {
     "add": "Add tax to this bill",

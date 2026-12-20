@@ -1876,6 +1876,10 @@
       "t": "Windows computer, internet ke baghair",
       "d": "Ek Windows computer par install hota hai aur data usi computer mein rehta hai. Muddat renewal key se barhti hai."
     },
+    "offline": {
+      "t": "Android app, internet ke baghair (trial)",
+      "d": "Android phone par install hoti hai aur internet ke baghair chalti hai. Data usi ek phone mein rehta hai. Abhi trial mein hai: dukaan ko dene se pehle phone par azma lein."
+    },
     "download": "Download",
     "open": "Kholein",
     "copy": "Copy",
@@ -1890,8 +1894,17 @@
       "all": "Mobile Shop software. Jo tareeqa aap ko theek lage woh istemal karein:",
       "web": "Browser mein (computer ya phone). Kholein aur login karein:",
       "android": "Android app. Phone par yeh link khol kar install karein:",
-      "pc": "Windows computer, internet ke baghair chalta hai. Computer par download kar ke install karein:"
+      "pc": "Windows computer, internet ke baghair chalta hai. Computer par download kar ke install karein:",
+      "offline": "Mobile Shop Offline, Android ke liye (trial). Internet ke baghair chalti hai; data isi phone mein rehta hai. Yeh link phone par khol kar install karein:"
     }
+  },
+  "rinv": {
+    "title": "Renewal ka bill",
+    "hint": "Yeh dukaan apna package jari rakhne ke liye kitna ada karegi, aap ke naam aur rabte ke sath. Print karein ya maalik ko bhejein.",
+    "m1": "1 mahina",
+    "m12": "1 saal",
+    "wa": "WhatsApp",
+    "note": "WhatsApp mein alfaaz jate hain. Bill khud bhejne ke liye Share PDF dabayein aur maalik ki chat chunein."
   },
   "saleTax": {
     "add": "Is bill par tax lagayein",

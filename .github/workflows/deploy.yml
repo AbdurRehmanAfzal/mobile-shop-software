@@ -1,5 +1,6 @@
 # Release: every push to main (develop is merged into main when a version is ready), or by hand.
 #   1. all CI checks (ci.yml), then the signed Android APK (android.yml), served by the site at /app.apk,
+#      the offline Android app (android-offline.yml, a trial), served at /offline.apk,
 #      and the one-PC Windows installer (windows.yml), served at /MobileShop-Setup.exe
 #   2. build the backend and web images, push them to GitHub's registry (ghcr.io), tagged with the commit
 #   3. SSH to the VPS as 'deploy' and run /opt/mobileshop/deploy.sh <tag> (pull, restart, health check, rollback)
@@ -36,10 +37,16 @@ jobs:
     needs: checks
     uses: ./.github/workflows/windows.yml
 
+  # the offline Android app (ADR-196, a trial): built and tried on an emulator, served at /offline.apk
+  android_offline:
+    needs: checks
+    uses: ./.github/workflows/android-offline.yml
+    secrets: inherit
+
   images:
-    # the site is deployed even if the APK or the Windows build fails (then /app.apk or
-    # /MobileShop-Setup.exe answers 404 until the next release)
-    needs: [checks, android, windows]
+    # the site is deployed even if the APK, the Windows build or the offline app fails (then
+    # /app.apk, /MobileShop-Setup.exe or /offline.apk answers 404 until the next release)
+    needs: [checks, android, windows, android_offline]
     if: always() && needs.checks.result == 'success'
     runs-on: ubuntu-latest
     env:
@@ -65,6 +72,16 @@ jobs:
       - name: Put the installer into the web build
         if: needs.windows.result == 'success'
         run: cp "$(ls winsetup/*.exe | head -1)" frontend/public/MobileShop-Setup.exe && ls -l frontend/public/MobileShop-Setup.exe
+      - name: Offline Android app for /offline.apk
+        if: needs.android_offline.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          pattern: mobile-shop-offline-*
+          path: offlineapk
+          merge-multiple: true
+      - name: Put the offline app into the web build
+        if: needs.android_offline.result == 'success'
+        run: cp "$(ls offlineapk/*.apk | head -1)" frontend/public/offline.apk && ls -l frontend/public/offline.apk
       - uses: docker/setup-buildx-action@v3
       - uses: docker/login-action@v3
         with:

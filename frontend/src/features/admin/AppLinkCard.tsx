@@ -1,10 +1,11 @@
 /** Super admin: the three ways a shop gets the software, in one place — the web address, the Android
  *  app and the one-PC Windows installer (owner 2026-10-28, widened 2026-11-30). Each can be opened,
  *  copied or sent on WhatsApp, and all three can be sent as one message. The Android and Windows
- *  links always give the build of the latest release. */
+ *  links always give the build of the latest release. The fourth row is the offline Android app
+ *  (ADR-196, a trial): its own file, sent on its own — never part of the "all three" message. */
 
 import { Capacitor } from '@capacitor/core'
-import { Check, Copy, Download, ExternalLink, Globe, MessageCircle, Monitor, Send, Share2, Smartphone } from 'lucide-react'
+import { Check, Copy, Download, ExternalLink, Globe, MessageCircle, Monitor, Send, Share2, Smartphone, WifiOff } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { BiLabel, useLang } from '@/components/Bilingual'
 import Help from '@/components/Help'
@@ -14,13 +15,17 @@ import { openExternal } from '@/lib/open'
 export const SITE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') || window.location.origin
 export const APP_LINK = `${SITE}/app.apk`
 export const PC_LINK = `${SITE}/MobileShop-Setup.exe`
+export const OFFLINE_LINK = `${SITE}/offline.apk`
 
-type Kind = 'web' | 'android' | 'pc'
+type Kind = 'web' | 'android' | 'pc' | 'offline'
 const LINKS: { kind: Kind; url: string; icon: ReactNode; file: boolean }[] = [
   { kind: 'web', url: SITE, icon: <Globe size={20} />, file: false },
   { kind: 'android', url: APP_LINK, icon: <Smartphone size={20} />, file: true },
   { kind: 'pc', url: PC_LINK, icon: <Monitor size={20} />, file: true },
+  { kind: 'offline', url: OFFLINE_LINK, icon: <WifiOff size={20} />, file: true },
 ]
+/** what "all three" sends: the offline app is a trial and goes only by its own buttons */
+const MAIN = LINKS.filter((l) => l.kind !== 'offline')
 
 /** is the file there? A release whose Android or Windows build failed has none (the site answers 404,
  *  or the app's own page). `null` = could not ask (the Android app, no internet): say nothing. */
@@ -48,7 +53,7 @@ export default function AppLinkCard() {
   }, [])
 
   const text = (k: Kind, url: string) => `${pick(`appLink.msg.${k}`)}\n${url}`
-  const all = `${pick('appLink.msg.all')}\n\n${LINKS.map((l) => text(l.kind, l.url)).join('\n\n')}`
+  const all = `${pick('appLink.msg.all')}\n\n${MAIN.map((l) => text(l.kind, l.url)).join('\n\n')}`
 
   async function copy(k: Kind | 'all', value: string) {
     try {

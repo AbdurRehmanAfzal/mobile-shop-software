@@ -1,9 +1,10 @@
 # The offline Android app (owner 2026-12-20, ADR-196): "Mobile Shop Offline", a second app with the
 # shop's server (Python + SQLite) inside the APK. It needs no internet and no website; the data is
-# on that one phone. It is NOT part of a release: the site's deploy and the ordinary app
-# (android.yml) do not know about it.
+# on that one phone. The ordinary app (android.yml) does not know about it.
 #
-# Runs by hand (Actions → Android offline → Run workflow) or when its own files change on develop.
+# Runs by hand (Actions → Android offline → Run workflow), when its own files change on develop,
+# and in every release (deploy.yml calls it, owner 2026-12-20): the site then serves the phone's
+# file at /offline.apk for the provider's links card. A failure here never stops the deploy.
 #   try   builds it for the emulator, starts the app there and asks its server over adb:
 #         health, a new shop, a login. This is the proof that the server runs on Android.
 #   apk   the file for a real phone (64-bit ARM), kept as a build artifact for 90 days.
@@ -11,6 +12,7 @@
 name: Android offline
 
 on:
+  workflow_call:
   workflow_dispatch:
   push:
     branches: [develop]

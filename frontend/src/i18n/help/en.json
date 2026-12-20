@@ -1715,6 +1715,11 @@
       "body": "The three ways a shop can use the software: the web address, the Android app and the program for one Windows computer that works without internet. The Android and Windows links always give the newest version, so the same links work for every shop.",
       "example": "A new shop in Hall Road asks how to start: tap “All three on WhatsApp”, pick the owner; he installs the app on his Infinix Hot 40 and the program on the counter PC."
     },
+    "renewalInvoice": {
+      "title": "Renewal invoice",
+      "body": "A bill for the shop's next fee, made when its package is about to end: the shop, its address, the owner and his number, the package, the days left and the amount, with OOP Solutions' logo and contact lines. The amount is the same one the shop sees on its fees page, so an agreed fee or a special price is already in it, and fee still unpaid is added. It is only a paper: nothing is recorded until the payment is received.",
+      "example": "Bilal Mobiles on the Pro package has 7 days left: open the shop, choose 1 month, tap Share PDF and send it to Bilal on WhatsApp. He pays Rs. 5,000 by Easypaisa and sends the transaction ID."
+    },
     "fees": {
       "title": "Software fees",
       "body": "Fee payments shop owners report to you, with amount, transaction ID and screenshot. Received extends that shop's plan by the months it paid for; Reject sends your reason back to the shop owner.",
