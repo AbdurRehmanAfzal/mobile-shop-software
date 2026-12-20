@@ -4,10 +4,9 @@ derived: the fee is the fees page's own quote and nothing is stored or posted.""
 
 import uuid
 
-from app.modules.admin import fees
+from app.modules.admin import fees, profile
 from app.modules.auth.models import Shop
 from app.modules.auth.profile import THERMAL_INK
-from app.modules.plan import billing
 from tests.test_plan_reminders import _admin, _expire_in
 
 A = "/api/v1/admin"
@@ -35,10 +34,10 @@ def test_the_invoice_says_who_what_and_how_much_in_both_sizes(client, db, owner,
         "7 days left",
         "2,500",  # the shop's own agreed fee, from the quote
         "RN-",
-        *billing.BRAND["sites"],
-        billing.BRAND["name"],
-        billing.BRAND["email"],
-        billing.BRAND["phone"],
+        *profile.DEFAULTS["sites"],
+        profile.DEFAULTS["name"],
+        profile.DEFAULTS["email"],
+        profile.DEFAULTS["phone"],
     ):
         assert word in a4.text, word
     assert "size:A4" in a4.text and THERMAL_INK not in a4.text

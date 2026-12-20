@@ -8,10 +8,8 @@ fee, a special price and a running sale are all in it), fee still unpaid (`fees.
 where to pay (`billing.for_shopkeeper`). The provider's name, logo and contact lines stand at the
 top and the foot (`billing.brand`). The 80 mm slip ends its style with `THERMAL_INK`."""
 
-import base64
 import html
 from decimal import Decimal
-from pathlib import Path
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -28,7 +26,6 @@ from app.modules.plan import billing, order
 from app.modules.public import pricing
 
 LANGS = ("en", "ur", "roman")
-LOGO_DIR = Path(__file__).parent / "brand"  # logo.svg / logo.png of the provider, when it is there
 
 T = {
     "en": {
@@ -272,15 +269,32 @@ def _plan(key: str) -> str:
     return key.capitalize()
 
 
+def contact_lines(brand: dict) -> list[str]:
+    """the person (when the profile names one), the numbers, the email, the address, the websites"""
+    p = brand.get("person") or {}
+    who = " · ".join(x for x in (p.get("name"), p.get("title")) if x)
+    wa = brand.get("whatsapp")
+    lines = [
+        who,
+        p.get("phone"),
+        brand.get("phone"),
+        f"WhatsApp {wa}" if wa and wa != brand.get("phone") else "",
+        brand.get("email"),
+        p.get("email") if p.get("email") != brand.get("email") else "",
+        brand.get("address"),
+        *brand.get("sites", []),
+    ]
+    return [str(x) for x in lines if x]
+
+
 def logo_html(brand: dict, *, thermal: bool) -> str:
-    """the provider's logo: its own file when one lies in `brand/`, else a drawn mark with the
-    name. On an 80 mm slip the drawn mark is an outline (a thermal head prints no filled band)."""
+    """the provider's logo: the one uploaded in its profile, else a drawn mark, with the name. On an 80 mm slip the drawn mark is an outline (a thermal head prints no filled band)."""
     e = html.escape
-    for name, mime in (("logo.svg", "image/svg+xml"), ("logo.png", "image/png")):
-        f = LOGO_DIR / name
-        if f.is_file():
-            data = base64.b64encode(f.read_bytes()).decode()
-            return f'<img class="logo" src="data:{mime};base64,{data}" alt="{e(brand["name"])}">'
+    if brand.get("logo"):
+        return (
+            f'<span class="brand"><img class="logo" src="{brand["logo"]}" alt="">'
+            f'<span class="bname">{e(brand["name"])}</span></span>'
+        )
     box = (
         '<rect x="1.5" y="1.5" width="45" height="45" rx="11" fill="none" stroke="#000" stroke-width="3"/>'
         if thermal
@@ -362,8 +376,7 @@ def page(
             + "".join(f"<li>{n(x)}</li>" for x in pays)
             + f"</ul><p class='muted'>{e(t['after'])}</p></div>"
         )
-    contact = [brand.get("phone"), brand.get("email"), *brand.get("sites", [])]
-    contact_html = "".join(f"<span>{n(x)}</span>" for x in contact if x)
+    contact_html = "".join(f"<span>{n(x)}</span>" for x in contact_lines(brand))
 
     side, other = ("right", "left") if lg == "ur" else ("left", "right")
     font = "'Noto Nastaliq Urdu',serif" if lg == "ur" else "'Inter','Segoe UI',system-ui,sans-serif"
@@ -482,8 +495,7 @@ def message(db: Session, shop: Shop, *, lang: str | None = None, months: int = 1
     pays = _pay_lines(db)
     if pays:
         out += ["", f"{t['pay']}:"] + [f"• {x}" for x in pays] + [t["after"]]
-    contact = [brand.get("phone"), brand.get("email"), *brand.get("sites", [])]
-    out += ["", f"{t['contact']}:"] + [str(x) for x in contact if x]
+    out += ["", f"{t['contact']}:", *contact_lines(brand)]
     return {
         "text": "\n".join(out),
         "phone": wa_number(f["phone"]) if f["phone"] else None,

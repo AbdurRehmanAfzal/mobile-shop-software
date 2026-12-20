@@ -2093,6 +2093,21 @@
       "title": "Backup of the whole software",
       "body": "One file with the whole database: every shop, its bills, stock, khata and logins. The server makes one every night with the photos beside it and sends a locked copy off the server. The database is kept 14 nights and photos the last 3 nights, because each photos file holds every photo again; older files remove themselves. Here you see when the last one was made, download any of them, and take a fresh database backup now. If the page says there was no backup in the last day, the nightly job did not run. Putting a backup back is done on the server by a developer, not from this page.",
       "example": "Before the server's rent ends: Back up now and download → keep the file on your computer and one more place."
+    },
+    "profileCompany": {
+      "title": "Company",
+      "body": "The name, logo, email, numbers, address and websites of your company. They stand at the top and the foot of the renewal invoice and on the login card. The logo is a PNG, JPG or WEBP picture under 600 KB; without one a drawn mark is printed.",
+      "example": "You type OOP Solutions, hello@oopsolutions.com and three websites: the next invoice you send Bilal Mobiles shows exactly these."
+    },
+    "profilePerson": {
+      "title": "You",
+      "body": "The person a shopkeeper can ask for: name, title, number and email. When filled, it is printed with the contact lines. It is not a login and changes no password.",
+      "example": "Abdur Rehman Afzal, Founder: the login card's back shows “Abdur Rehman Afzal · Founder” above the numbers."
+    },
+    "profileServices": {
+      "title": "Services",
+      "body": "What your company offers, one on each line, in each language. They are printed on the back of the login card and in its WhatsApp message. A language left empty prints the built-in list (websites, AI chatbot, AI voice agent, automation, shop software).",
+      "example": "In English you write “AI receptionist for clinics”: a shop whose card is in English sees it, a shop whose card is in Urdu still sees the built-in Urdu list until you write the Urdu lines."
     }
   },
   "provider": {

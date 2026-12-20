@@ -17,7 +17,7 @@ from app.core.pk import wa_number
 from app.modules.auth.models import Shop
 from app.modules.auth.profile import THERMAL_INK
 from app.modules.plan import billing
-from app.modules.plan.renewal_invoice import lang_of, logo_html, owner_of
+from app.modules.plan.renewal_invoice import contact_lines, lang_of, logo_html, owner_of
 
 SITE = re.compile(r"^https?://[A-Za-z0-9.-]+(:\d+)?$")
 
@@ -94,6 +94,11 @@ T = {
 }
 
 
+def services_of(brand: dict, lg: str) -> list[str]:
+    """the services typed in the provider's profile for this language, else the built-in lines"""
+    return (brand.get("services") or {}).get(lg) or T[lg]["s"]
+
+
 def site_of(site: str | None, brand: dict) -> str:
     """the address the shop opens: the one the provider's screen is on, else the server's own"""
     for raw in (site, settings.public_url, settings.saas_url):
@@ -138,9 +143,9 @@ def page(
         (t["pw"], f"{e(t['pw_own'])}<br>{e(t['forgot'])}"),
     ]
     body = "".join(f"<tr><th>{e(k)}</th><td>{v}</td></tr>" for k, v in rows)
-    services = "".join(f"<li>{e(x)}</li>" for x in t["s"])
-    contact = [brand.get("phone"), brand.get("email"), *brand.get("sites", [])]
-    contact_html = "".join(f"<span>{n(x)}</span>" for x in contact if x)
+    services = "".join(f"<li>{e(x)}</li>" for x in services_of(brand, lg))
+    contact_html = "".join(f"<span>{n(x)}</span>" for x in contact_lines(brand))
+    tagline = f'<p class="sub">{e(brand["tagline"])}</p>' if brand.get("tagline") else ""
     side = "right" if lg == "ur" else "left"
     font = "'Noto Nastaliq Urdu',serif" if lg == "ur" else "'Inter','Segoe UI',system-ui,sans-serif"
     common = (
@@ -186,7 +191,7 @@ def page(
             ".big{font-size:22px;color:#065f46}"
             ".steps{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:#ecfdf5;"
             "color:#065f46;font-weight:600;font-size:13px}"
-            ".back{background:#0f172a;color:#fff}.back .bname{color:#fff}"
+            ".back{background:#0f172a;color:#fff}.back .bname{color:#fff}.back .sub{color:#cbd5e1;margin-top:6px}"
             "h2{font-size:13px;margin:14px 0 8px;color:#6ee7b7;text-transform:uppercase;letter-spacing:1px}"
             ".sv{display:grid;grid-template-columns:1fr 1fr;gap:8px}"
             ".sv li{padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.08);font-weight:600;"
@@ -203,7 +208,7 @@ def page(
         f'<div class="card front"><div class="top">{logo_html(brand, thermal=thermal)}'
         f'<p class="sub">{e(t["product"])}</p></div><h1>{e(t["title"])}</h1>'
         f'<table>{body}</table><p class="steps">{e(t["steps"])}</p></div>'
-        f'<div class="card back"><div class="top">{back_logo}</div><h2>{e(t["services"])}</h2>'
+        f'<div class="card back"><div class="top">{back_logo}</div>{tagline}<h2>{e(t["services"])}</h2>'
         f'<ul class="sv">{services}</ul><div class="contact">{contact_html}</div></div>'
         f'<button onclick="print()">{e(t["print"])}</button></body></html>'
     )
@@ -225,10 +230,10 @@ def message(db: Session, shop: Shop, *, lang: str | None = None, site: str | Non
         t["forgot"],
         "",
         f"*{t['services']}*",
-        *[f"• {x}" for x in t["s"]],
+        *[f"• {x}" for x in services_of(brand, lg)],
         "",
         f"{t['contact']}:",
-        *[str(x) for x in (brand.get("phone"), brand.get("email"), *brand.get("sites", [])) if x],
+        *contact_lines(brand),
     ]
     return {
         "text": "\n".join(out),

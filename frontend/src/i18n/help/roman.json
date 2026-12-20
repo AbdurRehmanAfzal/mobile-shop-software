@@ -2093,6 +2093,21 @@
       "title": "Poore software ka backup",
       "body": "Ek file jis mein poora database hai: har dukaan, us ke bill, stock, khata aur login. Server har raat ek banata hai aur sath tasveeron ki file aur ek locked copy server se bahar bhejta hai. Database 14 raaton ka rehta hai aur tasveerein aakhri 3 raaton ki, kyunke tasveeron ki har file mein sab tasveerein dobara hoti hain; purani files khud hat jati hain. Yahan aap dekhte hain ke aakhri kab bana, koi bhi download karte hain, aur abhi database ka taza backup lete hain. Agar page kahe ke pichhle din mein koi backup nahi bana to raat wala kaam nahi chala. Backup wapas dalna server par developer karta hai, is page se nahi.",
       "example": "Server ka kiraya khatam hone se pehle: Abhi backup lein aur download karein → file apne computer aur ek aur jagah rakhein."
+    },
+    "profileCompany": {
+      "title": "Company",
+      "body": "Aap ki company ka naam, logo, email, number, pata aur websites. Yeh renewal ke bill ke upar aur neeche aur login card par chhapte hain. Logo PNG, JPG ya WEBP tasveer ho, 600 KB se chhoti; is ke baghair bana hua nishan chhapta hai.",
+      "example": "Aap OOP Solutions, hello@oopsolutions.com aur teen websites likhte hain: Bilal Mobiles ko agla bill bilkul yehi dikhata hai."
+    },
+    "profilePerson": {
+      "title": "Aap",
+      "body": "Woh shakhs jise dukaandar pooch sakta hai: naam, ohda, number aur email. Bharein to rabte ke sath chhapta hai. Yeh login nahin aur koi password nahin badalta.",
+      "example": "Abdur Rehman Afzal, Founder: login card ke peeche numbers ke upar “Abdur Rehman Afzal · Founder” aata hai."
+    },
+    "profileServices": {
+      "title": "Services",
+      "body": "Aap ki company kya karti hai, har line mein ek, har zaban mein. Yeh login card ke peeche aur us ke WhatsApp message mein chhapti hain. Jo zaban khaali ho us mein pehle se bani fehrist chhapti hai (websites, AI chatbot, AI voice agent, automation, dukaan ka software).",
+      "example": "English mein aap “AI receptionist for clinics” likhte hain: jis dukaan ka card English mein hai woh yeh dekhti hai, Urdu card wali dukaan tab tak purani Urdu fehrist dekhti hai jab tak aap Urdu ki lines na likhein."
     }
   },
   "provider": {

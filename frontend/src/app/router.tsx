@@ -38,6 +38,7 @@ const InstallmentsPage = page('InstallmentsPage')
 const AssistantPage = page('AssistantPage')
 const AdminPage = page('AdminPage')
 const ProviderPage = page('ProviderPage')
+const ProfilePage = page('ProfilePage')
 const KeyPage = page('KeyPage')
 const RepairStatusPage = page('RepairStatusPage')
 const BillCheckPage = page('BillCheckPage')
@@ -155,6 +156,7 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <AdminPage /> },
       { path: 'business', element: <ProviderPage /> },
+      { path: 'profile', element: <ProfilePage /> },
     ],
   },
   { path: '/admin', element: <Navigate to="/control" replace /> },

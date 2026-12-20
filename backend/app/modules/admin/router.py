@@ -9,7 +9,7 @@ from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, File, Query, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
@@ -19,6 +19,7 @@ from app.core.permissions import Role
 from app.core.tenancy import DB, CurrentUser, get_current_user
 from app.modules.admin import access, backups, fees, modules, plans, shopdata
 from app.modules.admin.fees_router import DuesAdminOut
+from app.modules.admin.profile import ProfileIn as ProfileBody
 from app.modules.audit.service import record_audit
 from app.modules.auth import service
 from app.modules.auth.models import Organisation, Shop, User, UserShop
@@ -760,6 +761,58 @@ def renewal_invoice_message(
     from app.modules.plan import renewal_invoice as ri
 
     return ri.message(db, _shop(db, shop_id), lang=lang, months=months)
+
+
+@router.get("/profile")
+def get_profile(_: Super, db: DB):
+    """owner 2026-12-20 (ADR-199): the provider's own profile — company, person, services, logo"""
+    from app.modules.admin import profile
+
+    return {**profile.get(db), "logo": profile.logo_data_uri()}
+
+
+@router.put("/profile")
+def put_profile(data: ProfileBody, current: Super, db: DB):
+    from app.modules.admin import profile
+
+    before = profile.get(db)
+    v = profile.set_(db, data)
+    home = db.scalar(
+        select(Shop)
+        .join(UserShop, UserShop.shop_id == Shop.id)
+        .where(UserShop.user_id == current.id)
+        .order_by(Shop.created_at)
+    )
+    if home is not None:
+        keys = ("name", "email", "phone", "sites")
+        record_audit(
+            db,
+            shop_id=home.id,
+            user_id=current.id,
+            entity="provider_profile",
+            entity_id=None,
+            action="update",
+            before={k: before[k] for k in keys},
+            after={k: v[k] for k in keys},
+        )
+        db.commit()
+    return {**v, "logo": profile.logo_data_uri()}
+
+
+@router.post("/profile/logo")
+async def put_profile_logo(_: Super, db: DB, file: Annotated[UploadFile, File()]):
+    from app.modules.admin import profile
+
+    profile.save_logo(file.content_type or "", await file.read())
+    return {**profile.get(db), "logo": profile.logo_data_uri()}
+
+
+@router.delete("/profile/logo")
+def delete_profile_logo(_: Super, db: DB):
+    from app.modules.admin import profile
+
+    profile.remove_logo()
+    return {**profile.get(db), "logo": None}
 
 
 CardSite = Annotated[str | None, Query(max_length=120)]

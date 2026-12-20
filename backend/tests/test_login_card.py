@@ -1,8 +1,8 @@
 """Owner 2026-12-20 (ADR-198): the login card the provider sends a shopkeeper who changed his phone
 or laptop — the login number and the addresses, with the provider's services. Never a password."""
 
+from app.modules.admin import profile
 from app.modules.auth.profile import THERMAL_INK
-from app.modules.plan import billing
 from tests.test_plan_reminders import _admin
 
 A = "/api/v1/admin"
@@ -28,9 +28,9 @@ def test_the_card_says_how_to_get_in_and_what_else_we_do(client, owner, monkeypa
         "AI chatbot",
         "AI voice agent",
         "Automation",
-        billing.BRAND["name"],
-        billing.BRAND["phone"],
-        *billing.BRAND["sites"],
+        profile.DEFAULTS["name"],
+        profile.DEFAULTS["phone"],
+        *profile.DEFAULTS["sites"],
     ):
         assert word in r.text, word
     assert "size:A4" in r.text and THERMAL_INK not in r.text
