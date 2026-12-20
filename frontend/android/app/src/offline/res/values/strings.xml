@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Mobile Shop Offline</string>
+    <string name="title_activity_main">Mobile Shop Offline</string>
+    <string name="offline_notice_channel">Shop data on this phone</string>
+    <string name="offline_notice_text">Running on this phone, no internet needed</string>
+</resources>

@@ -8736,5 +8736,12 @@
     "last": "Last one for {{p}} on {{d}}",
     "sold": "{{n}} of them sold, on average for {{p}}",
     "use": "Use {{p}}"
+  },
+  "offl": {
+    "starting": "Opening your shop",
+    "startingHint": "Your shop's data is on this phone. The first time takes a little longer.",
+    "failed": "The shop could not be opened",
+    "failedHint": "Close the app and open it again. If it happens again, send a photo of this screen to your software provider.",
+    "retry": "Try again"
   }
 }

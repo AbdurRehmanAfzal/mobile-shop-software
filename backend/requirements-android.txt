@@ -1,0 +1,34 @@
+# The offline Android app (owner 2026-12-20, ADR-196): what the server needs inside the APK.
+# Chaquopy installs these for Android (Python 3.12, arm64) with --only-binary, from PyPI and its own
+# index of Android builds (https://chaquo.com/pypi-13.1). Versions follow what the tests run on,
+# except where an Android build exists only for another one:
+#   pydantic-core  no build on PyPI or Chaquopy's index: the workflow fetches one wheel by its
+#                  sha256 (android-offline.yml) and pydantic is the release that asks for it
+#   bcrypt, cryptography, pillow, cffi   the newest Android builds on Chaquopy's index
+#   webauthn, pyOpenSSL   the newest that work with that cryptography
+# Left out on purpose: anthropic (the assistant needs the internet; it is imported only when
+# called), uvicorn's [standard] extras (native, not needed), psycopg (SQLite on the phone).
+fastapi==0.159.1
+starlette==1.9.0
+opentelemetry-api<1.46
+uvicorn==0.54.0
+h11==0.16.0
+sqlalchemy==2.1.6
+alembic==1.20.1
+pydantic==2.14.3
+pydantic-core==2.50.4
+pydantic-settings==2.16.1
+python-multipart==0.0.32
+bcrypt==3.2.2
+PyJWT==2.15.1
+email-validator==2.3.0
+openpyxl==3.1.5
+python-barcode==0.16.1
+segno==1.6.6
+pillow==11.0.0
+cryptography==42.0.8
+cffi==1.17.1
+webauthn==2.2.0
+pyOpenSSL==25.1.0
+httpx==0.28.1
+tzdata

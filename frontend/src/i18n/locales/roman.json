@@ -8736,5 +8736,12 @@
     "last": "Aakhri {{d}} ko {{p}} mein",
     "sold": "In mein se {{n}} bike, ausatan {{p}} mein",
     "use": "{{p}} likhein"
+  },
+  "offl": {
+    "starting": "Aap ki dukan khul rahi hai",
+    "startingHint": "Aap ki dukan ka data isi phone mein hai. Pehli baar thora zyada waqt lagta hai.",
+    "failed": "Dukan nahin khul saki",
+    "failedHint": "App band kar ke dobara kholein. Phir bhi aisa ho to is screen ki tasveer apne software wale ko bhej dein.",
+    "retry": "Dobara koshish karein"
   }
 }
