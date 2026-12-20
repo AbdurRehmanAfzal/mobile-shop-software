@@ -109,7 +109,7 @@ export default function FeesPage() {
                   <Chip text={`fees.due.${d.status}`} tone={dueTone(d.status)} />
                 </div>
                 <div className="flex items-center gap-3 text-sm">
-                  <span className="text-muted">{d.months} {pick(d.months === 1 ? 'admin.month' : 'admin.months')}</span>
+                  <span className="text-muted">{d.kind === 'late' ? pick('fees.due.late') : `${d.months} ${pick(d.months === 1 ? 'admin.month' : 'admin.months')}`}</span>
                   <span className="flex-1" />
                   <MoneyText value={d.amount} tone="ink" size="sm" />
                   {Number(d.paid) ? <span className="text-muted"><span className={small}>{pick('fees.due.paidPart')} </span><MoneyText value={d.paid} tone="muted" size="sm" /></span> : null}

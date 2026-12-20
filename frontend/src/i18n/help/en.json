@@ -1810,6 +1810,11 @@
         "title": "Note for shops",
         "body": "A short message shown to shop owners with your payment details. Write the same message in English, Urdu and Roman Urdu.",
         "example": "Please write your shop name in the transfer remarks."
+      },
+      "lateFee": {
+        "title": "Late fee after the grace days",
+        "body": "The amount added once to a shop's fee when its package ended and it did not pay within the grace days. It shows as fee still unpaid and the next payment clears it first. 0 switches it off. A free trial and a shop whose payment is waiting to be checked are never charged.",
+        "example": "500 → package ends 30 November, grace 7 days: from 8 December the shop owes its fee and Rs. 500 more."
       }
     },
     "accounts": {

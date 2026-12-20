@@ -26,6 +26,8 @@ export interface Reminder {
   plan: string
   amount_due: string
   fee_unpaid?: string | null  // fee still unpaid for packages already given (ADR-053)
+  /** ADR-200: the late fee of this ending, the first day it stands, and whether it was added */
+  late_fee?: { amount: string; on: string; charged: boolean } | null
   currency: string
   last_payment_at: string | null
   pending_payment: { id: string; amount: string; created_at: string } | null

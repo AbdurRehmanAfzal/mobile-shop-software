@@ -286,6 +286,10 @@ def tick(db: Session, now: dt.datetime | None = None) -> dict:
 
     clockguard.observe(db)
     _heartbeat(db, now)
+    # ADR-200: a shop past its grace days owes the late fee whether or not it logs in
+    from app.modules.plan import latefee
+
+    ran["late_fees"] = latefee.sweep(db, clockguard.now(db))
     for shop in db.scalars(
         select(Shop)
         .join(Organisation, Organisation.id == Shop.organisation_id)

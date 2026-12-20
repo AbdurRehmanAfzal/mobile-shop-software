@@ -6,7 +6,7 @@
  *  one screen, so any shopkeeper can read it). */
 
 import i18next from 'i18next'
-import { AlertTriangle, Check, ChevronDown, Copy, CreditCard, Download, Lock, MessageCircle, Printer, X } from 'lucide-react'
+import { AlertTriangle, Check, ChevronDown, Copy, CreditCard, Download, Lock, MessageCircle, Phone, Printer, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useLang } from './Bilingual'
@@ -158,6 +158,60 @@ export function waLink(d: Reminder): string {
   return `https://wa.me/${to}?text=${encodeURIComponent(text)}`
 }
 
+/** the number a shopkeeper rings about the fee: the provider's support line, else the maker's */
+export function callLink(d: Reminder): string {
+  return `tel:${(d.billing?.support.phone || MAKER.tel).replace(/[^+\d]/g, '')}`
+}
+
+/** ADR-200: why the fee is due on time, and the late fee — said before it is charged, then as charged */
+function WhyOnTime({ d }: { d: Reminder }) {
+  const lf = d.late_fee
+  const amount = lf ? withCur(Number(lf.amount).toLocaleString('en-US')) : ''
+  return (
+    <>
+      {lf ? (
+        <div className="rounded-2xl bg-payable-tint px-4 py-3" data-testid="plan-late-fee" data-charged={lf.charged ? '1' : '0'}>
+          <Tri k={lf.charged ? 'plan.pop.lateAdded' : 'plan.pop.lateSoon'} vars={{ amount, date: fmtDate(lf.on) }} size="sm" bold tone="text-payable" />
+        </div>
+      ) : null}
+      {!d.offline ? <div className="rounded-2xl bg-surface px-4 py-3" data-testid="plan-cloud"><Tri k="plan.pop.cloud" size="sm" tone="text-muted" /></div> : null}
+    </>
+  )
+}
+
+/** where to pay, and the two ways to reach the provider — the popup and the lock screen share it */
+function PayDetails({ d }: { d: Reminder }) {
+  const b = d.billing
+  return (
+    <section className="flex flex-col gap-2">
+      <div className="flex items-center gap-2"><CreditCard size={18} /><Tri k="plan.pop.payDetails" bold /></div>
+      {b && (b.bank || b.wallets.length) ? (
+        <div className="divide-y divide-line rounded-2xl border border-line bg-surface" data-testid="plan-pay-details">
+          {b.bank ? (
+            <>
+              <CopyRow label="plan.pop.bank" value={b.bank.bank_name} />
+              <CopyRow label="plan.pop.accountTitle" value={b.bank.account_title} />
+              <CopyRow label="plan.pop.account" value={b.bank.account_number} />
+              {b.bank.iban ? <CopyRow label="plan.pop.iban" value={b.bank.iban} /> : null}
+              {b.bank.branch ? <CopyRow label="plan.pop.branch" value={b.bank.branch} /> : null}
+            </>
+          ) : null}
+          {b.wallets.map((w) => <CopyRow key={w.label + w.number} label={w.label} raw value={`${w.number}${w.account_name ? ` · ${w.account_name}` : ''}`} />)}
+        </div>
+      ) : <div className="rounded-2xl bg-surface px-4 py-3"><Tri k="plan.pop.noDetails" size="sm" tone="text-muted" /></div>}
+      {b?.qr_path ? <img src={fileUrl(b.qr_path)} alt="QR" className="mx-auto h-40 w-40 rounded-2xl border border-line object-contain" /> : null}
+      <div className="grid grid-cols-2 gap-2">
+        <a href={callLink(d)} className="tap flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-line bg-surface px-2 text-center font-bold" data-testid="plan-call">
+          <Phone size={18} /> {i18next.t('plan.pop.call', { lng: 'en' })} · <span className="ur">{i18next.t('plan.pop.call', { lng: 'ur' })}</span>
+        </a>
+        <a href={waLink(d)} target="_blank" rel="noopener noreferrer" className="tap flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-emerald/40 bg-emerald-tint px-2 text-center font-bold text-emerald-deep" data-testid="plan-wa">
+          <MessageCircle size={18} /> WhatsApp
+        </a>
+      </div>
+    </section>
+  )
+}
+
 export async function backupNow(): Promise<void> {
   await downloadFile('/api/v1/plan/backup', 'mobileshop-backup.zip')
 }
@@ -177,7 +231,6 @@ function PlanPopup() {
     : data.stage === 'grace' ? ['plan.pop.titleGrace', { n: String(Math.max(0, data.grace_days + n)) }]
       : n === 0 ? ['plan.pop.titleToday', {}] : n === 1 ? ['plan.pop.titleTomorrow', {}] : ['plan.pop.titleDays', { n: String(n) }]
   const tone = data.stage === 'warn' ? 'bg-[#F97316]' : 'bg-[#DC2626]'
-  const b = data.billing
   const optLabel: Record<SnoozeOption, string> = { '4h': 'plan.pop.in4h', tomorrow: 'plan.pop.tomorrow', '3d': 'plan.pop.in3d' }
   return (
     <div className="fixed inset-0 z-40 flex items-end justify-center bg-ink/60 p-0 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true" data-testid="plan-popup">
@@ -195,34 +248,15 @@ function PlanPopup() {
           </div>
           {Number(data.fee_unpaid ?? 0) > 0 ? <div className="rounded-2xl bg-payable-tint px-4 py-3" data-testid="plan-unpaid"><Tri k="plan.pop.unpaid" vars={{ amount: withCur(Number(data.fee_unpaid).toLocaleString('en-US')) }} size="sm" bold tone="text-payable" /></div> : null}
           <div className="rounded-2xl border border-payable/30 bg-payable-tint/40 px-4 py-3"><Tri k="plan.pop.warning" size="sm" tone="text-payable" /></div>
+          <WhyOnTime d={data} />
           {data.clock_rolled_back ? <div className="rounded-2xl bg-warn-tint px-4 py-2"><Tri k="plan.pop.clock" size="sm" tone="text-warn" /></div> : null}
-          {b && (b.note?.en || b.note?.ur || b.note?.roman) ? (
+          {data.billing && (data.billing.note?.en || data.billing.note?.ur || data.billing.note?.roman) ? (
             <div className="rounded-2xl bg-surface px-4 py-3 text-sm">
-              {b.note.en ? <p dir="ltr">{b.note.en}</p> : null}{b.note.ur ? <p className="ur" dir="rtl">{b.note.ur}</p> : null}{b.note.roman ? <p dir="ltr" className="opacity-80">{b.note.roman}</p> : null}
+              {data.billing.note.en ? <p dir="ltr">{data.billing.note.en}</p> : null}{data.billing.note.ur ? <p className="ur" dir="rtl">{data.billing.note.ur}</p> : null}{data.billing.note.roman ? <p dir="ltr" className="opacity-80">{data.billing.note.roman}</p> : null}
             </div>
           ) : null}
 
-          <section className="flex flex-col gap-2">
-            <div className="flex items-center gap-2"><CreditCard size={18} /><Tri k="plan.pop.payDetails" bold /></div>
-            {b && (b.bank || b.wallets.length) ? (
-              <div className="divide-y divide-line rounded-2xl border border-line bg-surface" data-testid="plan-pay-details">
-                {b.bank ? (
-                  <>
-                    <CopyRow label="plan.pop.bank" value={b.bank.bank_name} />
-                    <CopyRow label="plan.pop.accountTitle" value={b.bank.account_title} />
-                    <CopyRow label="plan.pop.account" value={b.bank.account_number} />
-                    {b.bank.iban ? <CopyRow label="plan.pop.iban" value={b.bank.iban} /> : null}
-                    {b.bank.branch ? <CopyRow label="plan.pop.branch" value={b.bank.branch} /> : null}
-                  </>
-                ) : null}
-                {b.wallets.map((w) => <CopyRow key={w.label + w.number} label={w.label} raw value={`${w.number}${w.account_name ? ` · ${w.account_name}` : ''}`} />)}
-              </div>
-            ) : <div className="rounded-2xl bg-surface px-4 py-3"><Tri k="plan.pop.noDetails" size="sm" tone="text-muted" /></div>}
-            {b?.qr_path ? <img src={fileUrl(b.qr_path)} alt="QR" className="mx-auto h-40 w-40 rounded-2xl border border-line object-contain" /> : null}
-            <a href={waLink(data)} target="_blank" rel="noopener noreferrer" className="tap flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-emerald/40 bg-emerald-tint font-bold text-emerald-deep">
-              <MessageCircle size={18} /> {i18next.t('plan.pop.whatsapp', { lng: 'en' })} · <span className="ur">{i18next.t('plan.pop.whatsapp', { lng: 'ur' })}</span>
-            </a>
-          </section>
+          <PayDetails d={data} />
 
           {later ? (
             <section className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-3" data-testid="plan-snooze">
@@ -276,9 +310,10 @@ function LockScreen({ d }: { d: Reminder }) {
   const staff = d.audience === 'staff'
   return (
     <div className="fixed inset-0 z-30 flex items-center justify-center bg-ink/70 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" data-testid="plan-lock">
-      <div className="flex w-full max-w-lg flex-col gap-4 rounded-3xl bg-ground p-5 shadow-hero">
+      <div className="flex max-h-[94dvh] w-full max-w-lg flex-col gap-4 overflow-y-auto rounded-3xl bg-ground p-5 shadow-hero">
         <div className="flex items-center gap-3 text-payable"><span className="well h-12 w-12 bg-payable-tint text-payable"><Lock size={24} /></span><Tri k="plan.lock.title" size="lg" tone="text-payable" /></div>
         <Tri k={staff ? (d.offline ? 'plan.lock.staffKey' : 'plan.lock.staff') : d.offline ? 'plan.lock.bodyKey' : 'plan.lock.body'} size="sm" />
+        {!staff ? <><WhyOnTime d={d} /><PayDetails d={d} /></> : null}
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <button type="button" onClick={() => setHidden(true)} className="tap flex min-h-14 items-center justify-center rounded-2xl border border-line bg-surface px-4" data-testid="plan-lock-view"><Tri k="plan.lock.view" bold size="sm" /></button>
           {!staff ? <button type="button" onClick={() => nav(d.offline ? '/more/fees?key=1' : '/more/fees')} className="tap flex min-h-14 items-center justify-center rounded-2xl bg-ink px-4 text-ground" data-testid="plan-lock-pay"><Tri k={d.offline ? 'plan.lock.key' : 'plan.lock.pay'} bold size="sm" tone="text-ground" /></button> : null}
@@ -288,7 +323,7 @@ function LockScreen({ d }: { d: Reminder }) {
             <Download size={18} /> {i18next.t('plan.lock.backup', { lng: 'en' })} · <span className="ur">{i18next.t('plan.lock.backup', { lng: 'ur' })}</span>
           </button>
         ) : null}
-        <a href={waLink(d)} target="_blank" rel="noopener noreferrer" className="tap flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-wa-fill font-bold text-white"><MessageCircle size={18} /> WhatsApp</a>
+        {staff ? <a href={waLink(d)} target="_blank" rel="noopener noreferrer" className="tap flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-wa-fill font-bold text-white"><MessageCircle size={18} /> WhatsApp</a> : null}
       </div>
     </div>
   )
