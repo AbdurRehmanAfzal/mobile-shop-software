@@ -138,6 +138,10 @@ Owner / product decision-maker: **Abdur Rehman Afzal**.
 - Read ADR-183 before touching `components/ListView.tsx`, `lib/listView.ts`, `StockViews.tsx` or a list screen.
 - Rules: a new list is made with `ListView` (its columns, its row's buttons, its cards as `children`) — never a table or a switch of its own; cards stay the default and the choice is one for all lists; the row's buttons are the live ones and nothing is edited in place; the table adds nothing up; a cost / profit column shows only what the server sent (`auto`, or the screen's own cost rule); column names are `lv.c.*` in three languages; `e2e/list-table.spec.ts` pins it.
 
+## The login card (owner 2026-12-20, ADR-198)
+- Read ADR-198 before touching `admin/logincard.py`, `LoginCard.tsx` or `ProviderDoc.tsx`.
+- Rules: the card never holds a password, a PIN or a hash — a forgotten password is a new one set by the existing form; it is the server's page and words, super admin only, nothing stored; the printed address is a plain origin (`site_of`), never free text from the request; a new paper the provider sends a shop is made with `ProviderDoc` (language, A4, 80 mm, Share PDF, WhatsApp), never a block of its own; `tests/test_login_card.py` pins it.
+
 ## The renewal invoice (owner 2026-12-20, ADR-197)
 - Read ADR-197 before touching `plan/renewal_invoice.py`, `billing.BRAND`, `RenewalInvoice.tsx` or the `/offline.apk` parts of `deploy.yml`, `deploy/Caddyfile` and `AppLinkCard.tsx`.
 - Rules: the invoice is derived and stores nothing — the fee is `order.quote`'s (never a figure of its own), fee still unpaid is its own line; one server page for A4 and 80 mm (the slip ends with `THERMAL_INK`, no filled band), in the shop's language unless another is asked; the provider's name and contact lines come from `billing.brand` only; the WhatsApp words are the server's (`…/renewal-invoice/message`) and nothing is sent without the provider's tap; super admin only; the offline app's row on the links card stays out of the "all three" message while it is a trial, and its build never stops a deploy; `tests/test_renewal_invoice.py` and `e2e/renewal-invoice.spec.ts` pin it.

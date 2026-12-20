@@ -564,6 +564,7 @@ Plan, research, assumptions `docs/34-REPAIR-LABS-PLAN.md`, ADR-044.
 - [ ] 2026-12-20 — The offline Android app, a trial (ADR-196): the server inside the APK, its own workflow with an emulator run. Written; not yet built by GitHub or tried on a phone. After the trial: backup file, updates, the links card.
 - [x] 2026-12-20 — The offline app's first build: both workflow jobs green, tried on an emulator (run 50609206146). The phone test is the owner's.
 - [x] 2026-12-20 — The renewal invoice for a shop about to end, A4 / 80 mm / WhatsApp, and the offline app's link in the control room (ADR-197).
+- [x] 2026-12-20 — The login card for a shopkeeper who changed his phone or laptop, with the provider's services (ADR-198).
 
 ## Owner side (open)
 Server env variables, server commands, manual testing and decisions: `docs/29-OWNER-PENDING.md` — none done yet (2026-11-01).

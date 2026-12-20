@@ -386,6 +386,13 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 | [ ] | In that private window send the request form | the request in the control room says "Came from: test1"; the card shows 1 request for `test1` |
 | [ ] | Every link you post ends with `?utm_source=facebook` / `tiktok` / `youtube` / `whatsapp` / `instagram` / `google_ad` | each channel gets its own row |
 
+### The login card (ADR-198, 2026-12-20)
+- Server: nothing to do by hand.
+- [ ] Control room → a shop → **Login card**: open A4 and 80 mm. The login number and the web address must be that shop's and yours.
+- [ ] On the phone: **Share PDF** → WhatsApp → the owner. Then **WhatsApp**: the words open in his chat.
+- [ ] Read the five service lines on the back; tell me the wording you want changed.
+- Know: the card never shows a password. For a forgotten one use "New password" on the same sheet and send that.
+
 ### The renewal invoice and the offline app's link (ADR-197, 2026-12-20)
 - Server: nothing to do by hand. No new table, no new env key.
 - [ ] Confirm the email printed on the invoice: `oopsolutons786@gmail.com` as typed, or `oopsolutions786@gmail.com`. It is one line (`BRAND` in `backend/app/modules/plan/billing.py`).

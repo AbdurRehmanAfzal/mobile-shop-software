@@ -362,6 +362,18 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-198 · 2026-12-20 · Accepted · The login card the provider sends a shopkeeper
+
+**Context.** A shopkeeper changes his phone or laptop, forgets how to get in and asks the provider for his login details. The owner wants to send them at any time, as a visiting-card kind of page that also names OOP Solutions' other services (websites, AI chatbot, AI voice agent, automation).
+
+**Decision.**
+- `admin/logincard.py`: one server page, A4 in colour (a front with the shop, owner, login number, web address and the Android app's link; a back with the services and the contact lines) and an 80 mm slip that ends with `THERMAL_INK`; the same as WhatsApp words (`…/login-card/message`). Three languages, the shop's own by default. Super admin only. Nothing is stored.
+- **Never a password or a PIN.** They exist only as hashes; the card says so and says what to do when it is forgotten (the provider sets a new one with the existing form, which already offers its own WhatsApp message). `tests/test_login_card.py` checks that neither the password nor a hash is on the page or in the words.
+- The address printed is the one the provider's screen is on (`site`, accepted only as a plain origin), else the server's `PUBLIC_URL`, else the brand's.
+- `ProviderDoc.tsx` is the one block for a paper the provider sends a shop (language, A4, 80 mm, Share PDF, WhatsApp); the renewal invoice and the login card both use it.
+
+**Not done.** The services are fixed lines in three languages in `logincard.py`, not editable in the control room. Staff logins are not on the card (the owner sees his staff's numbers himself).
+
 ## ADR-197 · 2026-12-20 · Accepted · The renewal invoice the provider sends, and the offline app's link in the control room
 
 **Context.** The owner wants, for a shop with a week left, an invoice he can send on WhatsApp: modern, A4 and 80 mm, OOP Solutions' logo on top, and every detail (shop, address, owner, number, package, days left, price, the provider's email, number and three addresses). The reminder until now was one English line written by the app. He also wants the offline Android app (ADR-196) on the control room's links card.
