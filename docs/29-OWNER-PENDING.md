@@ -386,6 +386,13 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 | [ ] | In that private window send the request form | the request in the control room says "Came from: test1"; the card shows 1 request for `test1` |
 | [ ] | Every link you post ends with `?utm_source=facebook` / `tiktok` / `youtube` / `whatsapp` / `instagram` / `google_ad` | each channel gets its own row |
 
+### My profile in the control room (ADR-199, 2026-12-20)
+- Server: nothing to do by hand. The logo is kept in the uploads folder (`_provider/brand/`), which is already in the nightly backup of files.
+- [ ] Control room → **My profile**: the email shows `oopsolutions786@gmail.com`. Upload the OOP Solutions logo (PNG / JPG / WEBP, under 600 KB).
+- [ ] Fill your name and title, the address, and the services in the languages you want. Save.
+- [ ] Open a shop → Login card (A4) and Renewal invoice (A4 and 80 mm): the logo, your lines and the services are the ones you typed.
+- [ ] Empty the English services and save: the built-in five lines come back on an English card.
+
 ### The login card (ADR-198, 2026-12-20)
 - Server: nothing to do by hand.
 - [ ] Control room → a shop → **Login card**: open A4 and 80 mm. The login number and the web address must be that shop's and yours.
@@ -395,8 +402,7 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 
 ### The renewal invoice and the offline app's link (ADR-197, 2026-12-20)
 - Server: nothing to do by hand. No new table, no new env key.
-- [ ] Confirm the email printed on the invoice: `oopsolutons786@gmail.com` as typed, or `oopsolutions786@gmail.com`. It is one line (`BRAND` in `backend/app/modules/plan/billing.py`).
-- [ ] Send the OOP Solutions logo file (SVG or PNG). Until then the invoice shows a drawn mark with the name.
+- The email and the logo are now set in Control room → My profile (ADR-199).
 - [ ] Control room → a shop that has an end date → **Renewal invoice**: open A4 and 80 mm. Check the shop, address, owner, number, package, days left and the amount against the shop's fees page.
 - [ ] Change the language and "1 year": the page and the amount follow.
 - [ ] On the phone: **Share PDF** → WhatsApp → the owner's chat. Then **WhatsApp**: the words open in the owner's chat.

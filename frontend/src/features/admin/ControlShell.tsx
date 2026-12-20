@@ -4,7 +4,7 @@
  *  sent to the login and comes back here; a login that is not the provider's is told so. The
  *  server decides who the provider is on every request — this frame only keeps the two apart. */
 
-import { BarChart3, LogOut, ShieldCheck, Store } from 'lucide-react'
+import { BarChart3, Building2, LogOut, ShieldCheck, Store } from 'lucide-react'
 import { useEffect } from 'react'
 import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router-dom'
 import { BiLabel, useLang } from '@/components/Bilingual'
@@ -50,6 +50,7 @@ export default function ControlShell() {
           <nav className="mx-auto flex max-w-6xl flex-wrap items-center gap-1 px-4 pb-2" aria-label={pick('control.title')}>
             <NavLink to="/control" end className={tab} data-testid="control-tab-shops"><Store size={16} />{pick('control.shops')}</NavLink>
             <NavLink to="/control/business" className={tab} data-testid="control-tab-business"><BarChart3 size={16} />{pick('control.business')}</NavLink>
+            <NavLink to="/control/profile" className={tab} data-testid="control-tab-profile"><Building2 size={16} />{pick('control.profile')}</NavLink>
             <Link to="/" className={`tap ms-auto flex min-h-11 items-center gap-1.5 rounded-xl px-3 font-bold text-muted hover:bg-surface ${ur ? cls('sm') : 'text-sm'}`} data-testid="control-to-app">{pick('control.toApp')}</Link>
           </nav>
         ) : null}
