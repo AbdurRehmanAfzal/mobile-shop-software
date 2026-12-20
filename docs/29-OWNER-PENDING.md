@@ -386,6 +386,15 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 | [ ] | In that private window send the request form | the request in the control room says "Came from: test1"; the card shows 1 request for `test1` |
 | [ ] | Every link you post ends with `?utm_source=facebook` / `tiktok` / `youtube` / `whatsapp` / `instagram` / `google_ad` | each channel gets its own row |
 
+### The late fee and the pause notice (ADR-200, 2026-12-21)
+- Server: nothing to do by hand. No migration, no new env key.
+- [ ] **Your accounts** — Control room → Fees → **Billing settings**: type the bank (name, title, number, IBAN), the support phone and WhatsApp; under **Accounts** add Easypaisa / JazzCash. Until this is done the invoice and the popup show no account (the built-in lines are placeholders and are hidden).
+- [ ] Same sheet: **Late fee after the grace days** shows 500. Change it, or 0 to switch it off.
+- [ ] Open a shop → Renewal invoice (A4 and 80 mm): your accounts, the line "Pay and send the proof here … /more/fees", and the last day to pay without the late fee.
+- [ ] On a test shop set the end date 3 days back: login → the popup shows the accounts, Call, WhatsApp, the cloud note and "Pay before … late fee of Rs. 500".
+- [ ] Set the end date 8 days back (after 2026-12-21 only): login → the pause notice with the same block; More → Software fees shows "Late fee" Rs. 500 as not paid. Approve a payment: it is cleared first.
+- Know: a shop whose package ended before 21 December 2026 is never charged a late fee for that ending. A shop that sent its payment and waits for your approval is not charged.
+
 ### My profile in the control room (ADR-199, 2026-12-20)
 - Server: nothing to do by hand. The logo is kept in the uploads folder (`_provider/brand/`), which is already in the nightly backup of files.
 - [ ] Control room → **My profile**: the email shows `oopsolutions786@gmail.com`. Upload the OOP Solutions logo (PNG / JPG / WEBP, under 600 KB).

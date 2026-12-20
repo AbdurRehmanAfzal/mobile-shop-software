@@ -29,8 +29,10 @@ Spec: `docs/19-SUBSCRIPTION-REMINDERS-SPEC.md` (verbatim owner brief). ADR-035. 
 | ≤ 3 | warn | orange | once a day | 4 h · tomorrow · 3 days (never past the expiry) |
 | ≤ 1 (and the day itself) | urgent | red | on login / every 4 h | 4 h |
 | expired, within grace (7) | grace | red | on every login / every 4 h | 4 h · tomorrow |
-| past grace | locked | dark red + full-screen notice | notice instead of popup | — |
+| past grace | locked | dark red + full-screen notice (with the accounts, Call, WhatsApp) | notice instead of popup | — |
 | proof submitted, not verified | any | calm blue | no | — |
+
+Late fee (ADR-200): once the grace days are over the shop owes `schedule.late_fee` (500, 0 = off) on top, as fee still unpaid; the popup says the day and the amount beforehand.
 
 Moving to a more urgent stage shows the popup again even if it was snoozed in a calmer one. Close (X) = the stage's default snooze (tomorrow in warn, 4 h otherwise). Staff see the bar's short line only.
 
