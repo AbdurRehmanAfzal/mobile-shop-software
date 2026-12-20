@@ -362,6 +362,54 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-198 · 2026-12-20 · Accepted · The login card the provider sends a shopkeeper
+
+**Context.** A shopkeeper changes his phone or laptop, forgets how to get in and asks the provider for his login details. The owner wants to send them at any time, as a visiting-card kind of page that also names OOP Solutions' other services (websites, AI chatbot, AI voice agent, automation).
+
+**Decision.**
+- `admin/logincard.py`: one server page, A4 in colour (a front with the shop, owner, login number, web address and the Android app's link; a back with the services and the contact lines) and an 80 mm slip that ends with `THERMAL_INK`; the same as WhatsApp words (`…/login-card/message`). Three languages, the shop's own by default. Super admin only. Nothing is stored.
+- **Never a password or a PIN.** They exist only as hashes; the card says so and says what to do when it is forgotten (the provider sets a new one with the existing form, which already offers its own WhatsApp message). `tests/test_login_card.py` checks that neither the password nor a hash is on the page or in the words.
+- The address printed is the one the provider's screen is on (`site`, accepted only as a plain origin), else the server's `PUBLIC_URL`, else the brand's.
+- `ProviderDoc.tsx` is the one block for a paper the provider sends a shop (language, A4, 80 mm, Share PDF, WhatsApp); the renewal invoice and the login card both use it.
+
+**Not done.** The services are fixed lines in three languages in `logincard.py`, not editable in the control room. Staff logins are not on the card (the owner sees his staff's numbers himself).
+
+## ADR-197 · 2026-12-20 · Accepted · The renewal invoice the provider sends, and the offline app's link in the control room
+
+**Context.** The owner wants, for a shop with a week left, an invoice he can send on WhatsApp: modern, A4 and 80 mm, OOP Solutions' logo on top, and every detail (shop, address, owner, number, package, days left, price, the provider's email, number and three addresses). The reminder until now was one English line written by the app. He also wants the offline Android app (ADR-196) on the control room's links card.
+
+**Decision.**
+- **Derived, nothing stored.** `plan/renewal_invoice.py` reads the shop, its first owner, the package and `plans.days_left`, and asks `order.quote` for the fee, so an agreed fee, a special price, a running sale and the discount for years are the fees page's own. Fee still unpaid (`fees.dues_left`) is a line of its own and is in the total. A shop on a trial has chosen no package: it gets every package's monthly price and no total. No table, no number sequence: the number is `RN-<end date>-<shop>`. A package with no end date has no invoice (`no_renewal`).
+- **One page, two sizes, three languages.** `GET /admin/shops/{id}/renewal-invoice?format=a4|thermal&lang=&months=` (super admin). Without `lang` it follows the shop's language. The 80 mm slip uses rules and boxes and ends with `THERMAL_INK` (ADR-135).
+- **The provider's name and contact lines** are `billing.BRAND` (a `brand` value in the stored billing setting replaces a line). The logo is the file `plan/brand/logo.svg` or `logo.png` when one is there, else a drawn mark with the name.
+- **WhatsApp.** `…/renewal-invoice/message` gives the words in the asked language and the owner's number. `RenewalInvoice.tsx` (the shop's sheet in the control room and in Business) opens the page, shares its PDF through the device's share sheet and opens WhatsApp with the words. Placeholder bank lines are never sent (`billing.for_shopkeeper`).
+- **The offline app's link.** A release now calls `android-offline.yml` and the site serves the file at `/offline.apk`; a failure never stops the deploy (ADR-154's rule). The links card has a fourth row, marked as a trial, with its own buttons. "All three" stays three.
+
+**Not done.** WhatsApp cannot carry a file from a link, so the PDF goes through the share sheet. The logo is a drawn mark until the owner's file is added. Nothing is sent by itself. The shop does not see this invoice on its own side (it has the fees page and the fee invoice of ADR-053).
+
+**Verified.** `tests/test_renewal_invoice.py` (6), `e2e/renewal-invoice.spec.ts`.
+
+## ADR-196 · 2026-12-20 · Trial · A second Android app that runs without the internet: the server inside the APK
+
+**Context.** Shopkeepers asked whether the Android app works offline. It opens, shows what it loaded and queues four kinds of entry (`lib/offline.ts`); everything else needs the server. The owner wants both: the online app as it is, and a version that runs on the phone alone, the way the one-PC Windows program does.
+
+**Decision.**
+- **A second app, not a mode.** "Mobile Shop Offline" (`pk.mobileshop.offline`) installs beside the ordinary app and shares nothing with it. The ordinary app, the website and a release are untouched: the offline parts of the Gradle build are read only when `MOBILESHOP_OFFLINE=1`, and only `android-offline.yml` sets it.
+- **The same server, as on Windows.** No second accounting engine: Chaquopy puts Python 3.12 in the APK and `backend/app/android.py` starts the ordinary backend with SQLite in the app's private storage (`LOCAL_MODE`, so the trial and the key are ADR-155's). It listens on `127.0.0.1` only. The app's pages stay in the APK and call it as their API (`VITE_API_URL=http://127.0.0.1:18787`); for that app Capacitor serves its pages over http and cleartext is allowed for `127.0.0.1` / `localhost` only.
+- **Start.** `OfflineApp` starts the server once per process (`LocalServer`); the web app waits on `OfflineStart` until `/health` answers. A failed start leaves its reason in `start-error.txt` (written by Python, or by Java when Python itself did not start) and the wait screen shows it.
+- **A new install does not run every migration on the phone.** The build makes an empty, fully migrated database (`python -m app.android seed`); a first start copies it and then runs the migrations, which is only a look. An updated app migrates the shop's own database the ordinary way.
+- **Staying alive.** `KeepAlive`, a foreground service with a quiet notice, keeps Android from freezing the process while the app is behind another one (a print page opens in Chrome, ADR-153, and must still be answered).
+- **Packages.** `backend/requirements-android.txt`: the versions the tests run on, except where an Android build exists only for another (bcrypt 3.2.2, cryptography 42.0.8, pillow 11.0.0 from Chaquopy's index; webauthn 2.2.0). pydantic-core has no Android build on PyPI or Chaquopy's index: one wheel per ABI is fetched from Flet's index, checked by sha256 and repacked (`offline/fetch_wheels.py`). `anthropic` is left out (the assistant needs the internet and is imported only when called).
+- **Proof before a phone.** The workflow's `try` job builds the app for an emulator, opens it and asks the server over adb: health, a new shop, a login, and the login again after the app was closed.
+
+**What it is not.** One phone is one shop: no second phone, no PC, no sync with the website. Only 64-bit phones with Android 7 or later (Python 3.12 has no 32-bit Android build). WhatsApp reminders sent by the server, FBR and the assistant need the internet and do not run.
+
+**Not built yet (after the trial).** A backup file made and restored from inside the app; the way a new version reaches the phone (`UpdateNotice` asks the site, which this app does not have); the notice's text in the shop's language; a place for the APK on the links card (ADR-154).
+
+**Not known.** Nothing here ran on a phone or an emulator on this machine (no Android tools here). Whether Chaquopy loads the repacked pydantic-core, how long a start takes on a cheap phone, whether printing through Chrome works with the server on the phone, and the APK's size are what the workflow's first run and the owner's phone will show.
+
+**Consequences.** `tests/test_android_entry.py` (the build's empty database, a start from it, the app's page may call the server and another site may not, a failed start leaves its reason). The same server tests pass on the Android versions of the packages (see the session log).
+
 ## ADR-195 · 2026-12-19 · Accepted · An item's sub-category, a guide for what to pay, warranties about to end
 
 **Context.** Three smaller gaps from the owner's feature list. Items had a kind but no group of the shop's own under it. A used phone coming in was priced from memory. A warranty's end was shown on a bill and a phone, but nothing said which ones end soon.

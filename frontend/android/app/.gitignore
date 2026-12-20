@@ -1,2 +1,6 @@
 /build/*
 !/build/.npmkeep
+
+# the offline app (ADR-196): written by offline/prepare.sh for each build
+/src/offline/python/
+/wheels/

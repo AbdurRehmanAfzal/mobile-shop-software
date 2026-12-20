@@ -13,6 +13,8 @@ import BusyOverlay from '@/components/BusyOverlay'
 import Toasts from '@/components/Toasts'
 import { WaHost } from '@/components/WaShare'
 import UpdateNotice from '@/components/UpdateNotice'
+import OfflineStart from '@/components/OfflineStart'
+import { OFFLINE_APP } from '@/lib/localServer'
 
 // offline mode (owner 2026-10-29): what was loaded stays on the phone for a day, so stock, khata and
 // the sale screen open without the internet; documents made offline wait in lib/offline.ts.
@@ -25,8 +27,7 @@ const queryClient = new QueryClient({
 })
 const persister = createSyncStoragePersister({ storage: window.localStorage, key: 'mobileshop.cache', throttleTime: 500 })
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>
+const app = (
     <PersistQueryClientProvider
       client={queryClient}
       persistOptions={{ persister, maxAge: DAY, buster: 'v1', dehydrateOptions: { shouldDehydrateQuery: (q) => q.state.status === 'success' && !isUnlocked() } }}
@@ -40,5 +41,9 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
       <Toasts />
       <WaHost />
     </PersistQueryClientProvider>
-  </React.StrictMode>,
+)
+
+ReactDOM.createRoot(document.getElementById('root')!).render(
+  // the offline Android app (ADR-196) first waits for the server inside the app; nothing else does
+  <React.StrictMode>{OFFLINE_APP ? <OfflineStart>{app}</OfflineStart> : app}</React.StrictMode>,
 )

@@ -38,6 +38,25 @@ DEFAULTS: dict = {
 }
 
 
+# The provider's own name and contact lines, printed on what it sends a shop (the renewal invoice,
+# ADR-197). A `brand` value in the stored setting replaces a line; nothing here is a secret.
+BRAND: dict = {
+    "name": "OOP Solutions",
+    "email": "oopsolutons786@gmail.com",
+    "phone": "+92 334 1500888",
+    "sites": ["oopsolutions.com", "mobileshop.oopsolutions.com", "oopsolutions.com/pos"],
+}
+
+
+def brand(db: Session) -> dict:
+    row = db.get(PlatformSetting, KEY)
+    own = row.value.get("brand") if row and isinstance(row.value, dict) else None
+    out = copy.deepcopy(BRAND)
+    if isinstance(own, dict):
+        out.update({k: v for k, v in own.items() if k in out and v})
+    return out
+
+
 def get(db: Session) -> dict:
     row = db.get(PlatformSetting, KEY)
     value = copy.deepcopy(DEFAULTS)

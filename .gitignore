@@ -148,4 +148,5 @@ docker-compose.override.yml
 /frontend/playwright-report/
 frontend/public/app.apk
 frontend/public/MobileShop-Setup.exe
+frontend/public/offline.apk
 .venv-local/

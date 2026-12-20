@@ -1,5 +1,11 @@
 apply plugin: 'com.android.application'
 
+// The offline app (owner 2026-12-20, ADR-196): a second app, "Mobile Shop Offline", with the shop's
+// server (Python) inside the APK. Built only by .github/workflows/android-offline.yml, which sets
+// MOBILESHOP_OFFLINE=1; without it nothing below is read and the ordinary app is built as before.
+def offlineApp = System.getenv("MOBILESHOP_OFFLINE") == "1"
+if (offlineApp) apply plugin: 'com.chaquo.python'
+
 // CI sets these per build (.github/workflows/android.yml); local builds stay 1 / 1.0
 def appVersionCode = Integer.parseInt(System.getenv("APP_VERSION_CODE") ?: "1")
 def appVersionName = System.getenv("APP_VERSION_NAME") ?: "1.0"
@@ -37,6 +43,36 @@ android {
             if (System.getenv("ANDROID_KEYSTORE_FILE")) signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+if (offlineApp) {
+    android {
+        flavorDimensions "mode"
+        productFlavors {
+            offline {
+                dimension "mode"
+                // its own id: it installs beside the ordinary app and never replaces it
+                applicationId "pk.mobileshop.offline"
+                minSdkVersion 24 // Chaquopy's lowest
+                ndk {
+                    // Python 3.12 exists for 64-bit phones only; x86_64 is the workflow's emulator
+                    abiFilters(*((System.getenv("MOBILESHOP_ABIS") ?: "arm64-v8a").split(",")))
+                }
+            }
+        }
+    }
+    chaquopy {
+        defaultConfig {
+            version = "3.12" // the version the server's tests run on
+            pip {
+                // wheels/ is filled by offline/fetch_wheels.py (pydantic-core, checked by sha256)
+                options("--find-links", file("wheels").absolutePath)
+                install("-r", file("../../../backend/requirements-android.txt").absolutePath)
+            }
+            // alembic reads the migrations as files (offline/prepare.sh copies backend/alembic here)
+            extractPackages("shop_migrations")
         }
     }
 }

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- The offline app (ADR-196): merged over the main manifest only when the `offline` flavour is
+     built (MOBILESHOP_OFFLINE=1). The app talks to its own server on this phone over plain http,
+     so cleartext is allowed for 127.0.0.1 / localhost and nowhere else. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+
+    <application
+        android:name="pk.mobileshop.offline.OfflineApp"
+        android:networkSecurityConfig="@xml/offline_network">
+        <service
+            android:name="pk.mobileshop.offline.KeepAlive"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keeps the shop's own server on this phone running while a bill is printed from another app" />
+        </service>
+    </application>
+</manifest>
