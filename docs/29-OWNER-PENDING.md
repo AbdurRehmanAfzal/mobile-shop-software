@@ -386,6 +386,15 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 | [ ] | In that private window send the request form | the request in the control room says "Came from: test1"; the card shows 1 request for `test1` |
 | [ ] | Every link you post ends with `?utm_source=facebook` / `tiktok` / `youtube` / `whatsapp` / `instagram` / `google_ad` | each channel gets its own row |
 
+### Fine per day, pending and current on the invoice (ADR-201, 2026-12-21)
+- Server: nothing to do by hand. No migration, no new env key.
+- [ ] Control room → Fees → **Billing settings** → **Fine for each late day**: 0 now (off). Type your amount, for example 50. It is added to the late fee every day the fee stays unpaid after the grace days, 30 days at most.
+- [ ] A shop that has not paid a month: give that month with **Extend, pay later** (not by moving the end date) — only then is it in the books as pending.
+- [ ] Open that shop → Renewal invoice → **Pending + current**: the warning at the top, the earlier period on its own line with its dates, the coming period with its dates, the total of both.
+- [ ] **Pending only** and **Current only**, and 1 / 3 / 6 months / 1 year: each makes its own invoice, A4 and 80 mm, and its WhatsApp words.
+- [ ] On a test shop with the fine set, end date 3 days back: the popup says "... and Rs. 50 more for every day".
+- Know: an earlier month you gave by moving the end date by hand was never recorded as unpaid, so no invoice can show it as pending.
+
 ### The late fee and the pause notice (ADR-200, 2026-12-21)
 - Server: nothing to do by hand. No migration, no new env key.
 - [ ] **Your accounts** — Control room → Fees → **Billing settings**: type the bank (name, title, number, IBAN), the support phone and WhatsApp; under **Accounts** add Easypaisa / JazzCash. Until this is done the invoice and the popup show no account (the built-in lines are placeholders and are hidden).
