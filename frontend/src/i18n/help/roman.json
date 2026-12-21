@@ -1815,6 +1815,11 @@
         "title": "Mohlat ke baad late fee",
         "body": "Woh raqam jo ek baar dukaan ki fee mein jurti hai jab us ka package khatam ho jaye aur woh mohlat ke dinon mein ada na kare. Yeh baqi fee mein nazar aati hai aur agli adaigi pehle isay poora karti hai. 0 likhne se band. Muft trial aur woh dukaan jis ki adaigi jaanch mein hai, un se kabhi nahi li jati.",
         "example": "500 → package 30 November ko khatam, mohlat 7 din: 8 December se dukaan par apni fee aur 500 rupay mazeed."
+      },
+      "lateFeeDay": {
+        "title": "Har late din ka jurmana",
+        "body": "Woh raqam jo mohlat ke baad har us din late fee mein jurti hai jab tak fee ada na ho, zyada se zyada 30 din. Yeh usi late fee ki line ko barhati hai, doosra charge nahi, aur jab adaigi jaanch mein ho ya package renew ho jaye to ruk jati hai. 0 likhne se band. Dukaan ko mohlat khatam hone se pehle raqam bata di jati hai.",
+        "example": "Late fee 500, jurmana 50: pehle late din dukaan par 550 rupay mazeed, das din baad 1,000 rupay."
       }
     },
     "accounts": {

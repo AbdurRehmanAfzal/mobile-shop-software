@@ -1687,7 +1687,8 @@
       "keep": "Purani files khud hat jati hain: database 14 raaton ka rehta hai, tasveerein aakhri 3 raaton ki. Server se bahar wali locked copy 30 din rehti hai.",
       "safe": "Ye files mehfooz aur private jagah rakhein: in mein har dukaan ka data hai. \"Abhi backup\" sirf database ka hai; tasveerein raat wali file mein hain."
     },
-    "lateFee": "Mohlat ke baad late fee"
+    "lateFee": "Mohlat ke baad late fee",
+    "lateFeeDay": "Har late din ka jurmana"
   },
   "field": {
     "badMobile": "3 se shuru hone wala 10 hindson ka mobile number likhein, maslan 300 1234567",
@@ -1901,11 +1902,16 @@
   },
   "rinv": {
     "title": "Renewal ka bill",
-    "hint": "Yeh dukaan apna package jari rakhne ke liye kitna ada karegi, aap ke naam aur rabte ke sath. Print karein ya maalik ko bhejein.",
+    "hint": "Yeh dukaan apna package jari rakhne ke liye kya ada karegi, aap ke naam aur rabte ke sath: pichli muddat ki baqi fee, aane wali muddat apni tareekhon ke sath, aur tanbeeh. Print karein ya malik ko bhejein.",
     "m1": "1 mahina",
     "m12": "1 saal",
     "wa": "WhatsApp",
-    "note": "WhatsApp mein alfaaz jate hain. Bill khud bhejne ke liye Share PDF dabayein aur maalik ki chat chunein."
+    "note": "WhatsApp mein alfaaz jate hain. Bill khud bhejne ke liye Share PDF dabayein aur maalik ki chat chunein.",
+    "m3": "3 mahine",
+    "m6": "6 mahine",
+    "all": "Pichli + maujooda",
+    "pending": "Sirf pichli baqi",
+    "current": "Sirf maujooda"
   },
   "lcard": {
     "title": "Login card",
@@ -2231,7 +2237,8 @@
       "cloud": "Yeh cloud software hai: aap ka data aur program hamare servers par chalte hain jin ka kharcha hum har mahine dete hain. Isi liye fee ka waqt par pohanchna zaroori hai.",
       "lateSoon": "{{date}} se pehle ada kar dein. Us din se software ruk jayega aur {{amount}} late fee lag jayegi.",
       "lateAdded": "Mohlat ke dinon mein fee ada nahi hui, is liye {{amount}} late fee lag gayi hai.",
-      "call": "Call karein"
+      "call": "Call karein",
+      "latePerDay": "Aur jab tak fee ada na ho har din {{amount}} mazeed."
     },
     "lock": {
       "title": "Plan khatam ho gaya hai",

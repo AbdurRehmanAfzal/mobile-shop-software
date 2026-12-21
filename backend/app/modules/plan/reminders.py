@@ -242,7 +242,9 @@ def status(db: Session, ctx, *, event: str = "open") -> dict:
         # whether it has been added to the fee still unpaid (owner / manager only)
         "late_fee": (
             {
-                "amount": f"{(late.amount if late else latefee.amount(sched)):.2f}",
+                "amount": f"{(late.amount if late else latefee.first(sched)):.2f}",
+                # ADR-201: what is added for each more day it stays unpaid ("0.00" = nothing)
+                "per_day": f"{latefee.per_day(sched):.2f}",
                 "on": late_on,
                 "charged": late is not None,
             }

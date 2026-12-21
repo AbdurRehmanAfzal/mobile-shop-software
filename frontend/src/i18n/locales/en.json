@@ -1687,7 +1687,8 @@
       "keep": "Old files remove themselves: the database is kept 14 nights, photos the last 3 nights. The locked copy off the server is kept 30 days.",
       "safe": "Keep these files somewhere safe and private: they hold every shop's data. \"Back up now\" is the database only; photos are in the nightly file."
     },
-    "lateFee": "Late fee after the grace days"
+    "lateFee": "Late fee after the grace days",
+    "lateFeeDay": "Fine for each late day"
   },
   "field": {
     "badMobile": "Enter a 10-digit mobile number starting with 3, e.g. 300 1234567",
@@ -1901,11 +1902,16 @@
   },
   "rinv": {
     "title": "Renewal invoice",
-    "hint": "What this shop pays to keep its package, with your name and contact lines on it. Print it or send it to the owner.",
+    "hint": "What this shop pays to keep its package, with your name and contact lines on it: the fee of an earlier period still unpaid, the coming period with its dates, and the warning. Print it or send it to the owner.",
     "m1": "1 month",
     "m12": "1 year",
     "wa": "WhatsApp",
-    "note": "WhatsApp carries the words. To send the invoice itself, tap Share PDF and pick the owner's chat."
+    "note": "WhatsApp carries the words. To send the invoice itself, tap Share PDF and pick the owner's chat.",
+    "m3": "3 months",
+    "m6": "6 months",
+    "all": "Pending + current",
+    "pending": "Pending only",
+    "current": "Current only"
   },
   "lcard": {
     "title": "Login card",
@@ -2231,7 +2237,8 @@
       "cloud": "This is cloud software: your data and the program run on our servers, and we pay for them every month. That is why the fee has to reach us on time.",
       "lateSoon": "Pay before {{date}}. From that day the software pauses and a late fee of {{amount}} is added.",
       "lateAdded": "The fee was not paid within the grace days, so a late fee of {{amount}} has been added.",
-      "call": "Call us"
+      "call": "Call us",
+      "latePerDay": "And {{amount}} more for every day the fee stays unpaid."
     },
     "lock": {
       "title": "The plan has ended",

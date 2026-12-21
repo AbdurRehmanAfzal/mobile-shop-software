@@ -60,6 +60,14 @@ T = {
         "cloud": "This software runs on cloud servers that we pay for every month, so the fee is due on time.",
         "link": "Pay and send the proof here",
         "m_late": "Late fee: {x}",
+        "cur": "Current",
+        "late_day": "Late fee ({n} grace days passed; {y} more every day)",
+        "late_soon_day": "Please pay by {d}. After that a late fee of {x} is added, and {y} more for every day it stays unpaid.",
+        "w_pending": "Warning: the fee of an earlier period is still unpaid ({x}). Please pay it together with this bill.",
+        "w_pending_out": "Warning: the fee of an earlier period is still unpaid ({x}). It is not in this bill.",
+        "w_paused": "The software is paused until the fee is paid.",
+        "w_growing": "The late fee grows by {y} every day until the fee is paid.",
+        "m_pend": "Earlier fee still unpaid ({p}): {x}",
         "total": "Total to pay",
         "choose": "Choose a package to continue",
         "per": "per month",
@@ -73,7 +81,6 @@ T = {
         "m_today": "The {plan} package of {shop} ends today ({d}).",
         "m_over": "The {plan} package of {shop} ended {n} days ago ({d}).",
         "m_fee": "Renewal fee ({m}): {x}",
-        "m_dues": "Earlier fee still unpaid: {x}",
         "m_total": "Total to pay: {x}",
         "m_packs": "Packages (per month):",
     },
@@ -108,6 +115,14 @@ T = {
         "cloud": "یہ سافٹ ویئر کلاؤڈ سرورز پر چلتا ہے جن کا خرچ ہم ہر مہینے دیتے ہیں، اس لیے فیس وقت پر ضروری ہے۔",
         "link": "یہاں ادا کریں اور ثبوت بھیجیں",
         "m_late": "تاخیر کی فیس: {x}",
+        "cur": "موجودہ",
+        "late_day": "تاخیر کی فیس ({n} دن کی مہلت گزر گئی؛ ہر دن {y} مزید)",
+        "late_soon_day": "براہ کرم {d} تک ادا کر دیں۔ اس کے بعد {x} تاخیر کی فیس لگے گی، اور جب تک ادا نہ ہو ہر دن {y} مزید۔",
+        "w_pending": "تنبیہ: پچھلی مدت کی فیس ابھی باقی ہے ({x})۔ براہ کرم اسے اس بل کے ساتھ ادا کریں۔",
+        "w_pending_out": "تنبیہ: پچھلی مدت کی فیس ابھی باقی ہے ({x})۔ وہ اس بل میں شامل نہیں۔",
+        "w_paused": "فیس ادا ہونے تک سافٹ ویئر رکا ہوا ہے۔",
+        "w_growing": "جب تک فیس ادا نہ ہو تاخیر کی فیس ہر دن {y} بڑھتی ہے۔",
+        "m_pend": "پچھلی باقی فیس ({p}): {x}",
         "total": "کل ادا کرنی ہے",
         "choose": "جاری رکھنے کے لیے پیکج چنیں",
         "per": "ماہانہ",
@@ -121,7 +136,6 @@ T = {
         "m_today": "{shop} کا {plan} پیکج آج ختم ہو رہا ہے ({d})۔",
         "m_over": "{shop} کا {plan} پیکج {n} دن پہلے ختم ہو چکا ہے ({d})۔",
         "m_fee": "تجدید کی فیس ({m}): {x}",
-        "m_dues": "پچھلی باقی فیس: {x}",
         "m_total": "کل ادا کرنی ہے: {x}",
         "m_packs": "پیکج (ماہانہ):",
     },
@@ -156,6 +170,14 @@ T = {
         "cloud": "Yeh software cloud servers par chalta hai jin ka kharcha hum har mahine dete hain, is liye fee waqt par zaroori hai.",
         "link": "Yahan ada karein aur saboot bhejein",
         "m_late": "Late fee: {x}",
+        "cur": "Maujooda",
+        "late_day": "Late fee ({n} din ki mohlat guzar gayi; har din {y} mazeed)",
+        "late_soon_day": "Meherbani kar ke {d} tak ada kar dein. Us ke baad {x} late fee lagegi, aur jab tak ada na ho har din {y} mazeed.",
+        "w_pending": "Tanbeeh: pichli muddat ki fee abhi baqi hai ({x}). Meherbani kar ke ise is bill ke sath ada karein.",
+        "w_pending_out": "Tanbeeh: pichli muddat ki fee abhi baqi hai ({x}). Woh is bill mein shamil nahi.",
+        "w_paused": "Fee ada hone tak software ruka hua hai.",
+        "w_growing": "Jab tak fee ada na ho late fee har din {y} barhti hai.",
+        "m_pend": "Pichli baqi fee ({p}): {x}",
         "total": "Kul ada karni hai",
         "choose": "Jari rakhne ke liye package chunein",
         "per": "mahana",
@@ -169,7 +191,6 @@ T = {
         "m_today": "{shop} ka {plan} package aaj khatam ho raha hai ({d}).",
         "m_over": "{shop} ka {plan} package {n} din pehle khatam ho chuka hai ({d}).",
         "m_fee": "Renewal ki fee ({m}): {x}",
-        "m_dues": "Pichli baqi fee: {x}",
         "m_total": "Kul ada karni hai: {x}",
         "m_packs": "Packages (mahana):",
     },
@@ -194,9 +215,23 @@ def owner_of(db: Session, shop: Shop) -> User | None:
     )
 
 
-def facts(db: Session, shop: Shop, months: int = 1) -> dict:
+PARTS = ("all", "pending", "current")
+
+
+def _span(a: dt.date | None, b: dt.date | None) -> str:
+    if a and b and a != b:
+        return f"{_d(a)} – {_d(b)}"
+    return _d(a or b) if (a or b) else ""
+
+
+def facts(db: Session, shop: Shop, months: int = 1, part: str = "all") -> dict:
     """Everything the page and the message say. A shop on a paid package is quoted that package;
-    a shop on a trial has not chosen one, so it gets every package's price for it."""
+    a shop on a trial has not chosen one, so it gets every package's price for it.
+
+    `part` (ADR-201): the whole bill, only the fee of earlier periods still unpaid (with the late
+    fee), or only the coming period. Each earlier period is a line of its own with its dates."""
+    if part not in PARTS:
+        part = "all"
     org = shop.organisation
     if org.plan_expires_at is None:
         raise NotFound(
@@ -208,7 +243,9 @@ def facts(db: Session, shop: Shop, months: int = 1) -> dict:
     lines: list[dict] = []
     offers: list[dict] = []
     discount, pct, total = Decimal(0), 0, None
-    if org.plan in pricing.PAID:
+    if part == "pending":
+        total = Decimal(0)
+    elif org.plan in pricing.PAID:
         q = order.quote(
             db,
             org,
@@ -237,10 +274,37 @@ def facts(db: Session, shop: Shop, months: int = 1) -> dict:
     rows = fees.dues(db, org.id, for_provider=False)["rows"]
     late = sum((r["left"] for r in rows if r["kind"] == "late"), Decimal(0))
     dues = sum((r["left"] for r in rows if r["kind"] != "late"), Decimal(0))
+    pending = [
+        {
+            "no": r["invoice_no"],
+            "from": r["period_from"],
+            "to": r["period_to"],
+            "months": r["months"],
+            "left": r["left"],
+        }
+        for r in rows
+        if r["kind"] != "late" and r["left"] > 0
+    ]
+    if part == "pending" and not (dues or late):
+        raise NotFound(
+            code="no_pending",
+            message_en="This shop has no earlier fee unpaid.",
+            message_ur="اس دکان کی کوئی پچھلی فیس باقی نہیں۔",
+        )
+    dues_out = Decimal(0)  # unpaid, but left out of a bill for the coming period only
+    if part == "current":
+        dues_out, pending, dues, late = dues + late, [], Decimal(0), Decimal(0)
     if total is not None:
         total += dues + late
     sched = billing.schedule(db)
     late_on = latefee.charged_on(org, sched)
+    day = latefee.per_day(sched)
+    status = plans.status_of(org, None, plans.grace_for(org, sched))
+    # the coming period: from the package's end, or from today when it has ended (as a renewal does)
+    start = max(org.plan_expires_at.date(), shop_today())
+    end = plans._add_months(
+        dt.datetime(start.year, start.month, start.day, tzinfo=dt.UTC), months
+    ).date()
     brand = billing.brand(db)
     from app.modules.admin import logincard
 
@@ -256,6 +320,13 @@ def facts(db: Session, shop: Shop, months: int = 1) -> dict:
         "until": exp,
         "days_left": plans.days_left(org),
         "months": months,
+        "part": part,
+        "period": {"from": start, "to": end},
+        "pending": pending,
+        "dues_out": dues_out,
+        "paused": status == "locked",
+        # the fine per day, while the late fee can still grow (ADR-201)
+        "per_day": day if day > 0 and latefee.applies(org, sched) else Decimal(0),
         "lines": lines,
         "offers": offers,
         "discount": discount,
@@ -265,8 +336,11 @@ def facts(db: Session, shop: Shop, months: int = 1) -> dict:
         "grace_days": plans.grace_for(org, sched),
         # not charged yet: the last day to pay without it, and what it would be
         "late_soon": (
-            {"by": late_on - dt.timedelta(days=1), "amount": latefee.amount(sched)}
-            if late_on is not None and not late and latefee.charged(db, org) is None
+            {"by": late_on - dt.timedelta(days=1), "amount": latefee.first(sched)}
+            if late_on is not None
+            and part != "pending"
+            and not late
+            and latefee.charged(db, org) is None
             else None
         ),
         "fees_url": logincard.site_of(None, brand) + "/more/fees",
@@ -343,13 +417,38 @@ def logo_html(brand: dict, *, thermal: bool) -> str:
     return f'<span class="brand">{mark}<span class="bname">{e(brand["name"])}</span></span>'
 
 
+def warnings(t: dict, f: dict, m) -> list[str]:
+    """what the shop must not miss (ADR-201): fee of an earlier period, the pause, the late fee"""
+    out = []
+    owed = f["dues"] + f["late"]
+    if f["part"] == "all" and f["pending"]:
+        out.append(t["w_pending"].format(x=m(owed)))
+    if f["dues_out"]:
+        out.append(t["w_pending_out"].format(x=m(f["dues_out"])))
+    if f["paused"]:
+        out.append(t["w_paused"])
+        if f["per_day"] and (f["late"] or f["dues_out"]):
+            out.append(t["w_growing"].format(y=m(f["per_day"])))
+    soon = f["late_soon"]
+    if soon:
+        key = "late_soon_day" if f["per_day"] else "late_soon"
+        out.append(t[key].format(d=_d(soon["by"]), x=m(soon["amount"]), y=m(f["per_day"])))
+    return out
+
+
 def page(
-    db: Session, shop: Shop, *, lang: str | None = None, fmt: str = "a4", months: int = 1
+    db: Session,
+    shop: Shop,
+    *,
+    lang: str | None = None,
+    fmt: str = "a4",
+    months: int = 1,
+    part: str = "all",
 ) -> str:
     e = html.escape
     lg = lang_of(shop, lang)
     t = T[lg]
-    f = facts(db, shop, months)
+    f = facts(db, shop, months, part)
     brand = billing.brand(db)
     thermal = fmt == "thermal"
     m = lambda v: money(shop, v)
@@ -372,8 +471,16 @@ def page(
     ]
     pack_html = "".join(f"<tr><th>{e(k)}</th><td>{v}</td></tr>" for k, v in pack)
 
-    period = _months(t, f["months"])
+    # the coming period with its dates: "1 month" and, beneath it, from – to
+    period = f"{e(_months(t, f['months']))}<br>{n(_span(f['period']['from'], f['period']['to']))}"
     rows = ""
+    # each earlier period still unpaid on a line of its own, with its dates (ADR-201)
+    for x in f["pending"]:
+        rows += (
+            f"<tr><td>{e(t['dues'])} · {n(x['no'])}</td><td>{n(_span(x['from'], x['to']))}</td>"
+            f"<td class='a'>{n(m(x['left']))}</td></tr>"
+        )
+    tag = f"{e(t['cur'])}: " if f["pending"] else ""
     for x in f["lines"]:
         if x["kind"] == "package":
             name = t["line"].format(plan=_plan(x["key"]))
@@ -381,9 +488,7 @@ def page(
             name = t["module"].format(
                 x=(x.get("ur") if lg == "ur" else None) or x.get("en") or x["key"]
             )
-        rows += (
-            f"<tr><td>{e(name)}</td><td>{e(period)}</td><td class='a'>{n(m(x['amount']))}</td></tr>"
-        )
+        rows += f"<tr><td>{tag}{e(name)}</td><td>{period}</td><td class='a'>{n(m(x['amount']))}</td></tr>"
     for x in f["offers"]:
         rows += (
             f"<tr><td>{e(t['line'].format(plan=_plan(x['plan'])))}</td><td>{e(t['per'])}</td>"
@@ -394,31 +499,26 @@ def page(
             f"<tr><td>{e(t['discount'].format(n=f['discount_pct']))}</td><td></td>"
             f"<td class='a'>{n('-' + m(f['discount']))}</td></tr>"
         )
-    if f["dues"]:
-        rows += f"<tr><td>{e(t['dues'])}</td><td></td><td class='a'>{n(m(f['dues']))}</td></tr>"
     if f["late"]:
-        rows += (
-            f"<tr><td>{e(t['late'].format(n=f['grace_days']))}</td><td></td>"
-            f"<td class='a'>{n(m(f['late']))}</td></tr>"
+        words = (
+            t["late_day"].format(n=f["grace_days"], y=m(f["per_day"]))
+            if f["per_day"]
+            else t["late"].format(n=f["grace_days"])
         )
+        rows += f"<tr><td>{e(words)}</td><td></td><td class='a'>{n(m(f['late']))}</td></tr>"
     if f["total"] is not None:
         foot = f"<div class='total'><span>{e(t['total'])}</span><b>{n(m(f['total']))}</b></div>"
     else:
         foot = f"<p class='choose'>{e(t['choose'])}</p>"
 
     pays = _pay_lines(db)
-    soon = f["late_soon"]
-    warn = (
-        f"<p class='warn'>{e(t['late_soon'].format(d=_d(soon['by']), x=m(soon['amount'])))}</p>"
-        if soon
-        else ""
-    )
+    warn = "".join(f"<p class='warn'>{e(x)}</p>" for x in warnings(t, f, m))
     pay = (
         f"<div class='pay'><h2>{e(t['pay'])}</h2><ul>"
         + "".join(f"<li>{n(x)}</li>" for x in pays)
         + f"<li>{e(t['link'])}: {n(f['fees_url'])}</li></ul>"
         + (f"<p class='muted'>{e(t['after'])}</p>" if pays else "")
-        + f"{warn}<p class='muted'>{e(t['cloud'])}</p></div>"
+        + f"<p class='muted'>{e(t['cloud'])}</p></div>"
     )
     contact_html = "".join(f"<span>{n(x)}</span>" for x in contact_lines(brand))
 
@@ -506,6 +606,7 @@ def page(
         f"<title>{e(t['title'])} · {e(f['shop'])}</title><style>{style}</style></head><body>{head}"
         f'<div class="cols"><div class="box"><h2>{e(t["to"])}</h2><table class="info">{who_html}</table></div>'
         f'<div class="box"><h2>{e(t["pack"])}</h2><table class="info">{pack_html}</table></div></div>'
+        f'<div class="warns">{warn}</div>'
         f'<table class="list"><thead><tr><th>{e(t["what"])}</th><th>{e(t["period"])}</th>'
         f'<th class="a">{e(t["amount"])}</th></tr></thead><tbody>{rows}</tbody></table>{foot}{pay}'
         f'<p class="thanks">{e(t["thanks"])}</p>'
@@ -514,11 +615,13 @@ def page(
     )
 
 
-def message(db: Session, shop: Shop, *, lang: str | None = None, months: int = 1) -> dict:
+def message(
+    db: Session, shop: Shop, *, lang: str | None = None, months: int = 1, part: str = "all"
+) -> dict:
     """the words for WhatsApp, in the asked language, and the number they go to"""
     lg = lang_of(shop, lang)
     t = T[lg]
-    f = facts(db, shop, months)
+    f = facts(db, shop, months, part)
     brand = billing.brand(db)
     m = lambda v: money(shop, v)
     left = f["days_left"]
@@ -532,12 +635,15 @@ def message(db: Session, shop: Shop, *, lang: str | None = None, months: int = 1
     out.append("")
     if f["total"] is not None:
         fee = f["total"] - f["dues"] - f["late"]
-        out.append(t["m_fee"].format(m=_months(t, f["months"]), x=m(fee)))
-        if f["dues"]:
-            out.append(t["m_dues"].format(x=m(f["dues"])))
+        for x in f["pending"]:
+            span = _span(x["from"], x["to"]) or x["no"]
+            out.append(t["m_pend"].format(p=span, x=m(x["left"])))
+        if f["part"] != "pending":
+            span = _span(f["period"]["from"], f["period"]["to"])
+            out.append(t["m_fee"].format(m=f"{_months(t, f['months'])}, {span}", x=m(fee)))
         if f["late"]:
             out.append(t["m_late"].format(x=m(f["late"])))
-        if f["dues"] or f["late"]:
+        if f["dues"] or f["late"] or f["part"] == "pending":
             out.append(t["m_total"].format(x=m(f["total"])))
     else:
         out.append(t["m_packs"])
@@ -546,9 +652,9 @@ def message(db: Session, shop: Shop, *, lang: str | None = None, months: int = 1
     if pays:
         out += ["", f"{t['pay']}:"] + [f"• {x}" for x in pays] + [t["after"]]
     out += ["", f"{t['link']}:", f["fees_url"]]
-    if f["late_soon"]:
-        s = f["late_soon"]
-        out += ["", t["late_soon"].format(d=_d(s["by"]), x=m(s["amount"]))]
+    warns = warnings(t, f, m)
+    if warns:
+        out += ["", *warns]
     out.append(t["cloud"])
     out += ["", f"{t['contact']}:", *contact_lines(brand)]
     return {

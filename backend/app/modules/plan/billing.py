@@ -35,6 +35,9 @@ DEFAULTS: dict = {
         # owner 2026-12-21 (ADR-200): added once to the fee of a shop that did not pay within
         # the grace days (`plan/latefee.py`); 0 = no late fee
         "late_fee": 500,
+        # owner 2026-12-21 (ADR-201): added to that late fee for every day it stays unpaid
+        # (30 days at most); 0 = no fine per day
+        "late_fee_per_day": 0,
     },
     # a short note shown in the popup under the warning, per language (optional)
     "note": {"en": "", "ur": "", "roman": ""},
@@ -72,6 +75,7 @@ def set_(db: Session, value: dict) -> dict:
     for k in ("info_days", "warn_days", "urgent_days", "grace_days", "snooze_hours"):
         s[k] = max(0, min(int(s[k]), 365))
     s["late_fee"] = max(0, min(int(s.get("late_fee") or 0), 100000))
+    s["late_fee_per_day"] = max(0, min(int(s.get("late_fee_per_day") or 0), 10000))
     if not (s["urgent_days"] <= s["warn_days"] <= s["info_days"]):
         s["info_days"], s["warn_days"], s["urgent_days"] = (
             max(s["info_days"], s["warn_days"], s["urgent_days"]),

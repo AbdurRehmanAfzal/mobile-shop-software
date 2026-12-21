@@ -167,11 +167,14 @@ export function callLink(d: Reminder): string {
 function WhyOnTime({ d }: { d: Reminder }) {
   const lf = d.late_fee
   const amount = lf ? withCur(Number(lf.amount).toLocaleString('en-US')) : ''
+  // ADR-201: the fine for each more day; it no longer grows while a payment waits to be checked
+  const perDay = lf && Number(lf.per_day ?? 0) > 0 && !d.pending_payment ? withCur(Number(lf.per_day).toLocaleString('en-US')) : ''
   return (
     <>
       {lf ? (
         <div className="rounded-2xl bg-payable-tint px-4 py-3" data-testid="plan-late-fee" data-charged={lf.charged ? '1' : '0'}>
           <Tri k={lf.charged ? 'plan.pop.lateAdded' : 'plan.pop.lateSoon'} vars={{ amount, date: fmtDate(lf.on) }} size="sm" bold tone="text-payable" />
+          {perDay ? <div className="mt-1" data-testid="plan-late-day"><Tri k="plan.pop.latePerDay" vars={{ amount: perDay }} size="sm" tone="text-payable" /></div> : null}
         </div>
       ) : null}
       {!d.offline ? <div className="rounded-2xl bg-surface px-4 py-3" data-testid="plan-cloud"><Tri k="plan.pop.cloud" size="sm" tone="text-muted" /></div> : null}
