@@ -1686,7 +1686,8 @@
       "dbShort": "Database",
       "keep": "Old files remove themselves: the database is kept 14 nights, photos the last 3 nights. The locked copy off the server is kept 30 days.",
       "safe": "Keep these files somewhere safe and private: they hold every shop's data. \"Back up now\" is the database only; photos are in the nightly file."
-    }
+    },
+    "lateFee": "Late fee after the grace days"
   },
   "field": {
     "badMobile": "Enter a 10-digit mobile number starting with 3, e.g. 300 1234567",
@@ -2226,7 +2227,11 @@
       "backupHint": "All your data as Excel files, any time. Nothing is ever deleted.",
       "clock": "This computer's clock looks wrong. The plan is counted from the last correct time.",
       "pending": "Your payment is being checked. Thank you.",
-      "unpaid": "Fee still unpaid from before: {{amount}}"
+      "unpaid": "Fee still unpaid from before: {{amount}}",
+      "cloud": "This is cloud software: your data and the program run on our servers, and we pay for them every month. That is why the fee has to reach us on time.",
+      "lateSoon": "Pay before {{date}}. From that day the software pauses and a late fee of {{amount}} is added.",
+      "lateAdded": "The fee was not paid within the grace days, so a late fee of {{amount}} has been added.",
+      "call": "Call us"
     },
     "lock": {
       "title": "The plan has ended",
@@ -2336,7 +2341,8 @@
       "left": "Still to pay (dene baqi)",
       "allPaid": "All fees are paid. Thank you!",
       "invoice": "Fee invoice",
-      "toDues": "Went to earlier fee:"
+      "toDues": "Went to earlier fee:",
+      "late": "Late fee"
     },
     "pick": {
       "title": "Choose your package",

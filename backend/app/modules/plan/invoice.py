@@ -24,6 +24,7 @@ T = {
         "no": "Invoice",
         "period": "Period",
         "months": "Months",
+        "late": "Late fee",
         "amount": "Amount",
         "paid": "Paid",
         "left": "Left",
@@ -49,6 +50,7 @@ T = {
         "no": "بل نمبر",
         "period": "مدت",
         "months": "مہینے",
+        "late": "تاخیر کی فیس",
         "amount": "رقم",
         "paid": "ادا",
         "left": "باقی",
@@ -94,9 +96,11 @@ def fee_invoice_html(db: Session, shop: Shop, *, ur: bool) -> str:
             else ""
         )
         rows += (
-            f"<tr class='{r['status']}'><td class='n'>{e(r['invoice_no'])}</td>"
+            f"<tr class='{r['status']}'><td class='n'>{e(r['invoice_no'])}"
+            + (f"<br><small>{e(t['late'])}</small>" if r.get("kind") == "late" else "")
+            + "</td>"
             f"<td class='n'>{_d(r['period_from'])} – {_d(r['period_to'])}{promised}</td>"
-            f"<td class='n'>{r['months']}</td><td class='n'>{e(m(r['amount']))}</td>"
+            f"<td class='n'>{r['months'] or '-'}</td><td class='n'>{e(m(r['amount']))}</td>"
             f"<td class='n'>{e(m(r['paid']))}</td><td class='n'>{e(m(r['left']))}</td>"
             f"<td><span class='chip'>{e(t['st'][r['status']])}</span></td></tr>"
         )

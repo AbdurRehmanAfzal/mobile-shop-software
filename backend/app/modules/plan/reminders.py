@@ -15,7 +15,7 @@ from app.modules.admin import plans
 from app.modules.admin.fees import APPROVED, PENDING, FeePayment
 from app.modules.audit.service import record_audit
 from app.modules.auth.models import Organisation, Shop, User
-from app.modules.plan import billing, clockguard
+from app.modules.plan import billing, clockguard, latefee
 from app.modules.plan.models import PlanReminderState
 
 STAGES = ("none", "info", "warn", "urgent", "grace", "locked")
@@ -182,6 +182,8 @@ def status(db: Session, ctx, *, event: str = "open") -> dict:
     sched = billing.schedule(db)
     stage, left, grace = stage_of(org, sched, now)
     _note_lock_transition(db, shop, org, stage, user.id)
+    late = latefee.ensure(db, org, shop, sched, now) if stage == "locked" else None
+    late_on = latefee.charged_on(org, sched)
     money_side = ctx.can(Cap.MANAGE_SETTINGS) or ctx.can(Cap.VIEW_COST)
     pend = pending_payment(db, org.id)
     paid = last_approved(db, org.id)
@@ -236,6 +238,17 @@ def status(db: Session, ctx, *, event: str = "open") -> dict:
         "amount_due": f"{org.monthly_fee:.2f}",
         # fee still unpaid for packages already given (ADR-053); owner / manager only
         "fee_unpaid": f"{_fee_unpaid(db, org.id):.2f}" if money_side else None,
+        # ADR-200: the late fee of this ending — what it is, the first day it stands, and
+        # whether it has been added to the fee still unpaid (owner / manager only)
+        "late_fee": (
+            {
+                "amount": f"{(late.amount if late else latefee.amount(sched)):.2f}",
+                "on": late_on,
+                "charged": late is not None,
+            }
+            if money_side and late_on is not None and stage != "none"
+            else None
+        ),
         "currency": "PKR",
         "last_payment_at": paid.handled_at if paid else None,
         "pending_payment": (

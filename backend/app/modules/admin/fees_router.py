@@ -38,6 +38,7 @@ class FeeOut(BaseModel):
 
 class DueOut(BaseModel):
     invoice_no: str
+    kind: str = "package"  # "late": a late fee (ADR-200)
     months: int
     amount: Decimal
     paid: Decimal

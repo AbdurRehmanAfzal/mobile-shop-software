@@ -8,6 +8,7 @@ fee, a special price and a running sale are all in it), fee still unpaid (`fees.
 where to pay (`billing.for_shopkeeper`). The provider's name, logo and contact lines stand at the
 top and the foot (`billing.brand`). The 80 mm slip ends its style with `THERMAL_INK`."""
 
+import datetime as dt
 import html
 from decimal import Decimal
 
@@ -22,7 +23,7 @@ from app.modules.admin import fees, plans
 from app.modules.admin import modules as mods
 from app.modules.auth.models import Shop, User
 from app.modules.auth.profile import THERMAL_INK, money
-from app.modules.plan import billing, order
+from app.modules.plan import billing, latefee, order
 from app.modules.public import pricing
 
 LANGS = ("en", "ur", "roman")
@@ -54,6 +55,11 @@ T = {
         "module": "Extra: {x}",
         "discount": "Discount ({n}%)",
         "dues": "Earlier fee still unpaid",
+        "late": "Late fee (not paid within the {n} grace days)",
+        "late_soon": "Please pay by {d}. After that a late fee of {x} is added.",
+        "cloud": "This software runs on cloud servers that we pay for every month, so the fee is due on time.",
+        "link": "Pay and send the proof here",
+        "m_late": "Late fee: {x}",
         "total": "Total to pay",
         "choose": "Choose a package to continue",
         "per": "per month",
@@ -97,6 +103,11 @@ T = {
         "module": "اضافی: {x}",
         "discount": "رعایت ({n}%)",
         "dues": "پچھلی باقی فیس",
+        "late": "تاخیر کی فیس ({n} دن کی مہلت میں ادا نہیں ہوئی)",
+        "late_soon": "براہ کرم {d} تک ادا کر دیں۔ اس کے بعد {x} تاخیر کی فیس لگے گی۔",
+        "cloud": "یہ سافٹ ویئر کلاؤڈ سرورز پر چلتا ہے جن کا خرچ ہم ہر مہینے دیتے ہیں، اس لیے فیس وقت پر ضروری ہے۔",
+        "link": "یہاں ادا کریں اور ثبوت بھیجیں",
+        "m_late": "تاخیر کی فیس: {x}",
         "total": "کل ادا کرنی ہے",
         "choose": "جاری رکھنے کے لیے پیکج چنیں",
         "per": "ماہانہ",
@@ -140,6 +151,11 @@ T = {
         "module": "Izafi: {x}",
         "discount": "Riayat ({n}%)",
         "dues": "Pichli baqi fee",
+        "late": "Late fee ({n} din ki mohlat mein ada nahi hui)",
+        "late_soon": "Meherbani kar ke {d} tak ada kar dein. Us ke baad {x} late fee lagegi.",
+        "cloud": "Yeh software cloud servers par chalta hai jin ka kharcha hum har mahine dete hain, is liye fee waqt par zaroori hai.",
+        "link": "Yahan ada karein aur saboot bhejein",
+        "m_late": "Late fee: {x}",
         "total": "Kul ada karni hai",
         "choose": "Jari rakhne ke liye package chunein",
         "per": "mahana",
@@ -217,9 +233,17 @@ def facts(db: Session, shop: Shop, months: int = 1) -> dict:
         for plan in pricing.PAID:
             q = order.quote(db, org, plan=plan, modules=[], addons=[], months=1)
             offers.append({"plan": plan, "amount": q["total"]})
-    dues = fees.dues_left(db, org.id)
+    # fee still unpaid, the late fee of it (ADR-200) on a line of its own
+    rows = fees.dues(db, org.id, for_provider=False)["rows"]
+    late = sum((r["left"] for r in rows if r["kind"] == "late"), Decimal(0))
+    dues = sum((r["left"] for r in rows if r["kind"] != "late"), Decimal(0))
     if total is not None:
-        total += dues
+        total += dues + late
+    sched = billing.schedule(db)
+    late_on = latefee.charged_on(org, sched)
+    brand = billing.brand(db)
+    from app.modules.admin import logincard
+
     exp = org.plan_expires_at
     return {
         "no": f"RN-{exp:%y%m%d}-{shop.id.hex[:4].upper()}",
@@ -237,6 +261,15 @@ def facts(db: Session, shop: Shop, months: int = 1) -> dict:
         "discount": discount,
         "discount_pct": pct,
         "dues": dues,
+        "late": late,
+        "grace_days": plans.grace_for(org, sched),
+        # not charged yet: the last day to pay without it, and what it would be
+        "late_soon": (
+            {"by": late_on - dt.timedelta(days=1), "amount": latefee.amount(sched)}
+            if late_on is not None and not late and latefee.charged(db, org) is None
+            else None
+        ),
+        "fees_url": logincard.site_of(None, brand) + "/more/fees",
         "total": total,
     }
 
@@ -363,19 +396,30 @@ def page(
         )
     if f["dues"]:
         rows += f"<tr><td>{e(t['dues'])}</td><td></td><td class='a'>{n(m(f['dues']))}</td></tr>"
+    if f["late"]:
+        rows += (
+            f"<tr><td>{e(t['late'].format(n=f['grace_days']))}</td><td></td>"
+            f"<td class='a'>{n(m(f['late']))}</td></tr>"
+        )
     if f["total"] is not None:
         foot = f"<div class='total'><span>{e(t['total'])}</span><b>{n(m(f['total']))}</b></div>"
     else:
         foot = f"<p class='choose'>{e(t['choose'])}</p>"
 
     pays = _pay_lines(db)
-    pay = ""
-    if pays:
-        pay = (
-            f"<div class='pay'><h2>{e(t['pay'])}</h2><ul>"
-            + "".join(f"<li>{n(x)}</li>" for x in pays)
-            + f"</ul><p class='muted'>{e(t['after'])}</p></div>"
-        )
+    soon = f["late_soon"]
+    warn = (
+        f"<p class='warn'>{e(t['late_soon'].format(d=_d(soon['by']), x=m(soon['amount'])))}</p>"
+        if soon
+        else ""
+    )
+    pay = (
+        f"<div class='pay'><h2>{e(t['pay'])}</h2><ul>"
+        + "".join(f"<li>{n(x)}</li>" for x in pays)
+        + f"<li>{e(t['link'])}: {n(f['fees_url'])}</li></ul>"
+        + (f"<p class='muted'>{e(t['after'])}</p>" if pays else "")
+        + f"{warn}<p class='muted'>{e(t['cloud'])}</p></div>"
+    )
     contact_html = "".join(f"<span>{n(x)}</span>" for x in contact_lines(brand))
 
     side, other = ("right", "left") if lg == "ur" else ("left", "right")
@@ -404,7 +448,8 @@ def page(
             ".total{display:flex;justify-content:space-between;align-items:center;margin-top:6px;"
             "border:2px solid #000;border-radius:5px;padding:5px 6px;font-size:15px}"
             ".choose{margin:6px 0 0;border:1px solid #000;border-radius:5px;padding:4px 6px;text-align:center}"
-            ".pay li{padding:1px 0}.muted{margin:4px 0 0;font-size:10.5px}"
+            ".pay li{padding:1px 0;overflow-wrap:anywhere}.muted{margin:4px 0 0;font-size:10.5px}"
+            ".warn{margin:5px 0 0;border:1px solid #000;border-radius:4px;padding:3px 5px}"
             ".contact{margin-top:7px;border-top:1px dashed #000;padding-top:5px;text-align:center}"
             ".contact span{display:block}.thanks{text-align:center;margin:5px 0 0}"
             ".cols{display:block}" + THERMAL_INK
@@ -440,6 +485,8 @@ def page(
             "color:#065f46;font-weight:700}"
             ".pay{margin-top:18px;border:1px dashed #94a3b8;border-radius:14px;padding:12px 14px}"
             ".pay li{padding:3px 0;font-weight:600}.muted{color:#64748b;font-size:12.5px;margin:6px 0 0}"
+            ".warn{margin:8px 0 0;padding:8px 12px;border-radius:10px;background:#fef3c7;color:#92400e;"
+            "font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}"
             ".contact{margin-top:22px;padding-top:12px;border-top:1px solid #e2e8f0;display:flex;"
             "flex-wrap:wrap;gap:6px 18px;color:#475569;font-size:12.5px}"
             ".thanks{margin:10px 0 0;color:#065f46;font-weight:700}"
@@ -484,10 +531,13 @@ def message(db: Session, shop: Shop, *, lang: str | None = None, months: int = 1
     )
     out.append("")
     if f["total"] is not None:
-        fee = f["total"] - f["dues"]
+        fee = f["total"] - f["dues"] - f["late"]
         out.append(t["m_fee"].format(m=_months(t, f["months"]), x=m(fee)))
         if f["dues"]:
             out.append(t["m_dues"].format(x=m(f["dues"])))
+        if f["late"]:
+            out.append(t["m_late"].format(x=m(f["late"])))
+        if f["dues"] or f["late"]:
             out.append(t["m_total"].format(x=m(f["total"])))
     else:
         out.append(t["m_packs"])
@@ -495,6 +545,11 @@ def message(db: Session, shop: Shop, *, lang: str | None = None, months: int = 1
     pays = _pay_lines(db)
     if pays:
         out += ["", f"{t['pay']}:"] + [f"• {x}" for x in pays] + [t["after"]]
+    out += ["", f"{t['link']}:", f["fees_url"]]
+    if f["late_soon"]:
+        s = f["late_soon"]
+        out += ["", t["late_soon"].format(d=_d(s["by"]), x=m(s["amount"]))]
+    out.append(t["cloud"])
     out += ["", f"{t['contact']}:", *contact_lines(brand)]
     return {
         "text": "\n".join(out),

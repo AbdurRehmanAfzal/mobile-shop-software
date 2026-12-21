@@ -614,6 +614,8 @@ def dues(db: Session, org_id: uuid.UUID, *, for_provider: bool) -> dict:
         row = {
             "id": d.id,
             "invoice_no": d.invoice_no,
+            # "late": the late fee of a package not renewed within the grace days (ADR-200)
+            "kind": "late" if d.invoice_no.startswith("LATE-") else "package",
             "months": d.months,
             "amount": d.amount,
             "paid": money(paid),

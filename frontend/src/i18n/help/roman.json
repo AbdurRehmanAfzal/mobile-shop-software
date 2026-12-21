@@ -1810,6 +1810,11 @@
         "title": "Dukaanon ke liye note",
         "body": "Aik chhota paigham jo dukaandaron ko aap ki adaigi ki tafseel ke saath dikhta hai. Yehi paigham English, Urdu aur Roman Urdu mein likhein.",
         "example": "Transfer karte waqt remarks mein apni dukaan ka naam likhein."
+      },
+      "lateFee": {
+        "title": "Mohlat ke baad late fee",
+        "body": "Woh raqam jo ek baar dukaan ki fee mein jurti hai jab us ka package khatam ho jaye aur woh mohlat ke dinon mein ada na kare. Yeh baqi fee mein nazar aati hai aur agli adaigi pehle isay poora karti hai. 0 likhne se band. Muft trial aur woh dukaan jis ki adaigi jaanch mein hai, un se kabhi nahi li jati.",
+        "example": "500 → package 30 November ko khatam, mohlat 7 din: 8 December se dukaan par apni fee aur 500 rupay mazeed."
       }
     },
     "accounts": {

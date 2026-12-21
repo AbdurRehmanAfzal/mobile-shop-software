@@ -362,6 +362,20 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-200 · 2026-12-21 · Accepted · A late fee after the grace days; the pause notice holds how to pay
+
+**Context.** The owner: a shop that does not pay when its month (or whatever its period is) ends must be paused; on login it gets a notice with the payment details; one week of grace, after that Rs. 500 extra; the notice explains that this is cloud software whose servers are paid for, and has call, WhatsApp and everything needed to renew. The renewal invoice must carry his accounts and the link of the software-fee page. Found already there (ADR-035): the stages, seven grace days, the soft-lock that lets a shop only view, pay and back up, the popup with bank and wallet lines, and the invoice's "Pay into" block (it prints nothing while the billing settings still hold placeholders, which they do on the live server).
+
+**Decision.**
+- The pause stays the existing soft-lock: no second lock. A paused shop still views, exports, backs up and pays.
+- The late fee is one `fee_dues` row (`LATE-0001`, no months, `period_to` = the day the package ended), made by `plan/latefee.py` once the grace days are over — on the shop's next reminder request and by the scheduler's tick. Because it is a fee due, the fees page, the fee invoice, the renewal invoice and `fees.approve` need no second rule: the next payment clears it first. No migration.
+- The amount is the provider's: `billing.schedule.late_fee`, 500 by default, 0 switches it off (Fees → Billing settings).
+- Never charged: a trial, a one-PC install, a shop with a payment waiting to be checked, a customer in the bin or frozen, and a package that ended before 2026-12-21 (`latefee.FROM`) — those shops were never told of the rule.
+- The shop is told first: from the first reminder stage the popup says the day the software pauses and the late fee starts; after it is charged it says so. The popup and the lock notice share one block (`PayDetails`): accounts with copy buttons, QR, Call and WhatsApp, and the cloud explanation (`WhyOnTime`).
+- The renewal invoice and its WhatsApp words: the address of the fees page (`site_of` + `/more/fees`), the late fee on its own line (apart from fee unpaid from a package given on credit), the last day to pay without it, and the cloud line.
+
+**Consequences.** A shop that pays only its ordinary fee after being late still owes the late fee as fee unpaid; the provider decides on approval how the money is split, as before. The grace per shop (`organisations.grace_days`) moves the day the late fee starts with it. Auto-renewal (a card or wallet charged by itself) is not built; it needs a payment gateway and is a separate decision.
+
 ## ADR-199 · 2026-12-20 · Accepted · The provider's own profile in the control room
 
 **Context.** The email on the renewal invoice and the login card was typed wrong (`oopsolutons786`), and it could only be changed in code. The owner wants a profile page where he keeps his own and his company's details.

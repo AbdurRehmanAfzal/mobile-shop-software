@@ -1686,7 +1686,8 @@
       "dbShort": "Database",
       "keep": "Purani files khud hat jati hain: database 14 raaton ka rehta hai, tasveerein aakhri 3 raaton ki. Server se bahar wali locked copy 30 din rehti hai.",
       "safe": "Ye files mehfooz aur private jagah rakhein: in mein har dukaan ka data hai. \"Abhi backup\" sirf database ka hai; tasveerein raat wali file mein hain."
-    }
+    },
+    "lateFee": "Mohlat ke baad late fee"
   },
   "field": {
     "badMobile": "3 se shuru hone wala 10 hindson ka mobile number likhein, maslan 300 1234567",
@@ -2226,7 +2227,11 @@
       "backupHint": "Aap ka saara data Excel files mein, kisi bhi waqt. Kuch bhi kabhi delete nahi hota.",
       "clock": "Is computer ki ghari ghalat lagti hai. Plan aakhri durust waqt se gina jata hai.",
       "pending": "Aap ki payment check ho rahi hai. Shukriya.",
-      "unpaid": "Pichli fee abhi baqi hai: {{amount}}"
+      "unpaid": "Pichli fee abhi baqi hai: {{amount}}",
+      "cloud": "Yeh cloud software hai: aap ka data aur program hamare servers par chalte hain jin ka kharcha hum har mahine dete hain. Isi liye fee ka waqt par pohanchna zaroori hai.",
+      "lateSoon": "{{date}} se pehle ada kar dein. Us din se software ruk jayega aur {{amount}} late fee lag jayegi.",
+      "lateAdded": "Mohlat ke dinon mein fee ada nahi hui, is liye {{amount}} late fee lag gayi hai.",
+      "call": "Call karein"
     },
     "lock": {
       "title": "Plan khatam ho gaya hai",
@@ -2336,7 +2341,8 @@
       "left": "Abhi deni hai",
       "allPaid": "Saari fee ada ho chuki hai. Shukriya!",
       "invoice": "Fee ka bill",
-      "toDues": "Pichli fee mein gaya:"
+      "toDues": "Pichli fee mein gaya:",
+      "late": "Late fee"
     },
     "pick": {
       "title": "Apna package chunein",

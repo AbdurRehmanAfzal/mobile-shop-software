@@ -12,7 +12,7 @@ import { withCur } from '@/lib/format'
 import { useDocMutation, useGet, useInvalidate } from '@/lib/queries'
 import { waNumber } from '@/lib/phone'
 
-export interface Due { id: string; invoice_no: string; months: number; amount: string; paid: string; left: string; status: 'unpaid' | 'partial' | 'paid'; period_from: string | null; period_to: string | null; due_on: string | null; overdue: boolean; note?: string | null }
+export interface Due { id: string; invoice_no: string; kind?: 'package' | 'late'; months: number; amount: string; paid: string; left: string; status: 'unpaid' | 'partial' | 'paid'; period_from: string | null; period_to: string | null; due_on: string | null; overdue: boolean; note?: string | null }
 export interface Dues { rows: Due[]; total: string; paid: string; left: string }
 
 const rs = (v: string | number) => withCur(Number(v).toLocaleString('en-US', { maximumFractionDigits: 0 }))
@@ -78,7 +78,7 @@ export default function FeeCreditCard<S extends ShopLite>({ shop, onSaved }: { s
                   <Chip text={`fees.due.${d.status}`} tone={dueTone(d.status)} />
                 </div>
                 <div className="flex items-center gap-3 text-sm">
-                  <span className="text-muted">{d.months} {pick(d.months === 1 ? 'admin.month' : 'admin.months')}</span>
+                  <span className="text-muted">{d.kind === 'late' ? pick('fees.due.late') : `${d.months} ${pick(d.months === 1 ? 'admin.month' : 'admin.months')}`}</span>
                   <span className="flex-1" />
                   <MoneyText value={d.amount} tone="ink" size="sm" />
                   {Number(d.paid) ? <span className="text-muted"><span className={small}>{pick('fees.due.paidPart')} </span><MoneyText value={d.paid} tone="muted" size="sm" /></span> : null}

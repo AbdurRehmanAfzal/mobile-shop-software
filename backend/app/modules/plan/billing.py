@@ -32,6 +32,9 @@ DEFAULTS: dict = {
         "urgent_days": 1,  # red bar + popup, snooze a few hours
         "grace_days": 7,  # after expiry: still works, red bar, popup on every login
         "snooze_hours": 4,  # the "few hours"
+        # owner 2026-12-21 (ADR-200): added once to the fee of a shop that did not pay within
+        # the grace days (`plan/latefee.py`); 0 = no late fee
+        "late_fee": 500,
     },
     # a short note shown in the popup under the warning, per language (optional)
     "note": {"en": "", "ur": "", "roman": ""},
@@ -68,6 +71,7 @@ def set_(db: Session, value: dict) -> dict:
     s = clean["schedule"]
     for k in ("info_days", "warn_days", "urgent_days", "grace_days", "snooze_hours"):
         s[k] = max(0, min(int(s[k]), 365))
+    s["late_fee"] = max(0, min(int(s.get("late_fee") or 0), 100000))
     if not (s["urgent_days"] <= s["warn_days"] <= s["info_days"]):
         s["info_days"], s["warn_days"], s["urgent_days"] = (
             max(s["info_days"], s["warn_days"], s["urgent_days"]),

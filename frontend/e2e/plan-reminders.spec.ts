@@ -33,6 +33,8 @@ test('plan reminders: bar, trilingual popup, snooze, no popup on the sale form, 
   const shopId = shop.me.active_shop_id
   // billing details from the provider; the plan ends in 3 days with a fee of 2,500
   await request.put(`${API}/admin/billing`, { headers: ah, data: { bank: { bank_name: 'Meezan Bank', account_title: 'OOP Solutions', account_number: '0123456789', iban: 'PK36MEZN0000000123456789', branch: 'Faisalabad' }, support: { phone: '+92 316 4001668', whatsapp: '+92 316 4001668' } } })
+  // an account to pay into, so the fees form has a method on an empty database too
+  await request.put(`${API}/admin/payment-accounts`, { headers: ah, data: [{ label: 'Easypaisa', account_name: 'OOP Solutions', number: '03001112223' }] })
   await request.patch(`${API}/admin/shops/${shopId}/plan`, { headers: ah, data: { plan: 'pro', expires_on: isoIn(3), monthly_fee: 2500 } })
 
   // login: orange bar + the popup in three languages, with the bank details
@@ -48,6 +50,11 @@ test('plan reminders: bar, trilingual popup, snooze, no popup on the sale form, 
   await expect(pop).toContainText('Aap ka plan 3 din mein khatam ho raha hai')
   await expect(pop.getByTestId('plan-pay-details')).toContainText('PK36MEZN0000000123456789')
   await expect(pop).toContainText('Rs. 2,500')
+  // ADR-200: why the fee is due on time, the late fee said before it is charged, and a call button
+  await expect(pop.getByTestId('plan-cloud')).toContainText('cloud software')
+  await expect(pop.getByTestId('plan-late-fee')).toHaveAttribute('data-charged', '0')
+  await expect(pop.getByTestId('plan-late-fee')).toContainText('Rs. 500')
+  await expect(pop.getByTestId('plan-call')).toHaveAttribute('href', 'tel:+923164001668')
   await page.screenshot({ path: 'test-results/plan-popup.png', fullPage: true })
   // snooze 4 hours: the popup closes and stays closed after a reload (server-side)
   await pop.getByTestId('plan-later').click()
@@ -109,6 +116,10 @@ test('plan reminders: bar, trilingual popup, snooze, no popup on the sale form, 
   await expect(lock).toBeVisible()
   await expect(lock).toContainText('The plan has ended')
   await expect(lock).toContainText('پلان ختم ہو گیا ہے')
+  // ADR-200: the notice of a paused shop holds where to pay and how to reach the provider
+  await expect(lock.getByTestId('plan-pay-details')).toContainText('PK36MEZN0000000123456789')
+  await expect(lock.getByTestId('plan-call')).toBeVisible()
+  await expect(lock.getByTestId('plan-wa')).toBeVisible()
   await page.screenshot({ path: 'test-results/plan-lock.png' })
   // ADR-155: a one-PC install is renewed with a key — the same notice says so and its button
   // lands on the key's box (the server's "offline" mark, set here because this server is not one)
