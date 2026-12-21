@@ -32,7 +32,7 @@ Spec: `docs/19-SUBSCRIPTION-REMINDERS-SPEC.md` (verbatim owner brief). ADR-035. 
 | past grace | locked | dark red + full-screen notice (with the accounts, Call, WhatsApp) | notice instead of popup | — |
 | proof submitted, not verified | any | calm blue | no | — |
 
-Late fee (ADR-200): once the grace days are over the shop owes `schedule.late_fee` (500, 0 = off) on top, as fee still unpaid; the popup says the day and the amount beforehand.
+Late fee (ADR-200): once the grace days are over the shop owes `schedule.late_fee` (500, 0 = off) on top, as fee still unpaid; the popup says the day and the amount beforehand. Fine per day (ADR-201): `schedule.late_fee_per_day` (0 = off) raises that same fee for each day it stays unpaid, 30 days at most.
 
 Moving to a more urgent stage shows the popup again even if it was snoozed in a calmer one. Close (X) = the stage's default snooze (tomorrow in warn, 4 h otherwise). Staff see the bar's short line only.
 

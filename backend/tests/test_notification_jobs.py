@@ -34,8 +34,9 @@ def _shop(db, owner):
 
 
 def _notif(ran: dict) -> dict:
-    """the tick also takes stock snapshots now; these tests watch the notification jobs only"""
-    return {k: v for k, v in ran.items() if k != "snapshots"}
+    """the tick also takes stock snapshots and charges late fees (ADR-200) now; these tests watch
+    the notification jobs only"""
+    return {k: v for k, v in ran.items() if k not in ("snapshots", "late_fees")}
 
 
 def test_reminders_pick_old_udhaar_and_skip_recently_reminded(owner, db, cat):

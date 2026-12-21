@@ -157,6 +157,7 @@ def test_billing_settings_belong_to_the_provider(client, owner, db, monkeypatch)
         "grace_days": 10,
         "snooze_hours": 4,
         "late_fee": 500,  # ADR-200
+        "late_fee_per_day": 0,  # ADR-201
     }
     r = owner.get("/api/v1/plan/reminder").json()
     assert r["billing"]["bank"]["iban"].startswith("PK36") and r["grace_days"] == 10

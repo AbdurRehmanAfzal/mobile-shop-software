@@ -735,6 +735,8 @@ def fee_invoice(shop_id: uuid.UUID, _: Super, db: DB, lang: Lang = None):
 
 RenewLang = Annotated[str | None, Query(pattern="^(en|ur|roman)$")]
 RenewMonths = Annotated[int, Query(ge=1, le=60)]
+# ADR-201: the whole bill, only the earlier fee still unpaid, or only the coming period
+RenewPart = Annotated[str, Query(pattern="^(all|pending|current)$")]
 
 
 @router.get("/shops/{shop_id}/renewal-invoice", response_class=HTMLResponse)
@@ -744,23 +746,31 @@ def renewal_invoice(
     db: DB,
     lang: RenewLang = None,
     months: RenewMonths = 1,
+    part: RenewPart = "all",
     format: Annotated[str, Query(pattern="^(a4|thermal)$")] = "a4",
 ):
     """owner 2026-12-20 (ADR-197): what the shop pays to keep its package, to print or send when
     it is about to end — A4 or 80 mm, in the shop's language unless another is asked"""
     from app.modules.plan import renewal_invoice as ri
 
-    return HTMLResponse(ri.page(db, _shop(db, shop_id), lang=lang, fmt=format, months=months))
+    return HTMLResponse(
+        ri.page(db, _shop(db, shop_id), lang=lang, fmt=format, months=months, part=part)
+    )
 
 
 @router.get("/shops/{shop_id}/renewal-invoice/message")
 def renewal_invoice_message(
-    shop_id: uuid.UUID, _: Super, db: DB, lang: RenewLang = None, months: RenewMonths = 1
+    shop_id: uuid.UUID,
+    _: Super,
+    db: DB,
+    lang: RenewLang = None,
+    months: RenewMonths = 1,
+    part: RenewPart = "all",
 ):
     """the WhatsApp words that go with the renewal invoice, and the owner's number"""
     from app.modules.plan import renewal_invoice as ri
 
-    return ri.message(db, _shop(db, shop_id), lang=lang, months=months)
+    return ri.message(db, _shop(db, shop_id), lang=lang, months=months, part=part)
 
 
 @router.get("/profile")

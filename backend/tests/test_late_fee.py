@@ -32,7 +32,7 @@ def test_the_shop_is_told_first_then_charged_once(client, db, owner, monkeypatch
     r = _reminder(owner)
     on = (dt.datetime.now(dt.UTC).date() + dt.timedelta(days=5)).isoformat()
     assert r["stage"] == "grace"
-    assert r["late_fee"] == {"amount": "500.00", "on": on, "charged": False}
+    assert r["late_fee"] == {"amount": "500.00", "per_day": "0.00", "on": on, "charged": False}
     assert r["fee_unpaid"] == "0.00"
     # past the grace days: charged, as fee still unpaid
     _expire_in(db, owner, -8)
@@ -115,3 +115,46 @@ def test_not_a_trial_not_an_old_ending_and_not_when_switched_off(client, db, own
     assert _reminder(owner)["late_fee"]["amount"] == "750.00"
     inv = admin.get(f"{A}/shops/{owner.shop_id}/renewal-invoice", params={"lang": "en"}).text
     assert "After that a late fee of" in inv and "750" in inv
+
+
+def test_a_fine_per_day_raises_the_same_row_and_stops(client, db, owner, monkeypatch):
+    """ADR-201: the provider's fine per day is no second charge — the one row grows, day by day,
+    while the package is not renewed, never while a payment waits, and 30 days at most"""
+    admin = _admin(client, monkeypatch)
+    b = admin.put(f"{A}/billing", json={"schedule": {"late_fee": 500, "late_fee_per_day": 50}})
+    assert b.json()["schedule"]["late_fee_per_day"] == 50
+    # in the grace days the shop is told both figures
+    _expire_in(db, owner, -3)
+    r = _reminder(owner)["late_fee"]
+    assert r["amount"] == "550.00" and r["per_day"] == "50.00" and r["charged"] is False
+    inv = admin.get(f"{A}/shops/{owner.shop_id}/renewal-invoice", params={"lang": "en"}).text
+    assert "more for every day it stays unpaid" in inv
+    # the first late day: the fixed amount and one day's fine
+    _expire_in(db, owner, -8)
+    assert jobs.tick(db)["late_fees"] == 1
+    assert _reminder(owner)["fee_unpaid"] == "550.00"
+    # three days on: the same row, raised; asking twice in a day changes nothing
+    later = lambda n: dt.datetime.now(dt.UTC) + dt.timedelta(days=n)
+    assert latefee.sweep(db, later(3)) == 0
+    assert latefee.sweep(db, later(3)) == 0
+    rows = owner.get("/api/v1/fees").json()["dues"]["rows"]
+    assert len(rows) == 1 and rows[0]["amount"] == "700.00"
+    inv = admin.get(f"{A}/shops/{owner.shop_id}/renewal-invoice", params={"lang": "en"}).text
+    assert "The late fee grows by" in inv and "The software is paused" in inv
+    # a payment waiting to be checked stops the fine
+    pid = owner.post("/api/v1/fees", json={"amount": 3200, "method": "Easypaisa", "months": 1})
+    latefee.sweep(db, later(6))
+    assert owner.get("/api/v1/fees").json()["dues"]["rows"][0]["amount"] == "700.00"
+    # approved: the late fee is cleared first, the package runs again
+    r = admin.post(f"{A}/fee-payments/{pid.json()['id']}/approve", json={})
+    assert r.status_code == 200 and r.json()["to_dues"] == "700.00"
+    assert _reminder(owner)["fee_unpaid"] == "0.00"
+
+
+def test_the_fine_per_day_has_an_end(client, db, owner, monkeypatch):
+    admin = _admin(client, monkeypatch)
+    admin.put(f"{A}/billing", json={"schedule": {"late_fee": 0, "late_fee_per_day": 100}})
+    _expire_in(db, owner, -8 - 200)
+    jobs.tick(db)
+    rows = owner.get("/api/v1/fees").json()["dues"]["rows"]
+    assert len(rows) == 1 and rows[0]["amount"] == f"{100 * latefee.MAX_DAYS}.00"

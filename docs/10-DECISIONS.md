@@ -362,6 +362,19 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-201 · 2026-12-21 · Accepted · A fine per day; the invoice's earlier periods, the coming one and the warning
+
+**Context.** The owner: some shops did not pay the last month and their next one is about to start. The invoice must warn, and hold the pending fee and the current one; the provider decides a fine per day; an invoice can be made for one period alone, with its month and year by the package; and the shop must be warned about the late fee.
+
+**Decision.**
+- The fine per day is `billing.schedule.late_fee_per_day` (0 by default, so nothing changes until the provider types an amount). It is no second charge: `latefee.ensure` raises the one `LATE-…` row of that ending to `late_fee + per day × late days`, never lowers it, and writes `late_fee_day` to the audit log. It stops while a payment waits to be checked, once the package is renewed (the ending moves) and after `latefee.MAX_DAYS` (30). This is the one place a `fee_dues` row changes after it is made.
+- The renewal invoice takes `part`: `all` (default, as before plus the detail), `pending` (only fee of earlier periods still unpaid and the late fee; refused with `no_pending` when there is none) or `current` (only the coming period; an earlier fee is named in a warning, not added). Months: 1, 3, 6 or 12 on the screen (the route takes 1–60 as before).
+- Each earlier period still unpaid is a line of its own with its `FEE-…` number and its dates; the coming period shows its dates (from the package's end, or from today when it has ended, as a renewal counts). The figures stay `fees.dues` and `order.quote`.
+- Warnings (`renewal_invoice.warnings`, on the page above the lines and in the WhatsApp words): an earlier fee is unpaid; the software is paused; the late fee grows by the day; the last day to pay without the late fee.
+- The popup and the pause notice add "and … more for every day" under the late fee.
+
+**Consequences.** An earlier period appears as pending only when it is in the books as fee unpaid — a package the provider extended with "Extend, pay later". A month given by simply moving the end date left no record, so no paper can name it; the invoice stores nothing and invents nothing. With a fine per day the late fee of a shop that never comes back ends at fixed + 30 days.
+
 ## ADR-200 · 2026-12-21 · Accepted · A late fee after the grace days; the pause notice holds how to pay
 
 **Context.** The owner: a shop that does not pay when its month (or whatever its period is) ends must be paused; on login it gets a notice with the payment details; one week of grace, after that Rs. 500 extra; the notice explains that this is cloud software whose servers are paid for, and has call, WhatsApp and everything needed to renew. The renewal invoice must carry his accounts and the link of the software-fee page. Found already there (ADR-035): the stages, seven grace days, the soft-lock that lets a shop only view, pay and back up, the popup with bank and wallet lines, and the invoice's "Pay into" block (it prints nothing while the billing settings still hold placeholders, which they do on the live server).

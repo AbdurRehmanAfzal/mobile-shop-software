@@ -80,7 +80,8 @@ class FeePayment(UUIDPk, Base):
 class FeeDue(UUIDPk, Base):
     """A package extended on credit (owner 2026-11-09, ADR-053): the provider gave the months now,
     the customer pays later (agreed by word). What is paid / left is derived from the approved
-    payments' `to_dues`, oldest first; nothing here is edited after it is made."""
+    payments' `to_dues`, oldest first; nothing here is edited after it is made — but for a late
+    fee's row (`LATE-…`, ADR-200), which the fine per day raises while it stays unpaid (ADR-201)."""
 
     __tablename__ = "fee_dues"
 

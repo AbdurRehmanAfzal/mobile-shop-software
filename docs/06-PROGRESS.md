@@ -567,6 +567,7 @@ Plan, research, assumptions `docs/34-REPAIR-LABS-PLAN.md`, ADR-044.
 - [x] 2026-12-20 — The login card for a shopkeeper who changed his phone or laptop, with the provider's services (ADR-198).
 - [x] 2026-12-20 — The provider's own profile in the control room: company, person, services, logo; the email corrected (ADR-199).
 - [x] 2026-12-21 — A late fee after the grace days (`plan/latefee.py`, one `fee_dues` row per ending, the provider's amount, 500 by default); the popup and the pause notice share the payment block with Call and WhatsApp and say why the fee is due on time; the renewal invoice carries the fees page's address and the late fee's line (ADR-200).
+- [x] 2026-12-21 — A fine per day on the late fee (`billing.schedule.late_fee_per_day`, 0 = off, raises the one late-fee row, 30 days at most); the renewal invoice by part (pending + current, pending only, current only), each earlier period on its own line with its dates, the coming period's dates, warnings on the page and in the WhatsApp words; 1 / 3 / 6 / 12 months (ADR-201).
 
 ## Owner side (open)
 Server env variables, server commands, manual testing and decisions: `docs/29-OWNER-PENDING.md` — none done yet (2026-11-01).

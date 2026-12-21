@@ -1815,6 +1815,11 @@
         "title": "Late fee after the grace days",
         "body": "The amount added once to a shop's fee when its package ended and it did not pay within the grace days. It shows as fee still unpaid and the next payment clears it first. 0 switches it off. A free trial and a shop whose payment is waiting to be checked are never charged.",
         "example": "500 → package ends 30 November, grace 7 days: from 8 December the shop owes its fee and Rs. 500 more."
+      },
+      "lateFeeDay": {
+        "title": "Fine for each late day",
+        "body": "An amount added to the late fee for every day the fee stays unpaid after the grace days, for 30 days at most. It raises the same late-fee line, it is never a second charge, and it stops while a payment waits to be checked and once the package is renewed. 0 switches it off. The shop is told the amount before the grace days end.",
+        "example": "Late fee 500, fine 50: the first late day the shop owes Rs. 550 more, after ten days Rs. 1,000."
       }
     },
     "accounts": {

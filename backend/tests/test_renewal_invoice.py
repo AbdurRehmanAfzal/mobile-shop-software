@@ -131,3 +131,42 @@ def test_only_the_provider_and_only_a_package_that_ends(client, db, owner, monke
     db.commit()
     r = admin.get(_url(owner))
     assert r.status_code == 404 and r.json()["error"]["code"] == "no_renewal"
+
+
+def test_earlier_periods_and_the_coming_one_each_on_its_line(client, db, owner, monkeypatch):
+    """ADR-201: a shop that has not paid an earlier period gets a warning, that period on a line
+    of its own with its dates, the coming period with its dates — and each can be billed alone"""
+    admin = _admin(client, monkeypatch)
+    _expire_in(db, owner, 5)
+    r = admin.post(f"{A}/shops/{owner.shop_id}/credit", json={"months": 1, "amount": 2500})
+    assert r.status_code == 201, r.text
+    org = db.get(Shop, uuid.UUID(owner.shop_id)).organisation
+    db.refresh(org)
+    no = fees.dues(db, org.id, for_provider=False)["rows"][0]["invoice_no"]
+    until = org.plan_expires_at
+    both = admin.get(_url(owner), params={"lang": "en"}).text
+    assert f'Earlier fee still unpaid · <span class="n">{no}</span>' in both
+    assert "Current: Pro package" in both and "5,000" in both
+    assert "Warning: the fee of an earlier period is still unpaid" in both
+    assert f"{until:%d-%m-%Y} – " in both  # the coming period's dates
+    # only what is pending
+    pend = admin.get(_url(owner), params={"lang": "en", "part": "pending"}).text
+    assert no in pend and "Pro package" not in pend and "5,000" not in pend and "2,500" in pend
+    # only the coming period: the earlier fee is named, not added
+    cur = admin.get(_url(owner), params={"lang": "en", "part": "current", "months": 3}).text
+    assert "3 months" in cur and "It is not in this bill" in cur and no not in cur
+    msg = admin.get(_url(owner) + "/message", params={"lang": "en"}).json()["text"]
+    assert "Earlier fee still unpaid (" in msg and "Warning:" in msg and "Total to pay" in msg
+    msg = admin.get(_url(owner) + "/message", params={"lang": "en", "part": "pending"}).json()
+    assert "Renewal fee" not in msg["text"] and "Total to pay" in msg["text"]
+    assert admin.get(_url(owner), params={"part": "x"}).status_code == 422
+    # nothing was stored or moved by any of it
+    db.refresh(org)
+    assert org.plan_expires_at == until and fees.dues_left(db, org.id) == 2500
+
+
+def test_pending_alone_needs_something_pending(client, db, owner, monkeypatch):
+    admin = _admin(client, monkeypatch)
+    _expire_in(db, owner, 5)
+    r = admin.get(_url(owner), params={"part": "pending"})
+    assert r.status_code == 404 and r.json()["error"]["code"] == "no_pending"
