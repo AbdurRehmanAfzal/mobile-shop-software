@@ -22,7 +22,7 @@ await post('/auth/signup', { shop_name: 'OOP Admin', owner_name: 'Product Owner'
 const REQ_PHONE = `039${Math.floor(10_000_000 + Math.random() * 89_999_999)}`
 await post('/public/shop-requests', { name: 'Hamza Iqbal', shop_name: 'Hamza Mobile Centre', city: 'Multan', phone: REQ_PHONE, plan: 'pro' }).catch(() => undefined)
 
-const browser = await chromium.launch()
+const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined })
 for (const lang of LANGS) {
   const dir = join(OUT, lang)
   mkdirSync(dir, { recursive: true })

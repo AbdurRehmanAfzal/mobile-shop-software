@@ -45,7 +45,8 @@ Kisi ko jaldi dhoondne ke liye search box (**Naam, phone ya CNIC**) istemal kare
 3. **Raqam** mein `10000` likhein.
 4. **Tareeqa** chunein (neeche list dekhein). Yahan **Cash** hai.
 5. Chahein to **Note** daalein (maslan "pehli qist").
-6. **Paise lein** dabayein.
+6. Agar paise kisi pichhle din mile thay to **Entry ki tareekh** mein woh din chunein. Aaj ke liye khali chhorein.
+7. **Paise lein** dabayein.
 
 Chaar tareeqe:
 
@@ -73,28 +74,62 @@ Rehman Traders ka jo aap ne dena hai woh Rs. 27,280 reh jata hai aur **Cash aur 
 
 > **Zaroori:** **Paise mile** aur **Paise diye** bills ke liye hain. Agar aap baghair kisi bill ke paise dete ya lete hain (dost ko qarz, padosi dukaan se udhaar liye paise), to is ke bajaye **Len-den** istemal karein. Chapter 17 dekhein.
 
+> **Note:** **Paise diye** sirf un paison ke liye hai jo aap abhi de rahe hain. Software se pehle ka purana udhaar bande ke safhe par **Purana hisaab** mein jata hai. Agar usay Paise diye likh dein to aap ka cash sifr se neeche chala jata hai (chapter 19 mein "Cash aur bank, din ba din" dekhein).
+
 ### Bande ka safha
 
-Khate mein kisi bhi naam par dabayein to us ka safha khul jata hai.
+Khate mein kisi bhi naam par dabayein to us ka safha khul jata hai. Bande ke baare mein sab kuch ek safhe par, hamesha isi tarteeb mein hota hai.
 
 ![Ek bande ka khata safha](shot:person)
 
-Upar bada baqaya card hai: **Mujhe lene hain**, **Mujhe dene hain** ya **Saaf**. Us ke neeche baqaya teen hisson mein bata hota hai taa ke samajh aaye ke yeh kahan se aaya:
+1. **Baqaya** upar: **Mujhe lene hain**, **Mujhe dene hain** ya **Saaf**. Us ke neeche baqaya hisson mein: **Un par baqi (phones)** (un ke sale bills par jo abhi ada nahi hua), **Hum ne dene (phones)** (un se khareed ke bills par jo aap ne abhi dena hai) aur **Deegar / ibtidai** (diary ka purana baqaya, accessories, len-den aur adjustments). Upar **Badlein** se naam, phone ya qism badalti hai.
+2. **Taaruf ka card**: mobile number **Copy** aur WhatsApp ke saath, CNIC, sheher, pata aur note, aur khate ki tareekhen: **Khata khula**, **Pehla len-den**, **Aakhri len-den**, aur khule len-den ki **Waade ki tareekh** **Badlein** ke saath.
+3. **Aap kya karna chahte hain?**: har kaam ek jagah: **Paise mile**, **Paise diye**, **WhatsApp khata**, **Mukammal khata report**, **Stock ginti sheet** (jab phone hon), **Baghair bill ke raqam** aur **Purana hisaab**. Aakhri do len-den wala tab un ke card par kholte hain. Phone par dono paison wale button screen ke neeche ruke rehte hain.
+4. **Paanch tab**, ek waqt mein ek hissa:
 
-- **Un par baqi (phones)** woh hai jo un ke sale bills par abhi tak ada nahi hua.
-- **Hum ne dena (phones)** woh hai jo aap ne un se khareed ke bills par abhi dena hai.
-- **Deegar / shuru ka** baqi sab kuch hai: purani diary ka shuru ka baqaya, accessories, len-den aur adjustments.
+- **Khulasa**: bande ke baare mein har adad: **In ke phone: dukaan mein aur bike**, **Raqam kis zariye se**, **Is shakhs se munafa** (owner aur manager, **Munafa chhupayein** ke saath) aur dukaan ke saath un ka poora safar.
+- **Khata**: **Mukammal khata**: har sale, khareed, payment, wapsi aur len-den, tareekh aur waqt, raqam aur chalte baqaye ke saath. Bill number, IMEI, model, bank ya note se dhoondein, aur qism se chhantein. Har line par **Theek karein** hai ("Ghalti theek karna" dekhein). **Download** button statement deta hai, aur us ke neeche **Account ledger** hai.
+- **Mobile**: un se khareede aur unhein beche phone, brand aur model ke hisaab se; **Stock aur farokht** (har phone ki laagat, sale aur munafa, **Abhi bechein** aur **Dealer ko wapis** ke saath); aur **Brand aur model**.
+- **Len-den aur purana hisaab**: Len-den card (chapter 17) aur purana hisaab (neeche).
+- **Adaigiyan**: **Adaigi ke zariye**: raqam har zariye ke hisaab se, har payment apni raseed ke saath.
 
-Us ke neeche aap ko milega:
+**WhatsApp khata** bande ka baqaya aur mile aur diye paise ek paighaam mein likhta hai. Dekh kar **Copy kar ke WhatsApp kholen** dabayein.
 
-- Is bande ke liye **Paise mile** aur **Paise diye** button.
-- Un ka **Mobile number**, call aur WhatsApp ke saath.
-- **Len-den** card (chapter 17).
-- Woh phone jo aap ne unhein beche aur un se khareede.
-- **Khate ki history**: har sale, payment, wapsi aur len-den, tareekh, raqam aur har line ke baad chalta baqaya.
-- **Badlein** naam, phone ya qism badalne ke liye, **Mitayein** ghalti se daale gaye bande ko hatane ke liye, aur **Download** un ka statement PDF, Excel ya CSV mein lene ke liye.
+> **Mashwara:** Jab koi customer apne baqaye par behes kare, to us ka safha kholein, **Mukammal khata report** dabayein aur WhatsApp par bhejein ya print karein. Har line par tareekh aur bill number hai.
 
-> **Mashwara:** Jab koi customer apne baqaye par behes kare, to us ka safha kholein, **Download** → **PDF** dabayein aur statement WhatsApp par bhej dein. Har line par tareekh aur bill number hai.
+### Mukammal khata report: bande ko kya dikhana hai
+
+Bande ke safhe par **Mukammal khata report** dabayein. **Khata aur hisaab ki statement** ki window A4 safha bilkul waisa dikhati hai jaisa print hoga.
+
+1. Tareekhen chunein: **Tamam tareekhein**, **Aaj**, **Pichhle 7 din**, **Yeh mahina**, ya apni tareekhen **Se** aur **Tak**.
+2. Jo hisse safhe par chahiye un par tick lagayein, maslan **Har line**, **Har phone**, **Brand aur model** aur **Raqam kis zariye se**. **Munafa chhupayein** munafa nikal deta hai.
+3. Ticks ke neeche har table ke column aankh wale chhote chips ki soorat mein hain. Aankh dabayein to woh column safhe se nikal jata hai, maslan **Laagat** ya **Baqaya** jab dealer aap ke saath khada ho. Table ka pehla column hamesha rehta hai. Yeh chunao isi device par yaad rehta hai; **Dobara** sab column wapas le aata hai.
+4. **Kaun se phone**: **Tamam phone**, ya sirf **Dukaan mein**, **Bik gaya**, **Wapas**, **Inhein becha** ya **Muntaqil** wale phone. Phir phone ki tables mein sirf woh phone hote hain, aur safha yeh batata hai. Chalta baqaya phone ke hisaab se kaata nahi ja sakta, is liye phone chunne par **Raqam kis zariye se** aur **Har line** ka tick hat jata hai; chahein to dobara laga dein.
+5. **A4 / PDF print**, **Excel / CSV**, **WhatsApp par bhejein** ya **Text copy karein** dabayein.
+
+Laagat aur munafe ke column sirf owner aur manager ko milte hain.
+
+**Un ki apni stock ginti sheet.** Bande ke safhe par **Stock ginti sheet** sirf is bande ke phone ki ginti sheet deti hai: brand ba brand aur model ba model, har phone apni tafseel ke saath (PTA, RAM, storage, rang waghera), us par kitna ada hua aur kitna baqi, aur aakhir mein total. Laagat un ke bill wali qeemat hai, is liye sheet khate se milti hai. Is mein bhi wahi **Kaun se phone** ka chunao aur column ki aankhein hain, **A4 / PDF print** aur **WhatsApp par bhejein** ke saath.
+
+### Payment ki raseed, kisi bhi waqt
+
+Har payment aur len-den entry ki raseed hai, din guzarne ke baad bhi. Jahan bhi woh list mein ho (bande ke **Khata** aur **Adaigiyan** tab, len-den ki entries, phone ki raqam wali lines), us ka chhota print button poochta hai **80 mm parchi** ya **A4 safha**, WhatsApp ke saath. Payment save karte hi dono button screen par hote hain.
+
+Raseed par banda, jin bills ki adaigi hui aur har bill par abhi kitna baqi, raqam, kaise ada hui aur us ke baad khate ka baqaya hota hai. Agar aap ne bill ka design chuna hai (chapter 23) to raseed bhi usi design mein chhapti hai.
+
+### WhatsApp button aur us ka tayyar paighaam
+
+Bills, payments, len-den, wapsi, khareed, amanat, repair, qiston ke plan, items, bande ka khata aur reports par **WhatsApp** button hai. Software document ke apne hindson se paighaam aap ke liye likh deta hai.
+
+1. **WhatsApp** (ya **WhatsApp par bhejein**) dabayein.
+2. **Message ki zaban** chunein.
+3. **Kis ko bhejein**: number save ho to bande ki apni chat, warna **WhatsApp mein chunein**.
+4. **Message** parhein aur chahein to koi lafz badal dein.
+5. **Ye message WhatsApp mein kholein** dabayein aur WhatsApp mein send dabayein.
+
+**PDF ke saath** file bhi bhejta hai: WhatsApp aur phir banda chunein. Paighaam copy bhi ho jata hai, file ke saath nazar na aaye to paste kar dein. **Message copy karein** sirf text copy karta hai.
+
+Customer ya dealer ko jane wale paighaam mein kabhi aap ki laagat, munafa ya stock mein pieces ki ginti nahi hoti. Report par owner ya manager **Cost aur munafa bhi likhein** par tick laga sakta hai. Aap ke apne WhatsApp mein tap ke baghair kuch nahi jata.
 
 ### Purana hisaab: software se pehle ka len den
 
@@ -183,7 +218,14 @@ Kisi line par dabayein to har bill, kaam ya lab charge dikhe ga: shakhs, kul raq
 
 ### Ghalti theek karna
 
-Khata ek jild wale register ki tarah hai: safhe kabhi phade nahi jate. Agar koi payment ghalat likhi gayi, to usay kholein aur wajah likh kar cancel karein. Purani entry rehti hai (kati hui) aur ek ulti entry baqaya theek kar deti hai. Phir sahi entry daalein. Is tarah history hamesha dikhati hai ke kya hua aur kis ne kiya.
+Khata ek jild wale register ki tarah hai: safhe kabhi phade nahi jate. Bande ka **Khata** tab kholein aur ghalat line par **Theek karein** dabayein. App batati hai ke us qism ki entry ke saath kya ho sakta hai:
+
+- Sale ya khareed: **Bill kholein**. Bill ka safha usay durust karta hai, gahak ya dealer badalta hai, ya delete karta hai.
+- Payment ya len-den: **Yeh adaigi hazf karein (wajah ke saath)**. Ghalat raqam ya ghalat banda delete kar ke dobara darj hota hai.
+- Purana hisaab: **Yeh purana hisaab hazf karein (wajah ke saath)**.
+- Repair ya wapsi apni screen kholti hai.
+
+Delete hui entry khate mein nishan ke saath rehti hai, aur ek ulti entry baqaya theek kar deti hai. Is tarah history hamesha dikhati hai ke kya hua aur kis ne kiya.
 
 ### WhatsApp par udhaar ki yaad dahani
 
@@ -216,7 +258,7 @@ Har raat ek paighaam aata hai jis mein: bike phone aur raqam, haath mein paise, 
 
 Apne record ya accountant ke liye do print. Dono ek page ki soorat mein khulte hain jise print ya PDF mein save kar sakte hain, aur Excel mein bhi download hote hain.
 
-**Account ledger** (kisi ek bande ka khata, bank statement ki tarah): us bande ka page kholein → **Account ledger**. **Kab se** aur **Kab tak** chunein, ya sab kuch ke liye khali chhorein, phir Download dabayein.
+**Account ledger** (kisi ek bande ka khata, bank statement ki tarah): us bande ka page kholein → **Khata** tab → **Account ledger**. **Kab se** aur **Kab tak** chunein, ya sab kuch ke liye khali chhorein, phir Download dabayein.
 
 - Shuru mein **Purana balance** hota hai.
 - Phir tareekh ke hisaab se har bill aur har payment: tareekh aur waqt, qisam (Sale, Khareed, Payment, Wapsi…), us ka number, aur bill par kya tha, maslan "Xiaomi 13T Pro 12/256 — 1 @ 65,000 = 65,000".
@@ -224,7 +266,7 @@ Apne record ya accountant ke liye do print. Dono ek page ki soorat mein khulte h
 - Aakhir mein: **Kul debit**, **Kul credit**, **Aakhri balance**, aur alfaaz mein ek line, maslan "Dukaan ne Raheel Naseer ko Rs. 439,000 dene hain".
 - Delete kiya hua bill is mein nahi aata.
 
-**Item ke hisaab se stock sheet**: **Mera stock kitne ka hai?** wala page kholein → **Item ke hisaab se stock sheet** → Download. Har brand ke liye har model apni memory ke saath, **Ginti**, **Ek ki qeemat** (ausat) aur **Laagat**, phir brand ka total aur aakhir mein **Grand total**. Salesman ko yehi sheet farokht ki qeemat par milti hai, laagat ke baghair.
+**Item ke hisaab se stock sheet**: **Stock** kholein → **Sheets** tab → **Item ke hisaab se stock sheet** → Download. Har brand ke liye har model apni memory ke saath, **Ginti**, **Ek ki qeemat** (ausat) aur **Laagat**, phir brand ka total aur aakhir mein **Grand total**. Salesman ko yehi sheet farokht ki qeemat par milti hai, laagat ke baghair.
 
 ## 17. Len-den (baghair bill ke diye ya liye paise)
 
@@ -239,7 +281,7 @@ App len-den ko bande ke bills wale usi khate mein rakhti hai, taa ke bande ka ha
 **Misaal:** Usman, ek purana customer, Rs. 25,000 mangta hai aur 29 tareekh tak wapas karne ka wada karta hai.
 
 1. Udhaar khate se Usman ka safha kholein (agar naya hai to **Naya banda** se daalein).
-2. Neeche **Len-den** card tak jayein aur **Baghair bill paise diye** dabayein.
+2. **Baghair bill ke raqam** dabayein (ya **Len-den aur purana hisaab** tab kholein) aur **Baghair bill paise diye** dabayein.
 3. **Len-den ki raqam** likhein: `25000`.
 4. Chunein paise kaise gaye: galle se **Cash**, ya bank ya wallet se **Online**.
 5. **Wapsi ki tareekh (optional)** set karein, maslan 29-10-2026.
@@ -266,7 +308,7 @@ Card par **Hum ne dene hain (len-den)** Rs. 50,000 dikhta hai. Paise ab aap ke g
 - **Diye**: len-den ke woh tamam paise jo dukaan ne is bande ko diye.
 - **Liye**: is bande se liye gaye len-den ke tamam paise, us ke wapas kiye paise samet.
 - **Bills se**: khate ke baqaye ka baqi hissa jo bills se aata hai, len-den se nahi.
-- **Len-den ke indraaj**: har entry apne number, tareekh aur note ke saath. Diye minus ke saath, liye plus ke saath. Cancel hui entries kati hui dikhti hain.
+- **Len-den ke indraaj**: har entry apne number, tareekh aur note ke saath. Diye minus ke saath, liye plus ke saath. Cancel hui entries kati hui dikhti hain. Har entry ka raseed button hai (**80 mm parchi** ya **A4 safha**).
 
 **Hal ki hui misaal:** aap ne Usman ko Rs. 25,000 diye. 30-10 ko us ne Rs. 10,000 wapas kiye. Card dikhata hai **Diye** 25,000, **Liye** 10,000, aur **Inhon ne dene hain (len-den)** Rs. 15,000.
 
@@ -391,7 +433,7 @@ Upar muddat chunein: **Aaj**, **Kal**, **Hafta**, **Is mahine** ya **Tareekh se 
 Upar se neeche kya dikhta hai:
 
 - **Bika**: kitne phone bike aur kul raqam. Jo sale wapas hui woh nahi gini jati.
-- **Aaj haath mein bacha**: bada gehra card. Yeh **Aaya** minus **Gaya** hai.
+- **Aaj haath mein bacha**: bada gehra card. Yeh **Aaya** minus **Gaya** hai. Sifr se neeche ho to owner aur manager ko is par **Minus kyun?** dikhta hai (upar ho to **Yeh kaise bana?**); neeche dekhein.
 - **Aaya**, wajahon ke chhote chips ke saath: **Bikri**, **Udhaar wapas mila**, **Marammat**, **Len-den liya**, **Apne account se aaya**, **Kuch aur**.
 - **Gaya**, wajahon ke saath: **Stock khareeda**, **Wapsi**, **Kharche**, **Logon ko diye**, **Len-den diya**, **Apne account mein gaya**, **Kuch aur**.
 - Box: **Cash aaya**, **Easypaisa** (aur aap ke doosre wallet), **Udhaar par diya**, **Udhaar wapas mila**, **Kharcha**, **Wapsi par diye**, **Wapsi par kaate** aur **Munafa** (sirf owner aur manager).
@@ -424,6 +466,19 @@ Ab farz karein usi din aap ne ek dealer se Rs. 150,000 cash mein paanch phone bh
 
 > **Note:** Apne hi accounts ke darmiyan paise muntaqil karna (maslan galle se bank) **Apne account se aaya** aur **Apne account mein gaya** dikhta hai. Yeh na aamdani hai na kharcha.
 
+### Minus kyun? Sifr se neeche adad ki wazahat
+
+Dukaandar aksar home screen par minus dekhte hain (Munafa, Haath mein ya Cash aur bank) aur samajhte hain ke dukaan nuqsan mein hai. Owner aur manager: adad ke saath **Minus kyun?** dabayein. Yeh Home par, Din ke hisaab mein Haath mein bache ke neeche, aur Cash aur bank mein sifr se neeche wale account par hai. Jab adad sifr se upar ho to yehi button **Yeh kaise bana?** kehta hai.
+
+Sheet aasaan alfaaz mein dikhati hai:
+
+- **Adad ka matlab.** Sirf **Munafa** sifr se neeche ho to nuqsan hai. **Haath mein** sifr se neeche ka matlab hai ke aane se zyada paisa gaya, zyada tar stock par: "Yeh nuqsan nahi hai". **Cash aur bank** sifr se neeche ka matlab hai ke koi entry reh gayi ya ghalat hai, kyun ke galle mein asal cash kabhi sifr se kam nahi ho sakta.
+- **Yeh raqam kaise bani**: har qadam apni raqam ke saath, maslan **Sale se aaya**, **Logon se wasool hua (udhaar wapas)**, **Maal kharidne mein diya** aur **Kharche**, phir **To raqam yeh bani**. Qadam jor kar bilkul card wala adad bante hain.
+- **To kya dukaan waqai nuqsan mein hai?**: aap ka cash aur bank, laagat par stock, logon ne jo aap ko dena hai aur aap ne jo dena hai, aur **Jo bacha woh aap ka hai**, pehli entry se aaj tak ke munafe ke saath.
+- **Isay theek kaise karein** (munafe ke liye **Isay plus mein kaise layein**): mumkina wajahen, sab se zyada mumkin pehle, har ek ke saath sahi screen kholne wala button. Maslan **Pehle din ka paisa likhein**, **Maal udhaar liya magar 'paid' likh diya**, **Paise mil gaye magar likhe nahi** ya **Ghar ka kharcha dukaan ka kharcha nahi**.
+
+> **Zaroori:** Pehle galle ka cash ginein aur bank ka baqaya dekhein. Phir sirf wahi likhein jo sach hai. Minus hatane ke liye kabhi koi raqam na likhein. Sheet khud kuch nahi badalti.
+
 ### Kharcha daalein
 
 Owner aur manager. Home → **Kharcha**, ya More → **Kharche**.
@@ -437,16 +492,72 @@ Screen ke upar aaj ka **Paise aaye**, **Gaya** aur **Galle mein hona chahiye** d
 1. **Naya kharcha** dabayein.
 2. **Qism** chunein: **Bijli**. Doosri tayyar qismein hain **Dukaan ka kiraya**, **Tankhwah**, **Staff advance**, **Chai pani**, **Repair ke purze**, **Kiraya / transport**, **Phone aur internet**, **Tax aur fees**, **Maalik ne nikale** aur **Kuch aur**.
 3. **Raqam**: `2600`.
-4. **Tafseel** (optional): "generator ka tel".
-5. **Mehfooz karein** dabayein.
+4. **Tareekh** aaj ki hai; agar kharcha pichhle din hua tha to badal dein.
+5. **Tafseel** (optional): "generator ka tel".
+6. **Mehfooz karein** dabayein.
 
 Kharcha galle se nikalta hai aur list mein apni tareekh aur tafseel ke saath dikhta hai. Yeh din ke hisaab mein **Kharche** ke neeche aur munafe ki report mein bhi aata hai.
 
-Apni qism daalne ke liye (maslan "Committee" ya "Generator"), qismon ki list kholein aur naam daalein. Aap apni qismon ka naam badal ya unhein hata bhi sakte hain.
+Form zyada sirf tab poochta hai jab zaroorat ho:
 
-Kharcha theek karne ke liye us par dabayein aur **Badlein** chunein, ya wajah likh kar cancel karein. Cancel hua kharcha list mein kata hua rehta hai, taa ke kuch bhi baghair nishan ke ghayab na ho.
+- **Tankhwah** ya **Staff advance** par: **Kis ki tankhwah?** ya **Advance kis ne liya?**. Staff ka banda chunein. Baghair login wala helper **Naya shakhs** se naam likh kar daal sakte hain.
+- Jab dukaan ke partner hon: **Yeh kharcha kis partner ka hai?** (neeche "Partners" dekhein).
+- **Paise kahan se diye**: **Dukaan ke cash se**, ya **Staff ne apni jeb se diye** (neeche dekhein).
+
+**Apni qismein.** Kharche ke page par **Expense ki categories** dabayein (ya form ke andar **Qismein**), **Nayi category ka naam** likhein, maslan "Committee" ya "Generator", aur **Category shamil karein** dabayein. Apni qismon ka naam badal ya unhein hata sakte hain; tayyar qismein waisi hi rehti hain.
+
+**Kharcha dhoondna.** List mein muddat ke chips, **Tamam categories** aur, jab dukaan ke partner hon, har partner ka chip hai (**Sab** sab dikhata hai). Upar **Download** yehi list deta hai.
+
+Kharcha theek karne ke liye us ki line par **Edit** dabayein: raqam, qism, tareekh aur partner sab badal sakte hain. Purani entry cancel ho kar kati hui rehti hai, aur sahi entry us ki jagah save hoti hai. **Delete** wajah ke saath cancel karta hai. Kuch bhi baghair nishan ke ghayab nahi hota.
 
 > **Zaroori:** Jo paise owner apne liye ghar le jata hai woh **Maalik ne nikale** hain, dukaan ka kharcha nahi. Munafe ki report isay "Maalik ne nikale (kharcha nahi)" ke tor par alag rakhti hai, taa ke aap ka asal munafa kharab na ho.
+
+### Kharchon ke figures: paisa kahan gaya
+
+Owner aur manager: Kharche par **Figures: paisa kahan gaya** dabayein.
+
+1. Muddat chunein: **Aaj**, **Kal**, **Is hafte**, **Is mahine**, **Pichhle mahine**, **Sab** ya **Tareekhein chunein**. Chahein to ek qism ya ek partner tak mehdood karein.
+2. Upar: **Dukaan ke liye kharch**, **Partners ne liya** (alag dikhaya jata hai, kharch mein shamil nahi), **Entries**, **Rozana ausat**, **Sab se zyada kharch**, **Sab se mehnga din** aur **Sab se zyada kharch karne wala** (partner).
+3. Neeche: **Category ke hisaab se**, **Partner ke hisaab se**, **Din ba din**, **Mahina ba mahina** aur **Sab se bare kharche**.
+4. **Ye entries dekhein** kharchon ki list unhi filters ke saath kholta hai.
+
+Har adad khud kharchon se nikalta hai; cancel hua kharcha kabhi gina nahi jata.
+
+### Partners: kis ne kharch kiya, kis ne liya
+
+Do ya zyada partners wali dukaan ke liye. Kharche par **Partners: kis ne kharch kiya, kis ne liya** dabayein. Owner unhein **Partner shamil karein** se daalta hai: **Partner ka naam** aur, agar tay ho, **Karobar mein hissa % (agar tay hai)**.
+
+Phir har kharcha poochta hai **Yeh kharcha kis partner ka hai?** (**Maalik ne nikale** par: **Kis partner ne liya?**). Yeh sirf ek nishan hai: kharcha hamesha ki tarah dukaan ke cash se ada hota hai, aur aap ke khaate nahi badalte.
+
+- Dukaan ka kharcha jis par partner ka nishan ho, us partner ka **Dukaan ke liye kharch** ginta hai. Partner ke nishan wala **Maalik ne nikale** **Apne liye liya** ginta hai.
+- Partners ka saanjha kharcha: form mein **Partners mein taqseem karein** dabayein aur har partner ka hissa likhein, ya **Barabar hisse** ya **Un ke hisson ke mutabiq** dabayein. Hisse jor kar bilkul raqam ke barabar hone chahiye. **Misaal:** kiraya Rs. 50,000, jis mein Rs. 30,000 partner A ka aur Rs. 20,000 partner B ka.
+- Partners ka page chuni hui muddat mein har partner ka kharch, liya aur total, aur **Baghair nishan** kharche dikhata hai. Jab har partner ka hissa tay ho aur sab mil kar 100% hon, to batata hai ke kis ne apne hisse se zyada ya kam liya.
+- **Khata kholein** us partner ke nishan wala har kharcha, purane se naya, har line tak kharch aur liye ke saath dikhata hai. Isay download bhi kar sakte hain.
+- **Partner hatayein**: jis partner ke nishan wale kharche hon woh sirf chunne ki list se nikalta hai; us ka khata rehta hai.
+
+Figures aur khate owner aur manager ke liye hain. Partner ka apni jeb se dukaan ka kharcha dena, partner ka dukaan mein paisa daalna aur munafe ki taqseem yahan darj nahi hote.
+
+### Staff ne apni jeb se diye
+
+Staff ko aksar kaha jata hai "yeh le aao, paise baad mein de doon ga". Software yeh raqam galle se alag rakhta hai.
+
+- **Owner ya manager likhe:** kharche ke form mein **Paise kahan se diye** ke neeche **Staff ne apni jeb se diye** dabayein aur **Kis ne diye?** chunein. Dukaan ka cash kam nahi hota. Ab dukaan ne us bande ko yeh raqam us ke khate mein deni hai. Wapas dete waqt yeh aam **Paise diye** hai, ya Kharche ke page par **Staff ko wapas dene hain** ke neeche **Dein** dabayein.
+- **Salesman ya technician likhe:** More → **Maine dukaan ke liye kharch kiya** → **Apna kharcha likhein** → **Malik ko bhejein**. Abhi kuch darj nahi hota. Owner ya manager ko Kharche par **Staff ne kharch kiya, aap ke jawab ka intezar** (aur Home par ek line) dikhta hai aur woh **Manzoor** ya **Na-manzoor** dabata hai; na-manzoor par wajah poochi jati hai jo staff ko nazar aati hai. Manzoor hone par yeh upar wala kharcha ban jata hai. Staff ke apne page par har claim **Intezar**, **Manzoor** ya **Na-manzoor** dikhta hai, aur **Dukaan se lene hain**.
+
+Tankhwah, advance aur maalik ka nikalna is tarah claim nahi ho sakte.
+
+### Tankhwah aur commission ki sheet
+
+Owner aur manager: Kharche par **Tankhwah aur commission ki sheet** dabayein. **Ye mahina** ya **Pichhla mahina** chunein.
+
+Har staff ke liye sheet dikhati hai **Tankhwah**, **Farokht** (mahine mein us ke banaye bill, wapsi nikal kar), **Commission**, **Kamaya**, **Diya ja chuka** (mahine ke tankhwah aur advance ke kharche), **Dena baqi** aur **Haazri** (hazir, aadha din, chhutti, ghair hazir).
+
+1. Owner bande par **Tankhwah aur commission ka rate** dabata hai aur **Mahana tankhwah**, **Commission %** aur **Commission kis par**: **farokht par** ya **munafa par** likhta hai. Isay save karne se koi raqam nahi hilti; yeh sirf batata hai ke sheet kaise banti hai.
+2. **Tankhwah dein** us bande ka tankhwah ka kharcha raqam bhar kar kholta hai.
+
+**Misaal:** tankhwah Rs. 30,000 aur farokht par 1%. Kashif ne is mahine Rs. 6,00,000 ka maal becha, to us ne 30,000 + 6,000 = Rs. 36,000 kamaye. Us ne Rs. 10,000 advance liya tha, to **Dena baqi** Rs. 26,000 hai.
+
+> **Note:** Sheet ghair haazri ke din ki koi katauti nahi karti, aur pichhla mahina aaj ke rate se banta hai.
 
 ### Din band karein
 
@@ -460,17 +571,21 @@ Raat ko galla ginein aur din band karein. Is se ghaltiyan tab pakdi jati hain ja
 
 Din band ho jaye to us par **Pehle hi band** likha aata hai.
 
+Us ke neeche **Band kiye gaye din** pehle se band din dikhata hai. Ghalat gina? **Dobara ginein** dabayein aur sahi ginti likhein; din ke hindse khaton se dobara parhe jate hain. Ghalti se din band kar diya? **Ye din dobara kholein** dabayein aur wajah likhein. Dono mein koi raqam nahi hilti. Yahan band karna sirf counter ka cash ginta hai; har bank aur wallet ek saath ginne ke liye **Cash aur bank** mein din band karein (neeche).
+
 > **Mashwara:** Rozana chhota sa farq aam tor par galle se baghair entry ke diya gaya khula, ya na likha gaya chai ka kharcha hota hai. Usool bana lein ke galle se nikalne wala har rupaya likha jaye.
 
 ### Paison ke accounts: galla, bank, Easypaisa, JazzCash
 
 Zyada tar dukaanein paise ek se zyada jagah rakhti hain: galla, ek bank account, aur Easypaisa aur JazzCash jaise ek do wallet. App har ek ka alag baqaya rakhti hai.
 
-More → **Cash aur bank** par jayein.
+Owner aur manager: More → **Cash aur bank** par jayein. Is ke teen tab hain: **Aaj**, **Din ba din** (dono agle hisse mein) aur **Accounts aur entries**.
 
 ![Cash aur bank: har account apne baqaye ke saath](shot:accounts)
 
-Har account apna naam, qism aur baqaya dikhata hai. Kisi account par dabayein to us ki **Cash book** khulti hai: andar aur bahar har rupaya tareekh aur wajah ke saath.
+**Accounts aur entries** chaar hindson se shuru hota hai: **Kul raqam**, **Haath mein naqd (galla)**, **Bank / online** aur **Is mahine ki aamad o kharch**. Un ke neeche aap ke accounts card ki soorat mein hain, har ek apni qism, number aur baqaye ke saath. Kisi card par dabayein to us ki book usi safhe par dikhti hai: shuru ka baqaya, entries ki tadaad aur **Abhi ka balance**, phir andar aur bahar har rupaya tareekh, wajah aur us ke baad ke baqaye ke saath. Bill number, shakhs ya note se dhoondein, ya **Sab**, **Aya (+)**, **Gaya (−)** ya **Muntaqili** dikhayein. Line par dabayein to us ka bill khulta hai. **CSV download** aur **Hisaab print karen** book ko kaghaz par ya file mein dete hain.
+
+**Raqam aayi / gayi**: haath se nikli raqam is account se ada kiye gaye kharche ke tor par likhi jati hai. Aane wali raqam hamesha apne bill ya bande ke saath aati hai, wahan likhein to is book mein aa jati hai. Cash ki koi azaad entry nahi.
 
 **Account daalein:**
 
@@ -493,6 +608,34 @@ Naya account ab har us waqt chunne ke liye aata hai jab aap sale, khareed ya pay
 Sirf do baqaye badalte hain. Yeh na sale hai na kharcha. Muntaqili **Muntaqil ki gayi raqam** ke neeche tareekh aur karne wale ke naam ke saath likhi jati hai.
 
 > **Mashwara:** Jab customer Easypaisa se de, to hamesha **Online** aur phir apna Easypaisa account chunein. Phir raat ko aap ki galle ki ginti mel khayegi, kyun ke woh paise kabhi galle mein aaye hi nahi.
+
+### Cash aur bank, din ba din
+
+**Aaj** ka tab aap ki apni notebook ki tarah parha jata hai. **Aaj**, **Is mahine** ya **Shuru se ab tak** chunein. Card dikhata hai **Shuru mein** + **Aaya** − **Gaya** = **Ab hona chahiye**, har adad alag, taa ke hamesha nazar aaye ke minus kahan se aaya. **Har account alag** galle, har bank aur har wallet ke liye yehi dikhata hai, aur wajahen neeche hain. Apne hi accounts ke darmiyan muntaqili har account mein dikhti hai, total mein nahi. Delete hui entry na aane mein hai na jane mein.
+
+**Misaal:** Shuru mein Rs. 86,000 + Aaya Rs. 41,000 − Gaya Rs. 30,000 = Ab Rs. 97,000.
+
+**Din ba din** ka tab har din ko card ya table ki line ki soorat mein dikhata hai, aane jane ke chart ke saath. **Sab din**, **Band**, **Band nahi**, **Farq wale** ya **Notebook se** dikhayein. Kisi din par dabayein to **Din ki har entry**.
+
+In tabs ke button:
+
+- **Din band karein** (cash, bank aur wallet ginein): har account mein raat ko jo asal mein hai woh likhein; **Itna hi hai** khaton wala adad copy kar deta hai. Total khud jud jata hai. Yeh sirf aap ki ginti ka note hai, koi raqam nahi hilti. Jis din ki entries ginti ke baad badlein us par **Baad mein badla** likha aata hai; zaroorat ho to dobara ginein.
+- **Shuru ki raqam** (sirf owner): software shuru karne ke din cash, har bank aur har wallet mein kya tha, aur **Kis tareekh se**. Yeh aap ki apni raqam ginti hai, sale nahi. **Kab likhi aur badli gayi** us ki history rakhta hai. Ghalat adad dobara save kar ke theek hota hai.
+- **Notebook se likhein**: software se pehle ke purane din, ek ek kar ke: subah kitna tha, kya aaya, kya gaya aur raat ko kitna bacha, phir **Save karein, agla din**. Yeh din sirf record hain: koi khata ya cash nahi badalte, hisaab mein shamil nahi aur alag dikhte hain. Jis din ki entries software mein pehle se hon woh nahi liya jata.
+- **Main ne apni raqam dali** (sirf owner): ghar se galle ya bank mein laye gaye paise. Account chunein aur **Raqam dalein** dabayein. Yeh dukaan mein aap ki apni raqam hai, na sale na aamdani.
+
+**Purana udhaar "diya" likha.** Naya dukaandar kabhi apne gahakon ka purana udhaar **Paise diye** likh deta hai. Phir cash bohat neeche chala jata hai, aur Cash aur bank par tanbeeh aati hai **Purana udhaar "diya" likha tha**. Us par dabayein, un payments par tick lagayein jo asal mein software se pehle ka purana udhaar thin, aur **Purane baqaya mein le jayein** dabayein. Har ek us bande ka purana hisaab ban jata hai: un ne aap ko bilkul utna hi dena hai jitna pehle, aur paise aap ke cash mein wapas aa jate hain. Kuch save hone se pehle screen dikhati hai ke kya hoga. Sirf owner aur manager.
+
+### Jahan line dekhein wahin theek ya delete karein
+
+Cash aur bank mein raqam ki har line (account ki book mein, din ke safhe par aur muntaqil ki gayi raqam ki list mein) par **Edit** aur **Delete** hai. Yeh aap ko us entry ki apni durusti par le jate hain:
+
+- Payment ya len-den: us ki edit sheet, ya wajah ke saath delete.
+- Kharcha: kharche ka form.
+- Sale ya khareed: bill ka safha (bill delete karna owner ka kaam hai).
+- Accounts ke darmiyan muntaqili: **Yeh move theek karein**. Aap ki apni raqam: **Apni raqam theek karein**. Ghalat entry wapas hoti hai aur sahi us ki jagah save hoti hai; dono book mein rehti hain, kuch gum nahi hota.
+
+Purane baqaya mein le jayi gayi raqam bande ke safhe par wapas hoti hai. Repair, wapsi ya tabadle ki line apna safha kholti hai. Payments, kharche aur muntaqili owner aur manager theek karte hain; apni raqam sirf owner.
 
 ## 20. Reports aur downloads
 
@@ -568,7 +711,13 @@ Formats:
 - **CSV**: saadi file jo koi bhi software khol sakta hai.
 - **Print** (sirf Download): kaghaz par print.
 
-**Download** aur **Share** button Din ka hisaab, Dukaan mein stock, Udhaar khata, bande ka safha, Stock list, Kharche, Sales list aur Purchases list par bhi hain.
+**Har report par aap ka chunao.** Download / Share ki sheet mein **Lagat aur munafa chhupayen** (owner aur manager) bhi hai, jo laagat aur munafe ka har column aur adad nikal deta hai, aur **Columns chunein**, jahan aap woh column hata dete hain jo nahi chahiye. PDF, Excel aur CSV teeno aap ke chunao par chalte hain. Jis safhe ka design tay hai (stock sheets, bande ki statement) woh kehta hai **Is report ke columns tay hain.** Yeh chunao sirf column hatate hain: salesman ko in se kabhi laagat ya munafa nahi milta.
+
+**Har report ki ek shakal.** Har report par aap ki dukaan ka header bills jaisa, ek title bar jis mein maangi gayi tareekhen aur banne ka waqt, hindson ke card, grey head wali tables aur dastakhat ki line hoti hai. Print safhe aur PDF par raqam aur ginti ke column aakhri line mein jor diye jate hain; rate, umar aur chalta baqaya kabhi nahi jore jate. Excel aur CSV saada data rehte hain, total ki line ke baghair, taa ke accountant ka apna jor do guna na ho. Safhe ke aakhir mein koi line aadhi nahi katti, aur print par neeche safhe ka number aata hai.
+
+Report par **WhatsApp** us ke naam, tareekhon, entries aur total ke saath chhota paighaam likhta hai (chapter 16 mein "WhatsApp button" dekhein).
+
+**Download** aur **Share** button Din ka hisaab, Dukaan mein stock, Udhaar khata, bande ka safha, Stock list, Kharche, Sales list, Purchases list, Invoices ke page aur Sale & purchase par bhi hain.
 
 > **Mashwara:** Mahine ke aakhir mein **Is mahine** ki Munafe ki report PDF mein download karein aur apne aap se WhatsApp chat mein rakh lein. Ek saal mein baghair mehnat ke aap ke paas baara mahana statement honge.
 
@@ -584,14 +733,40 @@ Formats:
 4. **Trial balance** dabayein to har khaata apne debit ya credit balance ke saath aur dono ka kul dikhega.
 5. Trial balance ki kisi bhi line ko dabayein to us ka **General ledger** khulta hai: chune hue dinon mein us account ki har entry, pehle ka balance, har debit ya credit, us ke baad ka balance aur total. Aakhir ka balance wohi hai jo trial balance dikhata hai. Delete shuda bill do entries ke taur par aata hai jin par **delete shuda** likha hota hai (entry aur use khatam karne wali entry).
 
-**Accounts ka page:** More → **Accounts** aap ka paisa ek jagah dikhata hai — **Haath mein cash**, **Bank aur wallet**, kitna lena hai aur kitna dena hai — aur har accounts screen ka button: cash aur bank accounts, payments, customers aur suppliers ke khate, kharche, din band karna, **Chart of accounts aur general ledger**, balance sheet, nafa aur nuqsan aur tamam reports.
-5. Sabz line **Barabar hai** batati hai ke dukaan ke paas jo hai woh dena hai + maalik ka hissa ke barabar hai.
+6. Sabz line **Barabar hai** batati hai ke dukaan ke paas jo hai woh dena hai + maalik ka hissa ke barabar hai.
 
 **Misaal:** paas hai Rs. 9,50,000 = dena hai Rs. 1,50,000 + maalik ka hissa Rs. 8,00,000.
 
 > **Mashwara:** **Ab tak ka munafa** wohi raqam hai jo **Munafa** ka tab pehle din se us tareekh tak dikhata hai. **Logon ne aap ko dena hai** dabayein to udhaar khata khul jata hai.
 
 > **Note:** Ye tab sirf maalik aur manager ko dikhta hai.
+
+**Accounts ka page:** More → **Accounts** aap ka paisa ek jagah dikhata hai — **Haath mein cash**, **Bank aur wallet**, kitna lena hai aur kitna dena hai — aur har accounts screen ka button: cash aur bank accounts, payments, customers aur suppliers ke khate, kharche, din band karna, **Chart of accounts aur general ledger**, balance sheet, nafa aur nuqsan aur tamam reports.
+
+### Invoices ka page: har bill ek jagah
+
+Home → **Bill** (F10), ya More → **Invoices / Bill**. Dukaan ka har bill yahan hai: sale, khareed, wapsi, repair aur tabadla.
+
+- **Bill dhoondein**: bill number, naam, phone ya IMEI se dhoondein, ya scan karein. Muddat, qism aur raqam ke chips, stock ki qism (**Sab cheezein**, mobile, laptop, watch, tablet, accessories) aur adaigi ka tareeqa (**Adaigi ke sab tareeqe**, Naqad, Bank transfer, Online / wallet, Cheque, Bahar se, Udhaar (kuch ada nahi)) chunein. **Sab filter hatayein** sab saaf karta hai.
+- **Paanch hindse**: **Kul sales**, **Kul khareedari**, **Lene baqi**, **Dene baqi** (in do mein se kisi par dabayein to filter lagta hai) aur **Sales ka khalis munafa**.
+- **Paanch nazare**: **Sab bill**, **Dealer-wise**, **Gahak-wise** (har bande ke bill, kitne ka bill, kitna ada aur kitna baqi, aur un ka khata), **Durust kiye gaye bill** (banne ke baad durust hua har bill: kya badla aur kyun) aur **Mukammal ledger**.
+- **Har bill par**: **Dekhein** (IMEI ke saath lines; **A4 invoice** ya **80 mm parchi** English ya Urdu mein print; WhatsApp; bill kholna; cheezein wapas lena; phone ka safha; history), **Hisaab barabar** (adaigi ka form, pehle se usi bill par laga hua), WhatsApp, **Yeh bill durust karein** aur **Bill delete karein**. Bill par khud dabane se us ka apna safha khulta hai.
+- **Yeh bill durust karein** asal durustiyan dikhata hai: **Poora bill durust karein**, **Gahak / dealer badlein**, **Ada raqam badlein**, **Phone ki qeemat durust karein** aur **Cheezein wapas lein**. Bill kabhi apni jagah dobara nahi likha jata; har durusti apni alag entry hai aur khata us ke saath chalta hai. **Bill delete karein** aap ko bill ke apne safhe par le jata hai, jo pehle dekhta hai ke kya wapas karna zaroori hai, batata hai ke kya hoga aur wajah poochta hai.
+- **Naya bill** sahi form kholta hai: **Nayi sale (F2)**, **Nayi khareedari (F3)**, **Gahak ki wapsi**, **Naya repair ka kaam** ya **Tabadla**.
+- **Bills ledger report (A4)**: filter shuda bill ada, baqi aur munafe ke saath, English ya Urdu mein, ya Excel / CSV; **Munafa chhupayein** munafa nikal deta hai. Upar ki aankh screen par munafa chhupati hai.
+
+Baghair bill ke daala gaya purana stock bill nahi, is liye is list mein nahi. Jab woh aap ki talash se mile to alag **Purana stock (bill nahi)** ke neeche dikhta hai aur phone ka apna safha kholta hai.
+
+Khareedari, dene baqi, laagat aur munafa sirf owner aur manager ko dikhte hain.
+
+### Sale & purchase
+
+Side panel ya More → **Sale & purchase**. Ek safha, do hisse.
+
+- **Sales**: **Kul sales**, **Bikay maal ki laagat**, **Wasool**, **Udhaar sales**, **Kamaya gaya munafa** aur **Sales par nuqsan** (Wasool, Udhaar sales ya Sales par nuqsan dabayein to filter lagta hai). Paanch nazare: **Sales ka jaiza aur brand**, **Bikay model (munafa / nuqsan)**, **Gahak aur dealer**, **Sale ke bill** (kai bill ek saath barabar ho sakte hain, har bill ki ek payment) aur **Sales ka mukammal ledger**.
+- **Khareedari** (owner aur manager): **Kul kharidari**, **Ada shuda kharidari**, **Dena baqi**, **Aik piece ki ausat khareed** aur **Stock ab kahan hai**, unhi paanch nazaron ke saath. Har line batati hai ke piece ab kahan hai: dukaan mein, ya bik gaya, kis ko aur kis bill par.
+
+Dono hisson mein scan ke saath talash, muddat, aur stock ki qism, saude (**Sab sales**, **Udhaar sales**, **Ada shuda sales**, **Nuqsan ke saude**), brand aur adaigi ke tareeqe ke filter hain. Aankh screen par munafa aur laagat chhupati hai. **Nayi sale ka bill** sale kholta hai, aur **Sales ledger report (A4)** list English ya Urdu mein print karta hai, ya Excel / CSV deta hai. Durust aur delete karna Invoices ke page wali sheets se hota hai.
 
 ## 21. Dukaan ka audit
 
@@ -656,6 +831,10 @@ Do hisse, **Bikri** aur **Khareedari**.
 **Bikri** par: kul **Bill ki raqam** bills, bike items aur **Sale par munafa** ke saath; phir **Counter par ada** ke muqable mein **Udhaar par** (abhi kitna baqi hai ke saath); **Diya gaya discount**, **Tax**, **Gahakon ne wapas kiya** aur **Ausat bill**; aur kitne bill **Poora ada**, **Kuch ada** ya ada nahi hue. Us ke neeche, employee aur customer ke hisaab se sale.
 
 **Khareedari** par: kya khareeda, kya ada kiya aur kya abhi dena hai, har supplier aur har employee ke hisaab se.
+
+**Brand aur model ke hisaab se.** Har hisse ka doosra nazara hai: **Brand aur model wise farokht** aur **Brand aur model wise khareedari** (bills wala nazara pehle rehta hai). Har model apne piece, sales, laagat aur munafa dikhata hai (khareedari mein: khareede, bike, dukaan mein, lagaya gaya paisa aur ab tak ka munafa), aur chune hue phone jaise **Sab se zyada munafa wala phone**, **Sab se kam laagat wala phone**, **Sab se sasti khareed** aur **Sab se mehngi khareed**. Model kholein to har phone dikhta hai: bika hua apne bill, kis se kitne mein khareeda, khareedne wala, qeemat, bill par kitna ada hua aur munafe ke saath; khareeda hua apne bill, supplier, laagat, bill ada hua ya nahi aur phone ab kahan hai, ke saath. Model, IMEI, supplier, khareedne wale ya bill se dhoondein. IMEI phone kholta hai, naam banda, bill number bill. Model ke total **Products** tab wale hi hain.
+
+**Master ledger** aur **Accounts aur trial balance** audit ki har screen se ek tap par hain.
 
 ### Log
 
@@ -789,6 +968,46 @@ Salesman aur karigar phir bhi apne din ka kaam dekhte hain.
 
 > **Mashwara:** Settings → **Qeemat ke usool** mein aap tay karte hain ke kaun maangi qeemat se kam bech sakta hai aur kaun usay badal sakta hai: koi bhi, sirf owner / manager, ya staff jab owner wahin apna PIN daale. Har manzoori record hoti hai.
 
+### Har staff kya dekh sakta hai
+
+Zyada tar ohda tay karta hai. Us ke upar owner kisi ek bande se mazeed cheezein hata sakta hai. Sirf owner: More → **Staff** → bande par dabayein → **Yeh mulazim kya dekh sakta hai**. Shuru mein sab kuch on hai, bilkul pehle ki tarah. Jo is bande ko nahi dekhna chahiye woh band karein:
+
+- **Khareed qeemat** aur **Munafa** (manager ke liye; salesman waise bhi kabhi nahi dekhta).
+- **Pichle bill aur cheezein kitne mein bikin**: bills ki list sirf aaj ke bill dikhati hai.
+- **Dealers ka baqaya aur kul raqam**: dukaan ne dealer ko kitna dena hai, aur dealer ka khata.
+- **Khata aur statement**: bande ka khata, statements aur khaate.
+- **Reports**.
+- **Report download, print aur share**. Customer ki apni raseed, payment ki raseed ya repair ki parchi phir bhi print hoti hai.
+
+Switch sirf hatata hai; ohde ko kabhi us se zyada nahi deta. Bechna, khareedna aur paise lena pehle ki tarah chalta hai. Jahan kuch chhupa ho, bande ko dikhta hai "Maalik ne aap ke login ke liye yeh band kar rakha hai." Owner par kabhi pabandi nahi lagti.
+
+### Security PIN: apna login band karein
+
+Owner ka login kabhi counter par khula reh jata hai aur koi aur usay chala leta hai. Security PIN aap ke apne login par aap ki chuni hui cheezein PIN likhne tak chhupa deta hai. Sirf owner: More → **Dukaan ki settings** → **Privacy aur security**.
+
+1. **Naya PIN (4-8 hindse)** aur **Naya PIN dobara** mein 4 se 8 hindson ka PIN likhein aur **PIN banayen** dabayein.
+2. **Kya band karna hai** mein woh hisse on karein jo chhupane hain: **Munafa**, **Khareed qeemat**, **Pichle bill aur cheezein kitne mein bikin**, **Dealers ka baqaya aur kul raqam**, **Khata aur statement**, **Reports**, **Report download, print aur share** aur **Shop settings aur Staff**.
+3. **Kitni dair baad dobara band ho**: ek dafa khulne ke baad kitne minute (1 se 30).
+4. Chahein to **Manager ke login bhi band hon** on karein. Off: sirf aap ka apna login band hota hai. On: manager ke login par bhi yahi cheezein wahan PIN likhne tak chhupi rehti hain.
+5. **Yeh save karne ke liye apna PIN** likh kar save karein.
+
+Is ke baad band jagah par likha aata hai "Yeh band hai. Dekhne ke liye security PIN likhein." Dukaan ke naam ke neeche ek chhota chip **Band**, ya baqi waqt **Abhi band karein** ke saath dikhata hai. **Security PIN** mein PIN likh kar **Kholein** dabayein: har band hissa khul jata hai jab tak waqt khatam na ho, aap **Abhi band karein** na dabayein, logout na karein ya page reload na karein.
+
+- Bechna, khareedna aur paise lena kabhi band nahi hote, aur software ki fees ada karna kabhi PIN ke peeche nahi. **Shop settings aur Staff** wahid hissa hai jo tabdeeli bhi rokta hai.
+- Paanch ghalat PIN ke baad PIN ka dabba 5 minute ke liye band ho jata hai. Har kholna, ghalat koshish aur tabdeeli record hoti hai.
+- **PIN badlein** ke liye maujooda PIN chahiye. **PIN hatayen** sab kuch khol deta hai.
+- Manager PIN likh sakta hai, lekin usay ya us ke band hisse badal nahi sakta. Salesman aur technician kabhi PIN ke neeche nahi; un ke switch Staff ke page par hain (upar).
+
+**PIN bhool gaye?** PIN ke dabbe mein **PIN bhool gaye?** → **Reset ki request bhejein** dabayein. Aap ka software provider aap ko call kar ke tasdeeq karta hai ke aap hi hain, phir ek dafa chalne wala code deta hai. Yeh ek hi baar, 30 minute ke andar chalta hai. **Reset code** aur naya PIN likhein. Provider kabhi aap ka PIN na dekhta hai na lagata hai, aur SMS ya email ki zaroorat nahi.
+
+### Aankh: screen par khade bande se hindse chhupayein
+
+Kaam karte waqt counter ke paas koi gahak ya dealer khada hai? Kisi bhi screen ke upar aankh dabayein. **Is screen par chhupayein** mein **Laagat aur munafa**, **Khata aur statement**, **Dealeron ke baqaya aur total** aur **Maangi hui qeematein** hain, ya **Sab chhupayein** / **Sab dikhayein**.
+
+Jo aap chhupayein woh lists, safhon, downloads aur print se ghayab ho jata hai jab tak aap aankh dobara na kholein. Yeh chunao isi phone par rehta hai, reload ke baad bhi. Bechte waqt jo qeemat li ja rahi hai woh phir bhi dikhti hai.
+
+> **Zaroori:** Aankh taala nahi: is screen par koi bhi usay dobara khol sakta hai. Asal taale ke liye security PIN lagayein.
+
 ### Hazri
 
 Jab **Staff ki hazri** module on ho, Home sab ke liye ek **Hazri** card dikhata hai.
@@ -797,7 +1016,7 @@ Jab **Staff ki hazri** module on ho, Home sab ke liye ek **Hazri** card dikhata 
 2. Jate waqt **Chhutti karein** dabayein.
 3. Phir card kuch aisa dikhata hai: "Aaye 9:05 AM · Gaye 7:10 PM · 10.1 ghante".
 
-Din mein ek hazri. Owner Staff → **Hazri** kholta hai, muddat chunta hai, aur har bande ke liye dekhta hai: aaj ka status, kaam ke ghante, aur **Hazir**, **Aadha din**, **Chhutti**, **Ghair hazir** aur **Record nahi** ki ginti. Kisi bande par daba kar koi din haath se likhein, maslan kal = Chhutti, note "Eid". Tankhwah aur advance **Kharche** se diye jate hain (qismein **Tankhwah** aur **Staff advance**).
+Din mein ek hazri. Owner Staff → **Hazri** kholta hai, muddat chunta hai, aur har bande ke liye dekhta hai: aaj ka status, kaam ke ghante, aur **Hazir**, **Aadha din**, **Chhutti**, **Ghair hazir** aur **Record nahi** ki ginti. Kisi bande par daba kar koi din haath se likhein, maslan kal = Chhutti, note "Eid". Tankhwah aur advance **Kharche** se diye jate hain (qismein **Tankhwah** aur **Staff advance**), aur **Tankhwah aur commission ki sheet** (chapter 19) yeh hazri har bande ki tankhwah ke saath dikhati hai.
 
 ### Activity: har bande ne kya kiya
 
@@ -832,7 +1051,7 @@ Sirf owner, aur sirf jab software provider ne aap ki dukaan ke liye **Login ki s
 
 ### Dukaan ki settings
 
-Sirf owner: More → **Dukaan ki settings**. Screen cards se bani hai, har mauzoo ka ek card.
+Sirf owner: More → **Dukaan ki settings**. Screen cards se bani hai, har mauzoo ka ek card. Agar aap ka security PIN **Shop settings aur Staff** band karta hai (chapter 22), to safha pehle PIN maangta hai.
 
 ![Dukaan ki settings](shot:settings)
 
@@ -841,6 +1060,8 @@ Sirf owner: More → **Dukaan ki settings**. Screen cards se bani hai, har mauzo
 - **Staff ka login**: **Staff bhi fingerprint se login kar sake**, PIN ki jagah.
 - **Sales tax**: **Sales tax lagayein** on karein, phir **Tax ki sharah %**, **Qeemat mein tax shamil hai**, **NTN** aur **STRN** set karein. Yeh shuru mein off hota hai aur zaroorat par bill par tick hota hai.
 - **Raseed**: **Bill number ka shuru** (ek misaal dikhti hai, jaise `INV-000123`), **Raseed ke neeche** aur **Raseed ke neeche (Urdu)**, maslan "7 din ke baad wapsi nahi".
+- **Bill ka design**: sale ka bill A4 aur 80 mm parchi par kaisa dikhe (neeche dekhein).
+- **Privacy aur security**: security PIN (chapter 22).
 - **Sticker ka laagat code**: 10 huroof ka code lafz taa ke price sticker par khareed qeemat sirf aap padh sakein.
 - **Qeemat ke usool**: kaun maangi qeemat se kam bech sakta hai aur kaun usay badal sakta hai.
 - **Stock audit ki hadein**: stock ki umar ke darje kahan khatam hote hain, kya mehnga gina jata hai aur kya patla margin.
@@ -865,6 +1086,15 @@ Isi Dukaan ki settings mein, **Logo aur karobar ki tafseel** cards tay karte hai
 7. Save bar par **Mehfooz karein** dabayein.
 
 > **Mashwara:** Apna Easypaisa number bill par daalein (Printed bill → Bank / wallet tafseel). Phir udhaar par khareedne wale customers ko bilkul pata hota hai ke paise kahan bhejne hain.
+
+### Bill ka design
+
+Dukaan ki settings mein **Bill ka design** card chunta hai ke sale ka bill kaisa dikhe. **A4 page** ke liye ek aur **80 mm parchi** ke liye ek design chunein:
+
+- A4 page: **Classic**, **Navy corporate**, **Saada**, **Commercial / tax**, **English + Urdu** aur **Hawalgi ki sheet**.
+- 80 mm parchi: **Classic**, **Khane-daar**, **Barcode ke saath**, **Mukhtasar**, **English + Urdu** aur **QR aur dukaan ki copy**.
+
+**Dekhein** us design mein aap ka apna aakhri bill dikhata hai (pehle ek sale karein). Design par dabayein to woh chun liya jata hai. Sirf shakal badalti hai: har design wahi items, IMEI, total, tax, sharait aur aap ka on kiya QR chhapta hai. **Classic** bill waisa hi hai jaisa hamesha tha. Sirf do **English + Urdu** design do zubanen chhapte hain; baqi dukaan ki zubaan par chalte hain. Payment aur len-den ki raseed bhi isi design mein chhapti hai. Bill print karna bechne wale chapter mein samjhaya gaya hai.
 
 ### WhatsApp paighaam aur notifications
 
@@ -970,7 +1200,7 @@ Aap ka package, modules aur mahana fee tab badalte hain jab provider aap ki paym
 2. Software fees mein **Maine ada kar diya** bharein: **Raqam (Rs)** (total pehle se likha hai), **Kis zariye ada kiya**, **Transaction ID / hawala**, aur **Screenshot lagayein**.
 3. **Bhejein** dabayein.
 
-**Aap ki adaigiyan** har payment ko **Check ho rahi hai**, **Mil gaya** ya **Qabool nahi hui** (wajah ke saath) dikhata hai. Jab mil jaye, aap ki **Kab tak ada** tareekh aage chali jati hai, aap ko "Shukriya! Aap ka plan renew ho gaya" dikhta hai, aur aap raseed print kar sakte hain.
+**Aap ki adaigiyan** har payment ko **Check ho rahi hai**, **Mil gaya** ya **Qabool nahi hui** (wajah ke saath) dikhata hai. Jab mil jaye, aap ki **Kab tak ada** tareekh aage chali jati hai, aur aap ko "Shukriya! Aap ka plan renew ho gaya" dikhta hai. Har mili hui payment ki **Raseed** hai: safhe ke liye **A4** ya parchi ke liye **80 mm** dabayein. Jo payment software provider ne aap ke liye darj ki us ki bhi yehi raseed hai. Jo payment abhi check ho rahi hai us ki raseed abhi nahi.
 
 **Renewal code:** kabhi kabhi, khaas kar baghair internet wale PC version ke liye, provider WhatsApp par ek code bhejta hai. Isay **Renewal code** mein paste karein aur **Code se renew karein** dabayein. Yeh baghair internet ke chalta hai, lekin sirf ek baar.
 
@@ -982,6 +1212,7 @@ Kabhi software dene wala aap ke paise dene se pehle package barha deta hai (aap 
 - Jab aap paise bhejte hain to pehle yeh baqi fee poori hoti hai, purani pehle; bachi raqam se **Adaigi is tareekh tak** aage barhti hai. **Main ne ada kar di** mein raqam pehle se baqi fee samait likhi hoti hai.
 - **Aap ki adaigiyan** mein payment ke neeche **Pichli fee mein gaya** aur woh hissa likha aata hai. Raseed par bhi.
 - Yaad-dehani wali khirki mein bhi "Pichli fee abhi baqi hai" nazar aata hai.
+- Late fee lagi ho to woh yahan apni alag line hai: **Late fee** (neeche dekhein).
 
 **Misaal:** dene wale ne 9 tareekh ko 2 mahine Rs. 3,000 mein diye, 15 tak adaigi. Aap Rs. 1,000 bhejte hain: line **Kuch ada hui**, Rs. 2,000 baqi. Phir Rs. 3,500 bhejte hain: Rs. 2,000 purani fee poori karte hain (**Ada ho gayi**) aur Rs. 1,500 se ek mahina aur barhta hai.
 
@@ -995,7 +1226,7 @@ Plan khatam hone se pehle app tameez se yaad dilati hai:
 | 3 din baqi | Narangi bar, aur din mein ek baar yaad dahani ki window |
 | 1 din baqi aur aakhri din | Laal bar, aur yaad dahani ki window zyada baar |
 | Plan khatam, mohlat ke din (aam tor par 7) | Laal bar: sab kuch ab bhi chalta hai |
-| Mohlat ke din ke baad | Sirf dekhne wala mode (neeche dekhein) |
+| Mohlat ke din ke baad | Sirf dekhne wala mode, aur late fee agar aap ke provider ne rakhi ho (neeche dekhein) |
 | Payment bheji, abhi check nahi hui | Halki neeli bar: "Payment mil gayi, tasdeeq baqi hai." |
 
 Yaad dahani ki window plan, khatam hone ki tareekh, fees, kahan ada karna hai (**Copy** button ke saath) aur teen button dikhati hai: **Fee ada karein**, **Baad mein yaad dilayen** (4 ghante, kal ya 3 din mein) aur **Band karein**. Yeh woh akeli screen hai jo English, Urdu aur Roman Urdu ek saath dikhati hai. Yeh kabhi sale, payment ya kisi form ke beech mein nahi khulti. Staff ko sirf ek chhoti line dikhti hai ke owner ko bata dein.
@@ -1010,6 +1241,21 @@ Yaad dahani ki window plan, khatam hone ki tareekh, fees, kahan ada karna hai (*
 - Nayi sales aur khareed fees ada hone tak ruki rehti hain.
 
 Jis lamhe payment manzoor ho (ya renewal code paste ho), sab kuch bilkul waisa hi dobara khul jata hai jaisa tha.
+
+Rukne ka notice batata hai ke aap ka data mehfooz hai, aur us par **Mera data dekhein**, **Fee ada karein** aur **Mera data backup karein** hain. Yaad dahani ki window ki tarah yeh bhi batata hai ke kaise ada karna hai: **Yahan ada karein** mein provider ke accounts, har number ke saath **Copy** button, **Call karein** aur **WhatsApp karein**. Yeh bhi batata hai ke fee waqt par kyun pohanchni chahiye: yeh cloud software hai, aap ka data aur program un servers par chalte hain jin ka kharcha har mahine diya jata hai.
+
+### Late fee
+
+Agar mohlat ke dinon ke aakhir tak fee ada na ho to aap ka software provider **late fee** le sakta hai. Raqam provider ki tay ki hui hai. Woh har late din ka jurmana bhi rakh sakta hai; agar nahi rakha to koi nahi.
+
+- **Pehle bata diya jata hai.** Pehli yaad dahani se window kehti hai: "(tareekh) se pehle ada kar dein. Us din se software ruk jayega aur (raqam) late fee lag jayegi."
+- **Jab lag jaye** to window yeh batati hai. Rozana jurmane ke saath yeh bhi: "Aur jab tak fee ada na ho har din (raqam) mazeed." Rozana jurmana zyada se zyada 30 din barhta hai. Jab aap ki bheji payment check ho rahi ho to nahi barhta, aur package renew hone par ruk jata hai.
+- Late fee **Fee jo abhi deni hai** mein ek line hai: **Late fee**. Aap ki agli payment pehle isay poora karti hai, baqi fee ki tarah. Ek hi khatme par yeh kabhi do baar nahi lagti.
+- Free trial, PC version, ya jab aap ki bheji payment check ho rahi ho, late fee nahi lagti.
+
+**Misaal:** aap ke provider ne late fee Rs. 500 aur har late din Rs. 50 rakha. Mohlat ke dinon ke das din baad aap ki late fee 500 + 10 × 50 = Rs. 1,000 hai, mahana fee ke ilawa.
+
+**Renewal ka bill.** Aap ka software provider aap ko WhatsApp par renewal ka bill bhej sakta hai. Is mein har pichli muddat ki baqi fee apni line par, apne number (maslan `FEE-0001`) aur tareekhon ke saath; late fee apni line par; aur aane wali muddat us ki tareekhon ke saath hoti hai. Upar tanbeehen batati hain jab pichli fee baqi ho, jab software ruka ho, ke late fee har din barhti hai, aur late fee ke baghair ada karne ka aakhri din. Yeh sirf baqi fee, sirf aane wali muddat, ya dono ke liye ban sakta hai. Is mein kahan ada karna hai aur aap ke **Software fees** page ka pata bhi hota hai.
 
 ### Mere data ka backup
 
@@ -1029,6 +1275,8 @@ Jin dukaanon ka internet bharosemand nahi woh yahi software Windows computer par
 2. Desktop se **Mobile Shop** kholein. Ghadi ke paas ek chhota icon aata hai, aur app browser mein khulti hai.
 3. Ek baar dukaan ka account banayein, phir aam tarah kaam karein.
 
+Naya PC install 7 din ka free trial chalta hai. Us ke baad app sirf dekhne wale mode mein chali jati hai, bilkul us dukaan ki tarah jis ka plan khatam ho gaya: aap phir bhi sab dekh, download aur backup kar sakte hain. Notice kehta hai ke software provider se apni key lein; us ka button **Key likhein** **Software fees** ko **Renewal code** wale dabbe par kholta hai. Key paste karein aur **Code se renew karein** dabayein. Har key utne mahine barhati hai jitne ke liye bani.
+
 Sab kuch usi computer par rehta hai. Chhote icon ke menu mein **Backup now** (tareekh wali copy, Desktop par bhi rakhi jati hai), **Open data folder** aur **Quit** hain. Dukaan ke Wi-Fi par phone bhi isay khol sakte hain; is ke liye apne software provider se kahein. Update ke liye naya Setup chalayein; aap ka data rehta hai.
 
 > **Zaroori:** PC version par aap ka data ek computer par rehta hai. Har shaam **Backup now** lein aur hafte mein kam az kam ek baar USB ya Google Drive par copy karein.
@@ -1036,16 +1284,37 @@ Sab kuch usi computer par rehta hai. Chhote icon ke menu mein **Backup now** (ta
 ## 26. Aam sawal aur masle ka hal
 
 **Customer kehta hai us ka baqaya ghalat hai.**
-Udhaar khate se us ka safha kholein aur us ke saath **Khate ki history** dekhein. Har line par tareekh, bill number aur chalta baqaya hai. PDF statement WhatsApp par bhej dein.
+Udhaar khate se us ka safha kholein aur us ke saath **Khata** tab dekhein. Har line par tareekh, bill number aur chalta baqaya hai. Phir **Mukammal khata report** dabayein aur WhatsApp par bhej dein.
+
+**Dealer ko apni statement par meri laagat nazar na aaye.**
+**Mukammal khata report** mein **Laagat** column (aur koi bhi column) ki aankh dabayein, ya **Munafa chhupayein** par tick lagayein. Safha, print aur PDF usay nikal dete hain.
+
+**Mujhe pichle hafte ki payment ki raseed chahiye.**
+Bande ka **Khata** ya **Adaigiyan** tab kholein, us payment ka chhota print button dabayein aur **80 mm parchi** ya **A4 safha** chunein.
 
 **Maine ek payment do baar likh di.**
-Un mein se ek kholein aur wajah likh kar cancel karein. Baqaya ulti entry se theek ho jata hai, aur cancel wali kati hui nazar aati rehti hai.
+Bande ke **Khata** tab par un mein se ek par **Theek karein** → **Yeh adaigi hazf karein (wajah ke saath)**. Baqaya ulti entry se theek ho jata hai, aur delete wali nishan ke saath nazar aati rehti hai.
 
 **Ek dost ne mujh se paise udhaar liye. Kya main Paise mile / Paise diye istemal karoon?**
 Nahi. Us ke safhe par **Baghair bill paise diye** aur **Baghair bill paise liye** istemal karein (chapter 17). Paise mile aur Paise diye bills ke liye hain.
 
 **Haath mein bache minus hai lekin aaj maine achha becha.**
-Shayad aap ne stock khareeda ya wapsi par paise lautaye. **Gaya** ke neeche chips dekhein. Stock par kharch kiye paise ab aap ki shelf par phone hain.
+Shayad aap ne stock khareeda ya wapsi par paise lautaye. **Gaya** ke neeche chips dekhein, ya **Minus kyun?** dabayein. Stock par kharch kiye paise ab aap ki shelf par phone hain.
+
+**Home par Munafa ya Cash aur bank minus mein hai.**
+Us ke saath **Minus kyun?** dabayein. Yeh qadam ba qadam dikhata hai ke adad kaise bana, kya yeh waqai nuqsan hai, aur kya dekhna hai, har screen ke button ke saath. Cash aur bank sirf tab sifr se neeche jata hai jab koi entry reh gayi ya ghalat ho.
+
+**Gahakon ka purana udhaar daalne ke baad Cash aur bank bohat neeche chala gaya.**
+Purana udhaar **Paise diye** likh diya gaya. Cash aur bank mein tanbeeh **Purana udhaar "diya" likha tha** dabayein, un payments par tick lagayein aur **Purane baqaya mein le jayein** dabayein. Gahakon ne aap ko utna hi dena hai, aur aap ka cash wapas aa jata hai.
+
+**Maine din ghalat ginti se, ya ghalti se band kar diya.**
+Kharche → **Din band karein** → **Band kiye gaye din**: sahi ginti ke liye **Dobara ginein**, ya wajah ke saath **Ye din dobara kholein**. Koi raqam nahi hilti.
+
+**Mere staff ne apni jeb se kuch khareeda.**
+Kharcha **Paise kahan se diye** → **Staff ne apni jeb se diye** ke saath likhein. Galla kam nahi hota; jab tak aap wapas na dein dukaan ne un ko yeh raqam deni hai. Staff khud bhi **Maine dukaan ke liye kharch kiya** mein likh sakta hai, aur aap manzoor ya na-manzoor karte hain.
+
+**Dukaan do partner chalate hain. Har ek ke kharche alag kaise rakhein?**
+Kharche → **Partners: kis ne kharch kiya, kis ne liya** mein unhein daalein. Phir har kharche par partner ka nishan lagayein, ya **Partners mein taqseem karein**. Partners ka page dikhata hai ke kis ne kharch kiya aur kis ne liya.
 
 **Meri galle ki ginti Galle mein hona chahiye se nahi milti.**
 Check karein ke kahin koi online payment **Cash** to nahi likhi gayi, ya galle se koi kharcha diya gaya lekin likha nahi gaya. Easypaisa ya bank wali payments hamesha **Online** honi chahiyein.
@@ -1054,7 +1323,16 @@ Check karein ke kahin koi online payment **Cash** to nahi likhi gayi, ya galle s
 Munafe ki report kholein. **Gahakon ne wapas kiya** aur kharchon ki lines dekhein. Badi wapsi ya isi mahine diya gaya kiraya mahine ko nuqsan mein badal sakta hai. Dukaan ke audit ka Maliyat tab yahi cheez pichli muddat ke muqable ke saath dikhata hai.
 
 **Mera salesman munafa na dekhe.**
-Usay **Salesman** ka ohda dein (More → Staff → us ka naam → Ohda). Woh bech sakta hai aur paise le sakta hai lekin kabhi khareed qeematein, munafa ya reports nahi dekhta.
+Usay **Salesman** ka ohda dein (More → Staff → us ka naam → Ohda). Woh bech sakta hai aur paise le sakta hai lekin kabhi khareed qeematein, munafa ya reports nahi dekhta. Kisi ek bande se aur zyada chhupane ke liye (maslan downloads ya khata), Staff ke page par **Yeh mulazim kya dekh sakta hai** istemal karein.
+
+**Ek salesman ne mera login chala kar munafa dekh liya.**
+Security PIN lagayein: Dukaan ki settings → **Privacy aur security**, aur **Munafa**, **Khareed qeemat** aur jo kuch aur chahein band karein. Phir aap ka login yeh cheezein sirf PIN ke baad dikhata hai.
+
+**Main apna security PIN bhool gaya.**
+PIN ke dabbe mein **PIN bhool gaye?** → **Reset ki request bhejein** dabayein. Software provider aap ko call karta hai, phir ek dafa chalne wala code deta hai; usay naye PIN ke saath likhein.
+
+**Counter par koi khada hai aur main ek minute ke liye laagat chhupana chahta hoon.**
+Screen ke upar aankh dabayein aur **Laagat aur munafa** (ya **Sab chhupayein**) chunein. Wapas laane ke liye dobara dabayein. Aankh taala nahi.
 
 **Mujhe Kharche, Reports ya Dukaan ka audit nahi mil raha.**
 Yeh owner aur manager ke liye hain. Agar aap owner hain aur phir bhi koi feature nazar nahi aata, to ho sakta hai woh module aap ke plan mein na ho; apne software provider se poochein.
@@ -1080,8 +1358,11 @@ Fees ada karein aur transaction ID ke saath **Maine ada kar diya** dabayein. Bar
 **Mera plan khatam ho gaya. Kya mera data chala gaya?**
 Nahi. Kuch bhi kabhi mitaya nahi jata. Aap sab kuch dekh sakte hain, download kar sakte hain aur backup le sakte hain. Fees milte hi nayi sales dobara khul jati hain.
 
-**Main apna password ya PIN bhool gaya.**
-PIN: **PIN bhool gaye? Password lagayein** dabayein. Password: staff dukaan ke owner se kahe (More → Staff → naam → **Naya password**). Owner software provider se kahe.
+**Meri software fee par late fee lag gayi.**
+Mohlat ke dinon ke aakhir tak fee ada nahi hui. Late fee **Fee jo abhi deni hai** mein ek line hai, aur aap ki agli payment pehle isay poora karti hai. Agar provider ne rozana jurmana rakha hai to jab aap ki bheji payment check ho rahi ho woh nahi barhta.
+
+**Main apna password ya login PIN bhool gaya.**
+Login PIN: **PIN bhool gaye? Password lagayein** dabayein. Password: staff dukaan ke owner se kahe (More → Staff → naam → **Naya password**). Owner software provider se kahe.
 
 **Android app mein print ya download Chrome kholta hai.**
 Yeh aam baat hai: Chrome print screen dikhata hai ya file save karta hai. Agar likha aaye ke link expire ho gaya, to wapas jayein aur dobara Print ya Download dabayein.
@@ -1104,7 +1385,15 @@ Kaam jaari rakhein. Sale phone par save hoti hai aur internet wapas aane par bhe
 | **Left in hand** | Muddat mein aaye paise minus gaye paise (Haath mein bache). Munafe jaisa nahi. |
 | **Real profit** | Sale par munafa jama doosri aamdani, minus kharche (Asal munafa). |
 | **Owner drawing** | Woh paise jo owner apne liye le jata hai (Maalik ne nikale); dukaan ka kharcha nahi. |
-| **Close the day** | Raat ko galla gin kar us se milana jo app ke hisaab se hona chahiye (Din band karein). |
+| **Close the day** | Raat ko galla (Cash aur bank mein har bank aur wallet bhi) gin kar us se milana jo app ke hisaab se hona chahiye (Din band karein). Sirf note; koi raqam nahi hilti. |
+| **Opening money** | Software shuru karne ke din cash, bank aur wallet mein jo tha (Shuru ki raqam). |
+| **Notebook day** | Cash aur bank mein notebook se likha purana din; sirf record, hisaab mein shamil nahi. |
+| **Partner** | Dukaan ke maalikon mein se ek. Kharche par partner ka nishan lag sakta hai ya partners mein taqseem ho sakta hai. |
+| **Own-pocket expense** | Staff ne dukaan ke liye apni jeb se diye paise; dukaan ne woh unhein wapas dene hain. |
+| **Commission** | Staff ka us ki farokht ya munafe par percent, tankhwah aur commission ki sheet par. |
+| **Security PIN** | Owner ka PIN jo us ke apne login par chuni hui cheezein PIN likhne tak chhupata hai. |
+| **The eye** | Screen par laagat, khata, dealeron ke total ya maangi qeematein thodi der chhupati hai (aankh). Taala nahi. |
+| **Late fee** | Woh raqam jo software provider mohlat ke dinon ke aakhir tak fee ada na hone par lagata hai. |
 | **Asking price / Cost price** | Jitne mein aap phone bechna chahte hain / jitne mein aap ne khareeda. |
 | **IMEI** | Phone ka 15 hindson ka number (`*#06#` dial karein). Dual-SIM phones ke IMEI 1 aur IMEI 2 hote hain. |
 | **CNIC** | Pakistani qaumi shanakhti card ka number, 13 hindse (12345-1234567-1). |

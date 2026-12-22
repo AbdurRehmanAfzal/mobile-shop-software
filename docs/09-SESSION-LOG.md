@@ -3348,3 +3348,12 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 - Verified: `ruff`; the whole server suite (ran to 100 %, no failure) with the new tests in `test_late_fee.py` (2) and `test_renewal_invoice.py` (2); `tsc`; vitest 93.
 - Not run: Playwright, the web build; the new invoice pages were checked by their text in the tests, not looked at as pictures.
 - Open: a month given by moving the end date by hand is not in the books, so it cannot be billed as pending — the owner uses "Extend, pay later" for such a month from now on.
+
+## 2026-12-22 — Manuals up to date, marketing starts today, a video per module
+
+- #223 (ADR-200 + ADR-201) merged and deployed (run 50790607278 success; `/health` ok).
+- Owner: he puts the new Claude key on the server himself (steps given; the key never in chat); update the manuals; the marketing plan was never started — start it today; a folder of videos, module by module.
+- Done: user manual parts 1–3 in English, Roman Urdu and Urdu (same headings in all three; every feature from ADR-121 to ADR-201 placed in its chapter, sentences those features made wrong fixed); super admin manual (English, Roman Urdu) with the control room, trade ticks, self sign-up, visitors, fee receipts, freeze, a customer's data, backups, the renewal invoice, the login card, the profile, the late fee and the fine per day; `en/ur/roman.md` joined again; every manual PDF rebuilt. Marketing plan: start 2026-12-22, a "today" list, dates to use, what shipped since; the posting sheet carries dates (`START=` in `build_social_plan.py`), its PDF rebuilt. Videos: `frontend/scripts/module-videos.mjs` (demo shop → 21 recordings, opening and closing cards, Roman Urdu captions, 1080×1920 MP4 by ffmpeg) into `docs/videos/` with its README; the MP4s are git-ignored. The PDF / picture scripts take `CHROME=` for a Chrome path.
+- Verified: the videos were run on a private backend (:8011, SQLite) and app (:5196), all 21 made, every one looked at as a strip of frames; three were remade (the demo shop's minus profit turned into the "Minus kyun?" caption, the audit's finance page swapped for sales, the security caption matched to the screen). Headings of the three manual languages compared by script (the agents' checks). No code of the app changed; no tests run.
+- Not done: the manuals' screenshots were not retaken (older layout on some); videos have no voice; no Urdu-screen copy (`LANG_APP=ur`).
+- Open: the owner's second plan (he named two); the international plan was given in chat, not saved.

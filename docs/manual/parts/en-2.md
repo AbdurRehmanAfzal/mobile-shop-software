@@ -1,8 +1,21 @@
 ## 9. Returns
 
-Sometimes a customer brings a phone back: it has a fault, it is not what he wanted, or he simply changed his mind. The **Return** screen takes the phone back into your stock, works out how much you give back and how much the shop keeps, and writes everything on the record. Nothing is deleted: the original bill stays, and the return is added next to it with its own number (for example **RET-000001**).
+Sometimes a customer brings a phone back: it has a fault, it is not what they wanted, or they simply changed their mind. And sometimes you send back to a dealer something you bought. The **Return** screen does both: it takes the phone back into your stock (or sends it out), works out how much money goes back and how much the shop keeps, and writes everything on the record. Nothing is deleted: the original bill stays, and the return is added next to it with its own number (for example **RET-000001**).
 
-The return works in three short steps: **What came back?**, **How much to give back?** and **Done**.
+### One Return screen for both kinds
+
+On Home tap **Return** (or More → **Return**, or F9 on a computer). The screen **Return** asks **What do you want to return?** with two cards:
+
+- **Take back what I sold**: the phone or item comes back into stock; the buyer gets cash or khata credit.
+- **Send back what I bought**: it goes out of stock; the seller gives cash back or it is cut from the khata. This card is for the owner and manager only, because it shows buying prices.
+
+Under the cards are a search box (**Scan IMEI, bill no., model or the buyer's name**), the chips **Everyone**, **Dealers** and **Customers**, and the list: **Sold — can come back** or **In the shop — can go back**.
+
+Tap a line. The screen shows its bill (**Sold for** or **Bought for**, **Bill total**, what was paid, what is still due on the bill, the IMEI and barcode, **Open the bill**) and **Khata and dealings** of the person (the balance, the **Latest entries**, **Open the full khata**). Then tap **Take this back** or **Send this back to the seller**. The next screen asks how much money goes back and shows the effect before anything is saved.
+
+At the top, **Returns list** opens the returns report; under the cards, **Sale returns list** and **Purchase returns list** open the two lists described below.
+
+The customer's return then works in three short steps: **What came back?**, **How much to give back?** and **Done**. When you came from the Return screen, the line is already chosen and it opens at **How much to give back?**.
 
 ### Before you start
 
@@ -14,9 +27,9 @@ The return works in three short steps: **What came back?**, **How much to give b
 
 **Example:** **Usman Tariq** bought a **Vivo Y17s** for **Rs. 37,000** cash. Two days later he brings it back because of a speaker fault. You agree to give him **Rs. 35,000** and keep **Rs. 2,000** for the trouble.
 
-1. On Home tap **Return**. You can also open the sold phone's own page and tap **Return** there.
-2. Step **1/3 · What came back?** shows a search box **Find the sold phone by IMEI, buyer's name or phone** and a list of recently sold phones. Type part of the IMEI (for example **6706**) or **Usman**, or tap **Scan** and scan the phone's barcode or IMEI.
-3. Tap the **Vivo Y17s** in the list. You can also pick a whole bill from **Or pick from recent sales**.
+1. On Home tap **Return**. **Take back what I sold** is already chosen. You can also open the sold phone's own page and tap **Return** there.
+2. In the search box type part of the IMEI (for example **6706**) or **Usman**, or scan the phone's barcode or IMEI.
+3. Tap the **Vivo Y17s** in the list, check its bill and Usman's khata, and tap **Take this back**.
 4. Step 2 shows every line on that bill with a tick box. The phone you tapped is already ticked. If the bill also had a charger or cover that is coming back, tick it too. Lines that were already returned are greyed out and marked **Returned**.
 5. If the sale had no customer name, choose the person under **Who brought it back?** (or add a new person).
 6. **Customer had paid** shows what the customer actually paid for the ticked lines: here **37,000**.
@@ -28,6 +41,8 @@ The return works in three short steps: **What came back?**, **How much to give b
 ![The Return screen: find the sold phone by IMEI, name or phone, or scan it](shot:return)
 
 The last step shows **Return done** with the amount given back, the amount the shop cut, and the return number. Under it: **The phone is back in stock**. Tap **Another return** for the next one, or go Home.
+
+**The return slip.** The done screen also has **Slip 80 mm** and **Slip A4**, and a WhatsApp button. The slip is a paper to hand over: your shop's header, "Sale return" or "Purchase return", the return number and date, the bill it is against, the person, each item with its IMEI and price, the money handed back (and from which account), the cut, what went on the khata and the khata right after the return, the reason and who entered it. It prints in the shop's language; the A4 page has two signature lines. A deleted return prints **DELETED**. The same two buttons are on every return in the returns report and in the two return lists. On a return to the seller, the amounts print only for the owner and manager.
 
 **How did it come back?** Choose **Fine — back to stock** or **Damaged — keep it apart (Faulty)**. A damaged phone is still yours at its cost, but it goes to Faulty so it is not sold as a sound phone by mistake.
 
@@ -61,6 +76,18 @@ More → **Returns list** (also the **Phones returned** card on Home, the **Retu
 
 **Example:** a phone sold for Rs. 13,000 (cost Rs. 10,000) comes back and Rs. 12,500 is handed back. Cut Rs. 500, sale profit taken back Rs. 3,000, effect on profit −Rs. 2,500. The phone is in stock again to sell.
 
+### The two return lists
+
+Each kind of return has its own list with filters: **Sale returns list** and **Purchase returns list**. Open them from the Return screen (the button under each card) or from the Reports list. The purchase side is for the owner and manager only.
+
+- At the top choose the days, then search by **IMEI, return or bill no., model or name**.
+- Filter by **Everyone**, **Dealers** or **Customers**, and by **Every person**, **Every brand** and **Every model**. **Clear filters** takes them all off.
+- The figures: **Returns**, pieces, **Value that came back**, **Handed back** (or **Got back from the supplier**), **Cut kept by the shop** (or **Cut taken by the supplier**) and **Went to the khata** — the part not settled in cash.
+- Three views: **List** (every return with its items, each with **Return slip** 80 mm / A4), **Brand & model** (pieces and value per brand and model), **People** (each person's returns and **Khata now**, their whole khata as it stands today).
+- **Download** gives the list as PDF, Excel or CSV — the whole list of these dates, or the list as filtered.
+
+A filter keeps whole returns: a return with two items shows both when one of them matches, so its money is never split.
+
 ### What happens behind the screen
 
 - The phone's status goes back to **In stock** and it can be sold again. Its history gets a **Sale returned** line with the person, amount and reason.
@@ -88,7 +115,7 @@ If your return rules keep a part, change **Credit for what came back (Rs)** to l
 
 **Example:** bill Rs. 80,000, Ali paid Rs. 50,000 (owes 30,000). With the full credit of 80,000 the 30,000 is cleared and **To give to customer 50,000** remains. With a credit of only 25,000, **To get from customer 5,000** remains.
 
-> **Tip:** A wrong bill cannot be edited, by anyone. If a sale was entered with the wrong price or phone, return it here and make a fresh bill. Both stay on the record, so nobody can quietly change a sale.
+> **Tip:** A bill is never changed in place, by anyone. If a sale was entered with the wrong price or phone, return it here and make a fresh bill, or use **Edit this bill** on the bill (chapter 11), which keeps the old bill as Deleted. Both stay on the record, so nobody can quietly change a sale.
 
 > **Note:** Scanning works on this screen. Scan the phone's barcode with a USB scanner and it jumps straight to step 2 for that phone.
 
@@ -125,6 +152,13 @@ If the old phone is one your shop sold him earlier, the exchange keeps that firs
 
 **Example:** Ali bought a phone for 80,000. You take it back at 70,000 and he takes one for 55,000; the shop owes 15,000. You pay 5,000 now: **To give to customer 10,000**. Later pay him 4,000 and then 6,000 from his khata.
 
+### What did I pay for this model before?
+
+When you choose the old phone's brand and model, a box **What you paid for this model** (or **What you paid for this model and storage**) appears under **Cost price**. It reads your own shop's records of the last year for that model, for example "Bought 4 in the last year: 16,500 to 19,000", "Last one for 18,000" with its date, and "3 of them sold, on average for 22,500". Tap **Use 18,000** to put that figure in the empty cost box. The same box appears when you buy a used phone.
+
+- It is your own history only, not a market price.
+- It is shown only to the owner and manager (it shows buying prices).
+
 ### After the exchange
 
 - The old phone is now in your stock, bought from Bilal at Rs. 18,000. It has its own page and history like any purchase.
@@ -137,6 +171,17 @@ If the old phone is one your shop sold him earlier, the exchange keeps that firs
 
 Everything you own sits in **Stock**. From here you can see what your stock is worth, find any phone in seconds, check whether an IMEI has been in your shop before, and open a phone's full life story from the day it came in.
 
+### The stock tabs
+
+Every stock screen has the same row of tabs at the top, so each is one tap from the others:
+
+- **Summary**: what the stock is worth, kind by kind (below).
+- **All items**: the stock list with search and filters.
+- **By dealer & customer** (owner and manager): each dealer or customer your stock came from — their kinds, brands and models, how many are still here and how many sold, the stock's cost, **Total billed** and their khata (**Still to give**, **Still to get** or **Settled**). Tap one to open their page at the phones.
+- **Stock ledger** (owner and manager): every piece in and out in a period — bought, sold, returned either way, sent to or from a branch, adjusted, used for parts — with its voucher, the person, the unit cost, the price and profit when sold, and **Stock at cost after** each line. Filter by kind, movement, brand and dealer; tap a line to open its bill or the phone. **A4 sheet** prints it.
+- **Sheets**: every stock sheet to print or download in one place — the tally sheet, the full stock list with the price lists, the item-wise sheet and **What the stock is worth**.
+- **Old stock**: everything entered as old stock (see "Old stock: its list and a wrong cost" below). Not shown in a shop that has no phones or laptops.
+
 ### What is my stock worth?
 
 Tap **Stock** on the bottom bar. The first screen is **What is my stock worth?** It goes in three steps: the kind of stock, then its brands and models, then the pieces themselves.
@@ -148,9 +193,9 @@ Tap **Stock** on the bottom bar. The first screen is **What is my stock worth?**
 - The **Accessories** card opens them by their kind (chargers, covers …); tap a kind to see its items.
 - **Back** returns to the cards. **See the list** opens the stock list of that kind; on the first screen **See all phones** opens the full list and **Download** gives the figures as a file.
 
-The owner and manager see the worth at buying price, other staff at selling price.
+The owner and manager see the worth at buying price; staff who are not allowed to see buying prices see it at the asking price instead. Beside the worth at cost the owner and manager also see **Asking worth** (the same stock at asking prices) and **Still to pay suppliers** (from the khata of everyone the shop owes), which opens **By dealer & customer**.
 
-The value is at cost for the owner and manager. Staff who are not allowed to see buying prices see it at the asking price instead.
+A model saved twice with a different spelling (for example "iPhone 18 pro max" and "iPhone 18 Pro Max") is counted on one line, and its line opens all its phones.
 
 ### The stock list
 
@@ -172,6 +217,19 @@ Open it with **See all phones**, or **More → Stock list**. At the top: **Stick
 Every phone shows its **asking price** in every view, and has **✎** (edit its details) and **🗑** (the delete that fits it). Open a phone and come back: everything you chose is still on.
 
 ![The stock list: search on top, Filters / Order / Reports, chips with ×](shot:stock-list)
+
+### The eye: hide figures when someone is looking
+
+A customer or dealer standing at the counter can see your screen. Tap the **eye** in the top bar (on every screen). **Hide on this screen** opens with four switches:
+
+- **Cost and profit**: cost prices, margins and the profit pages, in every module.
+- **Khata and statements**: a person's ledger, statements and the account books.
+- **Dealers' balances and totals**: what you owe dealers and what you bought from them.
+- **Asking prices**: on the stock list and a phone's page.
+
+**Hide all** closes everything, **Show all** brings it back. What is hidden is left out of the screen, the downloads and the print pages too, until you open the eye again; the choice stays on this phone or computer. While you are selling, the price being charged is still shown.
+
+> **Note:** The eye is not a lock: anyone at the screen can open it again. To lock cost and profit behind a PIN, set the security PIN in Settings.
 
 ### Tablets and smart watches in the stock list
 
@@ -205,7 +263,7 @@ Tap any phone to open its page. Everything about the phone is in **one card at t
 - **Asking price** with **Change asking price**, and for the owner / manager **Cost** with **Change purchase price**;
 - one line each, with an icon: **IMEI** (→ **Correct IMEI**), **IMEI 2**, serial, **Barcode**, **Memory** (storage · RAM → **Edit details**), **Colour**, **Condition** with grade and faults (→ **Mark faulty**), **PTA** (→ **Check** on DIRBS), SIM lock, **Lock check** (→ **Lock check**), **ID card check** (→ **ID card check**), **Bought from** (→ change the seller), **Customer** of a sold phone (→ change the buyer), shelf, warranty and **days in the shop**.
 
-Under the card are the main jobs as big buttons — **Sell**, and **Give on loan**, **Send to repair** (or **Return** for a sold phone) — and **More actions** opens everything else (note, change what was paid, return to the seller, balances, change type, send to a branch, delete …).
+Under the card are the main jobs as big buttons — **Sell**, and **Give on loan**, **Send to repair**, **Return to the seller** (or **Return** for a sold phone) — and **More actions** opens everything else (note, change what was paid, **Item ledger sheet**, **WhatsApp offer**, balances, change type, send to a branch, delete …).
 
 Beside the details (under them on a phone) is the **Sticker**: tick what goes on it — shop name, model, storage · colour, price, barcode, IMEI, condition, PTA, date, cost code — and the preview changes at once. **Print**, or **Size & copies** for the full sticker options.
 
@@ -228,6 +286,28 @@ If the phone was entered as old stock, the card says **Old stock: entered with i
 
 > **Note:** Buying figures (cost, what you owe the seller, margin) are shown only to the owner and manager.
 
+### Money spent on a phone, PTA tax, its ledger sheet and quick check
+
+These are for the owner and manager.
+
+**Money spent on the phone after buying it** — a screen guard, a part, cleaning, a courier, an unlock:
+
+1. On the phone's page, on the line **Added expenses**, tap **Add**. The sheet **Add an expense on this unit** opens.
+2. Type the **Amount** and tap **What for**: **Parts**, **Screen guard**, **Cleaning / service**, **Courier / transport**, **Software / unlock**, **PTA tax**, **Other**, or one of your shop's own expense categories. **New category** adds one there and then; it also appears on the Expenses page.
+3. Under **Paid from** choose **Cash (counter)** or one of your accounts, add a note if you like, and tap **Save**.
+
+The money leaves that account and is added to the phone's cost, so its profit at the sale is right. The page then shows **Base buying cost** and **Added expenses**, and the card **Cost of this unit** lists each expense with its date and note and the **True net cost**; what a repair or a lab added is listed there too. An expense typed by mistake is deleted with a reason (**Delete this expense**): the money goes back to its account and the cost comes down; it stays on record as Deleted. This works only while the phone is the shop's (not sold, returned or sent to a branch).
+
+**PTA tax.** When you pay the PTA tax on a phone yourself, tap **Add** on the phone's **PTA tax** line (the sheet opens with **PTA tax** chosen). It is an expense on the phone like the others: it raises the phone's cost, and the line then says **Tax paid**. On a phone that is not PTA approved, the box **The phone is now PTA approved** is ticked for you. Deleting that expense puts both back as they were.
+
+> **Note:** While buying a phone, the pill **PTA tax paid** is only a mark that the tax was already in the price. If you pay the tax later, add it here as an expense, so it goes into the cost.
+
+**The phone's own ledger.** **More actions → Item ledger sheet** shows every rupee out on this phone and every rupee in — bought, paid to the seller, spent on it, sold, received, returns, branch moves, a price corrected — with **Total out**, **Total in** and the net after each line. **Print A4 sheet** (English or Urdu), **Download CSV**, or **Share summary** to paste in WhatsApp.
+
+**Quick check (QC).** The card **Quick check (QC)** lists the checks for that kind of device, each **Pass** or **Issue**. Tap a check to mark or clear that fault; it is written in the phone's history like **Mark faulty**.
+
+**WhatsApp offer** (in More actions) writes the phone's name, details, warranty and asking price as a message to send a customer. For a faulty phone the message names its faults.
+
 ### An IMEI or the seller typed wrong
 
 Only the owner or manager can put these right, and each needs a short reason. Nothing is deleted: the phone's **History** shows a **Corrected** line with the old value, the new one and the reason.
@@ -235,7 +315,8 @@ Only the owner or manager can put these right, and each needs a short reason. No
 - **Wrong IMEI:** open the phone, tap **Correct IMEI**, type the right IMEI 1 (and IMEI 2, or tick that the phone has no IMEI 2), write the reason and tap **Save**. The number must be 15 digits and not belong to another phone in the shop. The barcode stays the same.
 - **Wrong dealer or customer:** open the purchase (**More → Purchases**, or tap the purchase line in the phone's history), tap **Change dealer / customer**, pick the right person, write the reason and tap **Save**. The bill and what was paid with it move to the right person's khata; the wrong person's khata is back to what it was. This is not possible once money was paid later against that bill or something was returned on it: undo that first. The list has everyone — dealers and customers — so a dealer bill can go to a customer and the other way. If **New person** says the number is already saved, the person with that number is shown: tap **Use this person**.
 - **Entered as paid, but it came on udhaar (or the other way round):** open the purchase (or the phone, even a sold one) and tap **Change what was paid**. Tap **Nothing paid (all udhaar)**, **Paid in full**, or type what was really paid at the purchase; if more was paid, choose how (cash, online, cheque). The sheet shows the effect, e.g. "Rs. 20,000 goes back into the money account; the dealer's khata: Rs. 20,000 more to give". Add the promised date if you like, write the reason and tap **Save**. Payments made later against the bill stay; the phones are not touched. Owner or manager only. If that day's cash is already closed, the change is dated today.
-- **Wrong purchase price:** open the phone, tap **Change purchase price**, type the right price, write the reason and tap **Save**. First choose **Why is it changing?**: **Typing mistake** (the money paid at the purchase was this price — e.g. typed 40,000, paid 45,000: 5,000 more comes out of the galla, the seller's khata stays clear; typed 30,000 for a 25,000 phone: 5,000 back into the galla) or **The price really changed** (the difference goes to the seller's khata, e.g. "2,000 more to give"). The bill's total, the stock value and the phone's cost follow; the history keeps the old price. Only the owner or manager, and only while the phone is still in the shop (not sold).
+- **Wrong purchase price:** open the phone, tap **Change purchase price**, type the right price, write the reason and tap **Save**. First choose **Why is it changing?**: **Typing mistake** (the money paid at the purchase was this price — e.g. typed 40,000, paid 45,000: 5,000 more comes out of the galla, the seller's khata stays clear; typed 30,000 for a 25,000 phone: 5,000 back into the galla) or **The price really changed** (the difference goes to the seller's khata, e.g. "2,000 more to give"). The bill's total, the stock value and the phone's cost follow; the history keeps the old price. Only the owner or manager. **Edit details** on the phone also starts with its cost and a **Correct cost** button that opens the same correction.
+- **Wrong cost on a phone already sold:** it can be corrected too, the same way, while that sale stands. The page says so: the profit of that sale changes with the cost; the bill the customer has stays exactly as it is (price, tax, what was paid and their khata do not change). If that sale is deleted later, the phone comes back at its corrected cost. A phone that left another way (returned to its seller, sent to a branch) cannot be corrected.
 
 ### Reserve a phone or items for a customer
 
@@ -248,6 +329,24 @@ When adding or editing a phone, **Shelf / place** (optional) says where it sits,
 ### Change who it was bought from
 
 On a phone's page tap **Change dealer / customer**: its purchase opens with the change ready (see "An IMEI or the seller typed wrong" above). For items, open the purchase from the item's movements or **More → Purchases**.
+
+### Old stock: its list and a wrong cost
+
+Phones that were in the shop before the software are entered as old stock. They have no purchase bill, so they are never counted in purchases and do not appear as bills. To see them, open the **Old stock** tab of Stock (**Old stock entries**):
+
+- The figures: **Entries**, **In the shop**, **Sold**, and for the owner / manager **Cost entered** and **Worth still in the shop**.
+- Search by **IMEI, serial or model**, and filter by state (**All**, **In the shop**, **Sold**, **Left the shop**, **Deleted**) and kind. **Add old stock** enters more.
+- Each row shows the cost it was entered at and the cost now, with **Edit details**, **Correct cost** and **Delete entry** where they are still possible. Each hands over to the phone's own page.
+
+**Correct cost** (owner and manager): type the right cost and a reason. The stock value goes up or down by the difference; no cash moves and no one's khata changes. The correction stays in the phone's history; nothing is erased. It works for a sold old-stock phone too (see "Wrong cost on a phone already sold" above). Deleting the entry also takes back its corrections.
+
+When you search bills (the invoices page, sales and purchases by brand and model), matching old-stock phones show apart under **Old stock (no bill)**; tap one to open it.
+
+### A faulty phone works like any other
+
+A phone marked **Faulty** is still on your shelf. It can be sold, given on amanat, shown to a customer, held for a customer, sent to a branch, used in an exchange or offered on WhatsApp — every list that picks a phone for these jobs offers it, with **Faulty** and its faults on its row. A faulty phone is never offered without its faults being said: the bill says it was sold as faulty, and the WhatsApp offer names the faults.
+
+When it comes back (from amanat, from a customer, a sale returned or deleted, from a branch), it is **Faulty** again with the same faults. A phone that left as good stock comes back as good stock. A phone returned as **Damaged** still goes to Faulty.
 
 ### The phone's page: Details, 80 mm slip, A4 page
 
@@ -311,7 +410,7 @@ In **Sales list** and **Purchases list**, every bill has two small buttons:
   - The bill stays in the record as **Deleted**, with who deleted it, when and why, so the hisaab always adds up.
   - The same **Delete this bill** button is on the bill's own page.
 
-A bill whose phone has moved on cannot be deleted; the app says so. For example, a purchase whose phone was already sold, or a sale whose phone came back. Use **Return** (customer) or **Return to the seller** instead.
+A bill whose phone has moved on cannot be deleted; the app says so. For example, a purchase whose phone was already sold, or a sale whose phone came back. Use **Return** (customer) or **Return to the seller** instead, or the owner's delete with everything attached (below).
 
 ### Edit / Delete everywhere, and what a delete does
 
@@ -337,6 +436,15 @@ Before anything is deleted, a red box **What will happen** says what changes in 
 - **Cancel**: a **loan** still out (🗑 on it in Loans), a **branch transfer** you sent (🗑 in Transfers: everything comes back) and an **installment plan** (Cancel this plan, on the plan: the balance stays as udhaar, then the sale can be deleted).
 - **When something depends on it**, the app says what to undo first. For example, a sale whose udhaar was later paid: delete that payment first, then the sale.
 
+**The owner's delete with everything attached.** Undoing each thing by hand is slow, for example to clear a demo customer. The owner alone has a second way, on a sale's and a purchase's delete sheet (under **First do this**) and on a person's page:
+
+1. Tap **Delete with everything attached** (on a person: **Delete this person with all their entries**; under **Keep a copy of their ledger first** you can download it as PDF or Excel before anything goes).
+2. The sheet lists **What will be deleted, in this order**: each payment, return, installment plan, exchange, loan, repair or later sale that hangs on it, with the person and amount — also entries of other people that hang on it.
+3. Write the reason and tick **I have read the list**.
+4. Tap **Delete all of this**.
+
+Each entry is undone the ordinary way and kept as Deleted, with who and why; nothing is erased. It is all or nothing: if one thing cannot be undone (a repair already given back, a phone sent to another branch), the sheet says what and **Nothing was changed.** A person is archived only when their khata then stands at zero. Managers keep the ordinary delete only.
+
 ### Locked phones (iCloud / Google FRP): for parts or to sell as they are
 
 Shops buy locked phones for their parts (camera, screen, battery …) or to sell them on as they are. Their IMEI often cannot be seen, so they have their own short form.
@@ -358,7 +466,7 @@ Shops buy locked phones for their parts (camera, screen, battery …) or to sell
 
 ### Return a bought phone to the seller (faulty / not wanted)
 
-Use this when you bought a phone, then found it faulty or decided not to keep it, and give it back to the person you bought it from. Open the phone's page → **Return to the seller**, or the purchase bill → **Return to the seller**.
+Use this when you bought a phone, then found it faulty or decided not to keep it, and give it back to the person you bought it from. Open the phone's page → **Return to the seller**, the purchase bill → **Return to the seller**, or **Return → Send back what I bought** (chapter 9). When it is saved, the sheet shows **Slip 80 mm** and **Slip A4** for the paper to hand to the seller.
 
 Do not use **Cancel this bill** for this. Cancel is for a bill entered by mistake, a deal that never happened. A return keeps the record: the purchase stays, and the phone's history shows "returned to the seller".
 
@@ -370,6 +478,17 @@ Do not use **Cancel this bill** for this. Cancel is for a bill entered by mistak
 - **Cut**: if the seller takes it back only for less, write the difference. It is your loss and shows in the profit report.
 
 Example: a 50,000 phone, 25,000 paid, 25,000 still to give. Return it: the 25,000 you owed is gone, the seller gives you 25,000 back, and the balance is zero. With a 5,000 cut he gives back 20,000.
+
+If you had spent money on the phone after buying it (see "Money spent on a phone"), that added cost is written off when it goes back to the seller.
+
+### Warranties about to end
+
+**Reports → Warranties about to end** (also the alert **Warranties ending in 7 days** in the business overview) lists:
+
+- **Sold to customers**: phones and items you sold whose warranty ends in the next days, with the customer, the bill, **Ends on** and **Days left**. Tell the customer before it is over. Choose how many days ahead at the top.
+- **In your own stock**: phones whose supplier's warranty ends in the next 30 days.
+
+Tap a row to open its bill or the phone. Nothing is sent by itself; you call or message the customer.
 
 ### Stock tally sheet (count on paper)
 
@@ -478,7 +597,9 @@ The sticker sheet then asks a few things once:
 3. **Copies of each**: how many stickers per phone or item.
 4. Tap **Print**. The page is already exactly the size of one sticker, so a label printer prints one per sticker. You can also download or share it as a PDF.
 
-Tick **Remember these choices** and the shop will use the same size and lines next time.
+**Design.** Under the size, **Design** chooses the look of the sticker: **Classic** (the sticker as it always was, the default), **Standard** (shop and date on top, the bars, the price below), **Details grid** (storage, PTA, condition and the code in a table), **Small tag** (centred, for small rolls), **QR + barcode** (a QR beside the bars — both find the phone) and **Showcase card** (a dark top bar and a large price). A design only lays the sticker out: your ticks still decide what prints, and a price in code still prints only for the owner and manager. A sticker under 22 mm high stays the short sticker in every design.
+
+Tick **Remember these choices** and the shop will use the same size, design and lines next time.
 
 **Example:** you want a clean sticker for the front of a box. Choose **50×30** and switch on only **Shop name**, **Model**, storage and colour, **Price** and **Barcode**. The sticker reads *AL-MADINA MOBILE ZONE · Xiaomi Redmi Note 13 · 256GB · Blue · Rs. 61,000* with the barcode **MS000006** under it.
 
@@ -543,6 +664,8 @@ The screen has three tabs: **In stock**, **Low stock** and **Pending accessories
 
 ![Chargers, covers etc.: items with count, price, shelf and the low-stock badge](shot:accessories)
 
+**A shop that sells only accessories.** When your shop is set up for accessories only (your provider sets this), the items are your stock: **Stock** opens them straight away, and the app shows nothing about phones — no phone kinds, IMEI words or phone settings. **Sell** says **Add an item**. If you also want phones or laptops later, ask your provider to switch them on.
+
 ### A few simple rules
 
 - **The count is always in pieces.** You may buy in dozens, boxes or cartons, but stock is kept in pieces.
@@ -554,14 +677,19 @@ The screen has three tabs: **In stock**, **Low stock** and **Pending accessories
 
 **Example:** **Baseus Type-C cable 1m**, sale price Rs. 300 each, never below Rs. 200, warn when 20 are left.
 
+**New item** asks four numbered questions, the same on the items' screen and inside a purchase:
+
 1. In **Chargers, covers etc.** tap **New item**.
-2. Type the **Name**: **Baseus Type-C cable 1m**.
-3. Pick the **Category**: **Cable**. The list has charger, cable, cover, glass protector, earphones, power bank, watch, speaker and more, and you can add your own kind.
-4. Type the **Sale price**: **300**.
-5. Type **Reorder at**: **20**. This is your low-stock warning.
-6. If you already have some on the shelf, type **Opening qty** and **Cost each**.
-7. Tap **More details** if you want to fill in more. All of it is optional: **Brand**, **Fits (phone / model)** (for example "iPhone 14/15, Samsung A series"), **Quality** (Original, Company / OEM, A-grade, Copy / China, Used), **Colour**, **Size**, **Capacity (mAh / GB)**, **Connector**, **Watts**, **Wholesale price**, **Minimum sale price** (**200**), **Promo price** with its dates, **Warranty (days)**, **Shelf / rack**, **Maximum stock**, **Supplier codes** and **Notes / description**.
-8. Tap **Save**. The item gets its own code and barcode straight away.
+2. **1. What is it?** — type the **Name**: **Baseus Type-C cable 1m**.
+3. **2. What kind of thing?** — tap the kind: **Cable**. The list has charger, cable, cover, glass protector, earphones, power bank, watch, speaker and more, and you can add your own kind. If you like, type a **Sub-category (optional)** under it, for example "Fast chargers" under Chargers; the ones you used before appear as chips to tap.
+4. **3. Which colours or sizes do you keep?** — skip it for an item in one colour (see "Colours and sizes" below).
+5. **4. How many you have, and the prices** — type the **Sale price**: **300**. If you already have some on the shelf, type **Opening qty** and **Cost each**.
+6. Tap **More details** if you want to fill in more. All of it is optional: **Reorder at** (**20** — your low-stock warning), **Brand**, **Fits (phone / model)** (for example "iPhone 14/15, Samsung A series"), **Quality** (Original, Company / OEM, A-grade, Copy / China, Used), **Colour**, **Size**, **Capacity (mAh / GB)**, **Connector**, **Watts**, **Wholesale price**, **Minimum sale price** (**200**), **Promo price** with its dates, **Warranty (days)**, **Shelf / rack**, **Maximum stock**, **Supplier codes** and **Notes / description**.
+7. Tap **Save**. The item gets its own code and barcode straight away.
+
+Inside a purchase, steps 3 and 4 ask what you bought (**Which colours or sizes did you buy?**, **How many, and the prices**) and the pieces come in with the bill. Editing an item later shows its full card with every field.
+
+**Sub-categories.** A sub-category is your own shelf under a kind. The **Filters** of the items' screen can show one sub-category, and the table view has a **Sub-category** column.
 
 **Faster: the built-in list.** More than 2,400 accessories are already in the software. Start typing the name — "anker 20w", "wireless mouse", "a56 glass", "hp 840 charger" — and lines appear under **From the built-in list**. Tap one: the name, category, brand, watts, connector and what it fits are filled in for you; change anything you like. A line marked **In your stock** is one you already have.
 
@@ -569,7 +697,7 @@ The screen has three tabs: **In stock**, **Low stock** and **Pending accessories
 
 **Colour and size together.** A cable in two colours and two lengths: choose **Colour and size**, tick the colours, then tick the sizes or lengths. Every pair becomes an item — "Black · 1m", "Black · 2m" … — with its own count. Untick a colour or a size to take its pairs off.
 
-**What the form asks about a kind.** When you choose the kind, the form asks the one or two things that matter for it right there: a charger its **Watts** and **Connector**, a cover or a glass **Fits (phone / model)**. For other kinds these stay under **More details**.
+**What the form asks about a kind.** When you choose the kind, the form asks the one or two things that matter for it right there: a charger its **Watts** and **Connector**; a cable, earphones, a mouse, keyboard, hub or adapter its **Connector**; a cover, glass, part or SIM tray **Fits (phone / model)**; a power bank its **Capacity (mAh / GB)** and **Watts**; a battery what it fits and its capacity; a memory card its capacity; a watch its size. Each field is on the screen once: when the kind does not ask for it, it stays under **More details**.
 
 **Example:** type "anker 65w", tap **Anker 65W GaN Charger**, tick **Black** (5 on the shelf) and **White** (3), sale price 6,500, cost each 4,000 → two items are made: Anker 65W GaN Charger · Black with 5, and · White with 3.
 
@@ -662,69 +790,90 @@ In our cable example the page shows **Avg cost Rs. 108**, **Profit each Rs. 192*
 
 ## 14. Repairs and repair labs
 
-The repairs module follows a customer's phone from the moment it comes over the counter until it goes back in his hand: what is wrong, what you promised, how much advance he gave, whether it went to an outside lab, what the lab charged, and what he paid at the end.
+The repairs module follows a unit from the moment it comes over the counter until it goes back: a customer's mobile, laptop, tablet or watch, or one of your own stock sent for repair. It keeps what is wrong, what you promised, how much advance was given and how, who is repairing it or which outside lab has it, what the lab charged, and what was paid at the end.
 
 Every job moves through four stages, shown as a bar on the job: **Taken in → Being fixed → Ready → Given back**. Each job gets a number such as **REP-000004**.
 
-### The repairs list
+### The repairs screen
 
-Open it from Home → **Repair**, or **More → Repairs**. At the top are **Take a phone for repair** and **Repair labs**. Under them:
+Open it from Home → **Repair**, or **More → Repairs**. At the top are two big buttons, the two ways to start:
 
-- **Open** shows jobs not yet given back; **All** shows every job.
-- The search box finds a job by **Job no, IMEI, name or phone**.
-- Each row shows the phone and problem (for example *Vivo Y20 — screen lines*), the customer, the job number, the ready-by date, the stage (**Taken in**, **Being fixed**, **Ready**) and the amount.
-- When a phone is at an outside lab, the row says **At lab** with the lab's name, in red if the lab is late.
-- When jobs are ready, a line **Ready — call the customer** reminds you to phone them.
+- **A customer's unit for repair** — mobile, laptop, tablet or watch.
+- **Our own stock for repair** — pick it from the shop's stock.
+
+Under them are five tabs. Everything about repairs lives in one of them:
+
+| Tab | What is in it |
+|---|---|
+| **Repairs** | Every job, with tiles that are also filters. |
+| **Customers** | Each customer who left something for repair. |
+| **Labs & technicians** | The outside labs and the people of your shop who repair. |
+| **Len-den** | The repair money still open and the money that moved. |
+| **Statistics** | The figures of a period, and the sheets to download. |
+
+**Customers** and **Len-den** are not shown to a technician and need the permission to see the khata; **Statistics** needs the permission for all reports.
+
+**The Repairs tab.** The tiles count the jobs and tap to show them: **Not given back yet**, **In the shop**, **At a lab**, **Ready**, **Late**, **Given back**; under them **Not fixed** and **All**. **Everything / Customers' / Our stock** narrows the list to whose units they are. The search box finds a job by **Job no, name, phone, model or IMEI**. Each row shows the unit and problem, whose it is, the job number, the stage, where it is now (the technician, or the lab and how many days it has been there), and what is left to take. On **Ready**, a line **Ready — call the customer** reminds you to phone them. Rows show as cards or as a table, like every list.
 
 ![The repairs list: open jobs with stage and amount, and the Repair labs entry](shot:repairs)
 
-### Take a phone in
+### Take a customer's unit in
 
-**Example:** **Usman Tariq** brings a **Vivo Y20** with lines on the screen. You think the bill will be about **Rs. 7,500**. He gives **Rs. 2,000** advance. You promise it in three days.
+**Example:** **Usman Tariq** brings a **Vivo Y20** with lines on the screen. You think the bill will be about **Rs. 7,500**. He gives **Rs. 2,000** advance in cash. You promise it in three days.
 
-1. Tap **Take a phone for repair**.
-2. Under **Customer** search by name, phone or CNIC and tap **Usman Tariq**. For a new customer tap **+** and type his name and mobile number.
-3. In **Phone name (e.g. Samsung A54)** type **Vivo Y20**.
-4. Under **What is the problem?** tap the matching problem chips (for example **Screen / display**). If his problem is not in the list, write it in **Other problem (write)**: **screen lines**.
-5. Type **Likely cost**: **7500**, and **Advance taken**: **2000**.
-6. Under **Ready by** tap **Today**, **Tomorrow**, **3 days**, or choose a date.
-7. Tap **IMEI, things left with the phone** if you want to note the IMEI and what he left with it: SIM, memory card, cover, charger, box or earphones.
-8. Tap **Save and print slip**. The customer's slip (the job sheet) prints, and the job opens.
+1. Tap **A customer's unit for repair**. (On the **New repair** form, **Whose is it?** asks **A customer's** or **Our own stock**.)
+2. Under **Customer** search by name, phone or CNIC and tap **Usman Tariq**. For a new customer tap **+** and type his name and mobile number. The customer can be anyone in your people — also a shop or a dealer.
+3. **What is it?**: tap **Mobile** (or **Laptop**, **Tablet**, **Watch**, **Other**).
+4. In **Phone name (e.g. Samsung A54)** type **Vivo Y20**.
+5. Under **What is the problem?** tap the matching problem chips (for example **Screen / display**). If his problem is not in the list, write it in **Other problem (write)**: **screen lines**.
+6. **Who will repair it?**: **Shop's technician** (then pick the **Technician**, or "Any — decide later") or **Outside lab / technician** (see "Who will repair it" below).
+7. Type **Likely cost**: **7500**, and **Advance taken**: **2000**. Under **How was the amount paid now paid?** tap how: cash, or an account with its details.
+8. Under **Ready by** tap **Today**, **Tomorrow**, **3 days**, or choose a date.
+9. Tap **IMEI, things left with the phone** if you want to note the IMEI (the serial number for a laptop or other unit) and what he left with it: SIM, memory card, cover, charger, box or earphones.
+10. Tap **Save and print slip**. The customer's slip (the job sheet) prints, and the job opens.
 
 ![Taking a phone in for repair: choose the customer, then the phone and problem](shot:repair-new)
 
-The advance is taken into your cash and counted against the job. If the customer never comes back for the phone, the record still shows exactly what he paid.
+The advance is taken into the account you chose and counted against the job. If the customer never comes back for the unit, the record still shows exactly what he paid.
 
-> **Tip:** Your own stock phones can be repaired too. Open the phone's page and tap **Send to repair**. The job is marked **Shop's own device**, and whatever the repair costs is added to that phone's cost, so its profit stays honest.
+### Send one of your own units for repair
+
+Your own stock phones, laptops, tablets and watches can be repaired too.
+
+1. Tap **Our own stock for repair**, or open the phone's page and tap **Send to repair**.
+2. **Which one goes for repair?**: search by **Model, IMEI, serial or barcode** and tap it. Phones in stock and faulty phones are offered.
+3. Choose the problem and **Who will repair it?**, the likely cost and the ready-by day, and tap **Send to repair**.
+
+The job is marked **Shop's own stock**. Whatever the repair costs (parts, a lab, an outside technician) is added to that unit's cost, so its profit stays honest. When it is done, **Repaired, back in stock** puts it back on the shelf. The unit's name and IMEI are corrected on its own page, not on the job.
+
+### A repair lab using the software
+
+A shop that trades no phones or laptops of its own — a repair lab — sees only the customer's side: there is no **Our own stock for repair** and no question about its own stock. Shops and dealers who bring units are simply its customers, each with a khata.
 
 ### While you work on it
 
-Open the job from the repairs list. Under the stage bar you have:
+Open the job from the **Repairs** tab. Under the stage bar you have:
 
 - **Start fixing**: the job moves to **Being fixed**.
 - **Waiting for parts**: for example, the screen has been ordered from the market.
-- **Could not fix**: closes the job without a repair (the phone is given back unrepaired).
+- **Could not fix**: closes the job without a repair (the unit is given back unrepaired).
 - **It is fixed**: opens the bill (see below).
 
-Lower down are **Print sticker** (the repair sticker), **Print slip** (the customer's job sheet again), and **Document language**, which chooses whether the printed slip is in English or Urdu.
+**Edit details** (at the top of the job, while it is open) corrects what was written: the unit's name, IMEI or serial, its kind, the problems, the likely cost, the ready-by day, the technician and the note. No money moves here.
+
+Lower down are **Print sticker** (the repair sticker), **Print slip** (the customer's job sheet again), a WhatsApp button, and **Document language**, which chooses whether the printed slip is in English or Urdu.
 
 ### Who will repair it: the shop's technician or an outside lab
 
-Every new repair asks **Who will repair it?**. You reach it from **Repairs → Take a phone for repair**, or from a phone in stock: its page → **Send to repair**, which repairs the shop's own phone.
+Every new repair asks **Who will repair it?**:
 
-- **Shop's technician**: the phone stays in the shop. Pick the technician, or "Any — decide later".
-- **Outside lab / technician**: pick the lab, write what it should do, the lab's agreed price and when it should come back. The trip goes on the lab's record. When the phone comes back, its charge goes to the lab's khata.
+- **Shop's technician**: repaired here, in the shop's own lab. Pick the technician, or "Any — decide later".
+- **Outside lab / technician**: pick the lab (**Which lab / technician**), write **What should the lab do?**, the **Lab's price (agreed)** and **Back by**. The trip goes on the lab's record. When the unit comes back, its charge goes to the lab's khata.
 
-**Delete a repair taken in by mistake** (owner / manager): the 🗑 beside the repair in the list, or on its page. Write why.
-- The advance is reversed, a phone at a lab is called back, and the shop's own phone goes back to stock.
-- The repair stays in the record as **Deleted**.
+**Delete a repair taken in by mistake** (owner / manager): the 🗑 on the job. Write why.
+- The advance is reversed, a unit at a lab is called back, and the shop's own unit goes back to stock.
+- The repair stays in the record as **Deleted**, and it is not counted as "came in" in the repair figures.
 - A repair already given back, or one with a lab charge already booked, cannot be deleted. Give it back as "not repaired" instead.
-
-**Repair reports** (owner / manager), on the Repairs page: pick the period, then download / share / print as PDF or Excel.
-- **Shop repairs**: every job (customer's or shop's phone, who repaired it, status, bill, paid, udhaar, parts, lab charge, profit / loss), the totals, by status, by technician / lab, the customers who still owe, and the parts used.
-- **Outside labs**: per lab the phones sent, back fixed / not fixed, at the lab now, its charges, paid and khata, plus every phone sent with its problem, price and result. **Repair labs** and each lab's page have the same download.
-
-Repairs also show in the **Business overview**: taken in, given back, open, at a lab, bills and profit. They also appear in the shop audit.
 
 ### Send the phone to an outside lab
 
@@ -750,7 +899,7 @@ Only one lab trip can be open per job. If you marked the wrong lab, or the lab n
 1. When the lab returns the phone, open the job and tap **Back from lab**.
 2. Answer **Did the lab fix it?**: **Fixed** or **Not fixed**.
 3. Type the **Lab's charge** for this trip: **4000**. Type it even if the lab could not fix it but took a checking fee.
-4. In **Paid to the lab now** type what you paid in cash on the spot, for example **1500**. The app shows **Rs. 2,500 goes to the lab's khata (the shop owes it)**.
+4. In **Paid to the lab now** type what you paid on the spot, for example **1500**, and under **How was the amount paid now paid?** tap how (cash, or an account). The app shows **Rs. 2,500 goes to the lab's khata (the shop owes it)**.
 5. Tap **Save**.
 
 If it was **Fixed**, the job becomes **Ready** and the customer gets the usual "your phone is ready" message. If it was **Not fixed**, the job stays open and you can send it to another lab.
@@ -762,7 +911,7 @@ Every trip is listed under **Lab trips** on the job: which lab, sent and back da
 - On a customer's phone, the lab's charge is a cost of that repair. Your repair profit is the bill minus parts minus lab charges.
 - On your own stock phone, the lab's charge is added to that phone's cost.
 - The charge is booked once, when the phone comes back. It is not booked again when you give the phone to the customer.
-- What you did not pay on the spot sits on the lab's khata. Pay it later from the lab's khata with **Money paid**, like any other dealer.
+- What you did not pay on the spot sits on the lab's khata. Pay it later with **Pay the lab** (in the **Len-den** tab or on the lab's page); its oldest charges count as paid first.
 
 **Example:** a phone goes to Ali Repair Lab, comes back **Not fixed** with a Rs. 500 checking fee, then goes to Zain Mobile Lab and comes back **Fixed** for Rs. 4,000. Lab trips shows both. The repair's lab cost is Rs. 4,500.
 
@@ -780,21 +929,46 @@ Every trip is listed under **Lab trips** on the job: which lab, sent and back da
 
 1. When the customer comes, open the job and tap **Give back to customer**.
 2. Check the total, the advance and **Left to take**.
-3. Type what he pays in **Taken now**: **5500**. If he pays less, the app says **The rest goes to the customer's khata**.
+3. Type what he pays in **Taken now**: **5500**, and under **How was the amount paid now paid?** tap how. If he pays less, the app says **The rest goes to the customer's khata**.
 4. If you give a repair warranty, type **Warranty days (if any)**.
 5. Tap **Give back to customer**. The job shows **Given back** and is closed.
 
 In our example the shop billed Rs. 7,500 and the lab charged Rs. 4,000, so the profit on this repair is **Rs. 3,500**.
 
-> **Note:** For your own stock phone that did not go through a lab trip, the give-back sheet also has **Paid to outside technician**, for a technician you paid without recording a trip.
+**Money still left on a repair.** On a given-back job, the card **Len-den with this person** shows **Left on this repair** and the person's khata. **Take money** opens the ordinary payment form with this repair chosen, up to what is left; the way it was paid is kept. **Open khata** and **New repair for them** are beside it.
+
+> **Note:** For your own stock unit the button reads **Repaired, back in stock**. If it did not go through a lab trip, the sheet also has **Paid to outside technician**, for a technician you paid without recording a trip.
+
+### Repair money: the Len-den tab
+
+The **Len-den** tab of Repairs keeps all repair money in one place.
+
+- **Repair money still open**: **Customers owe us** (each with **Take money** and a call button) and **We owe the labs** (each with **Pay the lab**; owner and manager). Both open the ordinary payment form with the person and the repair filled in.
+- **Paid, and how**: for the period you choose, **Came in** and **Went out**, and every entry — **Advance**, **Taken when given back**, **Paid when it came back**, **Lab's khata paid**, **Repair udhaar taken** — with how it was paid (cash, online / bank, cheque …). A deleted payment shows as undone.
+
+Money taken on a person's khata without choosing the repair is not in this list, but it still lowers their balance.
+
+### Customers and Statistics
+
+**Customers** lists everyone who left something for repair, with **Repairs**, **Bills so far** and **Left to take**. Tap one for their repairs; **New repair for them** starts a new one and **Open khata** opens their page.
+
+**Statistics** (for the period you choose) shows the repair figures on the screen: what came in, what was given back, what is open, at a lab, the bills and the profit — the same figures as **Shop audit → Repairs** — and also **Customers'** and **Our stock** counts, **What was left for repair** by kind (mobile, laptop, tablet, watch), **Customers who came most** and **Who repaired how many**.
+
+At its foot, **Sheets for these days** — only if you want them on paper, in Excel or on WhatsApp:
+- **Shop repairs (every job, profit, udhaar)**: every job (customer's or shop's unit, who repaired it, status, bill, paid, udhaar, parts, lab charge, profit / loss), the totals, by status, by technician / lab, the customers who still owe, and the parts used.
+- **Outside labs (phones sent, charges, khata)**: per lab the units sent, back fixed / not fixed, at the lab now, its charges, paid and khata, plus every unit sent with its problem, price and result. Each lab's page has the same download.
+
+Repairs also show in the **Business overview** and in the shop audit.
 
 ### Repair labs and their records
 
-Tap **Repair labs** on the repairs list. You see every lab and technician you send phones to. Each card shows how many phones were **Sent**, how many are **At lab** now, the **Fixed %**, and what the **Shop owes the lab**. A red badge such as **1 late** warns you that a lab is holding a phone past its promised day. Tap the **+** at the top to **Add a lab**.
+Open the **Labs & technicians** tab of Repairs. Under **Labs and technicians outside** you see every lab and technician you send units to. Each shows how many were **Sent**, how many are **At lab** now, the **Fixed %**, and what the **Shop owes the lab**, with **Pay the lab** when something is owed. A red badge such as **1 late** warns you that a lab is holding a unit past its promised day. **Add a lab / technician** adds one; it gets its own khata.
+
+Under **People in our shop** each person who repairs shows how many jobs are **In hand**, **Ready** and **Done**, and how many are late or not fixed; tap one to see their jobs. If some jobs are given to nobody yet, a line says so: open the repair, then **Edit details**, and choose who repairs it.
 
 ![Repair labs: each lab with sent, at lab, fixed % and what the shop owes](shot:repair-labs)
 
-Tap a lab to open its record. At the top is **Shop owes the lab** with its phone and address and **Open the lab's khata**. Then nine figures:
+Tap a lab to open its record. At the top is **Shop owes the lab** with its phone and address, **Open the lab's khata** and **Pay the lab**. Then nine figures:
 
 | Figure | Meaning |
 |---|---|
@@ -876,6 +1050,10 @@ The Loans screen has three tabs: **Out**, **Returned** and **Sold to them**. Und
 
 A loan past its back-by date shows **Overdue** and is counted on the top card. The **Sold to them** tab keeps an **Open the bill** button for every phone they kept.
 
+**Change date / note.** While a phone is still out, its card has **Change date / note**: correct the back-by date or the note that was typed wrongly. For a wrong phone or a wrong shop, delete this amanat (🗑) and give it again.
+
+**A faulty phone on amanat.** A phone marked Faulty can go on amanat like any other; the list shows it with its faults. When it comes back it is Faulty again, with the same faults.
+
 > **Tip:** Every loan goes into the phone's history (**Loaned out**, **Loan returned** or **Sold**), so if there is ever an argument about a phone, the date and the shop are on record.
 
 ### Asking price, price changes and who may go below
@@ -921,5 +1099,5 @@ The owner and manager may always do both. The owner sets his PIN under **More �
 
 **Reports → Prices** (owner and manager) lists every asking-price change and every sale under the asking price in the chosen period: the phone and IMEI, who did it, old and new price or asking against sold, the difference, the profit, the reason, the bill number, and who approved by PIN. A count per person is shown on top, so you can see at a glance who gives the most discounts.
 
-> **Important:** A finished bill's amounts cannot be edited by anyone, not even the owner. A mistake is corrected with a return (chapter 9) and a new bill, so the record always stays true.
+> **Important:** A finished bill's amounts are never changed in place, not even by the owner. A mistake is corrected with a return (chapter 9) and a new bill, or with **Edit this bill**, which keeps the old bill as Deleted (chapter 11), so the record always stays true.
 

@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path'
 const { chromium } = createRequire(join(process.cwd(), 'x.js'))('@playwright/test')
 
 const dir = dirname(fileURLToPath(import.meta.url))
-const browser = await chromium.launch()
+const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined })
 const page = await browser.newPage()
 await page.goto(pathToFileURL(join(dir, 'social-posting-plan.html')).href, { waitUntil: 'networkidle' })
 await page.evaluate(() => document.fonts.ready)
