@@ -1,7 +1,8 @@
 # Marketing plan — Mobile Shop by OOP Solutions
 
-Started 2026-11-30 (owner: "aaj se social media par properly marketing shuru"). Goal: the software
-shopkeepers name first when someone asks "mobile shop ka software kaun sa?".
+Written 2026-11-30. **Posting starts 2026-12-22** (owner 2026-12-22: the plan was not started yet,
+work on it starts today) — day 1 of §4 is Tuesday 2026-12-22, day 30 is Wednesday 2027-01-20.
+Goal: the software shopkeepers name first when someone asks "mobile shop ka software kaun sa?".
 
 Written from what the product does today (landing page, `llms.txt`). Every number about reach,
 cost or results is left for you to fill from your own accounts — none is guessed here.
@@ -75,10 +76,34 @@ Rule of thumb: four useful posts for every one that sells.
 
 ---
 
-## 4. First 30 days
+## 4. First 30 days (2026-12-22 → 2027-01-20)
 
-**Before day 1:** profiles set up as in §2; 10 screenshots and 5 screen recordings made on the demo
-shop (never a real shop's people or numbers); 3 shopkeepers asked for a one-line review.
+**The dated calendar is the sheet:** `docs/marketing/social-calendar-30-days.csv` (and its PDF
+`Mobile-Shop-Social-Posting-Plan.pdf`) has a `post_date` on every row from 2026-12-22 — import it
+into Google Sheets as `docs/marketing/n8n/README.md` says and the n8n drafts start on that date. To
+move the start, rebuild it: `START=2027-01-04 python build_social_plan.py` in `docs/marketing/`.
+The table below is the same month in short; the sheet's captions are the ones to post.
+
+**Today (22 Dec) and this week, before the posts pile up:**
+1. Profiles of §2 set up the same everywhere (name, logo, bio, link with `utm_source`, the phone).
+2. WhatsApp Business: greeting, away message, quick replies `/demo` `/price` `/app`.
+3. The module videos are ready in `docs/videos/` (one per module, phone size, Roman Urdu captions):
+   post day 1's video today, pin it, and use the rest as the "Feature in 30 seconds" posts.
+4. Three shopkeepers asked for a one-line review (for days 13 and 26).
+5. Google Search Console + Google Business Profile (§9, "Do this week").
+
+**Dates to use:** 25 Dec (Quaid Day — a respectful post, no selling), 1 Jan 2027 ("Naya saal, naya
+hisaab — register se software par"), the first week of January (shops close the year's accounts:
+reports, khata PDF, stock sheet).
+
+**Shipped since this plan was written — material for month 2** (each has a video in `docs/videos/`
+or is one tap from one): repairs in one place (job → lab → delivery, five tabs); cash & bank day by
+day ("subah kitne thay, kitne aaye, kitne gaye, ab kitne"); "Minus kyun?" — a figure below zero
+explained; a WhatsApp button with a ready message on every bill, khata and report; every list as
+cards or a table; colours by action; the udhaar limit per customer; orders to suppliers; the salary
+and commission sheet; warranties ending soon; the price guide when buying; a faulty phone sold or
+given on amanat with its faults said; a receipt for every payment; partners' expenses; old stock
+with its cost corrected. Never post the offline Android app — it is a trial (ADR-196).
 
 | Day | Post | Format | Pillar |
 |---|---|---|---|
@@ -187,6 +212,12 @@ Write captions in **Roman Urdu** (it is how shopkeepers type), with an Urdu line
 ---
 
 ## 7. Video scripts (30–45 s, phone held upright)
+
+**Recorded videos:** `docs/videos/` holds a screen recording per module, made from the demo shop by
+`frontend/scripts/module-videos.mjs` (phone size 9:16 for Reels / TikTok / Shorts / WhatsApp status,
+Roman Urdu captions on the screen, no voice). Add your voice or music in CapCut before posting, or
+post them as they are with the caption from the sheet. The list and how to remake them:
+`docs/videos/README.md`.
 
 **Shape of every short:** 0–3 s the problem as a question → 3–25 s the screen doing it (screen recording, a finger tapping) → last 5 s "Free demo — WhatsApp" with the number on screen.
 

@@ -8,7 +8,8 @@ It was made together with real shopkeepers. The buttons are big, the steps are s
 
 - Shops that buy and sell **new box-pack phones** from dealers.
 - Shops that buy and sell **used phones** from walk-in customers.
-- Shops that also sell **tablets, smart watches and accessories** (chargers, cables, covers, glass, earphones, power banks).
+- Shops that also sell **tablets, smart watches, laptops and accessories** (chargers, cables, covers, glass, earphones, power banks).
+- Shops that sell **only accessories**. Such a shop sees nothing about phones: no IMEI, no phone kinds, only its items.
 - Shops that do **repairs**, in the shop or through an outside lab.
 - The **owner**, who wants to see the whole business from home, and the **staff**, who work at the counter.
 
@@ -61,6 +62,16 @@ It was made together with real shopkeepers. The buttons are big, the steps are s
 
 You can use Mobile Shop in several ways. Your data is the same in all of them, because it lives safely on the server, not on one phone.
 
+### The three links
+
+Your provider can send you all the ways to get the software in one WhatsApp message, with three links:
+
+- **The website**: open it in Chrome on any phone or computer.
+- **The Android app**: a file to install on an Android phone.
+- **The Windows program**: an installer for one Windows PC that works without internet (see the end of this chapter).
+
+Use the one that suits your shop. Most shops use the website and the Android app together.
+
 ### In the browser
 
 1. Open **Chrome** on your phone or computer.
@@ -85,7 +96,18 @@ The Android app gives you the phone's camera for scanning and the phone's finger
 3. The first time, Android may say this app is not allowed to install apps. Tap **Settings**, switch on **Allow from this source**, then go back.
 4. Tap **Install**, then **Open**.
 
-When a newer version comes, install it over the old one. Your data stays.
+### Updating the Android app
+
+The website always opens the newest version by itself. The Android app does not change by itself, so it tells you when a new version is out.
+
+1. When you open the app (or come back to it), a card may say **A new version of the app is ready**.
+2. Tap **Update**. The new file downloads in the phone's browser.
+3. Open it and tap **Install**. It installs over the old one; your login and data stay.
+4. Busy at the counter? Tap **Later**. The card comes back another time.
+
+Nothing is forced. The version the app is on is written at the bottom of **More** as **Version**.
+
+> **Note:** An app installed before this card existed does not show it. Download and install it once from the link above; after that the card tells you.
 
 > **Tip:** In the Android app, **Print** and **Download** open in Chrome. Choose your printer or **Save as PDF**, then come back to the app with the back button.
 
@@ -104,9 +126,13 @@ The internet in the market is not always good. Mobile Shop is ready for that.
 
 For a shop with no reliable internet, the provider can install **Mobile Shop** on one Windows computer. You open it from the Desktop and work as usual. Everything is kept on that PC, and the small icon near the clock has **Backup now** to make a dated copy. Ask your provider to set this up for you.
 
+A new Windows install runs as a **free trial for 7 days**. After that the program keeps all your data and still lets you view, download and back it up, but it saves nothing new until you type the key the provider gives you after the fee. The notice then has the button **Enter the key**, which opens **More → Software fees** at the key's box. Type the key and new sales and purchases open at once.
+
+> **Note:** A version of the Android app that works on the phone alone, without internet, is being tried. It is not offered to every shop; ask us if your shop needs it.
+
 ## 3. Logging in
 
-Your shop is opened by **OOP Solutions**, the maker of the software. There is no "create shop" button for you to press. When your shop is ready you receive a **mobile number** and a **password** on WhatsApp. If you want the app for another shop, tap **Want this app for your shop? Contact us** on the login page.
+Usually your shop is opened by **OOP Solutions**, the maker of the software. When your shop is ready you receive a **mobile number** and a **password** on WhatsApp. If you want the app for another shop, tap **Want this app for your shop? Contact us** on the login page. When the website offers it, you can also open your own shop with a free trial (see below).
 
 ![The login page](shot:login)
 
@@ -118,6 +144,18 @@ Your shop is opened by **OOP Solutions**, the maker of the software. There is no
 4. Tap **Login**.
 
 > **Tip:** Pasting a number such as `0300…` or `+92300…` also works. The app cleans it up for you. A number of another country: tap **+92** and pick the country first.
+
+### Open your own shop with a free trial
+
+This button is on the login page only when the website offers sign-up. If you do not see it, ask us to open the shop for you.
+
+1. On the login page tap **New here? Open your own shop, free trial**.
+2. The page says how many days are free and that there is nothing to pay now.
+3. Fill **Shop name**, **Your name**, **City**, **Mobile number** and **Password**.
+4. Tap **Create shop account**. If a code is sent to your WhatsApp, type it, tap **Confirm code**, then tap **Create shop account** again.
+5. Your shop opens and you are logged in as its owner.
+
+A bar at the top says **Free trial: … days left**. Before it ends, choose a package in **More → Software fees** to keep using it. Your data stays. One mobile number can open only one shop, so only one free trial.
 
 ### Forgot password
 
@@ -192,17 +230,19 @@ From top to bottom:
 
 | Part | What it does |
 |---|---|
-| Header | The shop's name, then **English** (language), **Messages**, **More** and your **Profile** button (your initials). |
+| Top bar | On a phone, one row of big buttons: **Menu**, the shop's name, **Hide** (an eye), **Messages** and your **Profile** button (your initials). Under it a thin line shows the live clock: the time, the day and the date. On a computer the bar also has the language button. |
 | Greeting | "Good morning", "Good afternoon" or "Good evening" with your name, and *Here is your shop today*. |
 | Search box | Type an IMEI, a phone model or a person's name and tap **Search**. **Scan** reads a barcode with the camera. |
 | **Sell** | Sell a phone, cash or udhaar (chapter 8). |
 | **Add stock** | You bought a new or used phone (chapter 6). |
-| Other jobs | **Udhaar**, **Stock**, **Repair**, **Return**, **Invoices** and **Expense**. |
+| **Daily work** | Tiles for the other jobs, for example **People & khata**, **Sale & purchase**, **Return**, **Stock**, **Udhaar**, **Repair**, **Invoices** and **Expense**. You see the ones your role and your shop have. |
 | **At a glance** | Pick **Today**, **Yesterday**, **Week**, **This month** or **From – to**. Cards show **Sales** (and phones sold), **Profit**, **Cash & bank**, **I will get**, **I have to give**, **Phones in stock**, **Expenses** and a **Last 7 days** chart. Tap **See all** for the full hisaab. |
 | **Graphs** | Under the cards, for **7 days** or **30 days**: **Sales and purchases** (solid line = sales, dashed line = purchases), **Profit / loss by day** (a bar above the line is profit, a red bar below it is a loss; tap a bar for that day's hisaab) and **To get and to give** (solid = people owe you, dashed = you owe). Touch a day to see its figures. The same graphs are at the top of **Business overview**. A salesman sees sales and to get / to give only. |
 | **Needs attention** | Things waiting for you, for example "2 phones: ID card check pending" or "1 repair jobs open". Tap a line to go straight there. |
 
 At the bottom is a bar with **Home**, **Stock**, **Udhaar**, **Hisaab** and **More**. It is on every screen, so you can always get back.
+
+The **Hide** eye in the top bar opens **Hide on this screen**. When a customer or a dealer is looking at your screen, close the eye on what they should not see: cost and profit, khata and statements, dealers' balances, or asking prices. One tap brings it back. It is not a lock: anyone at the screen can open it again.
 
 > **Note:** Profit and buying prices are shown only to the owner and the manager. A salesman sees the same home screen without them.
 
@@ -213,6 +253,7 @@ Tap your **Profile** button at the top right (it shows your initials). A small m
 - **My profile**: opens **More**, with your language, quick PIN and fingerprint login.
 - **Shop settings** (owner only).
 - **Appearance**: how the app looks (chapter 5).
+- **Language** (on a phone): pick the app's language. On a computer this button is in the top bar.
 - **Dark** / **Light** (on a phone): switch the screen colour in one tap. On a laptop this button is in the header.
 - **Logout**.
 
@@ -220,13 +261,52 @@ Tap outside the menu, or press Esc on a computer, to close it.
 
 ![The Profile menu](shot:profile-menu)
 
+### The Menu button on a phone
+
+On a phone, tap **Menu** at the start of the top bar. It opens every page of the shop as even tiles, so nothing is hidden on a small screen:
+
+- First **Dashboard** (the home screen), then the day's work, in this order: **Sell**, **Add stock**, **People & khata**, **Sale & purchase**, **Return**, **Stock**, then the other jobs (Udhaar, Repair, Invoices, Expense …).
+- Under **Shop**: pages such as **Shop audit**, **Day's hisaab**, **Reports**, **Cash & bank**, **Purchases**, **Staff** and **Shop settings** (only the ones your role may open).
+- **All options** (the whole More menu) and **Appearance**.
+- At the bottom the language (**اردو**, **Roman Urdu**, **English**) and **Dark** / **Light**.
+
+Tap a tile to go there, or **Close** to go back.
+
+### The side panel on a computer
+
+On a laptop or desktop the same pages stand in a side panel on the left, in the same order: **Sell**, **Add stock**, **People & khata**, **Sale & purchase**, **Return**, **Stock**, then the other jobs and the shop's pages. The F-keys of chapter 2 still work. The live clock is under the shop's name at the top.
+
+### Lists as cards or as a table
+
+Every list in the app (stock, udhaar, people, sales, purchases, expenses, repairs, amanat and the others) can be shown two ways. Above the list, under **How lists are shown**, tap:
+
+- **Cards**: one card per row, as before. This is where every phone starts.
+- **Table**: rows and columns, like a register.
+
+In a table:
+
+- **Fields** opens **Which columns to show**: tick the columns you want. **Back to default** undoes it.
+- Tap a column's heading to sort by it.
+- **Rows** sets how many rows a page shows (25, 50, 100 or all), with buttons for the next and previous page.
+- Each row ends with its own buttons (open, sell, sticker, WhatsApp …). They are the same buttons as on the card; nothing is edited inside the table.
+
+The table never slides sideways. On a narrow screen the most important columns stay beside the name, and the rest stand under the same row, each with its name over its value. Your choice of cards or table is kept on this phone and holds for every list.
+
+On a phone, the two money buttons of **Udhaar** and of a person's page stand in their own bar just above the bottom tabs, so they never cover the rows.
+
+### "Please wait" and the short "done" message
+
+Making a PDF or a long report takes a few seconds. While it is made, a **Please wait** screen covers the page and says which step is running, for example *Making the PDF: page 2 of 5*. Do not close the app; it goes away by itself when the file is ready, or if it fails. It also stops a second tap from making the same file twice.
+
+After something is saved, a short message appears for a few seconds at the bottom of the screen, for example **Purchase saved. Stock added.**, **Sale saved** or **Payment saved**. It comes only after the server has really saved it. When the internet is off it says *Saved on this phone. It will be sent when the internet is back.* The message never takes a tap; just carry on.
+
 ### Scanning from anywhere
 
 If you have a USB or Bluetooth barcode scanner, plug it in. No setup is needed. Scan a phone's sticker on the home screen and its page opens. Scan an unknown code and the app offers to add it. The scanner works even when the phone's keyboard is in Urdu.
 
 ### The More menu
 
-Tap **More** (top right, or at the bottom) to see every part of the app, sorted into groups.
+Tap **More** at the bottom (or **All options** in the **Menu**) to see every part of the app, sorted into groups.
 
 ![The More menu](shot:more)
 
@@ -262,7 +342,7 @@ The help sheet has its **own** language switch at the top: **اردو**, **Roman
 
 The app shows **one language at a time**. Urdu mode is all Urdu, written right to left. English mode is all English. Numbers are always written 0 to 9, in every language.
 
-1. Tap the language button in the header (it shows the current language, for example **English**).
+1. On a computer, tap the language button in the top bar (it shows the current language, for example **English**). On a phone, open **Menu** (or the **Profile** menu → **Language**).
 2. Pick **اردو**, **Roman Urdu** or **English**.
 
 You can also change it in **More → Language**. Each person can choose his own language on his own phone.
@@ -284,9 +364,29 @@ Open **Appearance** from the **Profile** menu, from **More**, or from the button
 | **Text size** | **Normal**, **Large** or **Extra large**. Good for older eyes. |
 | **Corners** | How round buttons and cards are: **Default**, **Round**, **Soft** or **Sharp**. |
 | **Numbers font** | The font for amounts: **Default**, **Inter**, **Manrope** or **Phone's own**. |
+| **Colours of the buttons** | The colour of each kind of job (see below). |
 | **Back to default** | Undo all of the above on this phone. |
 
 > **Tip:** On the shop's counter PC choose **Large** text and the **Bold** design: the day's sales and profit are big enough to read from a step away.
+
+### Colours that mean something
+
+Every button takes its colour from what it does, the same in the whole app, so you learn it once:
+
+| Colour | Means |
+|---|---|
+| Green | Money received, sell, WhatsApp |
+| Red | Money paid out, an expense, delete |
+| Blue | To get (money people still have to give you), add, buy |
+| Purple | Edit, correct an entry |
+| Teal | Print, download, share, stickers |
+| Orange | A return, or undo |
+
+Amounts follow the same words: a green figure came in or is profit, a red one went out, is owed by you or is a loss, a blue one is still to get. A plain total, price or count stays in the normal ink, so a coloured figure always says something. A phone's state too: green available or paid, amber partly paid, in repair or warranty ending soon, red faulty, unpaid, overdue or warranty over. The colour is never the only sign: the words and the icon stay.
+
+**Change them for yourself.** In **Appearance**, under **Colours of the buttons**, there are eight lines: **Money received, sell**, **Money paid, given**, **To get (lene hain)**, **Add, buy**, **Edit**, **Delete**, **Print, download** and **Return**. Tap a line and pick one of ten colours. Every colour stays readable in light and dark. Like the rest of the look, it is kept on this phone only; **Back to default** brings the standard colours back.
+
+Printed reports use the same meanings in dark shades that a black-and-white printer can print. Your own colours do not change printed papers, and 80 mm slips always print in black.
 
 ## 6. Add stock (buying)
 
@@ -322,12 +422,16 @@ On Home, tap **Add stock**. The first screen asks **Where is the phone coming fr
     **SIM lock (network)** (any phone, iPhone or Android): tap **Unlocked** or **SIM locked**; for a locked one tap the network (AT&T, T-Mobile, Verizon …) or type it. It shows on the phone's page, in the review before saving, and as a stock list column. It is only information — a SIM-locked phone can still be sold. Leave it empty if you did not check. A phone already in stock gets its SIM lock (or a corrected PTA) from **Edit details** on its page. PTA has **PTA approved**, **Non-PTA**, **JV** and **CP ID**.
 10. **Condition**: tap **Box pack**. The other choices are **Open box**, **Used** and **Patched** (patched asks for **Patch details**).
 11. **PTA status**: tap **PTA approved**. For **Non-PTA** and **JV** the app also asks **SIM time (months)**; it is optional, leave it empty if you do not know.
+
+    **PTA tax paid** (optional): tap it when the PTA tax was already paid on this phone before you bought it. It is only a mark, no money; the tax was in the price. If you pay the PTA tax yourself later, the owner or manager opens the phone's page and taps **Add PTA tax paid**: the amount is added to the phone's cost (so the profit at sale is right), and a phone that was not approved is marked **PTA approved** in the same step (a tick you can take off).
 12. **Cost price**: type `92000`, what you paid.
 13. **Asking price (optional)**: type `100000`, what you want to sell it for. Not decided yet? Leave it empty and set it later from the phone's page (**Change price**).
 
     For an **Open box**, **Used** or **Patched** phone the form also asks **Battery health %** (iPhone: Settings → Battery → Battery Health). Leave it empty if the phone does not show it.
 14. **Warranty (months)**: a dealer phone usually starts at 12.
 15. **What came with the phone?** For Box, Charger, Cable, Earphones and AirPods choose **No**, **Got it** or **Later**. Here: Box **Got it**, Cable **Got it**, Charger **Later**, and pick the date in **When will they give it?**
+
+    A phone that came in with a fault? Open **More details** and, under **It came in faulty (optional)**, tap what is wrong. It goes into stock marked **Faulty** with those faults, and can still be sold, lent or exchanged like any phone (chapter 8). Leave it empty for a working phone.
 16. Tap **Add**. The phone appears in the list. Tap **Add device** again for the next phone.
 
     Forgot something, like the colour? Tap **Edit** on that phone in the list, change it and tap **Save**. **Back** (or the phone's own back button) takes you to the first step with everything still filled in; **Next** brings you back to your phones.
@@ -368,6 +472,8 @@ Under **How did you pay?** tap one big button.
 
 Each way keeps its own account, so the day's hisaab shows how much went out in cash and how much from the bank. If you made accounts in **More → Cash & bank** (for example "Meezan Bank" or "Shop Easypaisa"), you can pick the exact account.
 
+**Paying with a phone or an item instead of money.** Under **How did you pay?** there is also the tile **Phone / item instead of money**. It is not a way of paying: it sets this purchase to udhaar, and after saving the done screen offers **Now give the phone / item to …**. That opens a sale to the same person on their khata, so what you bought and what you gave meet in one khata and the difference is their balance (see chapter 8).
+
 ### Paying on udhaar
 
 **Example:** You buy 3 phones from **Rehman Traders** for **Rs. 2,40,000**. You pay **Rs. 1,50,000** now and the rest next week.
@@ -389,6 +495,24 @@ Tap **Discount, bill no.** on a dealer purchase to see these optional boxes:
 - **Reference / slip no.**: any number or word that helps you find this purchase later, such as the dealer's slip or lot number, for example `Slip 4471` or `Hall Road lot 3`. It is only kept for searching.
 - **Supplier bill no.**: the number printed on the dealer's own bill, for example `RT-2026-118`, so you can match it with his paper if there is ever a question.
 - **Freight / loading (Rs.)** and **Freight note**: transport or loading charges. They are spread over the lines and added to the item cost, so your profit stays true.
+
+### Orders to suppliers
+
+Before the goods come, you can write down what you asked a supplier to send. An order is **only a note**: it makes no stock, moves no money and does not touch anyone's khata. Stock and khata change only when you write the purchase bill. Owner and manager only.
+
+1. Open **More → Purchases list** and tap **Orders to suppliers**.
+2. Tap **New order**. Choose the **Supplier**.
+3. Under **What to send** write each **Item**, its **Pieces** and **Rate each**. **One more item** adds a line.
+4. If you need it by a date, fill **Needed by (optional)**. Save.
+
+The list shows each order as **Waiting**, **Received** or **Cancelled**, a **Late** mark when the date has passed, and the **Worth of the orders still to come**. While an order waits you can correct it, and its WhatsApp button sends it to the supplier.
+
+When the goods arrive:
+
+1. Write the purchase bill as usual (**Write the purchase bill now** opens the purchase form).
+2. Back on the order tap **Goods received**, pick the bill under **Which bill did it come on?** and tap **Mark received on this bill** (or **Mark received without a bill**).
+
+**Cancel the order** asks for a reason; the order stays in the list as cancelled and **Open again** brings it back.
 
 ### A brand, model, storage or colour is missing
 
@@ -519,6 +643,10 @@ No money leaves the galla. Old stock only makes your stock and its worth complet
 
 If an old-stock phone was entered by mistake, open it from the stock list and tap **Remove old-stock entry**, writing why.
 
+**Everything you entered as old stock** is in its own list: open **Stock** and tap the **Old stock** tab. It shows each entry with the cost entered, where the phone is now (in the shop, sold, left the shop or deleted) and the totals, with a search and filters. Old stock has no bill, so it is not in the purchases; on the invoices page a search also shows matching phones under **Old stock (no bill)**.
+
+**A wrong cost** on old stock is not typed over. Open the phone (from the list or its page) and tap **Correct cost**, type the right cost and the reason. The correction is kept in the phone's history, no cash moves and no one's khata changes. It also works after the phone was sold: that sale's profit follows the new cost, and the customer's bill stays exactly as it was. The owner or manager does this. More about a phone's page is in chapter 11.
+
 ## 7. Checking a used phone (ID check and signed declaration)
 
 Do this for every used phone, tablet or watch you buy from a person. It protects you from buying a stolen phone, and if the police ever ask, you have the seller's identity, photos and signature in one place.
@@ -606,6 +734,8 @@ In an **exchange** it is the same: on the last step the app says *"The new phone
 
 **All the pending checks in one place.** On Home, under **Needs attention**, tap **phones: ID card check pending**. Every such phone is listed with **ID card check** and **Skip, I know this person**. **Skip all** skips every one in the list after asking once. A phone marked as suspected stolen is never skipped from here. A pending phone's own page also has **Skip** beside **ID card check**. Every skip is saved with your name.
 
+A skip is never counted as a completed check. The phone's history says it was skipped and by whom, and the Shop Audit counts the skips of each person, so someone who skips a lot is easy to see.
+
 A phone marked **Stolen? Do not sell** can be sold only by the **owner**, with a written reason. A tablet or watch with a lock **Still on** cannot be sold at all until the lock is cleared.
 
 ## 8. Selling
@@ -616,14 +746,20 @@ Selling has three steps, shown at the top: **1 Which phone? → 2 How much? → 
 
 1. On Home tap **Sell**.
 2. Find the phone: type part of the IMEI, the model, the brand or a name in the search box, or tap **Scan** to read the box or the shop's sticker.
-3. Use the chips **All**, **Mobile**, **Tablet** and **Smart watch** to narrow the list.
+3. Use the chips **All**, **Mobile**, **Tablet**, **Smart watch** (and **Laptop** in a shop that sells them) to narrow the list.
 4. Under **Tap the phone you are selling**, tap the phone.
+
+**Accessories from the same search.** In a shop that keeps accessories the search box says **IMEI, model, name, phone or accessory**. Under **All**, type two or more letters (for example `anker` or `a56 glass`): the matching accessories appear below the phones under **Accessories**. Or tap the **Accessories** chip to see only the items you can sell. A tap on an item puts one piece on the bill at its price, exactly as the **Accessory / watch** button does.
 
 ![Sell, step 1: pick the phone](shot:sale-pick)
 
 Each row shows the model, the IMEI (or the serial for a watch), the condition, the PTA chip (for example **JV**), the check status (**ID checked** or **ID check pending**), the asking price and **In stock**.
 
 > **Tip:** With a USB scanner you do not even need to tap the search box. On the sale screen, scan the phone's sticker and it goes on the bill with its asking price. Scan an accessory twice and its quantity becomes 2.
+
+### Selling a faulty phone
+
+A phone marked **Faulty** is still in the list and can be sold as it is. Its row says **Faulty** with what is wrong, so you and the customer know. On the printed bill its line says **Sold as faulty** with the faults. A faulty phone can also be lent on amanat, exchanged, sent to a branch or offered on WhatsApp (the offer names its faults). If it comes back to the shop, for example after a return, it is **Faulty** again with the same faults.
 
 ### A cash sale
 
@@ -663,6 +799,17 @@ Imran Ali now appears in **Udhaar → I will get** with Rs. 38,000. When he pays
 
 > **Tip:** For a customer who pays month by month, switch on **Sell on installments (qist)** on the same screen. The app makes a plan with an advance, monthly amounts, due dates and a guarantor (zamin). **Example:** phone Rs. 1,20,000, advance Rs. 30,000, 6 months, so Rs. 15,000 a month.
 
+### A customer's udhaar limit
+
+You can set how much udhaar one customer may owe at most.
+
+1. Open the person (**People & khata**), tap **Edit**, open **More details** and fill **Udhaar limit (optional)**. Leave it empty for no limit. The same box is on the form of a new person.
+2. On a sale on udhaar to that person, if this bill would take them above the limit, a red box says so before you tap, for example *The udhaar limit of this customer is Rs. 50,000. After this bill they would owe Rs. 62,000.*
+3. A salesman cannot go on: *Take more money now, or ask the owner / manager to allow it.* Take more in **Paid now**, or call the owner.
+4. The owner or manager may tick **Allow above the limit this time** and complete the sale.
+
+**Example:** Imran Ali's limit is Rs. 50,000 and he already owes Rs. 30,000. He wants a phone of Rs. 40,000 and pays Rs. 10,000 now. After the bill he would owe Rs. 60,000, so the box appears. He pays Rs. 20,000 instead: he owes Rs. 50,000, the box goes away and the sale goes through.
+
 ### Payment methods
 
 Under **How was it paid?** tap one big button:
@@ -678,6 +825,17 @@ Under **How was it paid?** tap one big button:
 **Example (from abroad):** Usman's brother in Riyadh sends **500 SAR** through Western Union for a phone of **Rs. 37,100**. Tap **From abroad**, choose **SAR**, type `500` and the rate `74.20`. The app shows **Rs. 37,100**. Type the sender's name, tap **Western Union** and complete the sale. If the money is less than the bill, the rest goes on the customer's udhaar.
 
 The receipt shows how it was paid, for example *Online · Meezan Bank · Ref TID778812*, and the day's hisaab shows how much came in each way.
+
+### A phone or an item instead of money
+
+Sometimes the customer gives an old phone or an item instead of part of the money. Under **How was it paid?** tap **Phone / item instead of money**. It is not a way of paying; it opens a short panel that sends you to the right form, so the books stay true:
+
+- **One old phone for this one phone**: tap **One old phone for this phone (exchange)**. The exchange opens with this customer and this phone already filled; it takes the old phone, and the difference is taken, put on the khata or handed back in one bill (chapter 10).
+- **Anything else** (several phones, or an item): tap **Take it in from …**. Add stock opens on that customer with udhaar chosen: what you take is bought from them with nothing paid, and its value goes on their khata. Its done screen offers **Now make the sale to …**, which opens the sale to them on udhaar. On their khata the two bills meet, and the difference is what is left to take or to give back.
+
+The bill you had started is not saved meanwhile; you make it after, as the panel says. A walk-in customer has no khata, so choose the person first. The used phone you take in waits for its ID check like any phone bought from a person (chapter 7).
+
+**Example:** Usman buys a phone of Rs. 16,000 and gives his old phone, worth Rs. 15,000. Tap **One old phone for this phone (exchange)**: the exchange takes his phone at Rs. 15,000 and he pays Rs. 1,000.
 
 ### Asking price and minimum price
 
@@ -736,7 +894,10 @@ After **Sale complete** you can tap:
 - **Print receipt (80mm)** for a thermal printer, or **Print invoice (A4)** for a normal printer.
 - **Download PDF** to save the bill as a file.
 - **Share PDF** to send it on WhatsApp, Gmail or any app on the phone.
+- **WhatsApp** to send the bill with a ready message (see below).
 - **Another sale** to start again, or **View sale** to open the bill.
+
+**The WhatsApp button.** It opens **Send on WhatsApp** with the message already written by the app: the bill number, the items, the total, what was paid and what is left. Pick the **Language of the message**, change the words if you like, then tap **Open WhatsApp with this message** (it goes to the customer's chat), **Send with PDF** (choose WhatsApp and then the person; the message is copied too, paste it if it is missing) or **Copy message**. A message to a customer never holds the cost, the profit or your stock count. Nothing is sent until you tap send in WhatsApp. The same button is on purchases, payments, returns, a person's khata and many other screens (chapter 16 and on).
 
 The same buttons are on every sale's page, which you can open later from **Invoices**. The page shows the customer, the date, who sold it, every line, the total, what was paid, what is remaining and, for the owner and manager, the profit.
 
@@ -745,6 +906,19 @@ The same buttons are on every sale's page, which you can open later from **Invoi
 Right above the print buttons there is **Document language** with **English** and **اردو**. English is chosen at the start; tap **اردو** to print or share this bill in Urdu.
 
 > **Important:** A finished bill's amounts cannot be edited by anyone. If something was wrong, take the phone back with **Return** and make a new bill. Both stay on record, so the hisaab is always honest.
+
+> **Note:** The 80 mm slip prints every line in full black and a little bold, because a thermal printer drops grey and thin text. The A4 page keeps its normal look.
+
+### The bill's design
+
+The owner can choose how the sale bill looks, separately for the A4 page and for the 80 mm slip. Open **More → Shop settings → Bill design**.
+
+| Paper | Designs |
+|---|---|
+| **A4 page** | **Classic** (the bill as it always was), **Navy corporate**, **Minimal**, **Commercial / tax**, **English + Urdu**, **Hand-over sheet** (a list of checks to tick at the counter, the buyer's thumb and signature) |
+| **80 mm slip** | **Classic**, **Sharp boxed**, **With barcodes** (bill number and IMEI as bars a scanner reads), **Compact** (saves paper), **English + Urdu**, **QR and shop's copy** (a strip to cut off for the shop) |
+
+Tap **See** on a design to see your own last bill in it (make one sale first), then tap the design to choose it. Only the look changes: every design prints the same items, IMEI, totals, tax, terms and QR. **Classic** stays chosen until you pick another. The two **English + Urdu** designs print both languages together; every other design follows the document language. Receipts of payments and len-den print in the same design.
 
 ### Tax bills, cash given and change
 

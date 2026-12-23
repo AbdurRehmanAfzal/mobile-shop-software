@@ -386,6 +386,14 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 | [ ] | In that private window send the request form | the request in the control room says "Came from: test1"; the card shows 1 request for `test1` |
 | [ ] | Every link you post ends with `?utm_source=facebook` / `tiktok` / `youtube` / `whatsapp` / `instagram` / `google_ad` | each channel gets its own row |
 
+### Manuals, marketing start, module videos (2026-12-22)
+
+- [ ] Server: put the new Claude key in `ANTHROPIC_API_KEY` in `/opt/mobileshop/.env`, restart the backend (section A), ask the assistant "aaj kitna becha?".
+- [ ] Read the updated user manual PDF in your language (`docs/manual/Mobile-Shop-User-Manual-roman.pdf`) and the super admin one; tell Claude any sentence that does not match the screen.
+- [ ] The manuals' pictures are from 2026-11-22: retake them (`docs/manual/README.md`, step 3) when the backend and app run on :8000 / :5173 — the control room pictures (`admin-01`, `admin-02`) show the old layout.
+- [ ] Watch the 21 videos in `docs/videos/` (on this computer; not in git). Copy them to your phone / Google Drive. Post day 1's video today and pin it (`docs/45-MARKETING-PLAN.md` §4).
+- [ ] Import `docs/marketing/social-calendar-30-days.csv` into Google Sheets (dates now 2026-12-22 → 2027-01-20) if you use the n8n drafts.
+
 ### Fine per day, pending and current on the invoice (ADR-201, 2026-12-21)
 - Server: nothing to do by hand. No migration, no new env key.
 - [ ] Control room → Fees → **Billing settings** → **Fine for each late day**: 0 now (off). Type your amount, for example 50. It is added to the late fee every day the fee stays unpaid after the grace days, 30 days at most.

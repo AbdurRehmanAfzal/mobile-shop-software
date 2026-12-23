@@ -36,8 +36,9 @@ Start with `00`, `01` and `02`. Add `03` only after a week of posting by hand ha
 ## Set-up, once
 
 ### 1. The sheet
-Google Sheets → File → Import → `../social-calendar-30-days.csv`. Name the tab `calendar`. Fill
-`post_date` for the 30 rows as `2026-12-07` (year-month-day), day 1 on the Monday you start. Leave
+Google Sheets → File → Import → `../social-calendar-30-days.csv`. Name the tab `calendar`. The CSV
+already carries `post_date` from 2026-12-22 (day 1) to 2027-01-20 (day 30); to start on another day,
+rebuild it with `START=<year-month-day> python build_social_plan.py` in `docs/marketing/`. Leave
 `status` as `draft`. The first row must stay the CSV's headings, unchanged.
 
 `status` moves like this: `draft` → `drafted` (workflow 1) → `approved` (workflow 2) → `posted`,

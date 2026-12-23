@@ -1,13 +1,26 @@
 """Builds social-posting-plan.html (printed to PDF by print_social_plan.mjs) and
 social-calendar-30-days.csv (the sheet n8n reads) from social_plan_data.py.
-Run: python build_social_plan.py   (PYTHONUTF8=1 on Windows)"""
+Run: python build_social_plan.py   (PYTHONUTF8=1 on Windows)
+START=2026-12-22 python build_social_plan.py  fills post_date (day 1 = START) and the weekday from it."""
 import csv
+import datetime
 import html
+import os
 
 from social_plan_css import CSS
 from social_plan_data import CTA, DAYS, HASHTAGS, SITE, WA
 
 e = html.escape
+
+START = datetime.date.fromisoformat(os.environ["START"]) if os.environ.get("START") else None
+
+
+def when(d, wd):
+    """(post_date, weekday) of day d: the real date and its weekday once START is set."""
+    if not START:
+        return "", wd
+    day = START + datetime.timedelta(days=int(d) - 1)
+    return day.isoformat(), day.strftime("%a")
 
 
 def br(s):
@@ -27,7 +40,8 @@ with open("social-calendar-30-days.csv", "w", encoding="utf-8-sig", newline="") 
                 "link_tiktok", "link_linkedin", "caption_facebook", "caption_instagram", "caption_tiktok", "caption_linkedin", "media_url", "status", "approved_by", "fb_post_id", "ig_post_id",
                 "li_post_id", "notes"])
     for d, wd, pillar, fmt, title, hook, ur, cap, vis, li, hs, page in DAYS:
-        w.writerow([d, wd, "", pillar, fmt, title, hook, ur, cap + "\n" + CTA, vis, li, HASHTAGS[hs],
+        pd, wd = when(d, wd)
+        w.writerow([d, wd, pd, pillar, fmt, title, hook, ur, cap + "\n" + CTA, vis, li, HASHTAGS[hs],
                     utm(page, "facebook"), utm(page, "instagram"), utm(page, "tiktok"), utm(page, "linkedin"), "", "", "", "",
                     "", "draft", "", "", "", "", ""])
 
@@ -40,13 +54,13 @@ def table(head, rows, cls=""):
 
 
 cal = table(["Day", "", "Pillar", "Format", "Post"],
-            [[f"<b>{d}</b>", wd, e(p), e(f), e(t) + f'<div class="sub">{e(h)}</div>'] for d, wd, p, f, t, h, *_ in DAYS], "cal")
+            [[f"<b>{d}</b>", " ".join(when(d, wd)), e(p), e(f), e(t) + f'<div class="sub">{e(h)}</div>'] for d, wd, p, f, t, h, *_ in DAYS], "cal")
 
 cards = ""
 for d, wd, pillar, fmt, title, hook, ur, cap, vis, li, hs, page in DAYS:
     cards += f"""
 <section class="card">
-  <div class="chead"><span class="num">{d}</span><div><div class="ctitle">{e(title)}</div><div class="cmeta">{wd} · {e(pillar)} · {e(fmt)}</div></div></div>
+  <div class="chead"><span class="num">{d}</span><div><div class="ctitle">{e(title)}</div><div class="cmeta">{" ".join(when(d, wd)).strip()} · {e(pillar)} · {e(fmt)}</div></div></div>
   <div class="hook">{e(hook)}</div>
   <div class="urdu" dir="rtl" lang="ur">{e(ur)}</div>
   <div class="grid2">

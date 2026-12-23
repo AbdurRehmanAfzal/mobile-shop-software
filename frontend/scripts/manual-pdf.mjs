@@ -165,7 +165,7 @@ ${body}
 </html>`
 }
 
-const browser = await chromium.launch()
+const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined })
 for (const src of NAMES) {
   const [key, lang] = src.includes('-') ? src.split('-') : ['user', src]
   const book = BOOKS[key]

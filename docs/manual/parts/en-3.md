@@ -45,7 +45,8 @@ Use the search box (**Name, phone or CNIC**) to find anyone quickly. Even a few 
 3. In **Amount** write `10000`.
 4. Pick the **Method** (see the list below). Here it is **Cash**.
 5. Add **Notes** if you like (for example "first part").
-6. Tap **Receive money**.
+6. If the money came on an earlier day, pick that day in **Date of the entry**. Leave it empty for today.
+7. Tap **Receive money**.
 
 The four methods:
 
@@ -73,28 +74,62 @@ What you owe Rehman Traders drops to Rs. 27,280 and the HBL balance in **Cash & 
 
 > **Important:** **Money received** and **Money paid** are for bills. If you give or take money with no bill at all (a loan to a friend, money borrowed from a neighbour shop), use **Len-den** instead. See chapter 17.
 
+> **Note:** **Money paid** is only for money you hand over now. Old udhaar from before the software belongs in **Old balance** on the person's page. Written as Money paid, it takes your cash below zero (see "Cash & bank, day by day" in chapter 19).
+
 ### A person's page
 
-Tap any name in the khata to open their page.
+Tap any name in the khata to open their page. Everything about the person is on one page, always in the same order.
 
 ![One person's khata page](shot:person)
 
-At the top is the big balance card: **I will get**, **I have to give** or **Clear**. Under it the balance is split into three parts so you understand where it comes from:
+1. **The balance** at the top: **I will get**, **I have to give** or **Clear**. Under it the balance is split into **They owe (phones)** (still unpaid on their sale bills), **We owe (phones)** (what you still owe on your purchase bills from them) and **Other / opening** (the old balance from your diary, accessories, len-den and adjustments). **Edit** at the top changes the name, phone or type.
+2. **The profile card**: the mobile number with **Copy** and WhatsApp, CNIC, city, address and note, and the account's dates: **Account opened**, **First dealing**, **Last dealing**, and the **Promised date** of open len-den with **Change**.
+3. **What do you want to do?**: every action in one block: **Money received**, **Money paid**, **WhatsApp khata**, **Full ledger report**, **Stock tally sheet** (when there are phones), **Money without a bill** and **Old balance**. The last two open the len-den tab at their card. On a phone the two money buttons stay at the foot of the screen.
+4. **Five tabs**, one section at a time:
 
-- **They owe (phones)** is what is still unpaid on their sale bills.
-- **We owe (phones)** is what you still owe on your purchase bills from them.
-- **Other / opening** is everything else: the opening balance from your old diary, accessories, len-den and adjustments.
+- **Summary**: every figure about the person: **Their phones: in shop vs sold**, **Money by channel**, **Profit from this person** (owner and manager, with **Hide profit**) and their whole journey with the shop.
+- **Ledger**: the **Complete account ledger**: every sale, purchase, payment, return and len-den with the date and time, the amount and the running balance. Search by bill no, IMEI, model, bank or note, and filter by kind. Every line has **Fix / Edit** (see "Fixing a mistake"). The **Download** button gives the statement, and the **Account ledger** is below it.
+- **Phones**: the phones bought from them and sold to them, by brand and model; the **Stock & sales tracker** (each phone's cost, sale and profit, with **Sell now** and **Return to dealer**); and the **Brand & model breakdown**.
+- **Len-den & old balance**: the Len-den card (chapter 17) and the old balance (below).
+- **Payments**: the **Payment method log**: the money by channel, each payment with its receipt.
 
-Below that you will find:
+**WhatsApp khata** writes the person's balance and the money received and paid in one message. Check it and tap **Copy & open WhatsApp**.
 
-- **Money received** and **Money paid** buttons for this person.
-- Their **Mobile number**, with call and WhatsApp.
-- The **Len-den** card (chapter 17).
-- The phones you sold to them and bought from them.
-- **Khata history**: every sale, payment, return and len-den with the date, the amount and the running balance after each line.
-- **Edit** to change their name, phone or type, **Delete** to remove a person entered by mistake, and **Download** for their statement as PDF, Excel or CSV.
+> **Tip:** When a customer argues about their balance, open their page, tap **Full ledger report** and send it on WhatsApp or print it. Every line has a date and a bill number.
 
-> **Tip:** When a customer argues about his balance, open his page, tap **Download** → **PDF** and send him the statement on WhatsApp. Every line has a date and a bill number.
+### The full ledger report: choose what the person sees
+
+Tap **Full ledger report** on the person's page. The window **Khata & account ledger statement** shows the A4 page exactly as it will print.
+
+1. Pick the dates: **All dates**, **Today**, **Last 7 days**, **This month**, or your own **From** and **To**.
+2. Tick the sections you want on the page, for example **Every entry**, **Every phone**, **Brand & model** and **Money by channel**. **Hide profit** leaves the profit out.
+3. Under the ticks, each table shows its columns as small chips with an eye. Tap the eye to leave a column out of the page, for example **Cost** or **Balance** while the dealer is standing beside you. The first column of a table always stays. The choice is kept on this device; **Reset** brings every column back.
+4. **Which phones**: **All phones**, or only the phones **In shop**, **Sold**, **Returned**, **Sold to them** or **Moved**. The phone tables then hold only those phones, and the page says so. A running balance cannot be cut by phone, so **Money by channel** and **Every entry** are unticked when you pick phones; tick them again if you want them.
+5. Tap **Print A4 / PDF**, **Excel / CSV**, **Share on WhatsApp** or **Copy text**.
+
+Cost and profit columns are offered only to the owner and manager.
+
+**Their own stock tally sheet.** **Stock tally sheet** on the person's page gives the tally sheet of this person's phones only: brand by brand and model by model, each phone with its details (PTA, RAM, storage, colour and so on), what was paid for it and what is left, with totals at the end. The cost is the price on their bill, so the sheet agrees with the khata. It has the same **Which phones** choice and the same column eyes, with **Print A4 / PDF** and **Share on WhatsApp**.
+
+### A payment's receipt, any time
+
+Every payment and len-den entry has its receipt, also days later. Wherever it is listed (the person's **Ledger** and **Payments** tabs, the len-den entries, a phone's money lines), its small print button asks **80 mm slip** or **A4 page**, with WhatsApp. Right after you save a payment, both buttons are on the screen.
+
+The receipt shows the person, the bills it paid with what is still left on each, the amount, how it was paid and the khata balance after it. If you chose a bill design (chapter 23), the receipt prints in that design too.
+
+### The WhatsApp button and its ready message
+
+Bills, payments, len-den, returns, purchases, amanat, repairs, installment plans, items, a person's khata and the reports have a **WhatsApp** button. The software writes the message for you from the document's own figures.
+
+1. Tap **WhatsApp** (or **Send on WhatsApp**).
+2. Pick the **Language of the message**.
+3. **Send to**: the person's own chat when their number is saved, or **Choose in WhatsApp**.
+4. Read the **Message** and change any word if you like.
+5. Tap **Open WhatsApp with this message** and press send in WhatsApp.
+
+**Send with PDF** sends the file as well: choose WhatsApp and then the person. The message is copied too, so paste it if it is missing beside the file. **Copy message** only copies the text.
+
+A message to a customer or dealer never holds your cost, your profit or how many pieces you have in stock. On a report, the owner or manager may tick **Include cost and profit**. Nothing is ever sent without your own tap in WhatsApp.
 
 ### Old balance: dealings from before the software
 
@@ -183,7 +218,14 @@ Tap a row to see each bill, job or lab charge behind it: the person, the total, 
 
 ### Fixing a mistake
 
-The khata is like a bound register: pages are never torn out. If a payment was entered wrongly, open it and cancel it with a reason. The old entry stays (crossed out) and a reversing entry fixes the balance. Then enter the correct one. This way the history always shows what happened and who did it.
+The khata is like a bound register: pages are never torn out. Open the person's **Ledger** tab and tap **Fix / Edit** on the wrong line. The app shows what can be done for that kind of entry:
+
+- A sale or purchase: **Open the bill**. The bill's page corrects it, changes the customer or dealer, or deletes it.
+- A payment or len-den: **Delete this payment (with a reason)**. A wrong amount or a wrong person is deleted and entered again.
+- An old balance: **Delete this old balance (with a reason)**.
+- A repair or a return opens its own screen.
+
+The deleted entry stays in the ledger, marked, and a reversing entry fixes the balance. This way the history always shows what happened and who did it.
 
 ### Udhaar reminders on WhatsApp
 
@@ -216,7 +258,7 @@ Every night one message arrives with: phones sold and the amount, money in hand,
 
 Two printouts for your records or your accountant. Both open as a page you can print or save as PDF, and also download as Excel.
 
-**Account ledger** (one person's khata, like a bank statement): open the person's page → **Account ledger**. Choose **From** and **To**, or leave them empty for everything, then tap Download.
+**Account ledger** (one person's khata, like a bank statement): open the person's page → the **Ledger** tab → **Account ledger**. Choose **From** and **To**, or leave them empty for everything, then tap Download.
 
 - It starts with the **Opening balance**.
 - Then every bill and payment in date order: date and time, type (Sale, Purchase, Payment, Return…), its number, and what was on the bill, for example "Xiaomi 13T Pro 12/256 — 1 @ 65,000 = 65,000".
@@ -224,7 +266,7 @@ Two printouts for your records or your accountant. Both open as a page you can p
 - At the foot: **Total debit**, **Total credit**, the **Closing balance**, and one line in words, for example "The shop has to pay Raheel Naseer Rs. 439,000".
 - A bill you deleted is not listed.
 
-**Item-wise stock sheet**: open the page **What is my stock worth?** → **Item-wise stock sheet** → Download. For each brand it lists every model with its memory, the **Quantity**, the **Unit price** (the average of one) and the **Cost**, then a total for the brand and a **Grand total** at the end. A salesman gets the same sheet at selling price, without cost.
+**Item-wise stock sheet**: open **Stock** → the **Sheets** tab → **Item-wise stock sheet** → Download. For each brand it lists every model with its memory, the **Quantity**, the **Unit price** (the average of one) and the **Cost**, then a total for the brand and a **Grand total** at the end. A salesman gets the same sheet at selling price, without cost.
 
 ## 17. Len-den (money given or taken with no bill)
 
@@ -239,12 +281,12 @@ The app keeps len-den in the same khata as the person's bills, so a person alway
 **Example:** Usman, a regular customer, asks for Rs. 25,000 and promises to return it by the 29th.
 
 1. Open Usman's page from the Udhaar khata (add him with **New person** if he is new).
-2. Scroll to the **Len-den** card and tap **Gave money, no bill**.
+2. Tap **Money without a bill** (or open the **Len-den & old balance** tab) and tap **Gave money, no bill**.
 3. Write the **Len-den amount**: `25000`.
 4. Pick how the money left: **Cash** from the galla, or **Online** from a bank or wallet.
 5. Set the **Return date (optional)**, for example 29-10-2026.
 6. Add a note if you like ("for his sister's wedding").
-7. Tap **Save — money given**.
+7. Tap **Save — I gave**.
 
 Usman's card now shows **They owe us (len-den)** Rs. 25,000 and **Due back 29-10-2026**. A small receipt titled "Len-den" can be printed or sent to him.
 
@@ -255,7 +297,7 @@ Usman's card now shows **They owe us (len-den)** Rs. 25,000 and **Due back 29-10
 1. Open Madina Telecom's page.
 2. Tap **Took money, no bill**.
 3. Amount `50000`, method **Cash**, return date if agreed.
-4. Tap **Save — money taken**.
+4. Tap **Save — I took**.
 
 The card shows **We owe them (len-den)** Rs. 50,000. The money is now in your galla, and the day's hisaab shows it as **Len-den taken**, not as a sale.
 
@@ -266,7 +308,7 @@ The card shows **We owe them (len-den)** Rs. 50,000. The money is now in your ga
 - **Given**: all len-den money the shop has given this person.
 - **Taken**: all len-den money taken from this person, including money he paid back.
 - **From bills**: the rest of the khata balance that comes from bills, not from len-den.
-- **Len-den entries**: each entry with its number, date and note. Given shows with minus, taken with plus. Cancelled ones are struck through.
+- **Len-den entries**: each entry with its number, date and note. Given shows with minus, taken with plus. Cancelled ones are struck through. Each entry has its receipt button (**80 mm slip** or **A4 page**).
 
 **Worked example:** you lent Usman Rs. 25,000. On 30-10 he returned Rs. 10,000. The card shows **Given** 25,000, **Taken** 10,000, and **They owe us (len-den)** Rs. 15,000.
 
@@ -308,7 +350,7 @@ The same works the other way round: money the shop gave can pay the shop's open 
 
 In **Len-den entries**, tap **Cancel** beside the wrong entry (owner or manager), write the reason, then tap **Cancel only**, or **Cancel and enter as Gave money / Took money** when it was entered the wrong way: the other side opens with the same amount; check the method and save. The cancelled entry stays in the list, struck through, and the balance and cash are corrected by a reversing entry.
 
-**Example:** Took Rs. 5,000 from Ali was entered, but the shop gave it: Cancel → reason "it was given" → **Cancel and enter as Gave money** → **Save — money given**. Ali now owes the shop 5,000.
+**Example:** Took Rs. 5,000 from Ali was entered, but the shop gave it: Cancel → reason "it was given" → **Cancel and enter as Gave money** → **Save — I gave**. Ali now owes the shop 5,000.
 
 ### Where len-den shows in reports
 
@@ -391,7 +433,7 @@ Pick the period at the top: **Today**, **Yesterday**, **Week**, **This month** o
 What you see, from top to bottom:
 
 - **Sold**: how many phones were sold and the total amount. Sales that were returned are not counted.
-- **Left in hand today**: the big dark card. It is **Came in** minus **Went out**.
+- **Left in hand today**: the big dark card. It is **Came in** minus **Went out**. Owner and manager see **Why minus?** on it when it is below zero (**How was it made?** when it is above zero); see below.
 - **Came in**, with the reasons as small chips: **Sales**, **Udhaar received**, **Repairs**, **Len-den taken**, **Moved in from own account**, **Other**.
 - **Went out**, with the reasons: **Stock bought**, **Returns**, **Expenses**, **Paid to people**, **Len-den given**, **Moved to own account**, **Other**.
 - Boxes for **Cash received**, **Easypaisa** (and your other wallets), **Given on udhaar**, **Udhaar received**, **Expense**, **Given back on returns**, **Cut on returns** and **Profit** (owner and manager only).
@@ -424,6 +466,19 @@ Now suppose the same day you had also bought five phones from a dealer for Rs. 1
 
 > **Note:** Moving money between your own accounts (galla to bank, for example) shows as **Moved in from own account** and **Moved to own account**. It is neither income nor expense.
 
+### Why minus? A figure below zero explained
+
+Shopkeepers often see a minus on the home screen (Profit, In hand or Cash & bank) and think the shop is losing money. Owner and manager: tap **Why minus?** beside the figure. It is on Home, under Left in hand on the Day's hisaab, and on an account below zero in Cash & bank. When the figure is above zero the same button says **How was it made?**.
+
+The sheet shows, in plain words:
+
+- **What the figure means.** Only **Profit** below zero is a loss. **In hand** below zero means more money went out than came in, mostly on stock: "This is not a loss". **Cash & bank** below zero means an entry is missing or wrong, because real cash in a drawer can never be less than zero.
+- **How this figure was made**: each step with its amount, for example **Money from sales**, **Received from people (udhaar back)**, **Paid for stock** and **Expenses**, then **So the figure is**. The steps add up to exactly the figure on the card.
+- **So is the shop really in loss?**: your cash and bank, the stock at cost, what people have to give you and what you have to give, and **What is left is yours**, with the profit from the first entry until today.
+- **How to put it right** (for profit, **How to bring it above zero**): the likely reasons, likeliest first, each with a button that opens the right screen. For example **Write the money you had on the first day**, **Stock taken on udhaar but saved as paid**, **Money received but not written** or **Home expenses are not shop expenses**.
+
+> **Important:** First count the cash in the drawer and look at the bank balance. Then write only what is true. Never type an amount just to make the minus go away. The sheet itself changes nothing.
+
 ### Add an expense
 
 Owner and manager. Home → **Expense**, or More → **Expenses**.
@@ -437,16 +492,72 @@ The top of the screen shows today's **Cash in**, **Cash out** and **Expected in 
 1. Tap **New expense**.
 2. Pick the **Category**: **Electricity**. Other ready categories include **Shop rent**, **Salary**, **Staff advance**, **Tea & refreshments**, **Repair parts**, **Transport**, **Phone & internet**, **Taxes & fees**, **Owner drawing** and **Other**.
 3. **Amount**: `2600`.
-4. **Details** (optional): "generator fuel".
-5. Tap **Save**.
+4. **Date** is today; change it if the expense was on an earlier day.
+5. **Details** (optional): "generator fuel".
+6. Tap **Save**.
 
 The expense is taken from the galla and shows in the list with its date and details. It also appears in the day's hisaab under **Expenses** and in the profit report.
 
-To add your own category (for example "Committee" or "Generator"), open the category list and add a name. You can also rename or remove your own categories.
+The form asks more only when it is needed:
 
-To fix an expense, tap it and choose **Edit**, or cancel it with a reason. A cancelled expense stays in the list, crossed out, so nothing disappears without a trace.
+- For **Salary** or **Staff advance**: **Whose salary?** or **Who took the advance?**. Pick the staff member. A helper with no login can be added by name with **New person**.
+- When the shop has partners: **Which partner's expense?** (see "Partners" below).
+- **Paid from**: **Shop's cash**, or **Staff paid from own pocket** (see below).
+
+**Your own categories.** Tap **Expense categories** on the Expenses page (or **Categories** inside the form), write a **New category name**, for example "Committee" or "Generator", and tap **Add category**. Your own categories can be renamed or removed; the ready ones stay as they are.
+
+**Finding an expense.** The list has the period chips, **All categories** and, when the shop has partners, a chip for each partner (**Everyone** shows all). **Download** at the top gives the same list.
+
+To fix an expense, tap **Edit** on its row: the amount, category, date and partners can all be changed. The old entry is cancelled and kept crossed out, and the right one is saved in its place. **Delete** cancels it with a reason. Nothing disappears without a trace.
 
 > **Important:** Money the owner takes home for himself is **Owner drawing**, not a shop expense. The profit report keeps it apart as "Owner took out (not an expense)", so your real profit is not spoiled.
+
+### Expense figures: where the money went
+
+Owner and manager: on Expenses tap **Figures: where the money went**.
+
+1. Pick the period: **Today**, **Yesterday**, **This week**, **This month**, **Last month**, **All** or **Pick dates**. Narrow it to one category or one partner if you like.
+2. At the top: **Spent for the shop**, **Taken by partners** (shown apart, it is not in the spending), **Entries**, **Average per day**, **Most spent on**, **Costliest day** and **Spent the most** (the partner).
+3. Below: **By category**, **By partner**, **Day by day**, **Month by month** and the **Biggest expenses**.
+4. **See these entries** opens the expenses list with the same filters.
+
+Every figure is worked out from the expenses themselves; a cancelled expense is never counted.
+
+### Partners: who spent, who took
+
+For a shop run by two or more partners. On Expenses tap **Partners: who spent, who took**. The owner adds them with **Add partner**: the **Partner's name** and, if agreed, **Share in the business % (if agreed)**.
+
+From then on every expense asks **Which partner's expense?** (on an **Owner drawing**: **Which partner took it?**). This is only a mark: the expense is paid from the shop's cash as always, and your books do not change.
+
+- An expense for the shop marked with a partner counts as **Spent for the shop** by that partner. An **Owner drawing** marked with a partner counts as **Took for himself**.
+- One expense shared by partners: in the form tap **Divide between partners** and write each partner's part, or tap **Equal parts** or **By their shares**. The parts must add up to exactly the amount. **Example:** rent Rs. 50,000, of which Rs. 30,000 is partner A's and Rs. 20,000 partner B's.
+- The Partners page shows, for the period chosen, each partner's spent, took and total, and the expenses **Not marked**. When every partner has a share and the shares make 100%, it says who took more or less than their share.
+- **Open ledger** shows every expense marked with that partner, oldest first, with what they spent and took up to each line. It can be downloaded.
+- **Remove partner**: a partner with marked expenses only leaves the list to pick from; their ledger stays.
+
+The figures and ledgers are for the owner and manager. A partner paying a shop expense from their own pocket, money a partner puts into the shop and sharing out the profit are not recorded here.
+
+### Staff paid from their own pocket
+
+Staff are often told "buy this, I will give you the money later". The software keeps that money apart from the galla.
+
+- **Owner or manager writes it:** in the expense form, under **Paid from**, tap **Staff paid from own pocket** and pick **Who paid?**. The shop's cash does not go down. The shop now owes that person the amount in their khata. When you give it back, it is an ordinary **Money paid**, or tap **Give** under **Money to give back to staff** on the Expenses page.
+- **A salesman or technician writes it:** More → **I spent for the shop** → **Write what I spent** → **Send to the owner**. Nothing is booked yet. The owner or manager sees **Staff spent, waiting for your answer** on Expenses (and a line on Home) and taps **Accept** or **Refuse**; a refusal asks why, and the staff member sees the reason. Once accepted, it is the expense above. The staff member's own page shows each claim as **Waiting**, **Accepted** or **Refused**, and **The shop owes me**.
+
+Salary, an advance and owner drawing cannot be claimed this way.
+
+### Salary and commission sheet
+
+Owner and manager: on Expenses tap **Salary and commission sheet**. Pick **This month** or **Month before**.
+
+For each staff member the sheet shows **Salary**, **Sold** (the bills they made in the month, less returns), **Commission**, **Earned**, **Given** (the month's salary and advance expenses), **Left to give** and **Attendance** (present, half day, leave, absent).
+
+1. The owner taps **Salary and commission rate** on a person and writes **Salary per month**, **Commission %** and **Commission on**: **on sales** or **on profit**. Saving this moves no money; it only says how the sheet is worked out.
+2. **Pay salary** opens a salary expense for that person with the amount already filled in.
+
+**Example:** salary Rs. 30,000 and 1% on sales. Kashif sold Rs. 6,00,000 this month, so he earned 30,000 + 6,000 = Rs. 36,000. He took an advance of Rs. 10,000, so **Left to give** is Rs. 26,000.
+
+> **Note:** The sheet does not cut anything for absent days, and an earlier month is worked out with today's rates.
 
 ### Close the day
 
@@ -460,17 +571,21 @@ At night, count the galla and close the day. This catches mistakes while everyon
 
 Once a day is closed it says **Already closed**.
 
+Below it, **Days closed** lists the days already closed. Counted wrongly? Tap **Count again** and write the right count; the day's figures are read again from the books. Closed a day by mistake? Tap **Open this day again** and give a reason. Neither moves any money. Closing here counts the counter's cash only; to count every bank and wallet at once, close the day in **Cash & bank** (below).
+
 > **Tip:** A small difference every day usually means change given from the galla without an entry, or a tea expense not written. Make it a rule that every rupee leaving the galla is entered.
 
 ### Money accounts: galla, bank, Easypaisa, JazzCash
 
 Most shops keep money in more than one place: the galla (cash drawer), a bank account, and one or two wallets like Easypaisa and JazzCash. The app keeps a separate balance for each.
 
-Go to More → **Cash & bank**.
+Owner and manager: go to More → **Cash & bank**. It has three tabs: **Today**, **Day by day** (both in the next section) and **Accounts & entries**.
 
 ![Cash & bank: each account with its balance](shot:accounts)
 
-Each account shows its name, its type and its balance. Tap an account to open its **Cash book**: every rupee in and out with the date and reason.
+**Accounts & entries** starts with four figures: **Total money**, **Cash in hand (galla)**, **Bank / online** and **This month's cash flow**. Below them are your accounts as cards, each with its kind, number and balance. Tap a card to see its book on the same page: the opening balance, the number of entries and the **Current balance**, then every rupee in and out with the date, the reason and the balance after it. Search by bill no., person or note, or show **All**, **Money in (+)**, **Money out (−)** or **Transfers**. Tap a line to open its bill. **Export CSV** and **Print book** give the book on paper or as a file.
+
+**Manual cash in / out**: money out by hand is written as an expense paid from this account. Money in always comes with its bill or its person, so record it there and it lands in this book. There is no free cash entry.
 
 **Add an account:**
 
@@ -493,6 +608,34 @@ The new account now appears as a choice whenever you pick **Online** for a sale,
 Only the two balances change. It is neither a sale nor an expense. The move is listed under **Money moved** with the date and who did it.
 
 > **Tip:** When a customer pays by Easypaisa, always choose **Online** and then your Easypaisa account. Your galla count at night will then match, because that money never entered the drawer.
+
+### Cash & bank, day by day
+
+The **Today** tab reads like your own notebook. Pick **Today**, **This month** or **Since the start**. The card shows **Opening** + **Came in** − **Went out** = **Now**, each figure on its own, so you always see where a minus comes from. **Each account** shows the same for the galla, each bank and each wallet, and the reasons are listed below. A move between your own accounts shows in each account, not in the total. A deleted entry is neither in nor out.
+
+**Example:** Opening Rs. 86,000 + Came in Rs. 41,000 − Went out Rs. 30,000 = Now Rs. 97,000.
+
+The **Day by day** tab shows every day as a card or a table row, with a chart of money in and out. Show **All days**, **Closed**, **Not closed**, **With a difference** or **From notebook**. Tap a day for **Every entry of the day**.
+
+The buttons on these tabs:
+
+- **Close the day** (count the cash, banks and wallets): write what is really there tonight in each account; **Same as this** copies the figure the books expect. The total is added for you. It is only a note of your count, and no money moves. A day whose entries changed after the count says **Changed later**; count it again if needed.
+- **Opening money** (owner only): what was in the cash, each bank and each wallet on the day you started the software, and **From which date**. It counts as your own money, not a sale. **When it was written and changed** keeps its history. A wrong figure is corrected by saving it again.
+- **Write from notebook**: your old days from before the software, one by one: what you had in the morning, what came in, what went out and what was left at night, then **Save and next day**. These days are a record only: they change no khata and no cash, they are not in the sums and they are shown apart. A day the software already has entries for is refused.
+- **I put in my own money** (owner only): money you bring from home into the galla or a bank. Pick the account and tap **Put it in**. It is your own money in the shop, not a sale and not income.
+
+**Old udhaar written as paid.** A new shop sometimes types its customers' old udhaar as **Money paid**. The cash then goes far below zero, and Cash & bank shows the warning **Old udhaar was written as paid**. Tap it, tick the payments that were really old udhaar from before the software, and tap **Move to old balance**. Each becomes an old balance of that person: they owe you exactly the same as before, and the money comes back into your cash. The screen shows what will happen before anything is saved. Owner and manager only.
+
+### Correct or delete a line where you see it
+
+Every line of money in Cash & bank (in an account's book, on a day's page and in the list of money moved) has **Edit** and **Delete**. They take you to that entry's own correction:
+
+- A payment or len-den: its edit sheet, or delete with a reason.
+- An expense: the expense form.
+- A sale or purchase: the bill's page (deleting a bill is for the owner).
+- A move between accounts: **Correct this move**. Your own money: **Correct your own money**. The wrong entry is taken back and the right one saved in its place; both stay in the book, so nothing is lost.
+
+Money moved to the old balance is undone on the person's page. A repair, return or exchange line opens its own page. Payments, expenses and moves are corrected by the owner and manager; your own money only by the owner.
 
 ## 20. Reports and downloads
 
@@ -568,7 +711,13 @@ The formats:
 - **CSV**: a simple file that any software can open.
 - **Print** (Download only): print on paper.
 
-**Download** and **Share** buttons are also on Day's hisaab, Stock in shop, Udhaar khata, a person's page, Stock list, Expenses, Sales list and Purchases list.
+**Your choices on every report.** The Download / Share sheet also has **Hide cost and profit** (owner and manager), which leaves every cost and profit column and figure out, and **Choose the columns**, where you untick the columns you do not want. PDF, Excel and CSV all follow your choice. A page with a fixed layout (the stock sheets, a person's statement) says **This report has fixed columns.** These choices only take columns away: a salesman never gets cost or profit from them.
+
+**One look for every report.** Each report has your shop's header as on your bills, a title bar with the dates you asked for and when it was made, figure cards, tables with a grey head, and a signature line. On the printed page and the PDF, the money and quantity columns are added up in the last row; rates, ages and running balances are never added. Excel and CSV stay plain data with no total row, so your accountant's own sums are not doubled. A row is never cut in half at the end of a page, and the page number shows at the foot when printed.
+
+**WhatsApp** on a report writes a short message with its name, the dates, the entries and the totals (see "The WhatsApp button" in chapter 16).
+
+**Download** and **Share** buttons are also on Day's hisaab, Stock in shop, Udhaar khata, a person's page, Stock list, Expenses, Sales list, Purchases list, the Invoices page and Sale & purchase.
 
 > **Tip:** At month end, download the Profit report for **This month** as PDF and keep it in a WhatsApp chat with yourself. In a year you will have twelve monthly statements without any effort.
 
@@ -583,15 +732,40 @@ The **Balance** tab shows your shop's books the way an accountant reads them. Bo
 3. **Balance sheet** shows three boxes: **What the shop has** (galla, bank and wallets, **People who owe you**, **Stock at cost**), **What the shop owes** (**You owe people**, **Tax collected, still to pay**) and **Owner's share** (the owner's money put in, **Profit so far**, minus **Owner took**).
 4. Tap **Trial balance** to see every account with its debit or credit balance and the two totals.
 5. Tap any line of the trial balance to open its **General ledger**: every entry of that account for the days you choose, with the balance before, each debit or credit, the balance after it and the totals. The balance at the end is the figure the trial balance shows. A deleted bill appears as two entries marked **deleted** (the entry and the one that cancelled it).
-
-**Accounts page:** More → **Accounts** shows your money in one place — **Cash in hand**, **Bank and wallets**, what you will get and what you have to give — with a button to every accounts screen: cash and bank accounts, payments, customer and supplier accounts, expenses, closing the day, the **Chart of accounts & general ledger**, the balance sheet, profit and loss and all reports.
-5. The green line **Balanced** confirms that what the shop has equals what it owes plus the owner's share.
+6. The green line **Balanced** confirms that what the shop has equals what it owes plus the owner's share.
 
 **Example:** has Rs. 9,50,000 = owes Rs. 1,50,000 + owner's share Rs. 8,00,000.
 
 > **Tip:** **Profit so far** is the same figure as the **Profit** tab from your first day to that date. Tap **People who owe you** to open the udhaar khata.
 
 > **Note:** Only the owner and the manager see this tab.
+
+**Accounts page:** More → **Accounts** shows your money in one place — **Cash in hand**, **Bank and wallets**, what you will get and what you have to give — with a button to every accounts screen: cash and bank accounts, payments, customer and supplier accounts, expenses, closing the day, the **Chart of accounts & general ledger**, the balance sheet, profit and loss and all reports.
+
+### The Invoices page: every bill in one place
+
+Home → **Invoices** (F10), or More → **Invoices**. Every bill of the shop is here: sales, purchases, returns, repairs and exchanges.
+
+- **Find a bill**: search by bill no, name, phone or IMEI, or scan. Pick the period, the type and money chips, the kind of stock (**All items**, mobiles, laptops, watches, tablets, accessories) and the payment mode (**All payment modes**, Cash, Bank transfer, Online / wallet, Cheque, From abroad, Udhaar (nothing paid)). **Reset all filters** clears them.
+- **Five figures**: **Total sales**, **Total purchases**, **Still to get**, **Still to pay** (tap one of these two to filter) and **Net sales profit**.
+- **Five views**: **All bills**, **Dealer-wise**, **Customer-wise** (each person's bills with billed, paid and left, and their khata), **Edited bills** (every bill corrected after it was made: what changed and why) and **Full ledger**.
+- **On each bill**: **View** (the lines with IMEI; print as **A4 invoice** or **80 mm slip** in English or Urdu; WhatsApp; open the bill; return items; the phone's page; history), **Settle** (the payment form, already put against that bill), WhatsApp, **Correct this bill** and **Delete bill**. Tapping the bill itself opens its own page.
+- **Correct this bill** lists the real corrections: **Edit the whole bill**, **Change customer / dealer**, **Change what was paid**, **Correct a phone's price** and **Return items**. A bill is never rewritten in place; each correction is its own entry and the khata follows it. **Delete bill** takes you to the bill's own page, which checks what must be undone first, shows what will happen and asks for a reason.
+- **New bill** opens the right form: **New sale (F2)**, **New purchase (F3)**, **Customer return**, **New repair job** or **Exchange**.
+- **Bills ledger report (A4)**: the filtered bills with paid, remaining and profit, in English or Urdu, or as Excel / CSV; **Hide profit** leaves the profit out. The eye at the top hides profit on the screen.
+
+Old stock that was entered without a bill is not a bill, so it is not in this list. When it matches your search it shows apart, under **Old stock (no bill)**, and opens the phone's own page.
+
+Purchases, still to pay, cost and profit are shown only to the owner and manager.
+
+### Sale & purchase
+
+Side panel or More → **Sale & purchase**. One page with two sides.
+
+- **Sales**: **Total sales**, **Cost of goods sold**, **Received**, **Udhaar sales**, **Gross profit earned** and **Loss on sales** (tap Received, Udhaar sales or Loss on sales to filter). Five views: **Sales analytics & brands**, **Models sold (profit / loss)**, **Customers & dealers**, **Sale invoices** (several bills can be settled at once, one payment per bill) and **Full sales ledger**.
+- **Purchases** (owner and manager): **Total purchases**, **Paid purchases**, **Still to pay**, **Avg. buying cost of a unit** and **Where the stock is now**, with the same five views. Every line says where the unit is now: in the shop, or sold, to whom and on which bill.
+
+Both sides have search with scan, the period, and filters by kind of stock, deal (**All sales**, **Udhaar sales**, **Paid sales**, **Loss deals**), brand and payment mode. The eye hides profit and cost on the screen. **New sale invoice** opens the sale, and **Sales ledger report (A4)** prints the list in English or Urdu, or gives Excel / CSV. Correcting and deleting use the same sheets as the Invoices page.
 
 ## 21. Shop audit
 
@@ -656,6 +830,10 @@ Two halves, **Sales** and **Purchases**.
 On **Sales**: the total **Billed** with bills, items sold and **Profit on sales**; then **Paid at the counter** against **On credit** (with how much is still due); **Discounts given**, **Tax**, **Returned by customers** and **Average bill**; and how many bills are **Fully paid**, **Part paid** or not paid. Below that, sales by employee and by customer.
 
 On **Purchases**: what was bought, what was paid and what is still owed, per supplier and per employee.
+
+**By brand & model.** Each half has a second view: **Brand & model-wise sales** and **Brand & model-wise purchases** (the bills view stays the first). Every model shows its units, sales, cost and profit (for purchases: bought, sold, in the shop, money put in and profit so far), with picks such as **Highest-profit phone sold**, **Lowest buying cost phone**, **Cheapest buy** and **Dearest buy**. Open a model to see every phone: a sold one with its bill, who it was bought from and at what cost, the buyer, the price, what the bill has been paid and the profit; a bought one with its bill, the supplier, the cost, whether the bill is paid and where the phone is now. Search by model, IMEI, supplier, buyer or bill. An IMEI opens the phone, a name the person, a bill number the bill. The model totals are the same as on the **Products** tab.
+
+The **Master ledger** and **Accounts & trial balance** are one tap away on every audit screen.
 
 ### People
 
@@ -789,6 +967,46 @@ Choose **Manager** only for a person you trust with the whole business, for exam
 
 > **Tip:** In Settings → **Price rules** you decide who may sell under the asking price and who may change it: anyone, only owner / manager, or staff with the owner's PIN typed on the spot. Every approval is recorded.
 
+### What each staff member may see
+
+The role decides the most. On top of it, the owner can take more away from one person. Owner only: More → **Staff** → tap the person → **What this person may see**. Everything is on at the start, exactly as before. Switch off what this person should not see:
+
+- **Cost price** and **Profit** (offered for a manager; a salesman never sees them anyway).
+- **Earlier bills and what things sold for**: the bill lists show today's bills only.
+- **Dealers' balances and totals**: what the shop owes a dealer, and a dealer's khata.
+- **Khata and statements**: a person's khata, statements and the books.
+- **Reports**.
+- **Download, print and share reports**. A customer's own receipt, payment receipt or repair slip still prints.
+
+A switch only takes away; it never gives a role more than it has. Selling, buying and taking money go on as before. Where something is hidden, the person sees "The owner has switched this off for your login." The owner is never restricted.
+
+### The security PIN: lock your own login
+
+The owner's login is sometimes left open at the counter, and someone else uses it. A security PIN hides what you choose on your own login until the PIN is typed. Owner only: More → **Shop settings** → **Privacy & security**.
+
+1. Write a PIN of 4 to 8 digits in **New PIN (4-8 digits)** and **New PIN again**, and tap **Set the PIN**.
+2. In **What to lock**, switch on the areas to hide: **Profit**, **Cost price**, **Earlier bills and what things sold for**, **Dealers' balances and totals**, **Khata and statements**, **Reports**, **Download, print and share reports** and **Shop settings and Staff**.
+3. **Lock again after**: how many minutes one unlock lasts (1 to 30).
+4. If you want, switch on **Also lock managers' logins**. Off: only your own login is locked. On: a manager's login hides the same things until the PIN is typed there.
+5. Type **Your PIN, to save these choices** and save.
+
+From then on a locked place shows "Locked. Type the security PIN to see this." A small chip under the shop's name shows **Locked**, or the time left with **Lock now**. Type the PIN in **Security PIN** and tap **Unlock**: every locked area opens until the time is up, you tap **Lock now**, log out or reload the page.
+
+- Selling, buying and taking money are never locked, and paying the software fee is never behind the PIN. **Shop settings and Staff** is the one area that also stops changes.
+- After five wrong PINs the PIN box closes for 5 minutes. Every unlock, wrong try and change is recorded.
+- **Change PIN** needs the current PIN. **Remove PIN** unlocks everything.
+- A manager may type the PIN, but cannot change it or what it locks. Salesmen and technicians are never under the PIN; their switches are on the Staff page (above).
+
+**Forgot the PIN?** In the PIN box tap **Forgot the PIN?** → **Ask for a reset**. Your software provider calls you to check it is really you, then gives you a one-time code. It works once, within 30 minutes. Type the **Reset code** and a new PIN. The provider never sees or sets your PIN, and no SMS or email is needed.
+
+### The eye: hide figures from someone at the screen
+
+A customer or dealer standing beside the counter while you work? Tap the eye at the top of any screen. **Hide on this screen** offers **Cost and profit**, **Khata and statements**, **Dealers' balances and totals** and **Asking prices**, or **Hide all** / **Show all**.
+
+What you hide disappears from lists, pages, downloads and prints until you open the eye again. The choice stays on this phone, also after a reload. When you sell, the price being charged still shows.
+
+> **Important:** The eye is not a lock: anyone at the screen can open it again. For a real lock, set the security PIN.
+
 ### Hazri (attendance)
 
 When the **Staff attendance (hazri)** module is on, Home shows a **Hazri** card for everyone.
@@ -797,7 +1015,7 @@ When the **Staff attendance (hazri)** module is on, Home shows a **Hazri** card 
 2. When you leave, tap **Check out**.
 3. The card then shows something like "In 9:05 AM · Out 7:10 PM · 10.1 h".
 
-One check-in per day. The owner opens Staff → **Hazri**, picks the period, and sees for each person: today's status, hours worked, and the count of **Present**, **Half day**, **Leave**, **Absent** and **No record**. Tap a person to mark a day by hand, for example yesterday = Leave, note "Eid". Salary and advances are paid through **Expenses** (categories **Salary** and **Staff advance**).
+One check-in per day. The owner opens Staff → **Hazri**, picks the period, and sees for each person: today's status, hours worked, and the count of **Present**, **Half day**, **Leave**, **Absent** and **No record**. Tap a person to mark a day by hand, for example yesterday = Leave, note "Eid". Salary and advances are paid through **Expenses** (categories **Salary** and **Staff advance**), and the **Salary and commission sheet** (chapter 19) shows this attendance beside each person's pay.
 
 ### Activity: what each person did
 
@@ -832,7 +1050,7 @@ Owner only, and only when your software provider has switched on **Login activit
 
 ### Shop settings
 
-Owner only: More → **Shop settings**. The screen is made of cards, one per topic.
+Owner only: More → **Shop settings**. The screen is made of cards, one per topic. If your security PIN locks **Shop settings and Staff** (chapter 22), the page asks for the PIN first.
 
 ![Shop settings](shot:settings)
 
@@ -841,6 +1059,8 @@ Owner only: More → **Shop settings**. The screen is made of cards, one per top
 - **Staff login**: **Staff may log in with their fingerprint** instead of the PIN.
 - **Sales tax**: switch on **Charge sales tax**, then set **Tax rate %**, **Prices include tax**, **NTN** and **STRN**. It is off by default and ticked on a bill when needed.
 - **Receipt**: the **Invoice prefix** (an example shows, such as `INV-000123`), the **Receipt footer** and **Receipt footer (Urdu)**, for example "No return after 7 days".
+- **Bill design**: how the sale bill looks on A4 and on the 80 mm slip (see below).
+- **Privacy & security**: the security PIN (chapter 22).
 - **Sticker cost code**: a 10-letter code word so only you can read the buying price on a price sticker.
 - **Price rules**: who may sell under the asking price and who may change it.
 - **Stock audit thresholds**: where the stock-age bands end, what counts as high value and as a thin margin.
@@ -865,6 +1085,15 @@ In the same Shop settings, the **Logo & business details** cards control how you
 7. Tap **Save** on the Save bar.
 
 > **Tip:** Put your Easypaisa number on the bill (Printed bill → Bank / wallet details). Customers who buy on udhaar then know exactly where to send the money.
+
+### Bill design
+
+In Shop settings, the **Bill design** card chooses how the sale bill looks. Pick one look for the **A4 page** and one for the **80 mm slip**:
+
+- A4 page: **Classic**, **Navy corporate**, **Minimal**, **Commercial / tax**, **English + Urdu** and **Hand-over sheet**.
+- 80 mm slip: **Classic**, **Sharp boxed**, **With barcodes**, **Compact**, **English + Urdu** and **QR and shop's copy**.
+
+**See** shows your own last bill in that design (make a sale first). Tap a design to choose it. Only the look changes: every design prints the same items, IMEI, totals, tax, terms and the QR you switched on. **Classic** is the bill as it always was. Only the two **English + Urdu** designs print two languages; the others follow the shop's language. Payment and len-den receipts print in the same design. Printing a bill is explained in the selling chapter.
 
 ### WhatsApp messages and notifications
 
@@ -970,7 +1199,7 @@ Your package, modules and monthly fee change only after the provider confirms yo
 2. In Software fees, fill **I have paid**: **Amount (Rs)** (already filled with the total), **Paid through**, the **Transaction ID / reference**, and **Add a screenshot**.
 3. Tap **Send**.
 
-**Your payments** shows each payment as **Being checked**, **Received** or **Not accepted** (with the reason). Once it is received, your **Paid until** date moves forward, you see "Thank you! Your plan is renewed", and you can print the receipt.
+**Your payments** shows each payment as **Being checked**, **Received** or **Not accepted** (with the reason). Once it is received, your **Paid until** date moves forward and you see "Thank you! Your plan is renewed". Each received payment has its **Receipt**: tap **A4** for a page or **80 mm** for a slip. A payment the software provider entered for you has the same receipt. A payment still being checked has none yet.
 
 **Renewal code:** sometimes, especially for the PC version without internet, the provider sends a code on WhatsApp. Paste it in **Renewal code** and tap **Renew with code**. It works without internet, but only once.
 
@@ -982,6 +1211,7 @@ Sometimes the software provider extends your package before you pay (you agreed 
 - When you send money, it first clears the fee still to pay, oldest first; the rest moves your **Paid until** date forward. The amount in **I have paid** already includes what is still to pay.
 - In **Your payments**, a payment shows **Went to earlier fee** with the part that cleared it. The receipt shows it too.
 - The reminder window also shows "Fee still unpaid from before".
+- A late fee, when one was added, is its own line here: **Late fee** (see below).
 
 **Example:** the provider gave 2 months for Rs. 3,000 on the 9th, to pay by the 15th. You send Rs. 1,000: the line shows **Part paid**, Rs. 2,000 still to pay. Next you send Rs. 3,500: Rs. 2,000 clears the old fee (**Paid**) and Rs. 1,500 buys one more month.
 
@@ -995,7 +1225,7 @@ The app reminds you politely before the plan ends:
 | 3 days left | An orange bar, and a reminder window once a day |
 | 1 day left and the last day | A red bar, and the reminder window more often |
 | Plan ended, grace days (normally 7) | A red bar: everything still works |
-| After the grace days | View-only mode (see below) |
+| After the grace days | View-only mode, and a late fee if your provider has set one (see below) |
 | Payment sent, not yet checked | A calm blue bar: "Payment received, verification pending." |
 
 The reminder window shows the plan, the end date, the fee, where to pay (with **Copy** buttons) and three buttons: **Pay fee now**, **Remind me later** (in 4 hours, tomorrow or in 3 days) and **Close**. It is the one screen that shows English, Urdu and Roman Urdu together. It never opens in the middle of a sale, a payment or any form. Staff see only a short line asking them to inform the owner.
@@ -1010,6 +1240,21 @@ The reminder window shows the plan, the end date, the fee, where to pay (with **
 - New sales and purchases are paused until the fee is paid.
 
 The moment the payment is approved (or a renewal code is pasted), everything opens again exactly as it was.
+
+The pause notice says your data is safe and has **View my data**, **Pay the fee** and **Backup my data**. Like the reminder window, it shows how to pay: **Pay into** with your provider's accounts and a **Copy** button for each number, **Call us** and **WhatsApp us**. It also says why the fee must arrive on time: this is cloud software, your data and the program run on servers that are paid for every month.
+
+### The late fee
+
+Your software provider may charge a **late fee** when the fee is not paid by the end of the grace days. The amount is the provider's. They may also set a fine for each late day; if they have not, there is none.
+
+- **You are told first.** From the first reminder, the window says: "Pay before (date). From that day the software pauses and a late fee of (amount) is added."
+- **When it is added**, the window says so. With a fine per day it adds: "And (amount) more for every day the fee stays unpaid." The daily fine grows for 30 days at most. It does not grow while a payment you sent is being checked, and it stops when the package is renewed.
+- The late fee is one line, **Late fee**, in **Fee still to pay**. Your next payment clears it first, like any fee still to pay. It is never charged twice for the same ending.
+- There is no late fee on a free trial, on the PC version, or while a payment you sent is being checked.
+
+**Example:** your provider set a late fee of Rs. 500 and Rs. 50 for each late day. Ten days after the grace days you owe a late fee of 500 + 10 × 50 = Rs. 1,000, on top of the monthly fee.
+
+**The renewal invoice.** Your software provider may send you a renewal invoice on WhatsApp. It shows the fee of each earlier period still unpaid on its own line, with its number (for example `FEE-0001`) and dates; the late fee on its own line; and the coming period with its dates. Warnings at the top tell you when an earlier fee is unpaid, when the software is paused, that the late fee grows by the day, and the last day to pay without the late fee. It can be made for the fee still to pay only, the coming period only, or both together. It also gives where to pay and the address of your **Software fees** page.
 
 ### Backup my data
 
@@ -1029,23 +1274,46 @@ Shops without reliable internet can run the same software on a Windows computer:
 2. Open **Mobile Shop** from the Desktop. A small icon appears near the clock, and the app opens in the browser.
 3. Create the shop account once, then work as usual.
 
+A new PC install runs a free trial of 7 days. After it, the app goes view-only like any shop whose plan has ended: you can still see, download and back up everything. The notice asks you to get your key from the software provider; its button **Enter the key** opens **Software fees** at the **Renewal code** box. Paste the key and tap **Renew with code**. Each key adds the months it was made for.
+
 Everything is stored on that computer. The small icon's menu has **Backup now** (a dated copy, also placed on the Desktop), **Open data folder** and **Quit**. Phones on the shop's Wi-Fi can also open it; ask your software provider to set this up. To update, run the new Setup; your data stays.
 
 > **Important:** On the PC version your data lives on one computer. Take **Backup now** every evening and copy it to a USB stick or Google Drive at least once a week.
 
 ## 26. Common questions and troubleshooting
 
-**A customer says his balance is wrong.**
-Open his page from the Udhaar khata and go through **Khata history** with him. Every line has a date, a bill number and the running balance. Send the PDF statement on WhatsApp.
+**A customer says their balance is wrong.**
+Open their page from the Udhaar khata and go through the **Ledger** tab with them. Every line has a date, a bill number and the running balance. Then tap **Full ledger report** and send it on WhatsApp.
+
+**The dealer must not see my cost on their statement.**
+In **Full ledger report**, tap the eye on the **Cost** column (and any other column), or tick **Hide profit**. The page, the print and the PDF leave it out.
+
+**I need the receipt of a payment made last week.**
+Open the person's **Ledger** or **Payments** tab, tap the small print button on that payment and choose **80 mm slip** or **A4 page**.
 
 **I entered a payment twice.**
-Open one of them and cancel it with a reason. The balance is corrected by a reversing entry, and the cancelled one stays visible, crossed out.
+On the person's **Ledger** tab tap **Fix / Edit** on one of them → **Delete this payment (with a reason)**. The balance is corrected by a reversing entry, and the deleted one stays visible, marked.
 
 **A friend borrowed money from me. Do I use Money received / Money paid?**
 No. Use **Gave money, no bill** and **Took money, no bill** on his page (chapter 17). Money received and Money paid are for bills.
 
 **Left in hand is minus but I sold well today.**
-You probably bought stock or gave back money on a return. Look at the chips under **Went out**. The money spent on stock is now phones on your shelf.
+You probably bought stock or gave back money on a return. Look at the chips under **Went out**, or tap **Why minus?**. The money spent on stock is now phones on your shelf.
+
+**Home shows Profit or Cash & bank in minus.**
+Tap **Why minus?** beside it. It shows step by step how the figure was made, whether it is really a loss, and what to check, with a button to each screen. Cash & bank can only go below zero when an entry is missing or wrong.
+
+**Cash & bank went far below zero after I entered my customers' old udhaar.**
+The old udhaar was typed as **Money paid**. In Cash & bank tap the warning **Old udhaar was written as paid**, tick those payments and tap **Move to old balance**. The customers still owe you the same, and your cash comes back.
+
+**I closed the day with a wrong count, or by mistake.**
+Expenses → **Close the day** → **Days closed**: tap **Count again** for the right count, or **Open this day again** with a reason. No money moves.
+
+**My staff member paid for something from their own pocket.**
+Write the expense with **Paid from** → **Staff paid from own pocket**. The galla does not go down; the shop owes them the amount until you give it back. Staff can also write it themselves under **I spent for the shop**, and you accept or refuse it.
+
+**Two partners run the shop. How do I keep each one's expenses apart?**
+Add them on Expenses → **Partners: who spent, who took**. Then mark each expense with the partner, or **Divide between partners**. The Partners page shows who spent and who took.
 
 **My galla count does not match Expected in drawer.**
 Check whether an online payment was entered as **Cash**, or an expense was paid from the galla but not entered. Payments by Easypaisa or bank should always be **Online**.
@@ -1054,7 +1322,16 @@ Check whether an online payment was entered as **Cash**, or an expense was paid 
 Open the Profit report. Look at **Returned by customers** and the expense lines. A large return or rent paid in this month can turn the month into a loss. The shop audit's Finance tab shows the same with the period before for comparison.
 
 **My salesman should not see profit.**
-Give him the **Salesman** role (More → Staff → his name → Role). He can sell and take money but never sees buying prices, profit or reports.
+Give him the **Salesman** role (More → Staff → his name → Role). He can sell and take money but never sees buying prices, profit or reports. To hide even more from one person (for example downloads or the khata), use **What this person may see** on the Staff page.
+
+**A salesman used my login and saw the profit.**
+Set the security PIN: Shop settings → **Privacy & security**, and lock **Profit**, **Cost price** and whatever else you want. Your login then shows those only after the PIN.
+
+**I forgot my security PIN.**
+In the PIN box tap **Forgot the PIN?** → **Ask for a reset**. The software provider calls you, then gives you a one-time code; type it with a new PIN.
+
+**Someone is standing at the counter and I want to hide the cost for a minute.**
+Tap the eye at the top of the screen and pick **Cost and profit** (or **Hide all**). Tap it again to bring it back. The eye is not a lock.
 
 **I cannot find Expenses, Reports or the Shop audit.**
 They are for the owner and manager. If you are the owner and still do not see a feature, it may be a module that is not in your plan; ask your software provider.
@@ -1080,8 +1357,11 @@ Pay the fee and tap **I have paid** with the transaction ID. The bar turns blue 
 **My plan ended. Is my data gone?**
 No. Nothing is ever deleted. You can view everything, download it and take a backup. New sales open again the moment the fee is received.
 
-**I forgot my password or PIN.**
-PIN: tap **Forgot PIN? Use password**. Password: staff ask the shop owner (More → Staff → name → **New password**). The owner asks the software provider.
+**A late fee was added to my software fee.**
+The fee was not paid by the end of the grace days. The late fee is a line in **Fee still to pay**, and your next payment clears it first. If your provider set a fine per day, it does not grow while a payment you sent is being checked.
+
+**I forgot my password or login PIN.**
+Login PIN: tap **Forgot PIN? Use password**. Password: staff ask the shop owner (More → Staff → name → **New password**). The owner asks the software provider.
 
 **Print or download in the Android app opens Chrome.**
 That is normal: Chrome shows the print screen or saves the file. If it says the link has expired, go back and tap Print or Download again.
@@ -1104,7 +1384,15 @@ Carry on. The sale is saved on the phone and sent when the internet returns. If 
 | **Left in hand** | Money that came in minus money that went out in the period. Not the same as profit. |
 | **Real profit** | Profit on sales plus other income, minus expenses. |
 | **Owner drawing** | Money the owner takes for himself; not a shop expense. |
-| **Close the day** | Counting the galla at night and comparing it with what the app expects. |
+| **Close the day** | Counting the galla (in Cash & bank also every bank and wallet) at night and comparing it with what the app expects. A note only; no money moves. |
+| **Opening money** | What was in the cash, banks and wallets on the day you started the software. |
+| **Notebook day** | An old day written from your notebook in Cash & bank; a record only, not in the sums. |
+| **Partner** | One of the owners of the shop. An expense can be marked with a partner or divided between partners. |
+| **Own-pocket expense** | Money a staff member paid for the shop from their own pocket; the shop owes it back to them. |
+| **Commission** | A staff member's per cent on their sales or profit, shown on the salary and commission sheet. |
+| **Security PIN** | The owner's PIN that hides chosen areas on their own login until it is typed. |
+| **The eye** | Hides cost, khata, dealers' totals or asking prices on the screen for a moment. Not a lock. |
+| **Late fee** | The amount the software provider adds when the fee is not paid by the end of the grace days. |
 | **Asking price / Cost price** | What you want to sell a phone for / what you paid for it. |
 | **IMEI** | The 15-digit number of a phone (dial `*#06#`). Dual-SIM phones have IMEI 1 and IMEI 2. |
 | **CNIC** | Pakistani national identity card number, 13 digits (12345-1234567-1). |

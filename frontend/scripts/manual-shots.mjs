@@ -48,7 +48,7 @@ try {
   if (ids.sale) billToken = execFileSync(join('..', 'backend', '.venv', 'Scripts', 'python'), ['-c', `import uuid; from app.modules.sales import bill_link; print(bill_link.token(uuid.UUID('${ids.sale}')))`], { cwd: join('..', 'backend'), env: { ...process.env, PYTHONUTF8: '1' } }).toString().trim()
 } catch (e) { console.log('bill token SKIPPED', String(e).split('\n')[0]) }
 
-const browser = await chromium.launch()
+const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined })
 for (const lang of LANGS) {
   const dir = join(OUT, lang)
   mkdirSync(dir, { recursive: true })
