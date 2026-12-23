@@ -228,7 +228,7 @@ post them as they are with the caption from the sheet. The list and how to remak
 5. **"Salesman sab kuch na dekhe"** — staff → switches off → login as salesman → no profit shown.
 6. **"Internet band, dukaan chalu"** — the Windows program opening with the cable unplugged.
 
-Long tutorials for YouTube (8–12 min, Urdu voice, chapters in the description): first day set-up;
+**The YouTube series (2026-12-23):** episodes, dates, production and the channel are in `docs/47-YOUTUBE-SERIES-PLAN.md`; the scripts in `docs/46-YOUTUBE-TUTORIALS.md`. The first list of long tutorials (8–12 min, Urdu voice, chapters in the description): first day set-up;
 buying a used phone; selling and exchange; khata and payments; accessories with variants;
 repairs and labs; reports and downloads; staff and the security PIN; offline install and the key.
 
