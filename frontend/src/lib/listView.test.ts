@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { fitCols, loadCols, pageOf, saveCols, sortBy, useListView } from './listView'
+import { fitCols, loadCols, loadSort, pageOf, saveCols, saveSort, sortBy, useListView } from './listView'
 
 describe('lists as a table (ADR-183)', () => {
   beforeEach(() => localStorage.clear())
@@ -44,5 +44,21 @@ describe('a table that fits (ADR-185)', () => {
     expect([...fitCols(cols, 200)].sort()).toEqual(['get', 'give'])
     expect([...fitCols(cols, 250)].sort()).toEqual(['city', 'get', 'give'])
     expect(fitCols(cols, 20).size).toBe(0)
+  })
+})
+
+describe('every list sorted, cards too (shopkeepers 2026-12-23)', () => {
+  beforeEach(() => localStorage.clear())
+
+  it('remembers each list\'s order apart, forgets it when taken off, survives broken storage', () => {
+    saveSort('sales', { key: 'total', up: false })
+    expect(loadSort('sales')).toEqual({ key: 'total', up: false })
+    expect(loadSort('khata')).toBeNull()
+    saveSort('sales', null)
+    expect(loadSort('sales')).toBeNull()
+    localStorage.setItem('lists.sort.khata', '{"key":1}')
+    expect(loadSort('khata')).toBeNull()
+    localStorage.setItem('lists.sort.khata', '[broken')
+    expect(loadSort('khata')).toBeNull()
   })
 })

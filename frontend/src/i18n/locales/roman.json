@@ -8552,7 +8552,10 @@
       "subcategory": "Sub-category"
     },
     "sortBy": "Tarteeb",
-    "turn": "Tarteeb ulat dein"
+    "turn": "Tarteeb ulat dein",
+    "sortNone": "Aam tarteeb",
+    "sortUp": "1→9, A→Z",
+    "sortDown": "9→1, Z→A"
   },
   "warr": {
     "left": "Warranty: {{n}} din baqi",

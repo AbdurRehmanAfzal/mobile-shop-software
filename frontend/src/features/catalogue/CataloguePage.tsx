@@ -92,8 +92,9 @@ export default function CataloguePage() {
       <ErrorText error={error} />
       {rows.length ? (
         <ListView id="catalogue" key={tab + brandId} rows={rows} cols={cols} rowKey={(r) => r.id} actions={(r) => (r.is_global ? null : <><RowBtn Icon={Pencil} label="catalogue.rename" tone="text-in" onClick={() => setEditing(r)} /><RowBtn Icon={Trash2} label="catalogue.delete" tone="text-payable" onClick={() => remove(r)} /></>)}>
+        {(sorted) => (
         <List>
-          {rows.map((r) => (
+          {sorted.map((r) => (
             <div key={r.id} className="flex items-center gap-2 px-3 py-2.5">
               <span className="min-w-0 flex-1 truncate font-semibold" dir="auto">{r.name}</span>
               {r.is_global ? (
@@ -107,6 +108,7 @@ export default function CataloguePage() {
             </div>
           ))}
         </List>
+        )}
         </ListView>
       ) : tab !== 'models' || brandId ? (
         <BiLabel text="common.nothingFound" size="md" tone="text-muted" align="center" className="py-4" />

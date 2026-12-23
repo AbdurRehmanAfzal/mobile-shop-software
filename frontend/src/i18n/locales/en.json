@@ -8552,7 +8552,10 @@
       "subcategory": "Sub-category"
     },
     "sortBy": "Order by",
-    "turn": "Turn the order round"
+    "turn": "Turn the order round",
+    "sortNone": "Usual order",
+    "sortUp": "1→9, A→Z",
+    "sortDown": "9→1, Z→A"
   },
   "warr": {
     "left": "Warranty: {{n}} days left",

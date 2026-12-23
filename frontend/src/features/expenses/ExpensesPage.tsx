@@ -230,8 +230,9 @@ export default function ExpensesPage() {
           onOpen={setCurrent}
           actions={(e) => (e.status !== 'voided' && canVoid ? <BillActions kind="expense" id={e.id} no={e.no} canDelete onEdit={() => startEdit(e)} onDone={() => void inv()} /> : null)}
         >
+        {(sorted) => (
         <List>
-          {data.map((e) => (
+          {sorted.map((e) => (
             <div key={e.id} className="flex items-center" data-testid="exp-row">
             <div className="min-w-0 flex-1">
             <Row
@@ -246,6 +247,7 @@ export default function ExpensesPage() {
             </div>
           ))}
         </List>
+        )}
         </ListView>
       )}
 

@@ -120,8 +120,9 @@ export default function BalancesPage() {
             </>
           )}
         >
+        {(sorted) => (
         <div className="card divide-y divide-line p-0" data-testid="bal-list">
-          {data.groups.map((g) => (
+          {sorted.map((g) => (
             <button key={g.key} type="button" onClick={() => setOpen(g)} className="tap flex w-full items-center gap-3 px-4 py-3 text-start" data-testid={`bal-row-${g.key}`}>
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="num truncate text-[15px] font-bold" dir={view === 'imei' && g.key !== 'unallocated' ? 'ltr' : 'auto'}>{label(g)}</span>
@@ -134,6 +135,7 @@ export default function BalancesPage() {
             </button>
           ))}
         </div>
+        )}
         </ListView>
       )}
 

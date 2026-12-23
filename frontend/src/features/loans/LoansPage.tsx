@@ -122,8 +122,9 @@ export default function LoansPage() {
             </>
           )}
         >
+        {(sorted) => (
         <div className="flex flex-col gap-2">
-          {data.map((l) => (
+          {sorted.map((l) => (
             <article key={l.id} className="card flex flex-col gap-3">
               <button type="button" onClick={() => nav(`/stock/${l.device_id}`)} className="tap flex items-center gap-3 text-start">
                 <span className={`well h-11 w-11 shrink-0 ${l.overdue ? 'bg-payable-tint text-payable' : 'bg-stockt-soft text-stockt-icon'}`}><Smartphone size={20} /></span>
@@ -162,6 +163,7 @@ export default function LoansPage() {
             </article>
           ))}
         </div>
+        )}
         </ListView>
       )}
 

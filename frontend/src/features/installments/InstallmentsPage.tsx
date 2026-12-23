@@ -73,8 +73,9 @@ export function InstallmentsPage() {
       <div className="flex items-center gap-1"><div className="min-w-0 flex-1"><SearchBox value={q} onChange={setQ} placeholder="inst.search" /></div><Help term="common.search" size="sm" /></div>
       {isLoading ? <Loading /> : !data?.length ? <Empty text="inst.none" /> : (
         <ListView id="installments" rows={data} cols={cols} rowKey={(r) => r.id} onOpen={(r) => nav(`/installments/${r.id}`)} actions={(r) => <WaShare kind="plan" id={r.id} look="row" />}>
+        {(sorted) => (
         <div className="card divide-y divide-line p-0">
-          {data.map((r) => (
+          {sorted.map((r) => (
             <button key={r.id} type="button" onClick={() => nav(`/installments/${r.id}`)} className="tap flex w-full items-center gap-3 px-4 py-3 text-start">
               <span className={`well h-11 w-11 shrink-0 ${r.overdue_count ? 'bg-payable-tint text-payable' : 'bg-khata text-khata-icon'}`}><HandCoins size={20} /></span>
               <span className="flex min-w-0 flex-1 flex-col">
@@ -93,6 +94,7 @@ export function InstallmentsPage() {
             </button>
           ))}
         </div>
+        )}
         </ListView>
       )}
     </div>

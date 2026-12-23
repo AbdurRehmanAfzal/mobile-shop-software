@@ -91,8 +91,9 @@ export default function StaffPayPage() {
             <Fig label="spay.left" value={data.totals.left} testid="spay-total-left" />
           </div>
           <ListView id="staff-pay" rows={data.rows} cols={cols} rowKey={(r) => r.ref} actions={actions}>
+            {(sorted) => (
             <List>
-              {data.rows.map((r) => (
+              {sorted.map((r) => (
                 <section key={r.ref} className="flex flex-col gap-2 px-3 py-3" data-testid="spay-row">
                   <div className="flex items-start justify-between gap-2">
                     <span className="flex min-w-0 flex-col">
@@ -111,6 +112,7 @@ export default function StaffPayPage() {
                 </section>
               ))}
             </List>
+            )}
           </ListView>
         </>
       )}

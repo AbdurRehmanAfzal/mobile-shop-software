@@ -362,6 +362,17 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-203 · 2026-12-23 · Accepted · Every list sorts, as cards too, and keeps its order
+
+**Context.** The owner: a sort in every module. Tables (ADR-183) already sorted by a heading, but cards — what every list shows first — kept the server's order.
+
+**Decision.**
+- The sort lives in `ListView`, once: one order per list, the same for its cards and its table, kept on the device (`lists.sort.<id>`, `loadSort` / `saveSort`); "Usual order" is the server's own. A new pick of an amount, a count or a date starts with the biggest / newest first, words A→Z; the arrow turns it round.
+- A list's cards are given as a function of the rows (`{(list) => …}`): `ListView` hands them in the chosen order and shows the order box beside the Cards | Table switch (on a `bare` list, the box alone). Cards given as plain children are drawn as before, without the box.
+- The sort only reorders what the server sent — nothing is fetched, added up or hidden; a sort on a column a login is not given (`auto`) is left aside.
+
+**Consequences.** Every list made with `ListView` sorts on both looks. A list whose cards are not one per row (grouped by day, …) keeps its order and is named in the session log. The stock list keeps its own sorter (ADR-054). `listView.test.ts` pins the remembered order.
+
 ## ADR-202 · 2026-12-23 · Accepted · A person's own type; every job with a person starts on their page, named for them
 
 **Context.** Shopkeepers: when a new person is added they want to give a type of their own besides the five (customer, dealer, other shop, repair lab, staff). And on a person's page, at the top of the actions, buttons that start the work with that person and say so: "Add stock from Ali", "Len-den with Ali", "Add old stock of Ali".

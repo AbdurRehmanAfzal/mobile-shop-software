@@ -73,11 +73,13 @@ function StaffList() {
       <BiButton text="staff.new" icon={<Plus size={20} />} full onClick={() => setAdding(true)} />
       {data?.length ? (
       <ListView id="staff" rows={data} cols={cols} rowKey={(u) => u.id} canOpen={mayEdit} onOpen={(u) => { setEditing(u); setPw('') }}>
+      {(sorted) => (
       <List>
-        {data.map((u) => (
+        {sorted.map((u) => (
           <Row key={u.id} title={u.name} sub={<span dir="ltr">{u.phone}</span>} right={<div className="flex flex-col items-end gap-1"><Chip text={`staff.roles.${u.role}`} tone="ink" />{!u.is_active ? <Chip text="staff.disabled" tone="bad" /> : null}</div>} onClick={mayEdit(u) ? () => { setEditing(u); setPw('') } : undefined} />
         ))}
       </List>
+      )}
       </ListView>
       ) : null}
 
@@ -162,8 +164,9 @@ function HazriTab() {
       <div className="flex items-start gap-1"><div className="min-w-0 flex-1"><PeriodPicker value={period} onChange={setPeriod} size="sm" /></div><Help term="common.period" size="sm" /></div>
       {isLoading ? <Loading /> : !data?.length ? <Empty text="hazri.noRows" /> : (
         <ListView id="hazri" rows={data} cols={cols} rowKey={(s) => s.user_id} onOpen={openDay}>
+        {(sorted) => (
         <div className="flex flex-col gap-2">
-          {data.map((s) => (
+          {sorted.map((s) => (
             <button key={s.user_id} type="button" onClick={() => openDay(s)} className="card tap flex flex-col gap-2 text-start">
               <div className="flex items-center gap-3">
                 <span className="well h-11 w-11 shrink-0 rounded-full bg-khata-soft text-khata-icon text-base font-extrabold">{s.user_name.slice(0, 1).toUpperCase()}</span>
@@ -184,6 +187,7 @@ function HazriTab() {
             </button>
           ))}
         </div>
+        )}
         </ListView>
       )}
 
@@ -252,8 +256,9 @@ function ActivityTab() {
       <div className="flex items-start gap-1"><div className="min-w-0 flex-1"><PeriodPicker value={period} onChange={setPeriod} size="sm" /></div><Help term="common.period" size="sm" /></div>
       {isLoading ? <Loading /> : !data?.length ? <Empty text="activity.none" /> : (
         <ListView id="staff-activity" rows={data} cols={cols} rowKey={(a) => a.user_id} onOpen={setWho}>
+        {(sorted) => (
         <div className="flex flex-col gap-2">
-          {data.map((a) => (
+          {sorted.map((a) => (
             <button key={a.user_id} type="button" onClick={() => setWho(a)} className="card tap flex flex-col gap-2 text-start">
               <div className="flex items-center gap-3">
                 <span className="well h-11 w-11 shrink-0 rounded-full bg-sell-soft text-sell-icon text-base font-extrabold">{a.user_name.slice(0, 1).toUpperCase()}</span>
@@ -274,6 +279,7 @@ function ActivityTab() {
             </button>
           ))}
         </div>
+        )}
         </ListView>
       )}
 

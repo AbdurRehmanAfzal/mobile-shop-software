@@ -131,8 +131,9 @@ export function StockPeoplePage() {
       </div>
       {!data ? <Loading /> : !rows.length ? <Empty text="sth.empty" /> : (
         <ListView id="stock-people" rows={rows} cols={cols} rowKey={(r) => r.party_id} onOpen={(r) => nav(`/parties/${r.party_id}?tab=phones`)}>
+        {(sorted) => (
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-          {rows.map((r) => {
+          {sorted.map((r) => {
             const bal = num(r.balance)
             return (
               <section key={r.party_id} className="card flex flex-col gap-2" data-testid="sth-party">
@@ -170,6 +171,7 @@ export function StockPeoplePage() {
             )
           })}
         </div>
+        )}
         </ListView>
       )}
     </div>

@@ -136,8 +136,9 @@ export default function OldStockPage() {
             </>
           ))}
         >
+        {(sorted) => (
         <div className="flex flex-col gap-2">
-          {data.rows.map((r) => (
+          {sorted.map((r) => (
             <div key={r.device_id} className="card flex flex-col gap-2" data-testid="ostk-row">
               <Link to={`/stock/${r.device_id}`} className="flex items-start justify-between gap-3">
                 <span className="flex min-w-0 flex-col">
@@ -170,6 +171,7 @@ export default function OldStockPage() {
             </div>
           ))}
         </div>
+        )}
         </ListView>
       )}
       {data?.more ? <span className="text-sm font-bold text-warn">{pick('ostk.more').replace('{{n}}', String(data.more))}</span> : null}

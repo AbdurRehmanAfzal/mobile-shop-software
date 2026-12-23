@@ -175,8 +175,9 @@ export function LabCards({ labs, onPay }: { labs: Lab[]; onPay?: (l: Lab) => voi
   ]
   return (
     <ListView id="labs" rows={labs} cols={cols} rowKey={(l) => l.party_id} onOpen={(l) => nav(`/repairs/labs/${l.party_id}`)} actions={(l) => (onPay && Number(l.balance) < 0 ? <RowBtn Icon={ArrowUp} label="rhub.payLab" tone="text-payable" onClick={() => onPay(l)} testid="lab-pay" /> : null)}>
+    {(sorted) => (
     <div className="flex flex-col gap-2" data-testid="labs">
-      {labs.map((l) => (
+      {sorted.map((l) => (
         <div key={l.party_id} className="card flex flex-col gap-2">
           <Link to={`/repairs/labs/${l.party_id}`} className="tap flex flex-col gap-2">
             <span className="flex items-center gap-2">
@@ -195,6 +196,7 @@ export function LabCards({ labs, onPay }: { labs: Lab[]; onPay?: (l: Lab) => voi
         </div>
       ))}
     </div>
+    )}
     </ListView>
   )
 }

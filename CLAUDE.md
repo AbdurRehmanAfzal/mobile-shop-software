@@ -136,6 +136,7 @@ Owner / product decision-maker: **Abdur Rehman Afzal**.
 
 ## Every list as cards or as a table (shopkeepers 2026-12-16, ADR-183)
 - Read ADR-183 before touching `components/ListView.tsx`, `lib/listView.ts`, `StockViews.tsx` or a list screen.
+- ADR-203: a list's cards are given as a function of the rows (`{(list) => …}`) so they follow the list's sort; the order is `ListView`'s (one per list, kept on the device, the same for cards and table), never a sorter of a screen's own.
 - Rules: a new list is made with `ListView` (its columns, its row's buttons, its cards as `children`) — never a table or a switch of its own; cards stay the default and the choice is one for all lists; the row's buttons are the live ones and nothing is edited in place; the table adds nothing up; a cost / profit column shows only what the server sent (`auto`, or the screen's own cost rule); column names are `lv.c.*` in three languages; `e2e/list-table.spec.ts` pins it.
 
 ## A person's own type and the named start buttons (shopkeepers 2026-12-23, ADR-202)

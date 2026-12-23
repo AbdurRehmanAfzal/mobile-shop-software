@@ -7229,7 +7229,7 @@
   "lists": {
     "view": {
       "title": "Cards ya table",
-      "body": "Chunein ke list kaise dikhe. Cards bare hote hain aur phone par aasan. Table mein har entry ki ek line aur us ke khane hote hain, aur line ke aakhir mein button (kholein, edit, delete waghera). Kisi khane ke naam par dabayein to usi tarteeb se lag jata hai. \"Fields\" se chunein ke kya dikhe. Aap ki pasand har list par lagti hai aur isi phone / computer par mehfooz rehti hai.",
+      "body": "Chunein ke list kaise dikhe. Cards bare hote hain aur phone par aasan. Table mein har entry ki ek line aur us ke khane hote hain, aur line ke aakhir mein button (kholein, edit, delete waghera). Kisi khane ke naam par dabayein to usi tarteeb se lag jata hai. Cards mein switch ke saath wale tarteeb ke dabbe se tarteeb chunein (naam, raqam, tareekh …) aur teer se ulat dein. Har list apni tarteeb isi device par yaad rakhti hai. \"Fields\" se chunein ke kya dikhe. Aap ki pasand har list par lagti hai aur isi phone / computer par mehfooz rehti hai.",
       "example": "Khata par Table chunein aur \"Lene hain\" par dabayein: jis se sab se zyada lene hain wo sab se upar ya neeche aa jayega, aur paise lene ka button usi line mein hoga."
     }
   },

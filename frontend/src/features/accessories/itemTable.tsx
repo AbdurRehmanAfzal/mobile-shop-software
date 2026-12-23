@@ -16,7 +16,7 @@ import { useAuth } from '@/lib/auth'
 import { useInvalidate } from '@/lib/queries'
 import { gradeLabel, type Item } from './types'
 
-export default function ItemList({ rows, children, fixed }: { rows: Item[]; children?: ReactNode; fixed?: boolean }) {
+export default function ItemList({ rows, children, fixed }: { rows: Item[]; children?: ReactNode | ((rows: Item[]) => ReactNode); fixed?: boolean }) {
   const { pick, ur } = useLang()
   const nav = useNavigate()
   const inv = useInvalidate()

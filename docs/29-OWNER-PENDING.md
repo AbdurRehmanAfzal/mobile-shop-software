@@ -386,6 +386,12 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 | [ ] | In that private window send the request form | the request in the control room says "Came from: test1"; the card shows 1 request for `test1` |
 | [ ] | Every link you post ends with `?utm_source=facebook` / `tiktok` / `youtube` / `whatsapp` / `instagram` / `google_ad` | each channel gets its own row |
 
+### Sort on every list (ADR-203, 2026-12-23)
+
+- [ ] Udhaar khata (cards): beside "Card | Table" pick **Lene hain** in the order box — the biggest first; tap the arrow — the smallest first. Leave the page and come back: the order is kept.
+- [ ] Switch to Table: the same column is sorted (its heading is marked). Pick "Aam tarteeb": the usual order.
+- [ ] Try two more lists (Expenses, Repairs, Bills): each keeps its own order.
+
 ### A person's own type, named buttons on a person's page (ADR-202, 2026-12-23)
 
 - [ ] Read the rebuilt manual PDFs (`docs/manual/*.pdf`): every screenshot was retaken on 2026-12-23. The super admin's links card shows a local address and a "not made by the last release" note, because it was taken on a test server.

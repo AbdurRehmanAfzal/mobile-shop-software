@@ -51,11 +51,13 @@ export default function WarrantyEndingPage() {
           <Section title="wend.sold">
             {!data.sold.length ? <Empty text="wend.noneSold" /> : (
               <ListView id="warranty-sold" rows={data.sold} cols={sold} rowKey={(r) => `${r.invoice_id}-${r.device_id ?? r.item}`} onOpen={(r) => nav(`/sales/${r.invoice_id}`)}>
+                {(sorted) => (
                 <List>
-                  {data.sold.map((r) => (
+                  {sorted.map((r) => (
                     <Row key={`${r.invoice_id}-${r.device_id ?? r.item}`} title={r.item} sub={<span className="flex flex-col"><span>{r.customer ?? pick('ov.walkIn')}{r.phone ? <span dir="ltr"> · {r.phone}</span> : null}</span><span dir="ltr" className="text-start">{[r.imei, r.invoice_no].filter(Boolean).join(' · ')}</span></span>} right={<span className="flex flex-col items-end gap-1"><WarrantyChip until={r.until} /><span className="text-xs text-muted" dir="ltr">{fmtDate(r.until)}</span></span>} onClick={() => nav(`/sales/${r.invoice_id}`)} />
                   ))}
                 </List>
+                )}
               </ListView>
             )}
           </Section>
@@ -63,11 +65,13 @@ export default function WarrantyEndingPage() {
             <Section title="wend.stock">
               <BiLabel text={pick('wend.stockHint').replace('{{n}}', String(data.stock_days))} size="sm" tone="text-muted" />
               <ListView id="warranty-stock" rows={data.stock} cols={held} rowKey={(r) => r.device_id} onOpen={(r) => nav(`/stock/${r.device_id}`)} bare>
+                {(sorted) => (
                 <List>
-                  {data.stock.map((r) => (
+                  {sorted.map((r) => (
                     <Row key={r.device_id} title={r.item} sub={<span dir="ltr">{[r.imei, r.by].filter(Boolean).join(' · ')}</span>} right={<span className="flex flex-col items-end gap-1"><WarrantyChip until={r.until} /><span className="text-xs text-muted" dir="ltr">{fmtDate(r.until)}</span></span>} onClick={() => nav(`/stock/${r.device_id}`)} />
                   ))}
                 </List>
+                )}
               </ListView>
             </Section>
           ) : null}

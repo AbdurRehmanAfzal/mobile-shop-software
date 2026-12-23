@@ -9,6 +9,7 @@ const KEY = 'lists.view'
 const SIZE = 'lists.size'
 const STOCK = 'stock.view'
 const cols = (id: string) => `lists.cols.${id}`
+const sorts = (id: string) => `lists.sort.${id}`
 
 function read(k: string): string | null {
   try { return localStorage.getItem(k) } catch { return null }
@@ -42,6 +43,15 @@ export function loadCols(id: string): Record<string, boolean> {
   } catch { return {} }
 }
 export const saveCols = (id: string, v: Record<string, boolean>) => write(cols(id), JSON.stringify(v))
+
+/** the order a list was last sorted in on this device (shopkeepers 2026-12-23): null = the server's own order */
+export function loadSort(id: string): { key: string; up: boolean } | null {
+  try {
+    const v = JSON.parse(read(sorts(id)) ?? 'null') as { key?: unknown; up?: unknown } | null
+    return v && typeof v.key === 'string' && typeof v.up === 'boolean' ? { key: v.key, up: v.up } : null
+  } catch { return null }
+}
+export const saveSort = (id: string, v: { key: string; up: boolean } | null) => write(sorts(id), JSON.stringify(v))
 
 type Value = string | number | null | undefined
 /** rows in the order of one column: numbers as numbers, words as words, empty ones last either way */
