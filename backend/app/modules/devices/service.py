@@ -692,6 +692,7 @@ def new_device(
             "lock_checked",
             "model_number",
             "faults",  # set by the "marked_faulty" event right after it comes in
+            "party_id",  # old stock: whom it came from, a mark on its first event
         }
     )
     device = Device(shop_id=shop_id, **fields)
@@ -758,6 +759,9 @@ def add_opening_stock(
         user_id,
         device,
         EventType.PURCHASED,
+        # shopkeepers 2026-12-23 (ADR-202): whom it came from, only a mark - the books stay
+        # stock against the owner's capital, never a bill or a balance with that person
+        party_id=getattr(data, "party_id", None),
         amount=cost,
         ledger_group_id=group.id if group else None,
         document_type="opening_stock",

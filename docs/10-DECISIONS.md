@@ -362,6 +362,18 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-202 · 2026-12-23 · Accepted · A person's own type; every job with a person starts on their page, named for them
+
+**Context.** Shopkeepers: when a new person is added they want to give a type of their own besides the five (customer, dealer, other shop, repair lab, staff). And on a person's page, at the top of the actions, buttons that start the work with that person and say so: "Add stock from Ali", "Len-den with Ali", "Add old stock of Ali".
+
+**Decision.**
+- An own type is text on the person: `parties.tags` (JSON list, NULL = none, as before), at most 10 of 40 letters, trimmed, no repeat whatever the capitals (`schemas.clean_tags`). It is only a label. The books, the permissions (ADR-146 dealer totals) and every rule keep following `kinds`, so one of the five is still asked; the form says so when only an own type is ticked.
+- The shop's list of own types is derived from its people (`GET /parties/tags`, with how many active people carry each) — no table. The form offers them as chips plus "+ Own type"; the people list shows them as a second row of filters (`?tag=`, matched in Python because the JSON text escapes Urdu).
+- The person's page opens its actions block with `PartyStarts`: Add stock from / Sell to / Exchange with (exchange module, a shop with devices) / Repair for (repairs module) / Len-den with / Old balance of (both only when the khata is open to this login) / Add old stock from (VIEW_COST, a shop with devices). Each only opens the live form on that person (`/purchase/new?party=`, `/sale/new?party=`, `/exchange/new?party=`, `/repairs/new?party=`, the len-den tab, `/stock/opening?party=`); none posts or works out anything. The two old buttons "Money without a bill" / "Old balance" are these named ones now.
+- Old stock from a person: `OpeningStockIn.party_id` is set on the unit's `purchased` event only. The books stay Dr stock / Cr owner's capital (ADR-168); nothing reaches the person's khata or balance; the unit shows "Bought from" that person and the stock list's filter by that person finds it; Stock → by dealer (`stockhub.parties`) still counts only purchase bills and does not list it. Money still owed for such phones is the person's Old balance (ADR-110), entered once — the form says this.
+
+**Consequences.** Existing people and old stock are unchanged (NULL tags, no party on old events). An own type is not translated: it prints as the shop typed it. `tests/test_party_own_types.py` pins the tags, the filter, the shop scoping and that old stock from a person moves no balance.
+
 ## ADR-201 · 2026-12-21 · Accepted · A fine per day; the invoice's earlier periods, the coming one and the warning
 
 **Context.** The owner: some shops did not pay the last month and their next one is about to start. The invoice must warn, and hold the pending fee and the current one; the provider decides a fine per day; an invoice can be made for one period alone, with its month and year by the package; and the shop must be warned about the late fee.

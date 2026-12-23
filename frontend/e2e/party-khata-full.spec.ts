@@ -132,9 +132,9 @@ test('person page: the full khata of a dealer', async ({ page, request }) => {
   await page.getByRole('button', { name: 'Done', exact: true }).click()
 
   // an action that lives in another section opens that section
-  await page.getByTestId('party-act-old').click()
+  await page.getByTestId('pst-old').click()
   await expect(page.getByTestId('old-balance')).toBeVisible()
-  await page.getByTestId('party-act-lenden').click()
+  await page.getByTestId('pst-lenden').click()
   await expect(page.getByTestId('party-lending')).toBeVisible()
 
   // WhatsApp khata: the balance in a message that can be edited

@@ -37,6 +37,9 @@ class Party(UUIDPk, ShopScoped, Timestamped, Base):
     city: Mapped[str | None] = mapped_column(String(100))
     photo_path: Mapped[str | None] = mapped_column(String(500))
     kinds: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+    # shopkeepers 2026-12-23 (ADR-202): the shop's own words for a person ("Committee",
+    # "Rider") beside the kinds; only a label - the books follow `kinds`. NULL = none
+    tags: Mapped[list[str] | None] = mapped_column(JSON)
     notes: Mapped[str | None] = mapped_column(Text)
     balance: Mapped[Decimal] = mapped_column(default=ZERO, nullable=False)
     # ADR-179: the staff login whose khata this is

@@ -1,6 +1,10 @@
 import DownloadButton from '@/components/DownloadButton'
 import ForceDelete from '@/components/ForceDelete'
-import { ArrowDown, ArrowUp, BookOpen, HandCoins, History, LayoutDashboard, Pencil, Smartphone, Trash2, Wallet, type LucideIcon } from 'lucide-react'
+import { ArrowDown, ArrowLeftRight, ArrowUp, BookOpen, Boxes, HandCoins, History, LayoutDashboard, PackagePlus, Pencil, Smartphone, Tag, Trash2, Wallet, Wrench, type LucideIcon } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { SOFT } from '@/lib/actions'
+import { useModule, useTrade } from '@/lib/modules'
+import type { Party } from '@/lib/types'
 import { useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { BiLabel, useLang, BiInput } from '@/components/Bilingual'
@@ -100,12 +104,13 @@ export default function PartyDetailPage() {
           {party.kinds.map((k) => (
             <Chip key={k} text={`party.${k}`} tone="muted" />
           ))}
+          {(party.tags ?? []).map((t) => <OwnType key={t} text={t} />)}
           <span className="[&_button]:text-current"><Help term="party.kinds" size="sm" /></span>
         </div>
       </section>}
       {closed ? (
         <div className="card flex flex-col gap-2" data-testid="party-closed">
-          {party.balance === null ? <div className="flex flex-wrap gap-1.5">{party.kinds.map((k) => <Chip key={k} text={`party.${k}`} tone="muted" />)}</div> : null}
+          {party.balance === null ? <div className="flex flex-wrap gap-1.5">{party.kinds.map((k) => <Chip key={k} text={`party.${k}`} tone="muted" />)}{(party.tags ?? []).map((t) => <OwnType key={t} text={t} />)}</div> : null}
           {lockedHere ? <><BiLabel text="privacy.lockedNote" size="md" tone="text-muted" /><div><Masked label="party.balance" testid="party-locked" /></div></> : <BiLabel text="staff.access.off" size="md" tone="text-muted" />}
         </div>
       ) : (
@@ -116,6 +121,8 @@ export default function PartyDetailPage() {
       {/* every action in one block: the two money buttons, then the rest */}
       <section className="flex flex-col gap-2" data-testid="party-actions">
         <BiLabel text="pkh.t.actions" size="sm" tone="text-muted" bold />
+        {/* shopkeepers 2026-12-23 (ADR-202): every job with this person starts here, named for him */}
+        <PartyStarts party={party} closed={closed} onLenden={() => jump('lenden', 'party-lending')} onOld={() => jump('lenden', 'old-balance')} />
         {/* owner 2026-11-19 (ADR-112): each money button says underneath what it is for */}
         {/* ADR-113: big filled buttons with an icon, the line and an arrow — one per row on a phone */}
         {/* ADR-185: on a phone they are fixed at the foot of the screen; on the len-den tab its own two are */}
@@ -123,16 +130,7 @@ export default function PartyDetailPage() {
           <ActionButton tone="get" icon={<ArrowDown size={24} />} title="counter.gotMoney" say="say.got" onClick={() => setPaying('in')} testid="party-got" help={<Help term="party.gotMoney" size="sm" />} />
           <ActionButton tone="give" icon={<ArrowUp size={24} />} title="counter.gaveMoney" say="say.gave" onClick={() => setPaying('out')} testid="party-gave" help={<Help term="party.gaveMoney" size="sm" />} />
         </div>}
-        {closed ? null : <KhataButtons party={party} kh={kh} canCost={canCost}>
-          <button type="button" onClick={() => jump('lenden', 'party-lending')} className="tap flex min-h-16 items-center gap-2.5 rounded-2xl border border-line bg-surface px-3 text-start text-ink" data-testid="party-act-lenden">
-            <span className="well h-10 w-10 shrink-0 bg-get-tint text-get"><HandCoins size={18} /></span>
-            <span className={`min-w-0 font-extrabold ${ur ? cls('sm') : 'text-sm'}`}>{pick('pkh.t.actLenden')}</span>
-          </button>
-          <button type="button" onClick={() => jump('lenden', 'old-balance')} className="tap flex min-h-16 items-center gap-2.5 rounded-2xl border border-line bg-surface px-3 text-start text-ink" data-testid="party-act-old">
-            <span className="well h-10 w-10 shrink-0 bg-khata-soft text-khata-icon"><History size={18} /></span>
-            <span className={`min-w-0 font-extrabold ${ur ? cls('sm') : 'text-sm'}`}>{pick('pkh.t.actOld')}</span>
-          </button>
-        </KhataButtons>}
+        {closed ? null : <KhataButtons party={party} kh={kh} canCost={canCost} />}
       </section>
 
       {/* the rest of the page, one section at a time */}
@@ -210,6 +208,45 @@ export default function PartyDetailPage() {
       <Sheet open={paying !== null} onClose={() => setPaying(null)} title={paying === 'out' ? 'counter.gaveMoney' : 'counter.gotMoney'}>
         {paying ? <PaymentForm party={party} direction={paying} onDone={() => setPaying(null)} /> : null}
       </Sheet>
+    </div>
+  )
+}
+
+/** ADR-202: the shop's own type of a person, as it was typed (never translated) */
+export function OwnType({ text }: { text: string }) {
+  return <span className="inline-flex min-h-7 items-center rounded-full border border-line bg-surface px-2.5 text-xs font-bold text-ink" data-testid="own-type">{text}</span>
+}
+
+/** ADR-202: the jobs that start with this person, each button named for him ("Add stock from Ali").
+ *  Each only opens the live form on him - nothing here posts or works anything out. */
+function PartyStarts({ party, closed, onLenden, onOld }: { party: Party; closed: boolean; onLenden: () => void; onOld: () => void }) {
+  const { pick, ur, cls } = useLang()
+  const nav = useNavigate()
+  const trade = useTrade()
+  const canCost = useCan('view_cost')
+  const exchange = useModule('exchange')
+  const repairs = useModule('repairs')
+  const id = party.id
+  const say = (k: string) => pick(k).replace('{{name}}', party.name)
+  const btns: [string, string, ReactNode, string, () => void][] = [
+    ['add', 'pst.addStock', <PackagePlus size={18} />, SOFT.add, () => nav(`/purchase/new?party=${id}`)],
+    ['sell', 'pst.sell', <Tag size={18} />, SOFT.in, () => nav(`/sale/new?party=${id}`)],
+    ...(exchange && trade.devices ? [['exchange', 'pst.exchange', <ArrowLeftRight size={18} />, 'bg-sell-soft text-sell-icon', () => nav(`/exchange/new?party=${id}`)] as [string, string, ReactNode, string, () => void]] : []),
+    ...(repairs ? [['repair', 'pst.repair', <Wrench size={18} />, 'bg-repair-soft text-repair-icon', () => nav(`/repairs/new?party=${id}`)] as [string, string, ReactNode, string, () => void]] : []),
+    ...(closed ? [] : [
+      ['lenden', 'pst.lenden', <HandCoins size={18} />, SOFT.get, onLenden],
+      ['old', 'pst.oldBalance', <History size={18} />, 'bg-khata-soft text-khata-icon', onOld],
+    ] as [string, string, ReactNode, string, () => void][]),
+    ...(canCost && trade.devices ? [['oldstock', 'pst.oldStock', <Boxes size={18} />, 'bg-stockt-soft text-stockt-icon', () => nav(`/stock/opening?party=${id}`)] as [string, string, ReactNode, string, () => void]] : []),
+  ]
+  return (
+    <div className="grid grid-cols-2 gap-2 lg:grid-cols-4" data-testid="party-starts">
+      {btns.map(([key, text, icon, tone, go]) => (
+        <button key={key} type="button" onClick={go} className="tap flex min-h-16 items-center gap-2.5 rounded-2xl border border-line bg-surface px-3 text-start text-ink" data-testid={`pst-${key}`}>
+          <span className={`well h-10 w-10 shrink-0 ${tone}`}>{icon}</span>
+          <span className={`min-w-0 font-extrabold ${ur ? cls('sm') : 'text-sm'}`}>{say(text)}</span>
+        </button>
+      ))}
     </div>
   )
 }

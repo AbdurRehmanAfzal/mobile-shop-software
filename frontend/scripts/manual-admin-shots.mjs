@@ -9,8 +9,8 @@ import { chromium } from '@playwright/test'
 import { mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-const WEB = 'http://localhost:5173'
-const API = 'http://localhost:8000/api/v1'
+const WEB = (process.env.WEB ?? 'http://localhost:5173').replace(/\/$/, '')
+const API = (process.env.API ?? 'http://localhost:8000/api/v1').replace(/\/$/, '')
 const OUT = join(process.cwd(), '..', 'docs', 'manual', 'img')
 const PHONE = process.env.SUPER_PHONE ?? '03990000099'
 const PASS = process.env.SUPER_PASS ?? 'super-secret-1'
