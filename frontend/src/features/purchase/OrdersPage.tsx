@@ -129,8 +129,9 @@ export default function OrdersPage() {
       ) : null}
       {isLoading || !data ? <Loading /> : !data.rows.length ? <Empty text={status === 'open' ? 'po.none' : 'common.nothingFound'} /> : (
         <ListView id="purchase-orders" rows={data.rows} cols={cols} rowKey={(o) => o.id} actions={actions} dim={(o) => o.status === 'cancelled'} onOpen={(o) => (o.purchase_id ? nav(`/purchases/${o.purchase_id}`) : o.status === 'open' ? edit(o) : undefined)} canOpen={(o) => !!o.purchase_id || o.status === 'open'}>
+          {(sorted) => (
           <List>
-            {data.rows.map((o) => (
+            {sorted.map((o) => (
               <div key={o.id} className="flex flex-col gap-2 px-1 py-2" data-testid="po-row">
                 <Row
                   title={o.party}
@@ -143,6 +144,7 @@ export default function OrdersPage() {
               </div>
             ))}
           </List>
+          )}
         </ListView>
       )}
 

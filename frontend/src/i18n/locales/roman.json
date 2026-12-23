@@ -7541,7 +7541,10 @@
       "worth": "Stock ki maliyat",
       "worthHint": "Qisam aur brand ke hisaab se stock, laagat par maliyat ke saath.",
       "below": "Print ki sheets (Sheets wale tab mein bhi)"
-    }
+    },
+    "oldCol": "Purana stock",
+    "oldUnits": "Is mein {{n}} phone purane stock ke hain, software se pehle ke (bill nahin)",
+    "seeOld": "Dekhein"
   },
   "cashx": {
     "exportCsv": "CSV download",
@@ -8549,7 +8552,10 @@
       "subcategory": "Sub-category"
     },
     "sortBy": "Tarteeb",
-    "turn": "Tarteeb ulat dein"
+    "turn": "Tarteeb ulat dein",
+    "sortNone": "Aam tarteeb",
+    "sortUp": "1→9, A→Z",
+    "sortDown": "9→1, Z→A"
   },
   "warr": {
     "left": "Warranty: {{n}} din baqi",

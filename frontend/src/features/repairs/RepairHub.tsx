@@ -189,7 +189,7 @@ function JobsTab({ manager }: { manager: boolean }) {
               </>
             )}
           >
-            {data.rows.map((j) => <JobRow key={j.id} j={j} manager={manager} />)}
+            {(sorted) => sorted.map((j) => <JobRow key={j.id} j={j} manager={manager} />)}
           </ListView>
           {data.total > data.rows.length ? <span className={`text-center text-muted ${small}`}>{pick('rhub.more').replace('{{n}}', String(data.total - data.rows.length))}</span> : null}
         </div>
@@ -271,8 +271,9 @@ function CustomersTab({ onJobs }: { onJobs: (id: string, name: string) => void }
             </>
           )}
         >
+        {(sorted) => (
         <div className="card divide-y divide-line p-0" data-testid="repair-customers">
-          {data.map((c) => (
+          {sorted.map((c) => (
             <button key={c.party_id} type="button" onClick={() => setOpen(c)} className="tap flex w-full items-center gap-3 px-4 py-3 text-start">
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate text-[15px] font-extrabold">{c.name}</span>
@@ -285,6 +286,7 @@ function CustomersTab({ onJobs }: { onJobs: (id: string, name: string) => void }
             </button>
           ))}
         </div>
+        )}
         </ListView>
       )}
       <Sheet open={!!open} onClose={() => setOpen(null)} title={open ? { en: open.name, ur: open.name, roman: open.name } : 'rhub.tab.customers'}>
@@ -359,8 +361,9 @@ function PeopleTab({ onJobs, manager, canPay }: { onJobs: (id: string, name: str
       {own?.nobody ? <span className={`rounded-2xl bg-expense px-4 py-2 text-expense-fg ${small}`} data-testid="repair-nobody">{pick('rhub.nobodyYet').replace('{{n}}', String(own.nobody))}</span> : null}
       {!own ? <Loading /> : (
         <ListView id="repair-staff" bare={!!labs?.length} rows={own.people} cols={cols} rowKey={(p) => p.id} onOpen={(p) => onJobs(p.id, p.name)}>
+        {(sorted) => (
         <div className="card divide-y divide-line p-0" data-testid="repair-staff">
-          {own.people.map((p) => (
+          {sorted.map((p) => (
             <button key={p.id} type="button" onClick={() => onJobs(p.id, p.name)} className="tap flex w-full items-center gap-3 px-4 py-3 text-start">
               <span className="well h-10 w-10 shrink-0 bg-repair-soft text-repair-icon"><User size={18} /></span>
               <span className="flex min-w-0 flex-1 flex-col"><span className="truncate font-extrabold">{p.name}</span>{p.role ? <span className={`text-muted ${small}`}>{pick(`staff.roles.${p.role}`)}</span> : null}</span>
@@ -370,6 +373,7 @@ function PeopleTab({ onJobs, manager, canPay }: { onJobs: (id: string, name: str
             </button>
           ))}
         </div>
+        )}
         </ListView>
       )}
       {manager ? <BiButton text="rhub.addStaff" icon={<Plus size={18} />} size="md" variant="ghost" onClick={() => nav('/more/staff')} /> : null}
@@ -446,8 +450,9 @@ function MoneyTab() {
             </>
           )}
         >
+        {(sorted) => (
         <div className="card divide-y divide-line p-0" data-testid="repair-owed-list">
-          {owed.map((o) => (
+          {sorted.map((o) => (
             <div key={`${o.side}-${o.job_id}-${o.party_id}-${o.date}`} className="flex flex-col gap-2 px-4 py-3">
               <div className="flex items-center gap-2">
                 <span className="flex min-w-0 flex-1 flex-col">
@@ -467,6 +472,7 @@ function MoneyTab() {
             </div>
           ))}
         </div>
+        )}
         </ListView>
       )}
 
@@ -483,8 +489,9 @@ function MoneyTab() {
       ) : null}
       {!d.entries.length ? <Empty text="rhub.noEntries" /> : (
         <ListView id="repair-entries" bare={owed.length > 0} rows={d.entries} cols={entryCols} rowKey={(e) => String(d.entries.indexOf(e))} dim={(e) => e.undone} canOpen={(e) => !!(e.job_id || e.party_id)} onOpen={(e) => nav(e.job_id ? `/repairs/${e.job_id}` : `/parties/${e.party_id}`)}>
+        {(sorted) => (
         <div className="card divide-y divide-line p-0" data-testid="repair-entries">
-          {d.entries.map((e, i) => {
+          {sorted.map((e, i) => {
             const plus = Number(e.amount) >= 0
             return (
               <Link key={i} to={e.job_id ? `/repairs/${e.job_id}` : `/parties/${e.party_id}`} className="tap flex items-center gap-3 px-4 py-2.5">
@@ -498,6 +505,7 @@ function MoneyTab() {
             )
           })}
         </div>
+        )}
         </ListView>
       )}
       <BiLabel text="rhub.khataNote" size="sm" tone="text-muted" />

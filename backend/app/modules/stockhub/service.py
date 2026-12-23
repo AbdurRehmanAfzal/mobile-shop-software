@@ -311,12 +311,14 @@ def parties(db: Session, shop_id: uuid.UUID, *, can_cost: bool) -> list[dict]:
                 "pieces_in": 0,
                 "cost": ZERO,
                 "billed": ZERO,
+                "old_units": 0,
                 "brands": set(),
                 "models": [],
                 "kinds": set(),
             },
         )
 
+    on_bills: set = set()
     for ln, p in db.execute(
         select(PurchaseLine, Purchase)
         .join(Purchase, Purchase.id == PurchaseLine.purchase_id)
@@ -328,6 +330,8 @@ def parties(db: Session, shop_id: uuid.UUID, *, can_cost: bool) -> list[dict]:
     ).all():
         r = g(p.party_id)
         r["billed"] += ln.net_cost
+        if ln.device_id:
+            on_bills.add(ln.device_id)
         if ln.device_id and ln.device_id in units:
             d, bname, mname = units[ln.device_id]
             r["brands"].add(bname)
@@ -342,6 +346,34 @@ def parties(db: Session, shop_id: uuid.UUID, *, can_cost: bool) -> list[dict]:
                 r["cost"] += d.cost_price or ZERO
             elif d.status == "sold":
                 r["sold"] += 1
+    # shopkeepers 2026-12-23 (ADR-202): old stock marked with the person it came from - no bill,
+    # so nothing is billed; counted once, and never when the unit is on a purchase bill too
+    for dev_id, pid in db.execute(
+        select(DeviceEvent.device_id, DeviceEvent.party_id).where(
+            DeviceEvent.shop_id == shop_id,
+            DeviceEvent.type == "purchased",
+            DeviceEvent.document_type == "opening_stock",
+            DeviceEvent.party_id.is_not(None),
+        )
+    ).all():
+        if dev_id in on_bills or dev_id not in units:
+            continue
+        on_bills.add(dev_id)
+        d, bname, mname = units[dev_id]
+        if d.status not in OWNED and d.status != "sold":
+            continue  # an entry taken back (or gone another way) is not shown
+        r = g(pid)
+        r["old_units"] += 1
+        r["brands"].add(bname)
+        r["kinds"].add(d.category)
+        label = f"{bname} {mname}"
+        if label not in r["models"]:
+            r["models"].append(label)
+        if d.status in OWNED:
+            r["in_shop"] += 1
+            r["cost"] += d.cost_price or ZERO
+        elif d.status == "sold":
+            r["sold"] += 1
     for b in db.scalars(
         select(AccessoryBatch).where(
             AccessoryBatch.shop_id == shop_id, AccessoryBatch.party_id.is_not(None)
@@ -382,6 +414,7 @@ def parties(db: Session, shop_id: uuid.UUID, *, can_cost: bool) -> list[dict]:
                 "in_shop": r["in_shop"],
                 "sold": r["sold"],
                 "returned": r["returned"],
+                "old_units": r["old_units"],  # ADR-202: of these, old stock
                 "pieces_in_shop": r["pieces_in_shop"],
                 "pieces_in": r["pieces_in"],
                 "cost": _c(r["cost"], can_cost),

@@ -98,8 +98,9 @@ export default function KhataPage() {
 
       {isLoading ? <Loading /> : !rows.length ? <Empty text="counter.nobody" /> : (
         <ListView id="khata" rows={rows} cols={cols} rowKey={(p) => p.id} onOpen={(p) => nav(`/parties/${p.id}`)} actions={(p) => <PartyActs p={p} onPay={(x, way) => { setWho(x); setPaying(way) }} />}>
+        {(sorted) => (
         <div className="card divide-y divide-line p-0">
-          {rows.map((p) => {
+          {sorted.map((p) => {
             const b = Number(p.balance)
             const tone = b > 0 ? 'text-get' : b < 0 ? 'text-payable' : 'text-muted'
             return (
@@ -123,6 +124,7 @@ export default function KhataPage() {
             )
           })}
         </div>
+        )}
         </ListView>
       )}
 

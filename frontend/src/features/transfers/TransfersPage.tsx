@@ -47,8 +47,9 @@ export function TransfersPage() {
       <PageHeader title="transfer.title" help={<Help term="transfer.page" />} right={<BiButton text="transfer.new" size="md" icon={<Plus size={18} />} onClick={() => nav('/transfers/new')} />} />
       {!data ? <Loading /> : !data.length ? <Empty text="transfer.none" /> : (
         <ListView id="transfers" rows={data} cols={cols} rowKey={(t) => t.id} dim={(t) => !!t.undone_by} onOpen={(t) => nav(`/transfers/${t.id}`)} actions={undo}>
+        {(sorted) => (
         <List>
-          {data.map((t) => (
+          {sorted.map((t) => (
             <div key={t.id} className="flex items-center">
             <div className="min-w-0 flex-1">
             <Row
@@ -64,6 +65,7 @@ export function TransfersPage() {
             </div>
           ))}
         </List>
+        )}
         </ListView>
       )}
     </div>

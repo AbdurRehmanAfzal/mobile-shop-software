@@ -194,8 +194,9 @@ export function DaysTab() {
               id="cash-days" rows={rows} cols={cols} rowKey={(d) => d.date} onOpen={(d) => setDay(d.date)}
               actions={(d) => (!can ? null : d.status === 'notebook' ? <RowBtn Icon={Pencil} label="cd.editNotebook" onClick={() => ask('notebook', d.date)} /> : <RowBtn Icon={ClipboardCheck} label={d.counted === null ? 'cd.close' : 'dayc.recount'} onClick={() => ask('close', d.date)} testid="cd-row-count" />)}
             >
+              {(sorted) => (
               <div className="flex flex-col gap-2">
-                {rows.map((d) => (
+                {sorted.map((d) => (
                   <button key={d.date} type="button" onClick={() => setDay(d.date)} className="card tap flex flex-col gap-2 p-3 text-start" data-testid="cd-day-card">
                     <span className="flex w-full items-center justify-between gap-2"><span className="num text-base text-ink" dir="ltr">{fmtDate(d.date)}</span><StatusChip d={d} /></span>
                     <span className="grid w-full grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-4">
@@ -205,6 +206,7 @@ export function DaysTab() {
                   </button>
                 ))}
               </div>
+              )}
             </ListView>
           )}
         </>

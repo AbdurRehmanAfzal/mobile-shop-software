@@ -74,8 +74,9 @@ export function SalesPage() {
           onOpen={(i) => nav(`/sales/${i.id}`)}
           actions={(i) => (i.status !== 'void' ? <><WaShare kind="sale" id={i.id} look="row" /><BillActions kind="sale" id={i.id} no={i.no} canDelete={listRole === 'owner' || listRole === 'manager'} /></> : null)}
         >
+        {(sorted) => (
         <List>
-          {data.map((inv) => (
+          {sorted.map((inv) => (
             <div key={inv.id} className="flex items-center">
             <div className="min-w-0 flex-1">
             <Row
@@ -99,6 +100,7 @@ export function SalesPage() {
             </div>
           ))}
         </List>
+        )}
         </ListView>
       )}
     </div>

@@ -7229,7 +7229,7 @@
   "lists": {
     "view": {
       "title": "Cards or a table",
-      "body": "Choose how lists are shown. Cards are big and easy on a phone. A table shows one line for each entry with its columns, and the buttons (open, edit, delete and others) at the end of the line. Press a heading to sort by it. \"Fields\" chooses the columns. Your choice is used on every list and kept on this device.",
+      "body": "Choose how lists are shown. Cards are big and easy on a phone. A table shows one line for each entry with its columns, and the buttons (open, edit, delete and others) at the end of the line. Press a heading to sort by it. With cards, the order box beside the switch sorts them (by name, amount, date …) and the arrow turns the order round. Each list remembers its own order on this device. \"Fields\" chooses the columns. Your choice is used on every list and kept on this device.",
       "example": "On the khata, choose Table and press \"To get\": the person who owes you most comes first or last, with the Receive button on the same line."
     }
   },

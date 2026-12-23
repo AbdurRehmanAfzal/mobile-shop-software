@@ -188,9 +188,11 @@ export default function InvoicesPage() {
             <span className="num">{rows.length}</span> {pick('inv.count')}
           </span>
           <BillTable rows={rows} act={act} costOk={costOk} edited={view === 'edited'} key={view}>
+            {(sorted) => (
             <List>
-              {rows.map((r) => <BillCard key={`${r.kind}-${r.id}`} r={r} act={act} costOk={costOk} />)}
+              {sorted.map((r) => <BillCard key={`${r.kind}-${r.id}`} r={r} act={act} costOk={costOk} />)}
             </List>
+            )}
           </BillTable>
         </>
       )}

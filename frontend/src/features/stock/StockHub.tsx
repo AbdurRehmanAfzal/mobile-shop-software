@@ -31,7 +31,7 @@ interface Overview {
   brands: { brand_id: string; brand_name: string }[]
   units_in_shop: number; pieces_in_shop: number; units_sold: number; cost: M | null; asking: M; payable: M | null
 }
-interface PartyRow { party_id: string; name: string; name_ur: string | null; phone: string | null; party_kinds: string[]; kinds: string[]; brands: string[]; models: string[]; models_count: number; in_shop: number; sold: number; returned: number; pieces_in_shop: number; pieces_in: number; cost: M | null; billed: M | null; balance: M | null }
+interface PartyRow { party_id: string; name: string; name_ur: string | null; phone: string | null; party_kinds: string[]; kinds: string[]; brands: string[]; models: string[]; models_count: number; in_shop: number; sold: number; returned: number; old_units?: number; pieces_in_shop: number; pieces_in: number; cost: M | null; billed: M | null; balance: M | null }
 interface LedgerRow { at: string; date: string; kind: string; category: string; label: string; code: string | null; device_id: string | null; item_id: string | null; qty: number; unit_cost: M | null; price: M | null; profit: M | null; worth_after: M | null; no: string | null; party_id: string | null; party_name: string | null; document_type: string | null; document_id: string | null }
 interface Ledger { rows: LedgerRow[]; total_rows: number; in_units: number; in_cost: M | null; out_units: number; out_value: M; returned_value: M | null; returned_count: number; profit: M | null }
 
@@ -111,6 +111,7 @@ export function StockPeoplePage() {
     { key: 'in', label: 'sth.inShop', get: (r) => r.in_shop, num: true },
     { key: 'pieces', label: 'lv.c.itemPieces', get: (r) => r.pieces_in_shop, num: true },
     { key: 'sold', label: 'sth.soldOut', get: (r) => r.sold, num: true },
+    { key: 'old', label: 'sth.oldCol', get: (r) => r.old_units || null, num: true },
     { key: 'cost', label: 'sth.stockCost', get: (r) => amt(r.cost), money: true, auto: true },
     { key: 'billed', label: 'sth.billed', get: (r) => amt(r.billed), money: true, auto: true },
     { key: 'get', label: 'lv.c.toGet', get: (r) => (r.balance != null && num(r.balance) > 0 ? num(r.balance) : null), money: 'get', auto: true },
@@ -130,8 +131,9 @@ export function StockPeoplePage() {
       </div>
       {!data ? <Loading /> : !rows.length ? <Empty text="sth.empty" /> : (
         <ListView id="stock-people" rows={rows} cols={cols} rowKey={(r) => r.party_id} onOpen={(r) => nav(`/parties/${r.party_id}?tab=phones`)}>
+        {(sorted) => (
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-          {rows.map((r) => {
+          {sorted.map((r) => {
             const bal = num(r.balance)
             return (
               <section key={r.party_id} className="card flex flex-col gap-2" data-testid="sth-party">
@@ -154,6 +156,13 @@ export function StockPeoplePage() {
                   {canCost ? cell('sth.stockCost', rs(r.cost)) : null}
                   {canCost ? cell('sth.billed', rs(r.billed)) : null}
                 </div>
+                {/* ADR-202: old stock marked with this person - no bill, so it is not on their Phones tab */}
+                {r.old_units ? (
+                  <button type="button" onClick={() => nav(`/stock?supplier=${r.party_id}`)} className="tap flex min-h-11 items-center justify-between gap-2 rounded-xl border border-line bg-ground px-3 text-start" data-testid="sth-party-old">
+                    <span className={`min-w-0 text-ink ${tiny}`}>{t('sth.oldUnits', { n: r.old_units })}</span>
+                    <span className={`shrink-0 font-bold text-ink ${tiny}`}>{pick('sth.seeOld')}</span>
+                  </button>
+                ) : null}
                 <div className="flex items-center justify-between gap-2">
                   <span className={`min-w-0 truncate text-muted ${tiny}`} dir="auto">{r.models.join(' · ')}</span>
                   <button type="button" onClick={() => nav(`/parties/${r.party_id}?tab=phones`)} className="tap inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl bg-ink px-3 font-bold text-ground" data-testid="sth-party-open"><BookOpen size={16} /><span className={tiny}>{pick('sth.partyStock')}</span></button>
@@ -162,6 +171,7 @@ export function StockPeoplePage() {
             )
           })}
         </div>
+        )}
         </ListView>
       )}
     </div>

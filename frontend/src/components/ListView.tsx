@@ -6,13 +6,13 @@
  *  A table shows what the server sent and adds nothing up; its buttons are the live ones (`RowActions`,
  *  `BillActions`, …), never a second way to edit or delete. One choice for every list (`useListView`). */
 
-import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Columns3, Eye, RotateCcw, Rows3, Table2, type LucideIcon } from 'lucide-react'
+import { ArrowDown, ArrowDownUp, ArrowUp, ChevronLeft, ChevronRight, Columns3, Eye, RotateCcw, Rows3, Table2, type LucideIcon } from 'lucide-react'
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { BiButton, BiLabel, useLang } from './Bilingual'
 import Help from './Help'
 import { MoneyText, Sheet, fmtDate } from './ui'
 import { formatMoney } from '@/lib/format'
-import { fitCols, loadCols, pageOf, saveCols, SIZES, sortBy, useListView } from '@/lib/listView'
+import { fitCols, loadCols, loadSort, pageOf, saveCols, saveSort, SIZES, sortBy, useListView } from '@/lib/listView'
 
 type Value = string | number | null | undefined
 export interface Col<T> {
@@ -64,7 +64,7 @@ export function RowBtn({ Icon, label, onClick, tone = 'text-ink', solid = false,
 }
 
 /** Cards | Table, and for a table its columns */
-function Bar<T>({ id, cols, ticks, onTicks, fixed }: { id: string; cols: Col<T>[]; ticks: Record<string, boolean>; onTicks: (v: Record<string, boolean>) => void; fixed?: boolean }) {
+function Bar<T>({ id, cols, ticks, onTicks, fixed, sort }: { id: string; cols: Col<T>[]; ticks: Record<string, boolean>; onTicks: (v: Record<string, boolean>) => void; fixed?: boolean; sort?: { by: SortBy; set: (s: SortBy) => void } }) {
   const { pick, ur, cls } = useLang()
   const { mode, setMode } = useListView()
   const [open, setOpen] = useState(false)
@@ -87,6 +87,8 @@ function Bar<T>({ id, cols, ticks, onTicks, fixed }: { id: string; cols: Col<T>[
           <Columns3 size={16} />{pick('stock.fields.button')}
         </button>
       ) : null}
+      {/* shopkeepers 2026-12-23: cards are sorted from here, a table by its headings (the same order) */}
+      {sort && !table ? <SortPick cols={cols} by={sort.by} set={sort.set} /> : null}
       {fixed ? null : <Help term="lists.view" size="sm" />}
       <Sheet open={open} onClose={() => setOpen(false)} title="lv.fieldsTitle">
         <div className="flex flex-col gap-3" data-testid="lv-fields-sheet">
@@ -109,6 +111,22 @@ function Bar<T>({ id, cols, ticks, onTicks, fixed }: { id: string; cols: Col<T>[
         </div>
       </Sheet>
     </div>
+  )
+}
+
+/** the order of a list: a detail of its rows and which way (shopkeepers 2026-12-23) */
+function SortPick<T>({ cols, by, set }: { cols: Col<T>[]; by: SortBy; set: (s: SortBy) => void }) {
+  const { pick, ur, cls } = useLang()
+  const small = ur ? cls('sm') : 'text-[13px]'
+  return (
+    <span className={`flex min-w-0 items-center gap-1 rounded-2xl border border-line bg-surface p-1 ${small}`} data-testid="lv-sortbar">
+      <ArrowDownUp size={16} className="ms-1.5 shrink-0 text-muted" aria-hidden />
+      <select aria-label={pick('lv.sortBy')} value={by?.key ?? ''} onChange={(e) => { const c = cols.find((x) => x.key === e.target.value); set(c ? { key: c.key, up: !(c.money || c.num || c.date) } : null) }} className="min-h-10 min-w-0 max-w-[11rem] rounded-xl bg-surface px-1.5 font-bold text-ink" data-testid="lv-sort-cards">
+        <option value="">{pick('lv.sortNone')}</option>
+        {cols.map((c) => <option key={c.key} value={c.key}>{pick(c.label)}</option>)}
+      </select>
+      {by ? <button type="button" aria-label={pick('lv.turn')} title={pick(by.up ? 'lv.sortUp' : 'lv.sortDown')} onClick={() => set({ key: by.key, up: !by.up })} className="tap inline-flex min-h-10 shrink-0 items-center gap-1 rounded-xl border border-line px-2 font-bold text-ink" data-testid="lv-sort-turn">{by.up ? <ArrowUp size={16} /> : <ArrowDown size={16} />}<span>{pick(by.up ? 'lv.sortUp' : 'lv.sortDown')}</span></button> : null}
+    </span>
   )
 }
 
@@ -295,16 +313,25 @@ export function Table<T>({ id, rows, cols, rowKey, onOpen, canOpen, actions, dim
 
 /** `fixed`: always a table (the stock list decides for itself); `bare`: follows the choice without
  *  showing the switch again (the second list of a screen) */
-export default function ListView<T>({ children, fixed, bare, ...t }: TableProps<T> & { children?: ReactNode; fixed?: boolean; bare?: boolean }) {
+/** `children`: the list's cards. Given as a function of the rows, the cards follow the list's sort
+ *  too (shopkeepers 2026-12-23) — the same order as the table's, kept on this device per list. */
+export default function ListView<T>({ children, fixed, bare, ...t }: TableProps<T> & { children?: ReactNode | ((rows: T[]) => ReactNode); fixed?: boolean; bare?: boolean }) {
   const mode = useListView((s) => s.mode)
   const [ticks, setTicks] = useState(() => loadCols(t.id))
+  const [by, setByRaw] = useState<SortBy>(() => loadSort(t.id))
+  const setBy = (s: SortBy) => { setByRaw(s); saveSort(t.id, s) }
   const cols = t.cols.filter((c) => !c.auto || t.rows.some((r) => !none(c.get(r))))
   const shown = cols.filter((c, i) => i === 0 || (ticks[c.key] ?? !c.off))
   const table = fixed || mode === 'table'
+  // a sort on a detail this list (or this login) no longer has is left aside
+  const col = by ? cols.find((c) => c.key === by.key) : undefined
+  const live = col ? by : null
+  const cards = typeof children === 'function'
+  const sort = { by: live, set: setBy }
   return (
     <div className="flex flex-col gap-2">
-      {bare && !table ? null : <Bar id={t.id} cols={cols} ticks={ticks} onTicks={(v) => { setTicks(v); saveCols(t.id, v) }} fixed={fixed || bare} />}
-      {table ? <Table {...t} cols={shown} /> : children}
+      {bare && !table ? (cards ? <div className="flex print:hidden"><SortPick cols={cols} by={live} set={setBy} /></div> : null) : <Bar id={t.id} cols={cols} ticks={ticks} onTicks={(v) => { setTicks(v); saveCols(t.id, v) }} fixed={fixed || bare} sort={cards ? sort : undefined} />}
+      {table ? <Table {...t} cols={shown} sort={sort} /> : cards ? (children as (rows: T[]) => ReactNode)(col ? sortBy(t.rows, col.get, live!.up) : t.rows) : children}
     </div>
   )
 }

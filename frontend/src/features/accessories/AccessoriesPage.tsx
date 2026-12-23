@@ -140,8 +140,9 @@ export default function AccessoriesPage() {
         )
       ) : isLoading ? <Loading /> : !data?.length ? <Empty text="acc.none" /> : (
         <ItemList rows={data}>
+        {(sorted) => (
         <List>
-          {data.map((a) => (
+          {sorted.map((a) => (
             <div key={a.id} className="flex items-center">
             <div className="min-w-0 flex-1">
             <Row
@@ -156,6 +157,7 @@ export default function AccessoriesPage() {
             </div>
           ))}
         </List>
+        )}
         </ItemList>
       )}
 

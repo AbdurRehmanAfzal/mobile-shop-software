@@ -116,7 +116,7 @@ export function BillCard({ r, act, costOk }: { r: BillRow; act: Act; costOk: boo
 }
 
 /** the same bills as a table (ADR-183): a column per detail, the card's buttons at the end of the row */
-export function BillTable({ rows, act, costOk, edited, children }: { rows: BillRow[]; act: Act; costOk: boolean; edited?: boolean; children: ReactNode }) {
+export function BillTable({ rows, act, costOk, edited, children }: { rows: BillRow[]; act: Act; costOk: boolean; edited?: boolean; children: ReactNode | ((rows: BillRow[]) => ReactNode) }) {
   const { pick } = useLang()
   const nav = useNavigate()
   const cols: Col<BillRow>[] = [
@@ -178,8 +178,9 @@ export function Groups({ rows, groups, role, act, costOk }: { rows: BillRow[]; g
   ]
   return (
     <ListView id={`invoices-${role}`} rows={groups} cols={cols} rowKey={(g) => g.party_id ?? 'walkin'} canOpen={(g) => !!g.party_id} onOpen={(g) => nav(`/parties/${g.party_id}`)} actions={(g) => (g.party_id ? <RowBtn Icon={Share2} label="ihub.whatsapp" onClick={() => openWa({ kind: 'party', id: g.party_id! })} /> : null)}>
+    {(sorted) => (
     <div className="flex flex-col gap-3" data-testid={`ihub-groups-${role}`}>
-      {groups.map((g) => {
+      {sorted.map((g) => {
         const due = role === 'dealer' ? g.to_pay : g.to_get
         return (
           <section key={g.party_id ?? 'walkin'} className="card flex flex-col gap-2 p-0" data-testid="ihub-group">
@@ -205,6 +206,7 @@ export function Groups({ rows, groups, role, act, costOk }: { rows: BillRow[]; g
         )
       })}
     </div>
+    )}
     </ListView>
   )
 }

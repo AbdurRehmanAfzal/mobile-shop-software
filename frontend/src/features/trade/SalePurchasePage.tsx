@@ -379,8 +379,9 @@ function Parties({ d, S, canCost, hide, pl, bills, act }: { d: Data; S: boolean;
   const cell = (label: string, value: string, tone = '', testid?: string) => <span className="flex flex-col rounded-xl bg-ground px-2 py-1.5" data-testid={testid}><span className={`text-muted ${tiny}`}>{pick(label)}</span><span className={`num text-sm leading-tight ${tone}`} dir="ltr">{value}</span></span>
   return (
     <ListView id={S ? 'trade-buyers' : 'trade-sellers'} key={S ? 's' : 'p'} rows={d.parties} cols={cols} rowKey={(p) => p.party_id ?? 'walkin'} canOpen={(p) => !!p.party_id} onOpen={(p) => nav(`/parties/${p.party_id}`)}>
+    {(sorted) => (
     <div className="flex flex-col gap-3" data-testid="stp-parties">
-      {d.parties.map((p) => (
+      {sorted.map((p) => (
         <section key={p.party_id ?? 'walkin'} className="card flex flex-col gap-2 p-0" data-testid="stp-party">
           <div className="flex flex-col gap-2 border-b border-line px-3 py-3">
             <div className="flex flex-wrap items-center gap-2">
@@ -400,6 +401,7 @@ function Parties({ d, S, canCost, hide, pl, bills, act }: { d: Data; S: boolean;
         </section>
       ))}
     </div>
+    )}
     </ListView>
   )
 }
@@ -458,9 +460,11 @@ function Bills({ bills, S, canCost, pl, act }: { bills: Bill[]; S: boolean; canC
       {sel.size ? <span className={`text-muted ${tiny}`}>{pick('stp.s.noBulkDelete')}</span> : null}
       {done ? <BiAlert text={{ en: done, ur: done }} kind="success" /> : null}
       <ListView id={S ? 'trade-sales' : 'trade-purchases'} key={S ? 's' : 'p'} rows={bills} cols={cols} rowKey={(b) => b.id} onOpen={(b) => act.open(b.id)} actions={(b) => <RowActs b={b} S={S} act={act} />} sel={{ has: (b) => sel.has(b.id), toggle: (b) => check(b.id, !sel.has(b.id)) }}>
+        {(sorted) => (
         <div className="card divide-y divide-line p-0">
-          {bills.map((b) => <BillCard key={b.id} b={b} S={S} canCost={canCost} pl={pl} act={act} checked={sel.has(b.id)} onCheck={(v) => check(b.id, v)} />)}
+          {sorted.map((b) => <BillCard key={b.id} b={b} S={S} canCost={canCost} pl={pl} act={act} checked={sel.has(b.id)} onCheck={(v) => check(b.id, v)} />)}
         </div>
+        )}
       </ListView>
       <Sheet open={confirm} onClose={() => setConfirm(false)} title={{ en: t(S ? 'stp.s.settleSelTitle' : 'stp.p.paySelTitle', { n: picked.length }), ur: t(S ? 'stp.s.settleSelTitle' : 'stp.p.paySelTitle', { n: picked.length }) }}>
         <div className="flex flex-col gap-2" data-testid="stp-settle-sheet">

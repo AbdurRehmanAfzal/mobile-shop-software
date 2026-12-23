@@ -72,8 +72,9 @@ export default function PartiesPage() {
         <Empty text={q ? 'common.nothingFound' : 'party.noParties'} />
       ) : (
         <ListView id="parties" rows={data} cols={cols} rowKey={(p) => p.id} onOpen={(p) => nav(`/parties/${p.id}`)} actions={(p) => <PartyActs p={p} />}>
+        {(sorted) => (
         <List>
-          {data.map((p) => (
+          {sorted.map((p) => (
             <div key={p.id} className="flex items-center">
               <div className="min-w-0 flex-1"><Row title={p.name} sub={<span><span dir="ltr">{p.phone}</span>{p.tags?.length ? <span className="text-muted">{p.phone ? ' · ' : ''}{p.tags.join(', ')}</span> : null}</span>} right={<BalanceLabel value={p.balance} />} onClick={() => nav(`/parties/${p.id}`)} /></div>
               {/* ADR-090: edit / delete from the row */}
@@ -81,6 +82,7 @@ export default function PartiesPage() {
             </div>
           ))}
         </List>
+        )}
         </ListView>
       )}
       <Sheet open={adding} onClose={() => setAdding(false)} title="party.new">

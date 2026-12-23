@@ -161,8 +161,9 @@ export default function ReturnsLedger({ side }: { side: Side }) {
 
           {!d.rows.length ? <Empty text="ret.none" /> : view === 'list' ? (
             <ListView id="returns" rows={d.rows} cols={cols} rowKey={(r) => r.id} onOpen={(r) => nav(billOf(r))} actions={(r) => <><RowBtn Icon={BookOpen} label="ret.hub.openKhata" onClick={() => nav(`/parties/${r.party_id}`)} /><ReturnSlip id={r.id} /></>}>
+            {(sorted) => (
             <div className="flex flex-col gap-2" data-testid="retl-rows">
-              {d.rows.map((r) => (
+              {sorted.map((r) => (
                 <div key={r.id} className="card flex flex-col gap-2" data-testid="retl-row">
                   <div className="flex items-start justify-between gap-2">
                     <span className="flex min-w-0 flex-col">
@@ -189,6 +190,7 @@ export default function ReturnsLedger({ side }: { side: Side }) {
                 </div>
               ))}
             </div>
+            )}
             </ListView>
           ) : view === 'brands' ? (
             <div className="flex flex-col gap-2" data-testid="retl-brands">
@@ -211,8 +213,9 @@ export default function ReturnsLedger({ side }: { side: Side }) {
             </div>
           ) : (
             <ListView id="returns-people" rows={d.by_party} cols={peopleCols} rowKey={(p) => p.party_id} onOpen={(p) => { setParty(p.party_id); setView('list') }} actions={(p) => <RowBtn Icon={BookOpen} label="ret.hub.openKhata" onClick={() => nav(`/parties/${p.party_id}`)} />}>
+            {(sorted) => (
             <div className="flex flex-col gap-2" data-testid="retl-people">
-              {d.by_party.map((p) => (
+              {sorted.map((p) => (
                 <div key={p.party_id} className="card flex flex-col gap-2" data-testid="retl-person">
                   <div className="flex items-start justify-between gap-2">
                     <button type="button" onClick={() => { setParty(p.party_id); setView('list') }} className="tap flex min-w-0 flex-col text-start">
@@ -231,6 +234,7 @@ export default function ReturnsLedger({ side }: { side: Side }) {
                 </div>
               ))}
             </div>
+            )}
             </ListView>
           )}
           <BiLabel text="retl.wholeNote" size="sm" tone="text-muted" />

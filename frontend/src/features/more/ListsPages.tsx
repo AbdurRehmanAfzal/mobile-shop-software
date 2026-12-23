@@ -56,8 +56,9 @@ export function PurchasesPage() {
           onOpen={(p) => nav(`/purchases/${p.id}`)}
           actions={(p) => (p.status !== 'voided' ? <><WaShare kind="purchase" id={p.id} look="row" /><BillActions kind="purchase" id={p.id} no={p.no} canDelete={listRole === 'owner' || listRole === 'manager'} /></> : null)}
         >
+        {(sorted) => (
         <List>
-          {data.map((p) => (
+          {sorted.map((p) => (
             <div key={p.id} className="flex items-center">
             <div className="min-w-0 flex-1">
             <Row title={p.party_name} sub={<span className="flex items-center gap-1.5"><span dir="ltr">{p.no}</span> · <span dir="ltr">{fmtDate(p.date)}</span> <Chip text={`purchase.${p.kind === 'walk_in' ? 'walkIn' : p.kind === 'trade_in' ? 'tradeIn' : p.kind}`} />{p.status === 'voided' ? <Chip text="sale.status.void" tone="muted" /> : null}</span>} right={<div className="flex flex-col items-end"><MoneyText value={p.total} tone="ink" />{Number(p.balance_due) > 0 ? <MoneyText value={-Number(p.balance_due)} size="sm" /> : null}</div>} onClick={() => nav(`/purchases/${p.id}`)} />
@@ -67,6 +68,7 @@ export function PurchasesPage() {
             </div>
           ))}
         </List>
+        )}
         </ListView>
       )}
     </div>
@@ -185,8 +187,9 @@ export function PaymentsPage() {
           onOpen={(p) => nav(`/parties/${p.party_id}`)}
           actions={(p) => (p.status !== 'voided' ? <><WaShare kind="payment" id={p.id} look="row" /><BillActions kind={p.purpose === 'lending' ? 'lending' : 'payment'} id={p.id} no={p.no} canDelete={payManage} editTo={`/parties/${p.party_id}`} onEdit={payManage ? () => setEditing(p) : undefined} /></> : null)}
         >
+        {(sorted) => (
         <List>
-          {data.map((p) => (
+          {sorted.map((p) => (
             <div key={p.id} className="flex items-center">
             <div className="min-w-0 flex-1">
             <Row title={p.party_name} sub={<span className="flex items-center gap-1.5"><span dir="ltr">{p.no}</span> · <span dir="ltr">{fmtDate(p.date)}</span> · {pick(`pay.${p.method}`)}{p.status === 'voided' ? <Chip text="sale.status.void" tone="muted" /> : null}</span>} right={<MoneyText value={p.direction === 'in' ? p.amount : -Number(p.amount)} />} onClick={() => nav(`/parties/${p.party_id}`)} />
@@ -197,6 +200,7 @@ export function PaymentsPage() {
             </div>
           ))}
         </List>
+        )}
         </ListView>
       )}
       <PaymentEditSheet p={editing} onClose={() => setEditing(null)} />

@@ -136,11 +136,12 @@ Owner / product decision-maker: **Abdur Rehman Afzal**.
 
 ## Every list as cards or as a table (shopkeepers 2026-12-16, ADR-183)
 - Read ADR-183 before touching `components/ListView.tsx`, `lib/listView.ts`, `StockViews.tsx` or a list screen.
+- ADR-203: a list's cards are given as a function of the rows (`{(list) => …}`) so they follow the list's sort; the order is `ListView`'s (one per list, kept on the device, the same for cards and table), never a sorter of a screen's own.
 - Rules: a new list is made with `ListView` (its columns, its row's buttons, its cards as `children`) — never a table or a switch of its own; cards stay the default and the choice is one for all lists; the row's buttons are the live ones and nothing is edited in place; the table adds nothing up; a cost / profit column shows only what the server sent (`auto`, or the screen's own cost rule); column names are `lv.c.*` in three languages; `e2e/list-table.spec.ts` pins it.
 
 ## A person's own type and the named start buttons (shopkeepers 2026-12-23, ADR-202)
 - Read ADR-202 before touching `parties.tags`, `clean_tags`, `GET /parties/tags`, `PartyStarts` in `PartyDetailPage.tsx`, the own-type chips of `PartyForm.tsx` or `party_id` of `OpeningStockIn`.
-- Rules: an own type is only a label — every rule, permission and posting keeps reading `kinds`, and one of the five is still asked; the shop's own types are derived from its people, never a table; a job that starts with a person is a button of `PartyStarts`, named for them, that opens the live form with `?party=` and posts nothing itself; old stock from a person is a mark on the unit's first event only — never a bill or a balance (money still owed is that person's Old balance); `tests/test_party_own_types.py` pins it.
+- Rules: an own type is only a label — every rule, permission and posting keeps reading `kinds`, and one of the five is still asked; the shop's own types are derived from its people, never a table; a job that starts with a person is a button of `PartyStarts`, named for them, that opens the live form with `?party=` and posts nothing itself; old stock from a person is a mark on the unit's first event only — never a bill or a balance (money still owed is that person's Old balance); the by-dealer screen counts it in stock, never in "billed" (`stockhub/` is shared with `staging` — carry it over); `tests/test_party_own_types.py` pins it.
 
 ## The fine per day and the invoice's parts (owner 2026-12-21, ADR-201)
 - Read ADR-201 before touching `latefee.per_day` / `due_now` / `MAX_DAYS`, `billing.schedule.late_fee_per_day`, `renewal_invoice.warnings` or the `part` of the renewal invoice.
