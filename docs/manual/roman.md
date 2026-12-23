@@ -2089,7 +2089,7 @@ Kisi ko jaldi dhoondne ke liye search box (**Naam, phone ya CNIC**) istemal kare
 
 1. **Naya banda** dabayein.
 2. **Naam** likhein aur agar ho to **Mobile number** (+92 ke baad, pehle 0 ke baghair, maslan `3001234567`). Number zaroori nahi; number ke baghair us shakhs ko WhatsApp message ya reminder nahi jata. Baad mein **Edit** se daal sakte hain. **Kisi doosre mulk** ke number ke liye aage likhe code (**+92**) par daba kar mulk chunein — khane ke neeche us mulk ka naam aur number likhne ka tareeqa aa jata hai (maslan United Arab Emirates, +971 50 123 4567); number code ke baghair likhein. `+971501234567` jaisa poora number paste karein to mulk khud chun liya jata hai.
-3. **Qism** chunein: **Gahak**, **Dealer**, **Doosri dukaan** ya **Karigar**.
+3. **Qism** chunein: **Gahak**, **Dealer**, **Doosri dukaan**, **Karigar** ya **Staff**. In ke neeche **+ Apni qisam** se apna lafz daalein, maslan *Committee* ya *Rider*: likh kar **Daalein** dabayein. Agli dafa aap ki apni qismein chips ki shakal mein milti hain, aur logon ki list mein un ki ek line aa jati hai jis se filter hota hai. Apni qisam sirf naam hai: khata upar chuni hui qisam se chalta hai, is liye un mein se bhi ek chunein.
 4. Mazeed likhna ho to **Mazeed tafseel** dabayein: **CNIC** (aur card ka scan), **Shehar**, **Pata**, **Note** aur dealer ke liye wholesale qeemat. Jis bande ki yeh tafseel pehle se ho, usay badalte waqt yeh khud khul jata hai.
 5. Agar is bande ne aap ke purane register mein pehle se dena tha (ya aap ne us ko dena tha), to **Purana baqaya** mein likhein aur **Yeh mujhe dega** ya **Main isay doon ga** chunein.
 6. **Mehfooz karein** dabayein.
@@ -2144,7 +2144,7 @@ Khate mein kisi bhi naam par dabayein to us ka safha khul jata hai. Bande ke baa
 
 1. **Baqaya** upar: **Mujhe lene hain**, **Mujhe dene hain** ya **Saaf**. Us ke neeche baqaya hisson mein: **Un par baqi (phones)** (un ke sale bills par jo abhi ada nahi hua), **Hum ne dene (phones)** (un se khareed ke bills par jo aap ne abhi dena hai) aur **Deegar / ibtidai** (diary ka purana baqaya, accessories, len-den aur adjustments). Upar **Badlein** se naam, phone ya qism badalti hai.
 2. **Taaruf ka card**: mobile number **Copy** aur WhatsApp ke saath, CNIC, sheher, pata aur note, aur khate ki tareekhen: **Khata khula**, **Pehla len-den**, **Aakhri len-den**, aur khule len-den ki **Waade ki tareekh** **Badlein** ke saath.
-3. **Aap kya karna chahte hain?**: har kaam ek jagah: **Paise mile**, **Paise diye**, **WhatsApp khata**, **Mukammal khata report**, **Stock ginti sheet** (jab phone hon), **Baghair bill ke raqam** aur **Purana hisaab**. Aakhri do len-den wala tab un ke card par kholte hain. Phone par dono paison wale button screen ke neeche ruke rehte hain.
+3. **Aap kya karna chahte hain?**: har kaam ek jagah. Pehle woh kaam jo is shakhs se shuru hote hain, har button par us ka naam: **Ali se stock lein** (purchase Ali ke naam se khulti hai), **Ali ko bechein**, **Ali se exchange**, **Ali ki repair**, **Ali se len-den** aur **Ali ka purana hisaab** (yeh do len-den wala tab un ke card par kholte hain) aur owner / manager ke liye **Ali ka purana stock darj karein**: woh phone jo software se pehle Ali se aaye. Yeh purane stock ki tarah stock mein jaate hain aur har phone par likha hota hai ke Ali se aaya; Ali ka khata nahin badalta, is liye in ke baqi paise **Purana hisaab** mein likhein. Phir **Paise mile**, **Paise diye**, **WhatsApp khata**, **Mukammal khata report** aur **Stock ginti sheet** (jab phone hon). Phone par dono paison wale button screen ke neeche ruke rehte hain.
 4. **Paanch tab**, ek waqt mein ek hissa:
 
 - **Khulasa**: bande ke baare mein har adad: **In ke phone: dukaan mein aur bike**, **Raqam kis zariye se**, **Is shakhs se munafa** (owner aur manager, **Munafa chhupayein** ke saath) aur dukaan ke saath un ka poora safar.
@@ -2341,7 +2341,7 @@ App len-den ko bande ke bills wale usi khate mein rakhti hai, taa ke bande ka ha
 **Misaal:** Usman, ek purana customer, Rs. 25,000 mangta hai aur 29 tareekh tak wapas karne ka wada karta hai.
 
 1. Udhaar khate se Usman ka safha kholein (agar naya hai to **Naya banda** se daalein).
-2. **Baghair bill ke raqam** dabayein (ya **Len-den aur purana hisaab** tab kholein) aur **Baghair bill paise diye** dabayein.
+2. **<naam> se len-den** dabayein (ya **Len-den aur purana hisaab** tab kholein) aur **Baghair bill paise diye** dabayein.
 3. **Len-den ki raqam** likhein: `25000`.
 4. Chunein paise kaise gaye: galle se **Cash**, ya bank ya wallet se **Online**.
 5. **Wapsi ki tareekh (optional)** set karein, maslan 29-10-2026.

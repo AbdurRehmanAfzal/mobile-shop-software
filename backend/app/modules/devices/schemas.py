@@ -228,6 +228,8 @@ class OpeningStockIn(DeviceIdentity):
     cost_price: Decimal = Field(ge=0)
     asking_price: Decimal | None = Field(default=None, ge=0)
     accessories: list[AccessoryItemIn] = Field(default_factory=list)
+    # ADR-202: the person it came from (a mark only; no bill, no balance)
+    party_id: uuid.UUID | None = None
 
     @model_validator(mode="after")
     def _asking_not_below_cost(self):

@@ -186,7 +186,10 @@
     "alreadySaved": "This number is already saved for:",
     "useThis": "Use this person",
     "staff": "Staff",
-    "creditLimit": "Udhaar limit (optional)"
+    "creditLimit": "Udhaar limit (optional)",
+    "ownType": "Own type",
+    "ownTypeHint": "e.g. Committee, Rider",
+    "ownTypeKind": "Also pick one of the types above. The khata works by that one; your own type is only a name."
   },
   "stock": {
     "title": "Stock",
@@ -8800,5 +8803,17 @@
     "failed": "The shop could not be opened",
     "failedHint": "Close the app and open it again. If it happens again, send a photo of this screen to your software provider.",
     "retry": "Try again"
+  },
+  "pst": {
+    "addStock": "Add stock from {{name}}",
+    "sell": "Sell to {{name}}",
+    "exchange": "Exchange with {{name}}",
+    "repair": "Repair for {{name}}",
+    "lenden": "Len-den with {{name}}",
+    "oldBalance": "Old balance of {{name}}",
+    "oldStock": "Add old stock from {{name}}",
+    "oldStockFrom": "Old stock from {{name}}",
+    "oldStockNote": "Each phone will show that it came from this person. Their khata does not change. For money still owed, use Old balance.",
+    "backTo": "Back to {{name}}"
   }
 }

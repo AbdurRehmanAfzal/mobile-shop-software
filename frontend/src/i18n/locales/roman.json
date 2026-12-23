@@ -186,7 +186,10 @@
     "alreadySaved": "Yeh number pehle se is ke naam save hai:",
     "useThis": "Yahi chunein",
     "staff": "Staff",
-    "creditLimit": "Udhaar ki hadd (optional)"
+    "creditLimit": "Udhaar ki hadd (optional)",
+    "ownType": "Apni qisam",
+    "ownTypeHint": "Maslan Committee, Rider",
+    "ownTypeKind": "Upar wali qismon mein se bhi ek chunein. Khata usi se chalta hai, apni qisam sirf naam hai."
   },
   "stock": {
     "title": "Stock",
@@ -8800,5 +8803,17 @@
     "failed": "Dukan nahin khul saki",
     "failedHint": "App band kar ke dobara kholein. Phir bhi aisa ho to is screen ki tasveer apne software wale ko bhej dein.",
     "retry": "Dobara koshish karein"
+  },
+  "pst": {
+    "addStock": "{{name}} se stock lein",
+    "sell": "{{name}} ko bechein",
+    "exchange": "{{name}} se exchange",
+    "repair": "{{name}} ki repair",
+    "lenden": "{{name}} se len-den",
+    "oldBalance": "{{name}} ka purana hisaab",
+    "oldStock": "{{name}} ka purana stock darj karein",
+    "oldStockFrom": "{{name}} se aaya purana stock",
+    "oldStockNote": "Har phone par likha aaye ga ke yeh is shakhs se aaya. Is ka khata nahin badle ga. Jo raqam abhi baqi hai woh Purana hisaab mein darj karein.",
+    "backTo": "{{name}} ke page par wapas"
   }
 }

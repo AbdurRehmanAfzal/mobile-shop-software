@@ -1,15 +1,15 @@
 /** Enter phones that were already in the shop before the app (no supplier, no cash):
  *  each device posts Dr inventory / Cr equity via /devices/opening-stock. */
 
-import { Trash2 } from 'lucide-react'
+import { Trash2, X } from 'lucide-react'
 import { useState } from 'react'
 import { useDraft } from '@/lib/draft'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { BiButton, BiLabel, useLang } from '@/components/Bilingual'
 import Help from '@/components/Help'
 import { BtnText, Chip, ErrorText, MoneyText, PageHeader, Sheet } from '@/components/ui'
 import { api } from '@/lib/api'
-import { useInvalidate } from '@/lib/queries'
+import { useInvalidate, useParty } from '@/lib/queries'
 import DeviceLineSheet, { draftToApi, emptyDraft, expandDraft, type DeviceLineDraft } from './DeviceLineSheet'
 
 export default function OpeningStockPage() {
@@ -22,6 +22,10 @@ export default function OpeningStockPage() {
   const [error, setError] = useState<unknown>(null)
   const [saved, setSaved] = useState(0)
   const [justAdded, setJustAdded] = useState(false)
+  // ADR-202: `?party=` - old stock that came from this person; only a mark on the unit (who it
+  // came from), the books stay stock against the owner's capital and his khata does not move
+  const [sp, setSp] = useSearchParams()
+  const { data: from } = useParty(sp.get('party') ?? undefined)
   const total = devices.reduce((s, d) => s + Number(d.cost || 0), 0)
 
   async function save() {
@@ -31,7 +35,7 @@ export default function OpeningStockPage() {
     try {
       for (const d of devices) {
         const x = draftToApi(d)
-        await api('POST', '/api/v1/devices/opening-stock', { ...x.device, cost_price: x.cost, asking_price: x.asking_price, accessories: x.accessories })
+        await api('POST', '/api/v1/devices/opening-stock', { ...x.device, cost_price: x.cost, asking_price: x.asking_price, accessories: x.accessories, ...(from ? { party_id: from.id } : {}) })
         done += 1
       }
       setSaved(done)
@@ -50,6 +54,15 @@ export default function OpeningStockPage() {
     <div className="flex flex-col gap-3">
       <PageHeader title="opening.kind" help={<Help term="opening" />} />
       <BiLabel text="opening.hint" size="sm" tone="text-muted" />
+      {from ? (
+        <div className="card flex items-center gap-3" data-testid="opening-from">
+          <div className="flex min-w-0 flex-1 flex-col">
+            <span className="flex items-start gap-1"><span className="min-w-0 font-bold">{pick('pst.oldStockFrom').replace('{{name}}', from.name)}</span><Help term="pst.oldStockFrom" size="sm" /></span>
+            <BiLabel text="pst.oldStockNote" size="sm" tone="text-muted" />
+          </div>
+          <button type="button" aria-label={pick('purchase.remove')} onClick={() => { const n = new URLSearchParams(sp); n.delete('party'); setSp(n, { replace: true }) }} className="tap flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-2xl border border-line bg-surface"><X size={16} /></button>
+        </div>
+      ) : null}
       {saved ? (
         <div className="card flex items-center justify-between">
           <BiLabel text="purchase.created" size="md" bold tone="text-emerald-deep" />
@@ -80,7 +93,7 @@ export default function OpeningStockPage() {
           <ErrorText error={error} />
           <BiButton text="common.save" full loading={busy} onClick={save} />
         </>
-      ) : saved ? <BiButton text="nav.stock" full onClick={() => nav('/stock')} /> : null}
+      ) : saved ? <>{from ? <BiButton text={{ en: pick('pst.backTo').replace('{{name}}', from.name), ur: pick('pst.backTo').replace('{{name}}', from.name), roman: pick('pst.backTo').replace('{{name}}', from.name) }} variant="secondary" full onClick={() => nav(`/parties/${from.id}?tab=phones`)} data-testid="opening-back" /> : null}<BiButton text="nav.stock" full onClick={() => nav('/stock')} /></> : null}
       <Sheet open={editing !== null} onClose={() => setEditing(null)} title="purchase.addDevice" wide>
         {editing ? (
           <DeviceLineSheet

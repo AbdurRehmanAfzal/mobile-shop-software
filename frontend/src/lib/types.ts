@@ -16,6 +16,8 @@ export interface Party {
   city: string | null
   photo_path: string | null
   kinds: PartyKind[]
+  /** ADR-202: the shop's own words for this person, beside the kinds (a label only) */
+  tags?: string[]
   notes: string | null
   /** null: a dealer, for a login the owner closed dealers' balances for (ADR-146) */
   balance: Money | null

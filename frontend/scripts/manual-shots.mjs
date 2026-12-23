@@ -8,8 +8,8 @@ import { execFileSync } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 
-const WEB = 'http://localhost:5173'
-const API = 'http://localhost:8000/api/v1'
+const WEB = (process.env.WEB ?? 'http://localhost:5173').replace(/\/$/, '')
+const API = (process.env.API ?? 'http://localhost:8000/api/v1').replace(/\/$/, '')
 const OUT = join(process.cwd(), '..', 'docs', 'manual', 'img')
 const PHONE = `037${Math.floor(10_000_000 + Math.random() * 89_999_999)}`
 const PASS = 'demo12345'

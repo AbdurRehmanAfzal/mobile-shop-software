@@ -2089,7 +2089,7 @@ Use the search box (**Name, phone or CNIC**) to find anyone quickly. Even a few 
 
 1. Tap **New person**.
 2. Write the **Name** and, if they have one, the **Mobile number** (after +92, without the first 0, for example `3001234567`). The number is optional; without it there are no WhatsApp messages or reminders to that person. It can be added later with **Edit**. For a number of **another country**, tap the code in front (**+92**) and pick the country — the box then shows that country's name and how its numbers are written (for example United Arab Emirates, +971 50 123 4567); write the number without the code. Pasting a whole number such as `+971501234567` picks the country by itself.
-3. Pick the **Type**: **Customer**, **Dealer**, **Other shop** or **Technician**.
+3. Pick the **Type**: **Customer**, **Dealer**, **Other shop**, **Technician** or **Staff**. Under them, **+ Own type** adds a word of your own, such as *Committee* or *Rider*: write it and tap **Add**. Your own types are offered as chips the next time, and the list of people gets a row of them to filter by. An own type is only a name: the khata still works by the type you picked above, so pick one of those too.
 4. If you want more, tap **More details**: **CNIC** (and the CNIC scan), **City**, **Address**, **Notes** and, for a dealer, the wholesale price. It opens by itself when you edit someone who already has these.
 5. If this person already owed you (or you owed them) in your old register, write it in **Opening balance** and choose **Party owes me** or **I owe party**.
 6. Tap **Save**.
@@ -2144,7 +2144,7 @@ Tap any name in the khata to open their page. Everything about the person is on 
 
 1. **The balance** at the top: **I will get**, **I have to give** or **Clear**. Under it the balance is split into **They owe (phones)** (still unpaid on their sale bills), **We owe (phones)** (what you still owe on your purchase bills from them) and **Other / opening** (the old balance from your diary, accessories, len-den and adjustments). **Edit** at the top changes the name, phone or type.
 2. **The profile card**: the mobile number with **Copy** and WhatsApp, CNIC, city, address and note, and the account's dates: **Account opened**, **First dealing**, **Last dealing**, and the **Promised date** of open len-den with **Change**.
-3. **What do you want to do?**: every action in one block: **Money received**, **Money paid**, **WhatsApp khata**, **Full ledger report**, **Stock tally sheet** (when there are phones), **Money without a bill** and **Old balance**. The last two open the len-den tab at their card. On a phone the two money buttons stay at the foot of the screen.
+3. **What do you want to do?**: every action in one block. First the jobs that start with this person, each named for them: **Add stock from Ali** (the purchase opens with Ali chosen), **Sell to Ali**, **Exchange with Ali**, **Repair for Ali**, **Len-den with Ali** and **Old balance of Ali** (these two open the len-den tab at their card) and, for the owner and manager, **Add old stock from Ali**: phones that came from Ali before the software. They go into stock as old stock and each shows it came from Ali; Ali's khata does not change, so money still owed for them goes into **Old balance**. Then **Money received**, **Money paid**, **WhatsApp khata**, **Full ledger report** and **Stock tally sheet** (when there are phones). On a phone the two money buttons stay at the foot of the screen.
 4. **Five tabs**, one section at a time:
 
 - **Summary**: every figure about the person: **Their phones: in shop vs sold**, **Money by channel**, **Profit from this person** (owner and manager, with **Hide profit**) and their whole journey with the shop.
@@ -2341,7 +2341,7 @@ The app keeps len-den in the same khata as the person's bills, so a person alway
 **Example:** Usman, a regular customer, asks for Rs. 25,000 and promises to return it by the 29th.
 
 1. Open Usman's page from the Udhaar khata (add him with **New person** if he is new).
-2. Tap **Money without a bill** (or open the **Len-den & old balance** tab) and tap **Gave money, no bill**.
+2. Tap **Len-den with <name>** (or open the **Len-den & old balance** tab) and tap **Gave money, no bill**.
 3. Write the **Len-den amount**: `25000`.
 4. Pick how the money left: **Cash** from the galla, or **Online** from a bank or wallet.
 5. Set the **Return date (optional)**, for example 29-10-2026.

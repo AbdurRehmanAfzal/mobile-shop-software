@@ -3219,6 +3219,11 @@
       "title": "Udhaar limit",
       "body": "The most this person may owe the shop. A sale that would take them above it is stopped, unless the owner or manager allows it for that bill. Empty means no limit.",
       "example": "Limit 20,000 and he already owes 15,000: a new udhaar of 8,000 is stopped."
+    },
+    "ownType": {
+      "title": "Own type",
+      "body": "Your own word for a person, such as Committee, Rider or Friend. It is only a name: it shows on the person's page and in the list, and the chips above the list find everyone with it. The khata still works by the type you picked above (customer, dealer…).",
+      "example": "Ali is a Dealer with the own type \"Committee\". Tap \"Committee\" above the list to see every committee member."
     }
   },
   "lending": {
@@ -7321,6 +7326,13 @@
       "title": "What you paid before",
       "body": "From your own purchases of the last year: the lowest and highest you paid for this model, the last one, and what such phones then sold for. It helps you decide what to offer. Only your shop's own figures are used.",
       "example": "Bought 4: 38,000 to 45,000. Sold on average for 47,000."
+    }
+  },
+  "pst": {
+    "oldStockFrom": {
+      "title": "Old stock from a person",
+      "body": "Phones that were already in the shop before the software and came from this person. They go into stock against your own capital, as all old stock does, and each phone shows whom it came from. Nothing is added to their khata. If you still owe them money for these phones, or they owe you, enter it once as Old balance on their page.",
+      "example": "Ali gave you 3 phones last month and you still owe Rs. 30,000. Add the 3 phones here, then enter Rs. 30,000 under Ali's Old balance."
     }
   }
 }

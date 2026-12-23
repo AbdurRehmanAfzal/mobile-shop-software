@@ -80,9 +80,14 @@ export function parseStorage(text: string): { name: string; gigabytes: number } 
 }
 
 // ---- parties ---------------------------------------------------------------------------------
-export const useParties = (params: { q?: string; kind?: string; with_balance?: boolean } = {}) => {
+export const useParties = (params: { q?: string; kind?: string; tag?: string; with_balance?: boolean } = {}) => {
   const k = useShopKey()
   return useQuery({ queryKey: [k, 'parties', params], queryFn: () => get<Party[]>(`/api/v1/parties${qs(params)}`) })
+}
+/** ADR-202: the shop's own types of person, with how many carry each */
+export const usePartyTags = () => {
+  const k = useShopKey()
+  return useQuery({ queryKey: [k, 'parties', 'tags'], queryFn: () => get<{ tag: string; count: number }[]>('/api/v1/parties/tags') })
 }
 export const useParty = (id?: string) => {
   const k = useShopKey()

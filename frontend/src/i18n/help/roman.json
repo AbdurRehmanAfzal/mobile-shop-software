@@ -3219,6 +3219,11 @@
       "title": "Udhaar ki hadd",
       "body": "Ye shakhs dukan ka zyada se zyada kitna maqrooz ho sakta hai. Jo farokht ise is hadd se upar le jaye wo rok di jati hai, jab tak malik ya manager us bill ke liye ijazat na dein. Khali ka matlab koi hadd nahin.",
       "example": "Hadd 20,000 hai aur us par pehle 15,000 hain: 8,000 ka naya udhaar rok diya jaye ga."
+    },
+    "ownType": {
+      "title": "Apni qisam",
+      "body": "Kisi shakhs ke liye aap ka apna lafz, maslan Committee, Rider ya Dost. Yeh sirf naam hai: shakhs ke page aur list mein nazar aata hai, aur list ke upar ke button us qisam ke sab log dikhate hain. Khata phir bhi upar chuni hui qisam (customer, dealer…) se chalta hai.",
+      "example": "Ali Dealer hai aur us ki apni qisam \"Committee\" hai. List ke upar \"Committee\" dabayein to committee ke sab log aa jayenge."
     }
   },
   "lending": {
@@ -7321,6 +7326,13 @@
       "title": "Pehle kitne diye",
       "body": "Pichhle saal ki aap ki apni khareedari se: is model ke kam se kam aur zyada se zyada kitne diye, aakhri kitne ka liya, aur aise mobile phir kitne mein bike. Is se qeemat lagane mein madad milti hai. Sirf aap ki dukan ke apne figures istemal hote hain.",
       "example": "4 khareede: 38,000 se 45,000. Ausatan 47,000 mein bike."
+    }
+  },
+  "pst": {
+    "oldStockFrom": {
+      "title": "Kisi shakhs se aaya purana stock",
+      "body": "Woh phone jo software se pehle dukaan mein thay aur is shakhs se aaye thay. Yeh baqi purane stock ki tarah aap ke apne capital ke against stock mein jaate hain, aur har phone par likha hota hai ke kis se aaya. Is ke khate mein kuch nahin judta. Agar in phonon ke paise abhi dene ya lene hain to us ke page par ek dafa Purana hisaab mein darj karein.",
+      "example": "Ali ne pichle mahine 3 phone diye aur Rs. 30,000 abhi dene hain. 3 phone yahan darj karein, phir Ali ke Purana hisaab mein Rs. 30,000 likhein."
     }
   }
 }

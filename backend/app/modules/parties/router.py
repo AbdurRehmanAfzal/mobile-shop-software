@@ -40,6 +40,7 @@ def list_parties(
     ctx: Ctx,
     db: DB,
     kind: PartyKind | None = None,
+    tag: str | None = Query(default=None, min_length=1, max_length=40),
     q: str | None = Query(default=None, min_length=1, max_length=60),
     with_balance: bool = False,
     include_inactive: bool = False,
@@ -49,12 +50,24 @@ def list_parties(
         db,
         ctx.shop_id,
         kind=kind,
+        tag=tag,
         q=q,
         with_balance=with_balance,
         include_inactive=include_inactive,
         limit=limit,
     )
     return [_seen(ctx, p) for p in rows]
+
+
+class TagOut(BaseModel):
+    tag: str
+    count: int
+
+
+@router.get("/tags", response_model=list[TagOut])
+def party_tags(ctx: Ctx, db: DB):
+    """ADR-202: the shop's own types of person, for the form's chips and the list's filter"""
+    return service.shop_tags(db, ctx.shop_id)
 
 
 @router.post("", response_model=PartyOut, status_code=201)

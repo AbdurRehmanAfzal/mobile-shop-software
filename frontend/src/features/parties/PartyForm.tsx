@@ -5,7 +5,8 @@ import { cnicNote } from '@/lib/cnicOcr'
 import { CnicInput, PhoneInput } from '@/components/FieldInputs'
 import Help from '@/components/Help'
 import { ErrorText } from '@/components/ui'
-import { useCreateParty, useGet, useUpdateParty } from '@/lib/queries'
+import { Plus, X } from 'lucide-react'
+import { useCreateParty, useGet, usePartyTags, useUpdateParty } from '@/lib/queries'
 import { ApiError } from '@/lib/api'
 import type { Party, PartyKind } from '@/lib/types'
 
@@ -23,6 +24,7 @@ export default function PartyForm({ party, defaultKinds = ['customer'], onDone }
     address: party?.address ?? '',
     notes: party?.notes ?? '',
     kinds: (party?.kinds ?? defaultKinds) as PartyKind[],
+    tags: party?.tags ?? [],
     wholesale: party?.wholesale ?? false,
     limit: party?.credit_limit != null ? String(Number(party.credit_limit)) : '',
   })
@@ -31,6 +33,18 @@ export default function PartyForm({ party, defaultKinds = ['customer'], onDone }
   const [extra, setExtra] = useState(!!(party?.cnic || party?.city || party?.address || party?.notes || party?.wholesale || party?.credit_limit != null))
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value })
   const toggle = (k: PartyKind) => setF({ ...f, kinds: f.kinds.includes(k) ? f.kinds.filter((x) => x !== k) : [...f.kinds, k] })
+  // ADR-202: the shop's own types - the ones already used are offered, a new one is typed once
+  const { data: shopTags } = usePartyTags()
+  const [typing, setTyping] = useState(false)
+  const [newTag, setNewTag] = useState('')
+  const sameTag = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
+  const toggleTag = (t: string) => setF((x) => ({ ...x, tags: x.tags.some((y) => sameTag(y, t)) ? x.tags.filter((y) => !sameTag(y, t)) : [...x.tags, t] }))
+  const offered = [...(shopTags ?? []).map((x) => x.tag), ...f.tags.filter((t) => !(shopTags ?? []).some((x) => sameTag(x.tag, t)))]
+  function addTag() {
+    const t = newTag.split(/\s+/).filter(Boolean).join(' ').slice(0, 40)
+    if (t && !f.tags.some((y) => sameTag(y, t))) setF((x) => ({ ...x, tags: [...x.tags, t] }))
+    setNewTag(''); setTyping(false)
+  }
   const busy = create.isPending || update.isPending
   const error = create.error ?? update.error
   // owner 2026-11-13: "already saved" showed no one — show the person with that number to pick
@@ -75,6 +89,26 @@ export default function PartyForm({ party, defaultKinds = ['customer'], onDone }
             )
           })}
         </div>
+        {/* ADR-202: the shop's own words ("Committee", "Rider"); a label beside the type above */}
+        <div className="mt-2 flex flex-wrap items-center gap-2" data-testid="own-types">
+          {offered.map((t) => {
+            const on = f.tags.some((y) => sameTag(y, t))
+            return (
+              <button key={t} type="button" aria-pressed={on} onClick={() => toggleTag(t)} className={`tap min-h-11 rounded-2xl border px-3 text-sm font-bold ${on ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-muted'}`} data-testid="own-type-chip">{t}</button>
+            )
+          })}
+          {typing ? (
+            <span className="flex min-w-0 items-center gap-1.5">
+              <input autoFocus value={newTag} maxLength={40} onChange={(e) => setNewTag(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addTag() } }} placeholder={pick('party.ownTypeHint')} className="min-h-11 w-44 min-w-0 rounded-2xl border border-line bg-surface px-3 text-sm" data-testid="own-type-input" />
+              <button type="button" onClick={addTag} disabled={!newTag.trim()} className="tap min-h-11 rounded-2xl bg-add-fill px-3 text-sm font-bold text-white disabled:opacity-50" data-testid="own-type-add">{pick('common.add')}</button>
+              <button type="button" aria-label={pick('common.cancel')} onClick={() => { setNewTag(''); setTyping(false) }} className="tap flex min-h-11 min-w-11 items-center justify-center rounded-2xl border border-line bg-surface"><X size={16} /></button>
+            </span>
+          ) : f.tags.length < 10 ? (
+            <button type="button" onClick={() => setTyping(true)} className="tap inline-flex min-h-11 items-center gap-1 rounded-2xl border border-dashed border-line bg-surface px-3 text-sm font-bold text-ink" data-testid="own-type-new"><Plus size={16} />{pick('party.ownType')}</button>
+          ) : null}
+          <Help term="party.ownType" size="sm" />
+        </div>
+        {f.kinds.length === 0 && f.tags.length ? <div className="mt-1.5"><BiLabel text="party.ownTypeKind" size="sm" tone="text-muted" /></div> : null}
       </div>
       <div className="flex items-center gap-1">
         <label className="tap flex min-h-14 min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-2xl border border-line bg-surface px-4" data-testid="party-more">

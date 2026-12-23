@@ -28,6 +28,7 @@ def list_parties(
     shop_id: uuid.UUID,
     *,
     kind: PartyKind | None = None,
+    tag: str | None = None,
     q: str | None = None,
     with_balance: bool = False,
     include_inactive: bool = False,
@@ -49,7 +50,31 @@ def list_parties(
         stmt = stmt.where(or_(*conds))
     if with_balance:
         stmt = stmt.where(Party.balance != Decimal(0))
+    if tag:
+        # ADR-202: the JSON text form escapes Urdu, so the own type is matched here, not in SQL
+        want = " ".join(tag.split()).casefold()
+        rows = db.scalars(stmt.where(Party.tags.is_not(None)).order_by(Party.name)).all()
+        return [p for p in rows if want in {t.casefold() for t in p.tags or []}][:limit]
     return list(db.scalars(stmt.order_by(Party.name).limit(limit)).all())
+
+
+def shop_tags(db: Session, shop_id: uuid.UUID) -> list[dict]:
+    """ADR-202: the shop's own types, as first written, with how many people (active) carry each"""
+    count: dict[str, int] = {}
+    shown: dict[str, str] = {}
+    for tags in db.scalars(
+        select(Party.tags).where(
+            Party.shop_id == shop_id, Party.is_active.is_(True), Party.tags.is_not(None)
+        )
+    ).all():
+        for t in tags or []:
+            k = t.casefold()
+            shown.setdefault(k, t)
+            count[k] = count.get(k, 0) + 1
+    return sorted(
+        ({"tag": shown[k], "count": n} for k, n in count.items()),
+        key=lambda x: (-x["count"], x["tag"]),
+    )
 
 
 def create_party(db: Session, shop_id: uuid.UUID, user_id: uuid.UUID, data: PartyCreate) -> Party:
@@ -86,7 +111,7 @@ def create_party(db: Session, shop_id: uuid.UUID, user_id: uuid.UUID, data: Part
         entity="party",
         entity_id=party.id,
         action="create",
-        after={"name": party.name, "phone": party.phone, "kinds": party.kinds},
+        after={"name": party.name, "phone": party.phone, "kinds": party.kinds, "tags": party.tags},
     )
     db.commit()
     return party
