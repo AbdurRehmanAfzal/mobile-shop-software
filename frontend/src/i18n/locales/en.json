@@ -7541,7 +7541,10 @@
       "worth": "What the stock is worth",
       "worthHint": "The stock by kind and brand with its value at cost.",
       "below": "Sheets to print (also under the Sheets tab)"
-    }
+    },
+    "oldCol": "Old stock",
+    "oldUnits": "Includes {{n}} old stock phone(s) from before the software (no bill)",
+    "seeOld": "See them"
   },
   "cashx": {
     "exportCsv": "Export CSV",

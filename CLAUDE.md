@@ -140,7 +140,7 @@ Owner / product decision-maker: **Abdur Rehman Afzal**.
 
 ## A person's own type and the named start buttons (shopkeepers 2026-12-23, ADR-202)
 - Read ADR-202 before touching `parties.tags`, `clean_tags`, `GET /parties/tags`, `PartyStarts` in `PartyDetailPage.tsx`, the own-type chips of `PartyForm.tsx` or `party_id` of `OpeningStockIn`.
-- Rules: an own type is only a label — every rule, permission and posting keeps reading `kinds`, and one of the five is still asked; the shop's own types are derived from its people, never a table; a job that starts with a person is a button of `PartyStarts`, named for them, that opens the live form with `?party=` and posts nothing itself; old stock from a person is a mark on the unit's first event only — never a bill or a balance (money still owed is that person's Old balance); `tests/test_party_own_types.py` pins it.
+- Rules: an own type is only a label — every rule, permission and posting keeps reading `kinds`, and one of the five is still asked; the shop's own types are derived from its people, never a table; a job that starts with a person is a button of `PartyStarts`, named for them, that opens the live form with `?party=` and posts nothing itself; old stock from a person is a mark on the unit's first event only — never a bill or a balance (money still owed is that person's Old balance); the by-dealer screen counts it in stock, never in "billed" (`stockhub/` is shared with `staging` — carry it over); `tests/test_party_own_types.py` pins it.
 
 ## The fine per day and the invoice's parts (owner 2026-12-21, ADR-201)
 - Read ADR-201 before touching `latefee.per_day` / `due_now` / `MAX_DAYS`, `billing.schedule.late_fee_per_day`, `renewal_invoice.warnings` or the `part` of the renewal invoice.

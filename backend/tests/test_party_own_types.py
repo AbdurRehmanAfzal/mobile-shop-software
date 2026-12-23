@@ -82,3 +82,33 @@ def test_old_stock_from_a_person_is_only_a_mark(owner, cat):
     body["imei1"] = "356938035643809"
     body["party_id"] = "00000000-0000-0000-0000-000000000001"
     assert owner.post("/api/v1/devices/opening-stock", json=body).status_code == 404
+
+
+def test_old_stock_from_a_person_on_the_by_dealer_screen(owner, cat):
+    p = _person(owner)
+    body = {
+        "imei1": IMEI,
+        "brand_id": cat["brand"]["id"],
+        "model_id": cat["model"]["id"],
+        "condition": "box_pack",
+        "pta_status": "pta_approved",
+        "warranty_months": 0,
+        "cost_price": 20000,
+        "party_id": p["id"],
+    }
+    dev = owner.post("/api/v1/devices/opening-stock", json=body).json()
+
+    def row():
+        rows = owner.get("/api/v1/stock-hub/parties").json()
+        return next((r for r in rows if r["party_id"] == p["id"]), None)
+
+    r = row()
+    assert r is not None
+    assert (r["in_shop"], r["old_units"], r["sold"]) == (1, 1, 0)
+    assert r["cost"] == "20000.00" and r["billed"] == "0.00"  # no bill, nothing billed
+    assert r["balance"] == "0.00"
+
+    # an entry taken back is no longer shown
+    x = owner.post(f"/api/v1/devices/{dev['id']}/cancel-opening", json={"reason": "typed twice"})
+    assert x.status_code == 200, x.text
+    assert row() is None or (row()["in_shop"], row()["old_units"]) == (0, 0)

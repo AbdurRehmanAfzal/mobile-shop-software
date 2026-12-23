@@ -394,7 +394,7 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 - [ ] People list: a row "Committee 1" appears under the filters; tap it — only that person.
 - [ ] A second new person: "Committee" is already offered as a chip; tick it.
 - [ ] On the person's page, at the top of Actions: "Add stock from <name>" opens the purchase with them chosen; "Sell to <name>" opens the sale with them; "Len-den with <name>" and "Old balance of <name>" open those sections.
-- [ ] "Add old stock from <name>" (owner / manager): add one phone, Save. The phone's page says bought from that person; their khata balance has not changed; the stock list filtered by "Bought from" that person finds it (Stock → by dealer counts only purchase bills, so it is not there).
+- [ ] "Add old stock from <name>" (owner / manager): add one phone, Save. The phone's page says bought from that person; their khata balance has not changed. Stock → Dealer aur customer war: their card counts it in "in shop" and stock cost (not in "billed") and says "Includes 1 old stock phone…"; **See them** opens the stock list on that person.
 - [ ] Log in as a salesman: "Add old stock from …" is not there.
 
 ### Manuals, marketing start, module videos (2026-12-22)
