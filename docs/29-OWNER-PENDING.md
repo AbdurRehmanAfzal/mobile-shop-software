@@ -386,13 +386,19 @@ To test the sale: Website prices → "Sale for everyone" 20 → a shop's fees pa
 | [ ] | In that private window send the request form | the request in the control room says "Came from: test1"; the card shows 1 request for `test1` |
 | [ ] | Every link you post ends with `?utm_source=facebook` / `tiktok` / `youtube` / `whatsapp` / `instagram` / `google_ad` | each channel gets its own row |
 
-### YouTube tutorial series (2026-12-23, `docs/47-YOUTUBE-SERIES-PLAN.md`)
+### YouTube tutorial series (2026-12-23, `docs/47-YOUTUBE-SERIES-PLAN.md`; scripts `docs/48-YOUTUBE-SEASON-1.md`)
 
-- [ ] Decide (§9): screen language for the long videos (Roman Urdu recommended) and face on camera or voice only.
+- [x] Decided 2026-12-24: Roman Urdu on screen, voice only.
 - [ ] Set up the channel (§8): name, banner, about, four playlists, upload defaults, thumbnail template.
-- [ ] Clip-on mic; OBS Studio and CapCut (or DaVinci) on the PC.
-- [ ] Make the demo shop for recording and fill it with `demo_shop.py` (46, "The demo shop").
-- [ ] Record batch 1 (trailer + Ep 1–4) on 2026-12-24; publish from 2026-12-26 by the dates in §5.
+- [ ] Clip-on mic; CapCut (or DaVinci) on the PC. OBS is no longer needed — the screen records itself.
+- [ ] Episodes 1–4 are already recorded (no sound) in `docs/videos/episodes/ep01` … `ep04` on this PC. For each:
+      open `ep0N-roman.mp4` in CapCut, play it, read the lines of `ep0N-cues.md` at their times (record the voice in
+      CapCut), cut where you stumbled, export. Title, tags and thumbnail words: `docs/48-YOUTUBE-SEASON-1.md`;
+      chapters for the description: `ep0N-chapters.txt`.
+- [ ] Watch each video once before the voice: if a screen looks wrong, tell Claude — the episode is fixed in
+      `frontend/scripts/episodes.mjs` and recorded again in minutes.
+- [ ] Publish from 2026-12-26 by the dates in §5 (trailer + Ep 1 first).
+- [ ] After an app update that changes a screen in a published episode: ask Claude to record that episode again.
 
 ### Sort on every list (ADR-203, 2026-12-23)
 

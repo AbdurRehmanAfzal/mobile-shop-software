@@ -2,8 +2,12 @@
 
 Owner 2026-12-23: "YouTube ke liye tutorial series banani hai, bohat jaldi — shopkeepers ki demand
 aa rahi hai." This is the whole plan: what is already ready, the episodes, the dates, how each one
-is made, the channel, and who does what. The scripts themselves are in `docs/46-YOUTUBE-TUTORIALS.md`;
-the social posting plan is `docs/45-MARKETING-PLAN.md`.
+is made, the channel, and who does what. The Season 1 scripts are `docs/48-YOUTUBE-SEASON-1.md` (written
+from `frontend/scripts/episodes.mjs`, the same file the screen recorder plays); the older drafts are in
+`docs/46-YOUTUBE-TUTORIALS.md`; the social posting plan is `docs/45-MARKETING-PLAN.md`.
+
+**Decided 2026-12-24 (owner):** Roman Urdu on screen, **voice only** (no face). Episodes 1–4 are
+written and their screens record themselves (§6).
 
 ---
 
@@ -30,7 +34,7 @@ often the support WhatsApp can answer with a video link.
 
 ## 3. The series
 
-**Season 1 — "Poori Training" (12 episodes, 6–10 min each).** Everything a shop does in its
+**Season 1 — "Poori Training" (12 episodes; the recorded ones run 4–6 min with the voice — short suits a new channel).** Everything a shop does in its
 first week, in the order they meet it. One playlist.
 
 **Season 2 — "Business aur Advanced" (10 episodes, 5–8 min each).** Things a shop uses once it
@@ -163,10 +167,12 @@ dates, never publish an episode without its thumbnail and chapters.
    one screenshot, the same colours.
 7. **Upload** with the checklist (§8), then **one Short** cut from it, then send it (§11).
 
-**Faster option (Claude can build it):** a script like `module-videos.mjs` that plays each episode's
-steps on the demo shop at 1920×1080 and writes a silent, clean screen recording with chapter cards.
-The owner then only records the voice over it and edits. Every app update can re-record an episode
-in minutes instead of hours.
+**Built 2026-12-24 — the screen records itself:** `frontend/scripts/episode-videos.mjs` plays each
+episode of `episodes.mjs` on a demo shop at 1920×1080 (Roman Urdu, a caption per step, a pointer, a
+card per chapter) and writes the silent video, a cue sheet (each line with its real time) and the
+chapters into `docs/videos/episodes/ep<nn>/`. Steps 2–3 above become: run it, then record the voice
+over the video in CapCut reading the cue sheet. Every app update re-records an episode in minutes.
+How to run it: `docs/videos/README.md` and the top of `docs/48`.
 
 ## 7. Shorts (every day)
 
@@ -197,7 +203,7 @@ in minutes instead of hours.
 - **Every upload:** chapters in the description; pinned comment with the trial link + WhatsApp;
   end screen to the next episode and the playlist; added to its playlist; tags from 46.
 
-## 9. Two decisions for the owner
+## 9. Two decisions for the owner — decided 2026-12-24: Roman Urdu screen, voice only
 
 1. **Screen language for the long videos:** Roman Urdu (easier to read for most, the module
    videos use it) or Urdu (looks more "ours", needs bigger zoom). Recommendation: **Roman Urdu on
@@ -226,7 +232,7 @@ in minutes instead of hours.
 | Owner | Claude |
 |---|---|
 | Channel set-up, mic, OBS / CapCut on the PC | Scripts for every episode in the 46 format, updated to the live app |
-| Recording the voice (and screen, unless the recorder is built) | Optional: the automatic screen recorder for each episode (§6) |
+| Recording the voice over the recorded screen (cue sheet) | The automatic screen recorder (built, §6) — episodes added to `episodes.mjs` |
 | Editing, thumbnails, uploading, pinning, replying to comments | Titles, descriptions, chapters, tags and Short captions per episode |
 | The two decisions in §9 | Updating a script and its recording when a screen changes |
 
