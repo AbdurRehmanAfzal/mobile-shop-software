@@ -2261,7 +2261,17 @@
       "body": "Paid until {{date}}.",
       "receipt": "Receipt {{no}}",
       "print": "Print receipt",
-      "ok": "OK"
+      "ok": "OK",
+      "paid": "Your payment is received",
+      "for": "{{pkg}} package · {{n}}",
+      "actual": "Price of the package",
+      "saved": "Your discount",
+      "savedYears": "Your discount (paying for years)",
+      "toDues": "Went to fee still unpaid",
+      "valid": "Your software is valid",
+      "next": "Next payment",
+      "upgrade": "You can upgrade your package any time.",
+      "upgradeBtn": "Upgrade"
     }
   },
   "offline": {
@@ -2326,7 +2336,8 @@
     "status": {
       "pending": "Being checked",
       "approved": "Received",
-      "rejected": "Not accepted"
+      "rejected": "Not accepted",
+      "void": "Taken back"
     },
     "paidOn": "Paid on",
     "backup": "Backup my data",
@@ -2392,8 +2403,18 @@
         "noEnd": "This price has no end date."
       },
       "sale": "Sale: {{n}}% off",
-      "saleUntil": "until {{date}}"
-    }
+      "saleUntil": "until {{date}}",
+      "monthsN": "{{n}} months",
+      "other": "Other months",
+      "otherHint": "2, 3, 4, 5 …",
+      "otherNote": "Any number from 1 to 60 months. Every full year in it gets the discount for years."
+    },
+    "periodSpan": "Valid {{a}} to {{b}}",
+    "change": "Change",
+    "withdraw": "Take back",
+    "withdrawAsk": "Take this payment back? It stays in the list as taken back.",
+    "changeTitle": "Change this payment",
+    "changeHint": "Until it is checked you can choose another package or number of months, and change the amount. The total is worked out again."
   },
   "landing": {
     "badge": "Built for Pakistan's mobile, laptop and accessories shops",
@@ -8873,5 +8894,45 @@
     "left": "{{n}} days left",
     "queued": "Message made",
     "none": "No package ends soon."
+  },
+  "fpay": {
+    "quote": "{{n}} costs {{total}}",
+    "recordHint": "Money received by hand: it is approved at once and the package runs on. Choose the package and months; the total is worked out for this shop.",
+    "withOrder": "For a package and months",
+    "history": "All payments",
+    "none": "No payment yet",
+    "replaces": "Corrects {{no}}",
+    "correct": "Correct",
+    "undo": "Undo",
+    "correctTitle": "Correct this payment",
+    "undoTitle": "Take this payment back",
+    "editTitle": "Edit payment details",
+    "editHint": "How it was paid, the reference, the day and the note change here. The amount and the months of an approved payment change with Correct.",
+    "editWaiting": "It is still waiting: everything can change — also the package, the months and the amount.",
+    "note": "Note",
+    "changeOrder": "Change the package or months",
+    "correctHint": "The wrong entry is taken back and the shop gets its old end date back; then the payment is entered again as it should be, with a new receipt. The old one stays, marked.",
+    "was": "Now: {{no}} · {{amount}} · {{n}}",
+    "until": "End date (if agreed)",
+    "reason": "Why?",
+    "block": {
+      "changed": "The package was changed after this payment (another payment, months on credit or a date set by hand), so the old end date cannot simply come back.",
+      "old": "This payment is from before undo was kept, so the old end date is not known."
+    },
+    "keepPlan": "Take back only the money; I will set the end date on the Package tab",
+    "undoHint": "The shop gets back exactly the package, fee and end date it had before this payment. The payment stays in the list, marked taken back.",
+    "undoWaiting": "It was never approved, so nothing on the shop changes. It stays in the list, marked taken back."
+  },
+  "shopc": {
+    "tab": {
+      "summary": "Summary",
+      "fees": "Fees & payments",
+      "package": "Package & modules",
+      "logins": "Logins & demo",
+      "more": "Branches & data"
+    },
+    "plan": "Package",
+    "lastPay": "Last payment",
+    "branchAdded": "Branch added"
   }
 }

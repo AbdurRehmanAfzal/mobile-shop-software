@@ -303,6 +303,48 @@ class FeeRowOut(BaseModel):
     to_dues: Decimal = Decimal(0)
     fee_due: Decimal = Decimal(0)
     order: dict | None = None
+    # ADR-205: the days it paid for, a payment taken back, the one it corrected, and why undo
+    # cannot give the shop back what it had ("changed" / "old"; None = it can)
+    period_from: date | None = None
+    period_to: date | None = None
+    voided_at: datetime | None = None
+    void_reason: str | None = None
+    replaces_no: str | None = None
+    undo_block: str | None = None
+
+
+class FeeEditIn(BaseModel):
+    """ADR-205: words of any payment; while it waits also its amount, months and order"""
+
+    method: str | None = Field(default=None, min_length=1, max_length=60)
+    reference: str | None = Field(default=None, max_length=80)
+    paid_on: date | None = None
+    note: str | None = Field(default=None, max_length=300)
+    amount: Decimal | None = Field(default=None, gt=0)
+    months: int | None = Field(default=None, ge=0, le=60)
+    order: AdminOrderIn | None = None
+
+
+class FeeVoidIn(BaseModel):
+    reason: str = Field(min_length=3, max_length=200)
+    # True = take back only the money; the shop keeps its package and end date
+    keep_plan: bool = False
+
+
+class FeeCorrectIn(BaseModel):
+    """an approved payment entered wrong, entered again as it should have been"""
+
+    reason: str = Field(min_length=3, max_length=200)
+    amount: Decimal = Field(gt=0)
+    months: int = Field(default=1, ge=0, le=60)
+    method: str | None = Field(default=None, min_length=1, max_length=60)
+    reference: str | None = Field(default=None, max_length=80)
+    paid_on: date | None = None
+    note: str | None = Field(default=None, max_length=300)
+    order: AdminOrderIn | None = None
+    # the end date the shop should have, typed by the provider (None = worked out from the months)
+    until: date | None = None
+    keep_plan: bool = False
 
 
 class FeeStatsOut(BaseModel):
@@ -1213,7 +1255,7 @@ def set_payment_accounts(data: list[AccountIn], current: Super, db: DB):
 def fee_payments(
     _: Super,
     db: DB,
-    status: str | None = Query(default=None, pattern="^(pending|approved|rejected)$"),
+    status: str | None = Query(default=None, pattern="^(pending|approved|rejected|void)$"),
 ):
     return fees.listing(db, status)
 
@@ -1228,7 +1270,7 @@ def fee_receipt(
     payment_id: uuid.UUID,
     _: Super,
     db: DB,
-    lang: Lang = None,
+    lang: RenewLang = None,
     format: Annotated[str, Query(pattern="^(a4|thermal)$")] = "a4",
 ):
     """owner 2026-12-02: the receipt of any approved payment — also one the provider recorded
@@ -1236,9 +1278,9 @@ def fee_receipt(
     from app.modules.plan import receipt as rc
 
     p = db.get(fees.FeePayment, payment_id)
-    if p is None or p.status != fees.APPROVED:
+    if p is None:
         raise NotFound(code="receipt_not_found")
-    return HTMLResponse(rc.page(db, p, ur=lang == "ur", fmt=format))
+    return HTMLResponse(rc.page(db, p, lang=lang, fmt=format))
 
 
 @router.post("/fee-payments/{payment_id}/approve", response_model=FeeRowOut)
@@ -1251,6 +1293,78 @@ def approve_fee(payment_id: uuid.UUID, data: DecideIn, current: Super, db: DB):
 def reject_fee(payment_id: uuid.UUID, data: DecideIn, current: Super, db: DB):
     p = fees.reject(db, current.user, payment_id, data.note)
     return next(r for r in fees.listing(db, None) if r["id"] == p.id)
+
+
+def _fee_row(db, payment_id: uuid.UUID) -> dict:
+    return fees.listing(db, None, ids=[payment_id])[0]
+
+
+@router.get("/shops/{shop_id}/fee-payments", response_model=list[FeeRowOut])
+def shop_fee_payments(shop_id: uuid.UUID, _: Super, db: DB):
+    """ADR-205: every payment of this customer, newest first — waiting, approved, refused, void"""
+    return fees.for_org(db, _shop(db, shop_id).organisation_id)
+
+
+@router.patch("/fee-payments/{payment_id}", response_model=FeeRowOut)
+def edit_fee(payment_id: uuid.UUID, data: FeeEditIn, current: Super, db: DB):
+    """ADR-205: fix a payment's words; while it waits, also its amount, months and package"""
+    raw = data.model_dump(exclude_unset=True)
+    order = raw.pop("order", None)
+    if order is not None:
+        from app.modules.plan import order as orders
+
+        p = db.get(fees.FeePayment, payment_id)
+        if p is None:
+            raise NotFound()
+        org = db.get(Organisation, p.organisation_id)
+        q = orders.quote(db, org, any_months=True, **order)
+        raw["package_order"] = orders.snapshot(q)
+        raw["months"] = q["months"]
+    fees.edit(db, current.user, payment_id, raw)
+    return _fee_row(db, payment_id)
+
+
+@router.post("/fee-payments/{payment_id}/void", response_model=FeeRowOut)
+def void_fee(payment_id: uuid.UUID, data: FeeVoidIn, current: Super, db: DB):
+    """ADR-205: take a payment back with a reason; an approved one gives the shop back what it had"""
+    fees.void(db, current.user, payment_id, reason=data.reason, keep_plan=data.keep_plan)
+    return _fee_row(db, payment_id)
+
+
+@router.post("/fee-payments/{payment_id}/correct", response_model=FeeRowOut, status_code=201)
+def correct_fee(payment_id: uuid.UUID, data: FeeCorrectIn, current: Super, db: DB):
+    """ADR-205: an approved payment entered wrong — taken back and entered again, with its reason"""
+    p = db.get(fees.FeePayment, payment_id)
+    if p is None:
+        raise NotFound()
+    snap = None
+    if data.order is not None:
+        from app.modules.plan import order as orders
+
+        org = db.get(Organisation, p.organisation_id)
+        snap = orders.snapshot(orders.quote(db, org, any_months=True, **data.order.model_dump()))
+    new = fees.correct(
+        db,
+        current.user,
+        payment_id,
+        reason=data.reason,
+        amount=data.amount,
+        months=data.order.months if data.order else data.months,
+        method=data.method,
+        reference=data.reference,
+        paid_on=data.paid_on,
+        note=data.note,
+        order=snap,
+        until=data.until,
+        keep_plan=data.keep_plan,
+    )
+    return _fee_row(db, new.id)
+
+
+@router.get("/shops/{shop_id}", response_model=AdminShopOut)
+def one_shop(shop_id: uuid.UUID, _: Super, db: DB):
+    """ADR-205: one customer, for its own page in the control room"""
+    return _rows(db, [_shop(db, shop_id)])[0]
 
 
 @router.get("/modules")
@@ -1315,7 +1429,7 @@ def business_payments(
     _: Super,
     db: DB,
     method: str | None = Query(default=None, max_length=60),
-    status: str | None = Query(default=None, pattern="^(pending|approved|rejected)$"),
+    status: str | None = Query(default=None, pattern="^(pending|approved|rejected|void)$"),
     q: str | None = Query(default=None, max_length=80),
     date_from: date | None = None,
     date_to: date | None = None,

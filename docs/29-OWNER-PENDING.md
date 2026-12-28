@@ -81,6 +81,19 @@ the accessories "Opening stock" batches (made by the migration).
 
 ## D. Manual testing (nothing tested by you yet)
 
+### Fee payments: any months, correct / undo, the shop's page (2026-12-28, ADR-205)
+
+The deploy runs the migration `6b9d1f3a5c7e` by itself (seven new columns on `fee_payments`, nothing changed).
+
+| Done | What | Why |
+|---|---|---|
+| [ ] | As a shop: More → Fees → **Other months** → 5 → Send | the total is the server's for 5 months; the payment waits; **Change** and **Withdraw** are on it |
+| [ ] | Control room → tap the shop | its own page opens (Summary, Fees & payments, Package & modules, Logins & demo, Branches & data) |
+| [ ] | Fees & payments → the waiting payment → **Approve** | the shop sees the thank-you: paid, actual price, discount, valid from–to, next payment, confetti |
+| [ ] | The payment → **Receipt** (A4, 80 mm) | your logo, the period, PAID; a waiting one says UNPAID |
+| [ ] | The payment → **Correct** → another amount and an **Until** date, a reason | a new receipt number "Corrects receipt …"; the old one stands as Cancelled; the end date is yours |
+| [ ] | A payment → **Undo** with a reason | the plan and end date go back exactly; with a later payment it asks to take back only the money |
+
 ### Demo account, price list, WhatsApp before an ending (2026-12-28, ADR-204)
 
 | Done | What | Why |

@@ -25,6 +25,7 @@ from app.modules.auth.models import Organisation
 from app.modules.public import pricing
 
 MAX_DISCOUNT = 90  # per cent, whatever the settings say
+MAX_MONTHS = 60
 
 
 def _d(v) -> Decimal:
@@ -127,6 +128,8 @@ def catalog(db: Session, org: Organisation) -> dict:
         ],
         "addons": [{"i": i, **a} for i, a in enumerate(p.get("addons", []))],
         "durations": durations(p),
+        # ADR-205: any number of months may be typed; the discount for years still counts
+        "custom_months": {"min": 1, "max": MAX_MONTHS},
         "sale": {"pct": sale, "until": p.get("sale_until") or None} if sale else None,
         "deal": (
             {
@@ -151,7 +154,7 @@ def quote(
     months: int,
     any_months: bool = False,
 ) -> dict:
-    """`any_months`: the provider may give any number of months (1–60); a shop picks from the list"""
+    """any number of months from 1 to `MAX_MONTHS` (`any_months` is kept for old callers)"""
     p = pricing.get(db)
     if plan not in pricing.PAID:
         raise ValidationFailed(
@@ -160,7 +163,9 @@ def quote(
             message_ur="پیکج چنیں",
         )
     term = next((d for d in durations(p) if d["months"] == months), None)
-    if term is None and any_months and 1 <= months <= 60:
+    # owner 2026-12-28 (ADR-205): any number of months, for the shop too (2, 3, 5 …); a whole
+    # year inside it earns the discount for years, as the provider's own any-months order did
+    if term is None and 1 <= months <= MAX_MONTHS:
         years = min(months // 12, int(p.get("max_years", 5)))
         term = {
             "months": months,
@@ -170,8 +175,8 @@ def quote(
     if term is None:
         raise ValidationFailed(
             code="order_months",
-            message_en="Choose one month or a number of years",
-            message_ur="ایک مہینہ یا سال چنیں",
+            message_en="Choose 1 to 60 months",
+            message_ur="1 سے 60 مہینے چنیں",
         )
     sale = sale_pct(p)
     same = plan == org.plan

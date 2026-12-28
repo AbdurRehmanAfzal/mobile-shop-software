@@ -1129,3 +1129,19 @@ select option:checked {
 :is(button, a).bg-surface[aria-label]:not([aria-pressed], [aria-checked], [aria-selected], [aria-expanded], [role='tab']):not(.pills > *):has(> svg:only-child:is(.lucide-undo2)) { background-color: rgb(var(--a-undo-tint)); border-color: transparent; }
 :is(button, a).bg-surface[aria-label]:not([aria-pressed], [aria-checked], [aria-selected], [aria-expanded], [role='tab']):not(.pills > *):has(> svg:only-child:is(.lucide-message-circle)) { background-color: rgb(var(--a-wa-tint)); border-color: transparent; }
 :is(button, a).bg-surface[aria-label]:not([aria-pressed], [aria-checked], [aria-selected], [aria-expanded], [role='tab']):not(.pills > *):has(> svg:only-child:is(.lucide-eye)) { background-color: rgb(var(--a-see-tint)); border-color: transparent; }
+
+/* ADR-205: the thank-you after a fee is approved — a short shower of paper, drawn here (no library).
+   Each piece is a span with its own left, delay and colour; it falls once and stays out of the way. */
+.confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; border-radius: inherit; }
+.confetti i { position: absolute; top: -12px; width: 8px; height: 13px; border-radius: 2px; opacity: 0;
+  animation: confetti-fall 2.6s cubic-bezier(.25,.6,.4,1) forwards; }
+.confetti i:nth-child(3n) { width: 10px; height: 10px; border-radius: 999px; }
+.confetti i:nth-child(4n) { width: 6px; height: 16px; }
+@keyframes confetti-fall {
+  0% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(var(--dx, 0px), 560px, 0) rotate(var(--rot, 540deg)); }
+}
+.thanks-pop { animation: thanks-pop .45s cubic-bezier(.2,1.4,.4,1) both; }
+@keyframes thanks-pop { from { opacity: 0; transform: scale(.92) translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .confetti { display: none; } .thanks-pop { animation: none; } }

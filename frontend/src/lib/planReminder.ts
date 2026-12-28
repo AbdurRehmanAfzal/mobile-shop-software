@@ -37,7 +37,9 @@ export interface Reminder {
   snoozed_until: string | null
   audience: 'owner' | 'staff'
   billing: Billing | null
-  renewed: { payment_id: string; until: string | null; receipt_no: string | null; amount: string } | null
+  /** a payment just approved; ADR-205: with what the package costs at its list price, what was
+   *  saved, the days it covers and when the next fee is due (the payment's own figures) */
+  renewed: { payment_id: string; until: string | null; receipt_no: string | null; amount: string; plan?: string; months?: number; actual?: string; saved?: string; total?: string; to_dues?: string; discount_pct?: number; from?: string | null; to?: string | null; next?: string | null } | null
   clock_rolled_back: boolean
   shop_name: string
   /** a one-PC install: renewed with the provider's key (ADR-155) */

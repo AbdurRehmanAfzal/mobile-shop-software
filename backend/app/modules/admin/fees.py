@@ -23,6 +23,7 @@ from app.modules.notifications.models import Channel
 from app.modules.notifications.service import lang_for, queue, settings_for
 
 PENDING, APPROVED, REJECTED = "pending", "approved", "rejected"
+VOID = "void"  # ADR-205: taken back (withdrawn, deleted or corrected); the row stays
 ACCOUNTS_KEY = "payment_accounts"
 
 
@@ -75,6 +76,15 @@ class FeePayment(UUIDPk, Base):
     # add-ons, months, discount and the total, as worked out by the server then. Applied to the
     # shop when the payment is approved; never changed afterwards.
     package_order: Mapped[dict | None] = mapped_column(JSON)
+    # owner 2026-12-28 (ADR-205): the days it paid for, what the shop had just before it was
+    # approved (so it can be undone), and a payment taken back — kept, never erased
+    period_from: Mapped[dt.date | None] = mapped_column(Date)
+    period_to: Mapped[dt.date | None] = mapped_column(Date)
+    undo: Mapped[dict | None] = mapped_column(JSON)
+    voided_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
+    voided_by: Mapped[uuid.UUID | None] = mapped_column(Uuid)
+    void_reason: Mapped[str | None] = mapped_column(Text)
+    replaces_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
 
 
 class FeeDue(UUIDPk, Base):
@@ -265,7 +275,9 @@ def mine(db: Session, org_id: uuid.UUID, limit: int = 50) -> list[FeePayment]:
 # ---- the product owner decides ---------------------------------------------------------------
 
 
-def listing(db: Session, status: str | None, limit: int = 200) -> list[dict]:
+def listing(
+    db: Session, status: str | None, limit: int = 200, ids: list[uuid.UUID] | None = None
+) -> list[dict]:
     stmt = (
         select(FeePayment, Shop.name, Organisation.plan, Organisation.plan_expires_at)
         .join(Shop, Shop.id == FeePayment.shop_id)
@@ -274,6 +286,8 @@ def listing(db: Session, status: str | None, limit: int = 200) -> list[dict]:
     )
     if status:
         stmt = stmt.where(FeePayment.status == status)
+    if ids is not None:
+        stmt = stmt.where(FeePayment.id.in_(ids))
     out = []
     found = db.execute(stmt.limit(limit)).all()
     owed = dues_left_by_org(db, list({p.organisation_id for p, *_ in found}))
@@ -299,11 +313,37 @@ def listing(db: Session, status: str | None, limit: int = 200) -> list[dict]:
                 "receipt_no": p.receipt_no,
                 "to_dues": p.to_dues,
                 "order": p.package_order,
+                **_extra(db, p),
                 # what this shop still owes from packages given on credit (cleared first)
                 "fee_due": owed.get(p.organisation_id, Decimal(0)),
             }
         )
     return out
+
+
+def _extra(db: Session, p: FeePayment) -> dict:
+    """ADR-205: the period, a payment taken back, the one it corrected, whether undo can restore"""
+    old = db.get(FeePayment, p.replaces_id) if p.replaces_id else None
+    return {
+        "period_from": p.period_from,
+        "period_to": p.period_to,
+        "voided_at": p.voided_at,
+        "void_reason": p.void_reason,
+        "replaces_no": old.receipt_no if old else None,
+        "undo_block": undo_check(db, p),
+    }
+
+
+def for_org(db: Session, org_id: uuid.UUID) -> list[dict]:
+    """every payment of one customer, newest first, as the provider's list shows them"""
+    ids = list(
+        db.scalars(
+            select(FeePayment.id)
+            .where(FeePayment.organisation_id == org_id)
+            .order_by(FeePayment.created_at.desc())
+        ).all()
+    )
+    return listing(db, None, ids=ids) if ids else []
 
 
 def _get(db: Session, payment_id: uuid.UUID) -> FeePayment:
@@ -327,6 +367,7 @@ def approve(
     *,
     to_dues: Decimal | None = None,
     apply_order: bool = True,
+    until: dt.date | None = None,
 ) -> FeePayment:
     """Marks it received. It first clears fee still unpaid from a package extended on credit
     (ADR-053; `to_dues`, all it can by default), then extends the plan by `months` — the reported
@@ -341,6 +382,11 @@ def approve(
     else:
         n = (p.months or 1) if p.amount - part > 0 else 0
     order = p.package_order if apply_order and n else None
+    # ADR-205: what the shop had just before, so this approval can be taken back exactly
+    before = _plan_state(org)
+    old_end = org.plan_expires_at
+    if old_end is not None and old_end.tzinfo is None:
+        old_end = old_end.replace(tzinfo=dt.UTC)
     if order:
         # the package, modules and monthly fee the shop chose and paid for (ADR-095)
         from app.modules.plan import order as orders
@@ -358,6 +404,19 @@ def approve(
             monthly_fee=None,
             note=None,
         )
+    if until is not None:
+        # the provider typed the end date himself (a correction, ADR-205)
+        org.plan_expires_at = dt.datetime.combine(until, dt.time(23, 59), tzinfo=dt.UTC)
+    if (n or until is not None) and org.plan_expires_at is not None:
+        # an end date is the last day paid for (23:59 of it): the period starts the day after the
+        # old end, or today when the package had already ended
+        running = old_end is not None and old_end > utcnow()
+        p.period_from = (old_end.date() + dt.timedelta(days=1)) if running else shop_today()
+        p.period_to = org.plan_expires_at.date()
+    p.undo = {
+        **before,
+        "after_expires": org.plan_expires_at.isoformat() if org.plan_expires_at else None,
+    }
     p.to_dues = money(part)
     p.status = APPROVED
     p.months = n
@@ -457,11 +516,14 @@ def record_manual(
     note: str | None,
     to_dues: Decimal | None = None,
     order: dict | None = None,
+    until: dt.date | None = None,
+    replaces: uuid.UUID | None = None,
 ) -> FeePayment:
     """A payment the provider received by hand (cash, a transfer seen in the bank app) or a
     renewal code: logged as approved and the plan extended in one step. It clears unpaid fee
     first (all it can, unless `to_dues` says otherwise; a renewal code passes 0)."""
     row = FeePayment(
+        replaces_id=replaces,
         organisation_id=shop.organisation_id,
         shop_id=shop.id,
         amount=money(amount),
@@ -475,7 +537,346 @@ def record_manual(
     )
     db.add(row)
     db.flush()
-    return approve(db, by, row.id, months, to_dues=to_dues)
+    return approve(db, by, row.id, months, to_dues=to_dues, until=until)
+
+
+# ---- a payment corrected, taken back, changed while it waits (owner 2026-12-28, ADR-205) -------
+
+# what an edit may change on any payment: words that move no money and no date of the package
+FACTS = ("method", "reference", "paid_on", "note")
+
+
+def _plan_state(org: Organisation) -> dict:
+    """what an approval changes on the shop, as plain JSON"""
+    return {
+        "plan": org.plan,
+        "monthly_fee": str(org.monthly_fee) if org.monthly_fee is not None else None,
+        "modules": list(org.modules) if org.modules is not None else None,
+        "fee_deal": dict(org.fee_deal) if org.fee_deal else None,
+        "expires": org.plan_expires_at.isoformat() if org.plan_expires_at else None,
+        "started": org.plan_started_at.isoformat() if org.plan_started_at else None,
+    }
+
+
+def _at(v: str | None) -> dt.datetime | None:
+    if not v:
+        return None
+    t = dt.datetime.fromisoformat(v)
+    return t if t.tzinfo else t.replace(tzinfo=dt.UTC)
+
+
+def _same_end(a: dt.datetime | None, b: dt.datetime | None) -> bool:
+    if a is None or b is None:
+        return a is b
+    a = a if a.tzinfo else a.replace(tzinfo=dt.UTC)
+    b = b if b.tzinfo else b.replace(tzinfo=dt.UTC)
+    return abs((a - b).total_seconds()) < 1
+
+
+def undo_check(db: Session, p: FeePayment) -> str | None:
+    """Why this approved payment cannot give the shop back what it had (None = it can): the
+    package was changed after it (another payment, months given on credit, a date set by hand),
+    or the payment is from before undo was kept. Its money can still be taken back alone."""
+    if p.status != APPROVED:
+        return None
+    if not isinstance(p.undo, dict):
+        return "old"
+    org = db.get(Organisation, p.organisation_id)
+    if not _same_end(org.plan_expires_at, _at(p.undo.get("after_expires"))):
+        return "changed"
+    return None
+
+
+def _not_void(p: FeePayment) -> None:
+    if p.status == VOID:
+        raise Conflict(
+            code="fee_void",
+            message_en="This payment was already taken back",
+            message_ur="یہ ادائیگی پہلے ہی واپس لی جا چکی ہے",
+        )
+
+
+def _restore(db: Session, org: Organisation, snap: dict, by: uuid.UUID) -> None:
+    """the shop's package as it was just before the payment was approved"""
+    after = _plan_state(org)
+    org.plan = snap.get("plan") or org.plan
+    org.monthly_fee = Decimal(snap["monthly_fee"]) if snap.get("monthly_fee") else org.monthly_fee
+    org.modules = snap.get("modules")
+    org.fee_deal = snap.get("fee_deal")
+    org.plan_expires_at = _at(snap.get("expires"))
+    org.plan_started_at = _at(snap.get("started"))
+    shop = db.scalar(select(Shop).where(Shop.organisation_id == org.id).order_by(Shop.created_at))
+    record_audit(
+        db,
+        shop_id=shop.id,
+        user_id=by,
+        entity="organisation",
+        entity_id=org.id,
+        action="plan_undo",
+        before=after,
+        after=_plan_state(org),
+    )
+
+
+def void(
+    db: Session,
+    admin: User,
+    payment_id: uuid.UUID,
+    *,
+    reason: str,
+    keep_plan: bool = False,
+    commit: bool = True,
+) -> FeePayment:
+    """The provider takes a payment back. A waiting or refused one is only marked; an approved
+    one also gives the shop back the package, fee, modules and end date it had before — unless
+    the package was changed after it (`undo_check`), when only its money is taken back if the
+    provider says so (`keep_plan`) and the end date is his to set. The row is kept as "void"."""
+    p = db.get(FeePayment, payment_id)
+    if p is None:
+        raise NotFound()
+    _not_void(p)
+    org = db.get(Organisation, p.organisation_id)
+    restored = False
+    if p.status == APPROVED and not keep_plan:
+        why = undo_check(db, p)
+        if why:
+            raise Conflict(
+                code=f"fee_undo_{why}",
+                message_en=(
+                    "The package was changed after this payment (another payment, months on "
+                    "credit or a date set by hand). Take back only its money and set the end "
+                    "date yourself, or undo the later change first."
+                    if why == "changed"
+                    else "This payment is from before undo was kept. Take back only its money "
+                    "and set the end date yourself."
+                ),
+                message_ur=(
+                    "اس ادائیگی کے بعد پیکج بدلا گیا۔ صرف رقم واپس لیں اور آخری تاریخ خود لکھیں،"
+                    " یا پہلے بعد والی تبدیلی واپس لیں۔"
+                    if why == "changed"
+                    else "یہ پرانی ادائیگی ہے۔ صرف رقم واپس لیں اور آخری تاریخ خود لکھیں۔"
+                ),
+            )
+        _restore(db, org, p.undo, admin.id)
+        restored = True
+    was = p.status
+    p.status = VOID
+    p.voided_at = utcnow()
+    p.voided_by = admin.id
+    p.void_reason = reason.strip()
+    record_audit(
+        db,
+        shop_id=p.shop_id,
+        user_id=admin.id,
+        entity="fee_payment",
+        entity_id=p.id,
+        action="void",
+        before={"status": was, "amount": str(p.amount), "receipt_no": p.receipt_no},
+        after={"reason": p.void_reason, "plan_restored": restored},
+    )
+    if commit:
+        db.commit()
+        db.refresh(p)
+    return p
+
+
+def edit(db: Session, admin: User, payment_id: uuid.UUID, changes: dict) -> FeePayment:
+    """The provider fixes a payment's words (how it was paid, the reference, the day, the note) —
+    on any payment, as nothing moves. While it waits he may change the amount, the months and the
+    order too (the shop's own change, ADR-205). Money of an approved payment is a correction."""
+    p = db.get(FeePayment, payment_id)
+    if p is None:
+        raise NotFound()
+    _not_void(p)
+    allowed = set(FACTS) | ({"amount", "months", "package_order"} if p.status == PENDING else set())
+    wrong = set(changes) - allowed
+    if wrong:
+        raise Conflict(
+            code="fee_edit_money",
+            message_en="An approved payment's amount or months are changed with Correct",
+            message_ur="منظور شدہ ادائیگی کی رقم یا مہینے 'درست کریں' سے بدلیں",
+        )
+    _change(db, p, changes, admin.id)
+    db.commit()
+    db.refresh(p)
+    return p
+
+
+def _change(db: Session, p: FeePayment, changes: dict, by: uuid.UUID) -> None:
+    before = {k: _plain(getattr(p, k)) for k in changes}
+    for k, v in changes.items():
+        if k == "amount":
+            v = money(v)
+        elif k in ("method", "reference", "note") and isinstance(v, str):
+            v = v.strip() or (None if k != "method" else p.method)
+        setattr(p, k, v)
+    record_audit(
+        db,
+        shop_id=p.shop_id,
+        user_id=by,
+        entity="fee_payment",
+        entity_id=p.id,
+        action="edit",
+        before=before,
+        after={k: _plain(getattr(p, k)) for k in changes},
+    )
+
+
+def _plain(v):
+    if isinstance(v, Decimal | dt.date | uuid.UUID):
+        return str(v)
+    return v
+
+
+def _mine_waiting(db: Session, shop: Shop, payment_id: uuid.UUID) -> FeePayment:
+    p = db.get(FeePayment, payment_id)
+    if p is None or p.organisation_id != shop.organisation_id:
+        raise NotFound()
+    if p.status != PENDING:
+        raise Conflict(
+            code="already_decided",
+            message_en="This payment was already checked. Ask the provider to change it.",
+            message_ur="اس ادائیگی کی جانچ ہو چکی ہے۔ تبدیلی کے لیے فراہم کنندہ سے کہیں۔",
+        )
+    return p
+
+
+def shop_change(
+    db: Session, shop: Shop, user: User, payment_id: uuid.UUID, changes: dict
+) -> FeePayment:
+    """the shop changes its own payment while it waits: the package, the months, the amount"""
+    p = _mine_waiting(db, shop, payment_id)
+    _change(db, p, changes, user.id)
+    db.commit()
+    db.refresh(p)
+    notify_admin(
+        db,
+        "fee_submitted_admin",
+        {
+            "shop": shop.name,
+            "amount": f"{p.amount:,.0f}",
+            "method": p.method,
+            "reference": p.reference or "-",
+            "months": p.months,
+        },
+    )
+    db.commit()
+    return p
+
+
+def shop_withdraw(db: Session, shop: Shop, user: User, payment_id: uuid.UUID) -> FeePayment:
+    """the shop takes back a payment it reported, before the provider checked it"""
+    p = _mine_waiting(db, shop, payment_id)
+    p.status = VOID
+    p.voided_at = utcnow()
+    p.voided_by = user.id
+    p.void_reason = "withdrawn by the shop"
+    record_audit(
+        db,
+        shop_id=shop.id,
+        user_id=user.id,
+        entity="fee_payment",
+        entity_id=p.id,
+        action="withdraw",
+        before={"status": PENDING, "amount": str(p.amount)},
+    )
+    db.commit()
+    db.refresh(p)
+    return p
+
+
+def correct(
+    db: Session,
+    admin: User,
+    payment_id: uuid.UUID,
+    *,
+    reason: str,
+    amount: Decimal,
+    months: int,
+    method: str | None,
+    reference: str | None,
+    paid_on: dt.date | None,
+    note: str | None,
+    order: dict | None,
+    until: dt.date | None,
+    keep_plan: bool = False,
+) -> FeePayment:
+    """An approved payment entered wrong: it is taken back (`void`, the shop's package as it was
+    before) and entered again as it should have been, with its own receipt that names the old one.
+    The old row stays, marked void with the reason."""
+    old = db.get(FeePayment, payment_id)
+    if old is None:
+        raise NotFound()
+    _not_void(old)
+    if old.status != APPROVED:
+        raise Conflict(
+            code="fee_correct_waiting",
+            message_en="Only an approved payment is corrected. Change or refuse one that waits.",
+            message_ur="صرف منظور شدہ ادائیگی درست ہوتی ہے۔",
+        )
+    void(
+        db, admin, old.id, reason=f"corrected: {reason.strip()}", keep_plan=keep_plan, commit=False
+    )
+    shop = db.get(Shop, old.shop_id)
+    new = record_manual(
+        db,
+        shop,
+        by=admin,
+        amount=amount,
+        method=method or old.method,
+        months=months,
+        reference=reference if reference is not None else old.reference,
+        paid_on=paid_on or old.paid_on,
+        note=note if note is not None else old.note,
+        order=order if order is not None else old.package_order,
+        until=until,
+        replaces=old.id,
+    )
+    return new
+
+
+def summary(db: Session, p: FeePayment) -> dict:
+    """What a payment paid for, in the shop's own figures: what the package costs at its list
+    price, what the shop saved (special price, sale, the discount for years), what was paid, and
+    the days it covers. Read from the payment's own order (the server's quote of that day) and its
+    period; nothing is priced again here. Used by the thank-you and the receipt."""
+    from app.modules.public import pricing
+
+    org = db.get(Organisation, p.organisation_id)
+    o = p.package_order if isinstance(p.package_order, dict) else None
+    d = lambda v: money(Decimal(str(v or 0)))
+    to_dues = d(p.to_dues)
+    if o:
+        total = d(o.get("total"))
+        actual = d(o.get("recurring")) + d(o.get("once")) + d(o.get("saved"))
+        # the provider may take less than the quote (his own discount): the package total is what
+        # was taken for it, so the page never shows a total that the amount does not match
+        took = money(max(Decimal(0), p.amount - to_dues))
+        total = min(total, took)
+        plan = o.get("plan") or org.plan
+    else:
+        plan = org.plan
+        prices = pricing.get(db).get("prices", {})
+        actual = d(prices.get(plan)) * (p.months or 0)
+        total = money(max(Decimal(0), p.amount - to_dues))
+        actual = max(actual, total)
+    saved = money(max(Decimal(0), actual - total))
+    end = p.period_to or (org.plan_expires_at.date() if org.plan_expires_at else None)
+    return {
+        "plan": plan,
+        "months": p.months,
+        "amount": p.amount,
+        "actual": actual,
+        "saved": saved,
+        "total": total,
+        "to_dues": to_dues,
+        "discount_pct": int(o.get("discount_pct") or 0) if o else 0,
+        "from": p.period_from,
+        "to": end,
+        # the next fee is due the day after the last day paid for
+        "next": (end + dt.timedelta(days=1)) if end else None,
+        "receipt_no": p.receipt_no,
+    }
 
 
 # ---- a package extended on credit (ADR-053) --------------------------------------------------
@@ -683,4 +1084,8 @@ def out(p: FeePayment) -> dict:
         "receipt_no": p.receipt_no,
         "to_dues": p.to_dues,
         "order": p.package_order,
+        "period_from": p.period_from,
+        "period_to": p.period_to,
+        "voided_at": p.voided_at,
+        "void_reason": p.void_reason,
     }

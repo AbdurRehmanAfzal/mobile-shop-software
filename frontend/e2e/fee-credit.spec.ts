@@ -29,11 +29,13 @@ test('package given on credit: the provider sees the note and the invoice, the s
   await page.goto('/admin')
   await page.getByPlaceholder('Search').fill(shopName)
   await page.getByRole('button', { name: new RegExp(shopName) }).first().click()
+  await page.getByTestId('shopc-tab-package').click()
   await page.getByRole('button', { name: 'basic', exact: true }).click()
   await page.getByLabel('Monthly fee (Rs)').fill('1500')
   await page.getByRole('button', { name: 'Save plan' }).click()
 
   // two months now, Rs. 3,000 later (filled from the monthly fee), a note only the provider sees
+  await page.getByTestId('shopc-tab-fees').click()
   const card = page.getByTestId('fee-credit')
   await card.getByTestId('credit-months').fill('2')
   await expect(card.getByTestId('credit-amount')).toHaveValue('3000')
@@ -46,7 +48,7 @@ test('package given on credit: the provider sees the note and the invoice, the s
   await expect(page.getByTestId('credit-left')).toContainText('3,000')
   await expect(page.getByTestId('credit-wa')).toHaveAttribute('href', /Still%20to%20pay/)
   await page.screenshot({ path: 'test-results/fee-credit-admin.png', fullPage: true })
-  await page.keyboard.press('Escape')
+  await page.getByTestId('shopc-back').click()
   // the shop list marks it, and the "Fee unpaid" filter finds it
   await page.getByRole('button', { name: /^Fee unpaid/ }).click()
   await expect(page.getByRole('button', { name: new RegExp(shopName) }).getByTestId('fee-due-chip')).toContainText('3,000')

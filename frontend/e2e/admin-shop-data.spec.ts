@@ -43,6 +43,7 @@ test('backup, clear the entries, delete for ever, shops by city', async ({ page,
   await page.getByRole('button', { name: new RegExp(shopName) }).first().click()
 
   // the full backup is a zip file
+  await page.getByTestId('shopc-tab-more').click()
   const card = page.getByTestId('shop-data')
   await card.scrollIntoViewIfNeeded()
   const [dl] = await Promise.all([page.waitForEvent('download'), page.getByTestId('shop-backup').click()])

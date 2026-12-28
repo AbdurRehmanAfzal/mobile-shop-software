@@ -51,6 +51,7 @@ test('a demo account with its call, the price list and the message before an end
   await expect(calls.getByText('Demo Mobiles · Lahore')).toBeVisible({ timeout: 30_000 })
   await expect(calls.getByTestId('demo-call-tel')).toHaveAttribute('href', `tel:${owner}`)
   await calls.getByText('Demo Mobiles · Lahore').click()
+  await page.getByTestId('shopc-tab-logins').click()
   const card = page.getByTestId('demo-card')
   await expect(card.getByTestId('demo-at')).toBeVisible({ timeout: 30_000 })
   await expect(card.getByTestId('demo-wa')).not.toHaveAttribute('href', /demo4321/)

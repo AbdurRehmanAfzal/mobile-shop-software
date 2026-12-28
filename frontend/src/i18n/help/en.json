@@ -2153,6 +2153,16 @@
       "title": "WhatsApp before a package ends",
       "body": "A week before a shop's package ends (two days before a trial or demo ends) its owner gets the renewal invoice on WhatsApp, once for that ending. It is the same message as the renewal invoice's button, so the amount is the one his fees page shows. With WhatsApp set on the server it goes by itself; without it, it waits here and in your Messages for one tap. Never for a frozen customer, one in the bin, or a shop whose payment waits for you.",
       "example": "Bilal's Pro ends on 5 January: on 29 December at 10 in the morning the invoice is made for him; you tap Send."
+    },
+    "feeHistory": {
+      "title": "All payments",
+      "body": "Every payment of this customer: waiting, approved, refused and taken back. Fix the words of any one, correct or undo an approved one. Nothing is ever deleted.",
+      "example": "He paid 6 months but 1 was entered: tap Correct, pick 6 months."
+    },
+    "feeUntil": {
+      "title": "End date",
+      "body": "Leave it empty and the end date is worked out from the months. Type a date only when you agreed a different one with the customer.",
+      "example": "Agreed: valid till 31-07-2027."
     }
   },
   "provider": {

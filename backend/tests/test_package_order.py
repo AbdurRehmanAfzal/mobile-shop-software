@@ -66,7 +66,12 @@ def test_catalog_and_the_discount_by_years(client, owner, monkeypatch):
     assert Decimal(add["total"]) == Decimal(72000) * Decimal("0.95") + 5000
     # a module not sold on its own is not added, and nonsense is refused
     assert q(modules=["login_activity"])["extras"] == []
-    bad = {"plan": "pro", "modules": [], "addons": [], "months": 7}
+    # ADR-205: any number of months (7 = 7 x 5,000, no discount below a year); past 60 is refused
+    seven = owner.post(
+        "/api/v1/fees/quote", json={"plan": "pro", "modules": [], "addons": [], "months": 7}
+    )
+    assert seven.status_code == 200 and Decimal(seven.json()["total"]) == 35000
+    bad = {"plan": "pro", "modules": [], "addons": [], "months": 61}
     assert owner.post("/api/v1/fees/quote", json=bad).status_code == 422
     gone = {"plan": "pro", "modules": [], "addons": [9], "months": 1}
     assert owner.post("/api/v1/fees/quote", json=gone).status_code == 422
@@ -182,6 +187,7 @@ def test_an_accessories_only_shop_keeps_repairs_off_through_a_package_order(
     """ADR-163: unticking Mobiles switches Repairs off with it; ordering a package later does not
     bring it back; Repairs the provider ticked by hand for such a shop stays."""
     admin = _admin(client, monkeypatch)
+
     def mods():
         return set(_plan(owner)["modules"])
 

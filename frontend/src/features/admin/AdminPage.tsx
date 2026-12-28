@@ -1,8 +1,8 @@
 /** Super admin (product owner only): every customer shop, and "Open a new shop" with the owner's
  *  login, which can be sent on WhatsApp. Owner (2026-10-26): shops are not self-service. */
 
-import { BarChart3, CalendarClock, ChevronRight, Check, CheckCircle2, CreditCard, GitBranch, Image as ImageIcon, KeyRound, LogIn, MessageCircle, Plus, Store, Trash2, X } from 'lucide-react'
-import {isoDay, withCur } from '@/lib/format'
+import { BarChart3, CalendarClock, ChevronRight, Check, CheckCircle2, CreditCard, Image as ImageIcon, KeyRound, MessageCircle, Plus, Store, Trash2, X } from 'lucide-react'
+import { withCur } from '@/lib/format'
 import { useEffect, useState } from 'react'
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { BiAlert, BiButton, BiInput, BiLabel, BiSegmented, useLang } from '@/components/Bilingual'
@@ -10,121 +10,29 @@ import Help from '@/components/Help'
 import { PhoneInput, isMobileOk } from '@/components/FieldInputs'
 import { BtnText, Empty, ErrorText, Loading, PageHeader, SearchBox, Sheet, fmtDate, fmtDateTime } from '@/components/ui'
 import PinResets from './PinResets'
-import { useAuth, type MeOut } from '@/lib/auth'
-import { api, get } from '@/lib/api'
+import { useAuth } from '@/lib/auth'
+import { api } from '@/lib/api'
 import { fileObjectUrl } from '@/lib/files'
 import AppLinkCard, { APP_LINK, SITE } from './AppLinkCard'
-import AdminDealCard from './AdminDealCard'
-import FeeReceipt from '@/components/FeeReceipt'
-import FeeCreditCard from './FeeCreditCard'
-import RenewalInvoice from './RenewalInvoice'
-import LoginCard from './LoginCard'
-import { DEMO_EMPTY, DemoCallCard, DemoCalls, DemoFields, DemoWa, demoBody, useDemoMessage, type DemoBody } from './DemoCall'
+import { DEMO_EMPTY, DemoCalls, DemoFields, DemoWa, demoBody, useDemoMessage, type DemoBody } from './DemoCall'
 import PlanEndingCard from './PlanEndingCard'
 import PriceListCard from './PriceListCard'
 import BackupsCard from './BackupsCard'
-import ShopBinCard from './ShopBinCard'
-import ShopDataCard, { DataWipes } from './ShopDataCard'
-import ShopFreezeCard from './ShopFreezeCard'
-import AdminCredentials from './AdminCredentials'
+import { DataWipes } from './ShopDataCard'
+import { ModulePicker, PLANS, PlanChip, TradePicker, type AdminShop, type ModuleCatalogue, type PwReq } from './adminShared'
+import type { FeeRow } from './FeePayments'
 import AdminPricing from './AdminPricing'
 import { normalisePhone } from '@/lib/format'
 import { waNumber } from '@/lib/phone'
 import { useDocMutation, useGet, useInvalidate } from '@/lib/queries'
 
 interface CityRow { key: string; city: string | null; shops: number; customers: number; frozen: number }
-interface AdminShop { id: string; organisation_id: string; name: string; city: string | null; city_key?: string; owner_name: string | null; owner_phone: string | null; users: number; branches: number; created_at: string; plan: string; plan_expires_at: string | null; days_left: number | null; monthly_fee: string; signup_source?: string | null; fee_note: string | null; plan_status: 'unlimited' | 'ok' | 'due_soon' | 'expired' | 'locked'; modules: string[]; modules_custom: boolean; grace_days?: number | null; fee_due?: string; fee_deal?: { plan: string; price: string; months: number | null; months_left: number | null; note: string | null } | null; deleted_at?: string | null; deleted_reason?: string | null; frozen_at?: string | null; frozen_reason?: string | null; demo_call_at?: string | null; demo_note?: string | null }
 interface BillingOut { bank: { bank_name: string; account_title: string; account_number: string; iban: string; branch: string }; support: { phone: string; whatsapp: string }; schedule: { info_days: number; warn_days: number; urgent_days: number; grace_days: number; snooze_hours: number; late_fee?: number; late_fee_per_day?: number; auto_wa_days?: number; auto_wa_trial_days?: number }; note: { en: string; ur: string; roman: string }; qr_path: string | null; placeholders: boolean }
 type DueFilter = 'all' | 'due' | 'locked' | 'unpaid' | 'frozen' | 'bin'
 interface Account { label: string; account_name: string; number: string; note: string | null }
-interface FeeRow { id: string; shop_id: string; shop_name: string; plan: string; amount: string; method: string; reference: string | null; proof_path: string | null; months: number; note: string | null; status: string; decision_note: string | null; created_at: string; paid_on?: string | null; receipt_no?: string | null; to_dues?: string; fee_due?: string; order?: { plan: string; months: number; years: number; discount_pct: number; total: string; extras: string[] } | null }
 interface ShopReq { id: string; name: string; shop_name: string; city: string | null; phone: string; plan: string; note: string | null; source?: string | null; landing?: string | null; created_at: string }
-interface PwReq { id: string; shop_id: string; shop_name: string; user_id: string; name: string; phone: string; role: string; sent_to: string; created_at: string }
-const PLANS = ['trial', 'basic', 'pro', 'chain'] as const
 const EMPTY = { shop_name: '', city: '', owner_name: '', phone: '', password: '', locale: 'ur' as 'ur' | 'en', plan: 'trial' as (typeof PLANS)[number], modules: null as string[] | null }
 const PASSWORD = () => `ms${Math.floor(1000 + Math.random() * 9000)}${Math.floor(100 + Math.random() * 900)}`
-interface ModuleCatalogue { modules: Record<string, { en: string; ur: string }>; plans: Record<string, string[]> }
-
-/** ADR-122: what the shop trades, as three plain ticks. They write the same module list the
- *  server already reads (`accessories`, `laptops`, and `no_mobiles` for "no mobiles") — the first
- *  change turns "follow the plan" into a hand-picked list. One line always stays on. */
-const TRADE = ['mobiles', 'laptops', 'accessories'] as const
-const TRADE_KEYS = ['no_mobiles', 'laptops', 'accessories']
-function TradePicker({ catalogue, plan, value, onChange }: { catalogue: ModuleCatalogue | undefined; plan: string; value: string[] | null; onChange: (v: string[] | null) => void }) {
-  const { pick, ur, cls } = useLang()
-  if (!catalogue) return null
-  const list = value ?? catalogue.plans[plan] ?? []
-  const on = { mobiles: !list.includes('no_mobiles'), laptops: list.includes('laptops'), accessories: list.includes('accessories') }
-  const count = TRADE.filter((l) => on[l]).length
-  const toggle = (l: (typeof TRADE)[number]) => {
-    const key = l === 'mobiles' ? 'no_mobiles' : l
-    const has = list.includes(key)
-    let next = has ? list.filter((k) => k !== key) : [...list, key]
-    // owner 2026-12-02 (ADR-163): a shop left with accessories only has nothing to repair, so
-    // Repairs goes off with the tick; it comes back with Mobiles or Laptops when the package has it.
-    // The module list below still lets the provider tick it by hand.
-    const devices = !next.includes('no_mobiles') || next.includes('laptops')
-    if (!devices) next = next.filter((k) => k !== 'repairs')
-    else if (!on.mobiles && !on.laptops && (catalogue.plans[plan] ?? []).includes('repairs') && !next.includes('repairs')) next = [...next, 'repairs']
-    onChange(next)
-  }
-  const noRepairs = !on.mobiles && !on.laptops && !list.includes('repairs')
-  return (
-    <div className="flex flex-col gap-2 rounded-2xl border-2 border-ink p-3" data-testid="trade-picker">
-      <span className="flex items-center gap-1"><BiLabel text="admin.trade.title" size="md" bold /><Help term="admin.trade" size="sm" /></span>
-      <BiLabel text="admin.trade.hint" size="sm" tone="text-muted" />
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-        {TRADE.map((l) => (
-          <label key={l} className={`flex min-h-12 items-center gap-3 rounded-2xl border-2 px-3 py-2 ${on[l] ? 'border-emerald bg-emerald-tint/50' : 'border-line bg-surface'}`}>
-            <input type="checkbox" checked={on[l]} disabled={on[l] && count === 1} onChange={() => toggle(l)} className="h-6 w-6 accent-[rgb(var(--emerald))]" data-testid={`trade-${l}`} />
-            <span className={`flex-1 font-bold ${ur ? cls('sm') : 'text-sm'}`}>{pick(`pkg.line.${l}`)}</span>
-          </label>
-        ))}
-      </div>
-      {noRepairs ? <span className={`rounded-xl bg-ground px-3 py-2 text-muted ${ur ? cls('sm') : 'text-xs font-semibold'}`} data-testid="trade-no-repairs">{pick('admin.trade.noRepairs')}</span> : null}
-    </div>
-  )
-}
-
-/** "Follow the plan" (its defaults shown greyed) or a hand-picked list of modules */
-function ModulePicker({ catalogue, plan, value, onChange }: { catalogue: ModuleCatalogue | undefined; plan: string; value: string[] | null; onChange: (v: string[] | null) => void }) {
-  const { pick, ur, cls } = useLang()
-  if (!catalogue) return null
-  const defaults = catalogue.plans[plan] ?? []
-  const custom = value !== null
-  const shown = value ?? defaults
-  const toggle = (k: string) => onChange(shown.includes(k) ? shown.filter((x) => x !== k) : [...shown, k])
-  return (
-    <div className="flex flex-col gap-2">
-      <label className="flex items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-2.5">
-        <input type="checkbox" checked={!custom} onChange={(e) => onChange(e.target.checked ? null : [...defaults])} className="h-6 w-6 accent-[rgb(var(--emerald))]" />
-        <span className={`flex-1 font-semibold ${ur ? cls('sm') : 'text-sm'}`}>{pick('admin.followPlan').replace('{{plan}}', plan)}</span>
-        <Help term="admin.followPlan" size="sm" />
-      </label>
-      <div className="card grid grid-cols-1 divide-y divide-line p-0">
-        {/* what the shop trades has its own three ticks above (ADR-122) */}
-        {Object.entries(catalogue.modules).filter(([k]) => !TRADE_KEYS.includes(k)).map(([k, names]) => (
-          <label key={k} className={`flex items-center gap-3 px-4 py-2.5 ${custom ? '' : 'opacity-60'}`}>
-            <input type="checkbox" disabled={!custom} checked={shown.includes(k)} onChange={() => toggle(k)} className="h-5 w-5 accent-[rgb(var(--emerald))]" data-testid={`mod-${k}`} />
-            <span className={`flex-1 ${ur ? cls('sm') : 'text-sm font-semibold'}`}>{ur ? names.ur : names.en}</span>
-          </label>
-        ))}
-      </div>
-    </div>
-  )
-}
-
-function PlanChip({ s }: { s: AdminShop }) {
-  const { pick } = useLang()
-  const tone = s.plan_status === 'locked' ? 'bg-payable-tint text-payable' : s.plan_status === 'expired' ? 'bg-payable-tint text-payable' : s.plan_status === 'due_soon' ? 'bg-[#F59E0B]/15 text-[#92400E]' : 'bg-emerald-tint text-emerald-deep'
-  const text = s.plan_status === 'unlimited' ? pick('admin.unlimited') : s.plan_status === 'locked' ? pick('admin.locked') : s.days_left != null && s.days_left < 0 ? pick('admin.expiredDays').replace('{{n}}', String(-s.days_left)) : pick('admin.daysLeft').replace('{{n}}', String(s.days_left ?? 0))
-  return (
-    <>
-      <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${tone}`}>{s.plan} · {text}</span>
-      {s.signup_source ? <span className="rounded-full bg-ground px-2 py-0.5 text-xs font-bold text-ink" data-testid="self-opened">{pick('admin.selfOpened')} · <span dir="ltr">{s.signup_source}</span></span> : null}
-    </>
-  )
-}
 
 export default function AdminPage() {
   const { pick, ur, cls } = useLang()
@@ -140,19 +48,8 @@ export default function AdminPage() {
   // ADR-171: one city's shops; null = every city. The counts are the server's
   const [city, setCity] = useState<string | null>(null)
   const [allCities, setAllCities] = useState(false)
-  const [sel, setSel] = useState<AdminShop | null>(null)
-  const [plan, setPlan] = useState({ plan: 'basic', monthly_fee: '', expires_on: '', note: '' })
-  const [branch, setBranch] = useState({ name: '', city: '' })
-  const [pw, setPw] = useState('')
-  // the person who asked for a new password (opened from their request), else the owner
-  const [pwFor, setPwFor] = useState<PwReq | null>(null)
-  const [pwDone, setPwDone] = useState<{ name: string; phone: string; password: string } | null>(null)
-  // owner 2026-12-02: a shop opened with a wrong number — its login number is corrected here
-  const [newPhone, setNewPhone] = useState('')
-  const [phoneDone, setPhoneDone] = useState<{ name: string; phone: string } | null>(null)
-  const setPhone = useDocMutation<{ phone: string; user_id?: string }, { user_id: string; name: string; phone: string }>('POST', () => `/api/v1/admin/shops/${sel?.id}/owner-phone`)
-  const setActiveShop = useAuth((s) => s.setActiveShop)
-  const setMe = useAuth((s) => s.setMe)
+  // ADR-205: a customer opens on its own page, with tabs
+  const openShop = (s: { id: string }) => nav(`/control/shops/${s.id}`)
   const { data: reqs } = useGet<PwReq[]>(['pw-requests'], isSuper ? '/api/v1/admin/password-requests?open_only=true' : null)
   const { data: shopReqs } = useGet<ShopReq[]>(['shop-requests'], isSuper ? '/api/v1/admin/shop-requests?open_only=true' : null)
   const [fromReq, setFromReq] = useState<string | null>(null)
@@ -166,12 +63,6 @@ export default function AdminPage() {
   const [billOpen, setBillOpen] = useState(false)
   useEffect(() => { if (billOpen && !bill && billing) setBill(JSON.parse(JSON.stringify(billing))) }, [billOpen, bill, billing])
   const saveBilling = useDocMutation<BillingOut, BillingOut>('PUT', () => '/api/v1/admin/billing', (b) => ({ bank: b.bank, support: b.support, schedule: b.schedule, note: b.note }))
-  const [pay, setPay] = useState({ amount: '', method: 'cash', months: '1', reference: '', paid_on: isoDay(0) })
-  const recordPay = useDocMutation<typeof pay, FeeRow>('POST', () => `/api/v1/admin/shops/${sel?.id}/payments`, (p) => ({ amount: Number(p.amount), method: p.method, months: p.months === '' ? 1 : Number(p.months), reference: p.reference || null, paid_on: p.paid_on || null }))
-  const [codeMonths, setCodeMonths] = useState('1')
-  const [codeOut, setCodeOut] = useState<string | null>(null)
-  const makeCode = useDocMutation<{ months: number }, { code: string }>('POST', () => `/api/v1/admin/shops/${sel?.id}/renewal-code`)
-  const [grace, setGrace] = useState('')
   const [acctsOpen, setAcctsOpen] = useState(false)
   const saveAccts = useDocMutation<Account[], Account[]>('PUT', () => '/api/v1/admin/payment-accounts')
   const [proofUrl, setProofUrl] = useState<string | null>(null)
@@ -185,17 +76,6 @@ export default function AdminPage() {
     setDecided((d) => [...d, f.id])
     inv('fee-pending', 'fee-stats', 'admin-shops', 'prov-overview', 'prov-shops', 'prov-pays')
   }
-  const setPassword = useDocMutation<{ password: string; user_id?: string }, { user_id: string; name: string; phone: string }>('POST', () => `/api/v1/admin/shops/${sel?.id}/owner-password`)
-  const openAsAdmin = async (shop: AdminShop) => {
-    await api('POST', `/api/v1/admin/shops/${shop.id}/enter`)
-    setActiveShop(shop.id)
-    const me = await get<MeOut>('/api/v1/me')
-    setMe(me)
-    nav('/')
-  }
-  const savePlan = useDocMutation<Record<string, unknown>, AdminShop>('PATCH', () => `/api/v1/admin/shops/${sel?.id}/plan`)
-  const addBranch = useDocMutation<typeof branch, AdminShop>('POST', () => `/api/v1/admin/shops/${sel?.id}/branches`, (b) => ({ name: b.name, city: b.city || null }))
-  const openShop = (s: AdminShop) => { setCodeOut(null); makeCode.reset(); recordPay.reset(); setPay({ amount: Number(s.monthly_fee) ? String(Number(s.monthly_fee)) : '', method: 'cash', months: '1', reference: '', paid_on: isoDay(0) }); setGrace(s.grace_days == null ? '' : String(s.grace_days)); setMods(s.modules_custom ? s.modules : null); saveModules.reset(); setPw(''); setPwFor(null); setPwDone(null); setPassword.reset(); setNewPhone(''); setPhoneDone(null); setPhone.reset(); setSel(s); setPlan({ plan: s.plan, monthly_fee: Number(s.monthly_fee) ? String(Number(s.monthly_fee)) : '', expires_on: s.plan_expires_at ? s.plan_expires_at.slice(0, 10) : '', note: s.fee_note ?? '' }); setBranch({ name: '', city: '' }); savePlan.reset(); addBranch.reset() }
   const [params] = useSearchParams()
   const wantShop = params.get('shop')
   const { data, isLoading } = useGet<AdminShop[]>(['admin-shops', q], isSuper ? `/api/v1/admin/shops${q ? `?q=${encodeURIComponent(q)}` : ''}` : null)
@@ -203,10 +83,6 @@ export default function AdminPage() {
   const { data: binned, isLoading: binLoading } = useGet<AdminShop[]>(['admin-shops', 'bin', q], isSuper ? `/api/v1/admin/shops?deleted=true${q ? `&q=${encodeURIComponent(q)}` : ''}` : null)
   const create = useDocMutation<typeof EMPTY & { request_id?: string | null } & DemoBody, AdminShop>('POST', () => '/api/v1/admin/shops', (x) => ({ ...x, city: x.city || null, phone: normalisePhone(x.phone) }))
   const { data: catalogue } = useGet<ModuleCatalogue>(['module-catalogue'], isSuper ? '/api/v1/admin/modules' : null)
-  const [mods, setMods] = useState<string[] | null>(null)
-  const saveModules = useDocMutation<{ modules: string[] | null }, AdminShop>('PATCH', () => `/api/v1/admin/shops/${sel?.id}/modules`)
-  // what is ticked now against what the shop has saved (null = follow the plan)
-  const modsDirty = !!sel && JSON.stringify(mods ? [...mods].sort() : null) !== JSON.stringify(sel.modules_custom ? [...sel.modules].sort() : null)
   const owes = (s: AdminShop) => Number(s.fee_due ?? 0) > 0
   const { data: cities } = useGet<CityRow[]>(['admin-cities'], isSuper ? '/api/v1/admin/cities' : null)
   const inCity = (s: AdminShop) => city === null || (s.city_key ?? '') === city
@@ -215,10 +91,11 @@ export default function AdminPage() {
   const unpaidCount = (data ?? []).filter(owes).length
   const dueCount = (data ?? []).filter((s) => s.plan_status === 'due_soon' || s.plan_status === 'expired').length
   const lockedCount = (data ?? []).filter((s) => s.plan_status === 'locked').length
-  useEffect(() => { if (wantShop && data && !sel) { const s = data.find((x) => x.id === wantShop); if (s) openShop(s) } }, [wantShop, data]) // eslint-disable-line react-hooks/exhaustive-deps
   const set = (k: keyof typeof EMPTY) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value })
 
   if (!isSuper) return <Navigate to="/" replace />
+  // an old link to a shop (`?shop=`) opens its page
+  if (wantShop) return <Navigate to={`/control/shops/${wantShop}`} replace />
 
   const share = made
     ? `https://wa.me/${waNumber((made.shop.owner_phone ?? ''))}?text=${encodeURIComponent(
@@ -384,7 +261,7 @@ export default function AdminPage() {
                   <span className="truncate text-[15px] font-bold">{r.name} · {r.shop_name}</span>
                   <span className="text-xs text-muted" dir="ltr">{r.phone} · {fmtDate(r.created_at)}</span>
                 </span>
-                <button type="button" onClick={() => { const s = data?.find((x) => x.id === r.shop_id); if (s) { openShop(s); setPwFor(r) } }} className={`tap ms-[3.25rem] rounded-full bg-ink px-3 py-1.5 text-xs font-bold text-ground`}>{pick('admin.setPassword')}</button>
+                <button type="button" onClick={() => nav(`/control/shops/${r.shop_id}?tab=logins&pw=${r.id}`)} className={`tap ms-[3.25rem] rounded-full bg-ink px-3 py-1.5 text-xs font-bold text-ground`}>{pick('admin.setPassword')}</button>
                 <button type="button" aria-label={pick('admin.markDone')} onClick={async () => { await api('POST', `/api/v1/admin/password-requests/${r.id}/done`); create.reset() }} className="tap flex h-9 w-9 items-center justify-center rounded-full border border-line text-emerald"><Check size={16} /></button>
               </div>
             ))}
@@ -438,166 +315,6 @@ export default function AdminPage() {
 
       {due === 'bin' ? <DataWipes /> : null}
 
-      <Sheet open={!!sel} onClose={() => setSel(null)} title={sel ? { en: sel.name, ur: sel.name, roman: sel.name } : 'admin.shops'}>
-        {sel ? (
-          <div className="flex flex-col gap-3">
-            <div className="card flex flex-col gap-1" dir="ltr">
-              <span className="text-sm text-muted">{sel.owner_name} · {sel.owner_phone} · {sel.users} {pick('admin.users')}</span>
-              <span className="flex items-center gap-2"><PlanChip s={sel} />{sel.plan_expires_at ? <span className="text-sm text-muted">{pick('admin.expires')} {fmtDate(sel.plan_expires_at)}</span> : null}<Help term="admin.planStatus" size="sm" /></span>
-            </div>
-            {sel.deleted_at ? <><ShopBinCard shop={sel} onSaved={setSel} /><ShopDataCard key={sel.id} shop={sel} onErased={() => setSel(null)} /></> : <>
-            {/* ADR-170: frozen until the shopkeeper gets in touch — first thing the provider sees */}
-            <ShopFreezeCard shop={sel} onSaved={setSel} />
-            <div className="flex items-center gap-1">
-              <div className="flex-1"><BiButton text="admin.openShop" icon={<LogIn size={20} />} full onClick={() => openAsAdmin(sel)} /></div>
-              <Help term="admin.openShop" size="sm" />
-            </div>
-
-            <span className="flex items-center gap-1 mt-1"><BiLabel text="admin.ownerPassword" size="md" bold /><Help term="admin.ownerPassword" size="sm" /></span>
-            {pwFor ? (
-              <span className="flex flex-wrap items-center gap-2 rounded-2xl bg-ground px-3 py-2 text-sm" data-testid="pw-for">
-                <span className="text-muted">{pick('admin.pwFor')}</span>
-                <span className="font-bold">{pwFor.name}</span>
-                <span className="text-muted" dir="ltr">{pwFor.phone}</span>
-                <span className="rounded-full bg-surface px-2 py-0.5 text-xs font-bold">{pick(`staff.roles.${pwFor.role}`)}</span>
-                <button type="button" onClick={() => setPwFor(null)} className="tap ms-auto text-xs font-bold text-emerald underline">{pick('admin.pwForOwner')}</button>
-              </span>
-            ) : null}
-            <div className="grid grid-cols-[1fr_auto] gap-2">
-              <BiInput label="admin.password" help={<Help term="admin.newPassword" size="sm" />} value={pw} onChange={(e) => setPw(e.target.value)} minLength={6} />
-              <BiButton text="common.save" variant="secondary" disabled={pw.length < 6} loading={setPassword.isPending} onClick={async () => { const r = await setPassword.mutateAsync({ password: pw, user_id: pwFor?.user_id }); setPwDone({ ...r, password: pw }); setPw('') }} />
-            </div>
-            <ErrorText error={setPassword.error} />
-            {pwDone ? (
-              <div className="flex flex-col gap-2 rounded-2xl bg-sell p-3 text-sell-fg">
-                <span className="text-sm font-bold">{pick('admin.pwSet')}</span>
-                <span className="num" dir="ltr">{pwDone.phone} · {pwDone.password}</span>
-                <a href={`https://wa.me/${waNumber(pwDone.phone)}?text=${encodeURIComponent(`${sel.name}\nMobile Shop\nLogin: ${pwDone.phone}\nNew password: ${pwDone.password}\n${SITE}`)}`} target="_blank" rel="noopener noreferrer" className="tap flex min-h-11 items-center justify-center gap-2 rounded-xl bg-wa-fill font-bold text-white">
-                  <MessageCircle size={18} /> {pick('admin.sendWhatsapp')}
-                </a>
-              </div>
-            ) : null}
-
-            {/* owner 2026-12-02: the login number was typed wrong when the shop was opened */}
-            <span className="mt-1 flex items-center gap-1"><BiLabel text="admin.loginPhone.t" size="md" bold /><Help term="admin.loginPhone" size="sm" /></span>
-            <span className="text-sm text-muted">{pick('admin.loginPhone.now')}: <span className="num font-bold text-ink" dir="ltr">{phoneDone?.phone ?? pwFor?.phone ?? sel.owner_phone ?? '—'}</span>{pwFor ? <span> · {pwFor.name}</span> : null}</span>
-            <div className="flex flex-col gap-2" data-testid="login-phone">
-              <PhoneInput label="admin.loginPhone.new" value={newPhone} onChange={setNewPhone} />
-              <BiButton text="common.save" variant="secondary" full disabled={!isMobileOk(newPhone)} loading={setPhone.isPending} onClick={async () => { const r = await setPhone.mutateAsync({ phone: newPhone, user_id: pwFor?.user_id }); setPhoneDone(r); setNewPhone(''); inv('admin-shops'); const rows = await get<AdminShop[]>('/api/v1/admin/shops'); const s = rows.find((x) => x.id === sel.id); if (s) setSel(s) }} data-testid="login-phone-save" />
-            </div>
-            <ErrorText error={setPhone.error} />
-            {phoneDone ? (
-              <div className="flex flex-col gap-2 rounded-2xl bg-sell p-3 text-sell-fg" data-testid="login-phone-done">
-                <span className="text-sm font-bold">{pick('admin.loginPhone.done')}</span>
-                <span className="num" dir="ltr">{phoneDone.name} · {phoneDone.phone}</span>
-                <a href={`https://wa.me/${waNumber(phoneDone.phone)}?text=${encodeURIComponent(`${sel.name}\nMobile Shop\nLogin: ${phoneDone.phone}\n${SITE}`)}`} target="_blank" rel="noopener noreferrer" className="tap flex min-h-11 items-center justify-center gap-2 rounded-xl bg-wa-fill font-bold text-white">
-                  <MessageCircle size={18} /> {pick('admin.sendWhatsapp')}
-                </a>
-              </div>
-            ) : null}
-
-            {/* owner 2026-11-15 (ADR-088): a new PIN and the password / PIN history — never the values */}
-            <span className="flex items-center gap-1 mt-1"><BiLabel text="cred.adminPin" size="md" bold /><Help term="cred.adminPin" size="sm" /></span>
-            <AdminCredentials key={sel.id} shopId={sel.id} userId={pwFor?.user_id} />
-
-            <span className="flex items-center gap-1 mt-1"><BiLabel text="admin.modulesTitle" size="md" bold /><Help term="admin.modules" size="sm" /></span>
-            <TradePicker catalogue={catalogue} plan={plan.plan} value={mods} onChange={setMods} />
-            {/* owner 2026-12-03: the ticks were changed and the Save button, far below the list, was
-                missed — the shop then still showed phones. Say it here, with the button. */}
-            {modsDirty ? (
-              <div className="flex flex-wrap items-center gap-2 rounded-2xl border-2 border-gold bg-gold/15 px-3 py-2.5" data-testid="mods-unsaved" role="alert">
-                <span className={`min-w-0 flex-1 font-bold text-ink ${ur ? cls('sm') : 'text-sm'}`}>{pick('admin.modsUnsaved')}</span>
-                <BiButton text="admin.saveModules" size="md" loading={saveModules.isPending} onClick={async () => { const r = await saveModules.mutateAsync({ modules: mods }); setSel(r) }} data-testid="mods-save-now" />
-              </div>
-            ) : sel.modules.includes('no_mobiles') && !sel.modules.includes('laptops') ? (
-              <span className={`rounded-xl bg-emerald-tint px-3 py-2 font-semibold text-emerald-deep ${ur ? cls('sm') : 'text-xs'}`} data-testid="mods-acc-only">{pick('admin.accOnlySaved')}</span>
-            ) : null}
-            <ModulePicker catalogue={catalogue} plan={plan.plan} value={mods} onChange={setMods} />
-            <ErrorText error={saveModules.error} />
-            <BiButton text="admin.saveModules" variant="secondary" full loading={saveModules.isPending} onClick={async () => { const r = await saveModules.mutateAsync({ modules: mods }); setSel(r) }} />
-
-            <span className="flex items-center gap-1 mt-1"><BiLabel text="admin.planTitle" size="md" bold /><Help term="admin.plans" size="sm" /></span>
-            <BiSegmented<(typeof PLANS)[number]> value={plan.plan as (typeof PLANS)[number]} onChange={(p) => setPlan({ ...plan, plan: p })} options={PLANS.map((p) => ({ value: p, text: { en: p, ur: p, roman: p } }))} />
-            <div className="grid grid-cols-2 gap-2">
-              <BiInput label="admin.monthlyFee" help={<Help term="admin.monthlyFee" size="sm" />} type="number" inputMode="numeric" min={0} value={plan.monthly_fee} onChange={(e) => setPlan({ ...plan, monthly_fee: e.target.value })} className="num" />
-              <BiInput label="admin.expiresOn" help={<Help term="admin.expiresOn" size="sm" />} type="date" value={plan.expires_on} onChange={(e) => setPlan({ ...plan, expires_on: e.target.value })} dir="ltr" />
-            </div>
-            <BiInput label="admin.feeNote" help={<Help term="admin.feeNote" size="sm" />} value={plan.note} onChange={(e) => setPlan({ ...plan, note: e.target.value })} maxLength={200} />
-            <div className="flex items-center gap-1">
-            <div className="grid flex-1 grid-cols-3 gap-2">
-              {[1, 3, 12].map((m) => (
-                <button key={m} type="button" disabled={savePlan.isPending} onClick={async () => { const r = await savePlan.mutateAsync({ plan: plan.plan, monthly_fee: plan.monthly_fee === '' ? null : Number(plan.monthly_fee), note: plan.note, extend_months: m }); setSel(r); setPlan({ ...plan, expires_on: r.plan_expires_at ? r.plan_expires_at.slice(0, 10) : '' }) }} className={`tap flex min-h-12 items-center justify-center gap-1 rounded-2xl bg-emerald-tint font-bold text-emerald-deep ${ur ? cls('sm') : 'text-sm'}`}>
-                  <CalendarClock size={16} /> +{m} {pick(m === 1 ? 'admin.month' : 'admin.months')}
-                </button>
-              ))}
-            </div>
-            <Help term="admin.extend" size="sm" />
-            </div>
-            <ErrorText error={savePlan.error} />
-            <div className="flex items-center gap-1">
-            <div className="grid flex-1 grid-cols-2 gap-2">
-              <BiButton text="admin.savePlan" full loading={savePlan.isPending} onClick={async () => { const r = await savePlan.mutateAsync({ plan: plan.plan, monthly_fee: plan.monthly_fee === '' ? null : Number(plan.monthly_fee), note: plan.note, expires_on: plan.expires_on || null, clear_expiry: !plan.expires_on }); setSel(r) }} />
-              <BiButton text="admin.unlimited" variant="secondary" full loading={savePlan.isPending} onClick={async () => { const r = await savePlan.mutateAsync({ clear_expiry: true }); setSel(r); setPlan({ ...plan, expires_on: '' }) }} />
-            </div>
-            <Help term="admin.unlimited" size="sm" />
-            </div>
-
-            <div className="grid grid-cols-[1fr_auto] gap-2">
-              <BiInput label="admin.shopGrace" help={<Help term="admin.shopGrace" size="sm" />} type="number" inputMode="numeric" min={0} max={90} value={grace} onChange={(e) => setGrace(e.target.value)} className="num" />
-              <BiButton text="common.save" variant="secondary" loading={savePlan.isPending} onClick={async () => { const r = await savePlan.mutateAsync({ set_grace: true, grace_days: grace === '' ? null : Number(grace) }); setSel({ ...r, grace_days: grace === '' ? null : Number(grace) }) }} />
-            </div>
-
-            <span className="flex items-center gap-1 mt-2"><BiLabel text="admin.recordPayment" size="md" bold /><Help term="admin.recordPayment" size="sm" /></span>
-            <BiLabel text="admin.recordHint" size="sm" tone="text-muted" />
-            <div className="grid grid-cols-2 gap-2">
-              <BiInput label="fees.amount" help={<Help term="admin.payAmount" size="sm" />} type="number" inputMode="numeric" min={1} value={pay.amount} onChange={(e) => setPay({ ...pay, amount: e.target.value })} className="num" data-testid="pay-amount" />
-              <BiInput label="fees.months" help={<Help term="admin.payMonths" size="sm" />} type="number" inputMode="numeric" min={0} max={36} value={pay.months} onChange={(e) => setPay({ ...pay, months: e.target.value })} className="num" />
-              <BiInput label="fees.method" help={<Help term="admin.payMethod" size="sm" />} value={pay.method} onChange={(e) => setPay({ ...pay, method: e.target.value })} />
-              <BiInput label="admin.paidOn" help={<Help term="admin.paidOn" size="sm" />} type="date" value={pay.paid_on} onChange={(e) => setPay({ ...pay, paid_on: e.target.value })} dir="ltr" />
-            </div>
-            <BiInput label="fees.reference" help={<Help term="tid" size="sm" />} value={pay.reference} onChange={(e) => setPay({ ...pay, reference: e.target.value })} dir="ltr" />
-            {Number(sel.fee_due ?? 0) > 0 ? <span className={`rounded-xl bg-payable-tint px-3 py-2 font-semibold text-payable ${ur ? cls('sm') : 'text-xs'}`}>{pick('admin.credit.clearsFirst').replace('{{n}}', withCur(Number(sel.fee_due).toLocaleString('en-US')))}</span> : null}
-            <ErrorText error={recordPay.error} />
-            {recordPay.data ? <BiAlert text={{ en: `${pick('admin.receipt')} ${recordPay.data.receipt_no ?? ''}`, ur: `${pick('admin.receipt')} ${recordPay.data.receipt_no ?? ''}`, roman: `${pick('admin.receipt')} ${recordPay.data.receipt_no ?? ''}` }} kind="success" /> : null}
-            {recordPay.data ? <FeeReceipt id={recordPay.data.id} no={recordPay.data.receipt_no} admin /> : null}
-            <BiButton text="admin.recordPayment" icon={<CreditCard size={20} />} variant="secondary" full disabled={!Number(pay.amount)} loading={recordPay.isPending} onClick={async () => { await recordPay.mutateAsync(pay); inv('admin-shops', 'fee-stats'); const rows = await get<AdminShop[]>('/api/v1/admin/shops'); const r = rows.find((x) => x.id === sel.id); if (r) setSel(r) }} data-testid="record-payment" />
-
-            <AdminDealCard key={sel.id} shop={sel} onSaved={(r) => { setSel(r); setPlan({ plan: r.plan, monthly_fee: Number(r.monthly_fee) ? String(Number(r.monthly_fee)) : '', expires_on: r.plan_expires_at ? r.plan_expires_at.slice(0, 10) : '', note: r.fee_note ?? '' }); setMods(r.modules_custom ? r.modules : null) }} />
-
-            <LoginCard key={`lc-${sel.id}`} shopId={sel.id} />
-            <DemoCallCard key={`dc-${sel.id}-${sel.demo_call_at ?? ''}`} shop={sel} onSaved={(r) => setSel(r)} />
-
-            {sel.plan_expires_at ? <RenewalInvoice key={sel.id} shopId={sel.id} /> : null}
-
-            <FeeCreditCard shop={sel} onSaved={(r) => { setSel(r); setPlan({ ...plan, expires_on: r.plan_expires_at ? r.plan_expires_at.slice(0, 10) : '' }) }} />
-
-            <span className="flex items-center gap-1 mt-2"><BiLabel text="admin.renewalCode" size="md" bold /><Help term="admin.renewalCode" size="sm" /></span>
-            <BiLabel text="admin.renewalHint" size="sm" tone="text-muted" />
-            <div className="grid grid-cols-[1fr_auto] gap-2">
-              <BiInput label="fees.months" help={<Help term="admin.codeMonths" size="sm" />} type="number" inputMode="numeric" min={1} max={36} value={codeMonths} onChange={(e) => setCodeMonths(e.target.value)} className="num" />
-              <BiButton text="admin.renewalCode" variant="secondary" loading={makeCode.isPending} onClick={async () => { const r = await makeCode.mutateAsync({ months: Number(codeMonths) || 1 }); setCodeOut(r.code) }} data-testid="make-code" />
-            </div>
-            <ErrorText error={makeCode.error} />
-            {codeOut ? (
-              <div className="flex flex-col gap-2 rounded-2xl bg-sell p-3 text-sell-fg">
-                <span className="text-sm font-bold">{pick('admin.codeMade')}</span>
-                <span className="num break-all text-xs" dir="ltr" data-testid="renewal-code-out">{codeOut}</span>
-                <a href={`https://wa.me/${waNumber((sel.owner_phone ?? ''))}?text=${encodeURIComponent(`${sel.name}\nMobile Shop renewal code (${codeMonths} month):\n${codeOut}\nMore → Software fees → Renewal code`)}`} target="_blank" rel="noopener noreferrer" className="tap flex min-h-11 items-center justify-center gap-2 rounded-xl bg-wa-fill font-bold text-white"><MessageCircle size={18} /> {pick('admin.sendCode')}</a>
-              </div>
-            ) : null}
-
-            <span className="flex items-center gap-1 mt-2"><BiLabel text="admin.addBranch" size="md" bold /><Help term="admin.addBranch" size="sm" /></span>
-            <BiLabel text="admin.branchHint" size="sm" tone="text-muted" />
-            <BiInput label="auth.shopName" help={<Help term="admin.branchName" size="sm" />} value={branch.name} onChange={(e) => setBranch({ ...branch, name: e.target.value })} />
-            <BiInput label="auth.city" help={<Help term="admin.city" size="sm" />} value={branch.city} onChange={(e) => setBranch({ ...branch, city: e.target.value })} />
-            <ErrorText error={addBranch.error} />
-            <BiButton text="admin.addBranch" icon={<GitBranch size={20} />} variant="secondary" full loading={addBranch.isPending} disabled={branch.name.trim().length < 2} onClick={async () => { const r = await addBranch.mutateAsync(branch); setSel(r); setBranch({ name: '', city: '' }) }} />
-            <ShopDataCard key={sel.id} shop={sel} onErased={() => setSel(null)} />
-            <ShopBinCard shop={sel} onSaved={setSel} />
-            </>}
-          </div>
-        ) : null}
-      </Sheet>
 
       <Sheet open={open} onClose={() => setOpen(false)} title={made ? 'admin.created' : 'admin.newShop'}>
         {made ? (

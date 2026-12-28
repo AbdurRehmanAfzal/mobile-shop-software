@@ -16,19 +16,29 @@ interface Pack { key: string; price: string; list_price?: string; deal?: boolean
 interface Mod { key: string; en: string; ur: string; price: string; list_price?: string }
 interface Addon { i: number; en: string; ur: string; roman: string; price: number; per: 'month' | 'year' | 'once' }
 interface Term { months: number; years: number; discount_pct: number }
-interface Catalog { current: { plan: string; modules: string[]; monthly_fee: string }; packages: Pack[]; modules: Mod[]; addons: Addon[]; durations: Term[]; sale?: { pct: number; until: string | null } | null; deal?: { plan: string; price: string; months_left: number | null; note: string | null } | null }
+interface Catalog { current: { plan: string; modules: string[]; monthly_fee: string }; packages: Pack[]; modules: Mod[]; addons: Addon[]; durations: Term[]; custom_months?: { min: number; max: number }; sale?: { pct: number; until: string | null } | null; deal?: { plan: string; price: string; months_left: number | null; note: string | null } | null }
 export interface OrderIn { plan: string; modules: string[]; addons: number[]; months: number }
 export interface Quote { plan: string; months: number; years: number; discount_pct: number; monthly: string; per_month?: string; saved?: string; deal_months?: number; recurring: string; discount: string; once: string; total: string; extras: string[]; modules: string[] }
 
 const rs = (v: string | number) => withCur(Number(v).toLocaleString('en-US'))
+/** ADR-205: quick picks for "other months" — any number from 1 to 60 can be typed too */
+const QUICK = [2, 3, 4, 5, 6, 9]
 
-export default function PackagePicker({ owed, onChange }: { owed: number; onChange: (order: OrderIn | null, quote: Quote | null) => void }) {
+/** "1 month", "5 months", "2 years" — a whole number of years only when it is one */
+export function monthsWord(pick: (k: string) => string, n: number): string {
+  if (n === 1) return pick('fees.pick.month1')
+  if (n % 12 === 0) return pick(n === 12 ? 'fees.pick.year' : 'fees.pick.years').replace('{{n}}', String(n / 12))
+  return pick('fees.pick.monthsN').replace('{{n}}', String(n))
+}
+
+export default function PackagePicker({ owed, onChange, initial }: { owed: number; onChange: (order: OrderIn | null, quote: Quote | null) => void; initial?: OrderIn | null }) {
   const { pick, ur, roman, cls } = useLang()
   const { data: cat } = useGet<Catalog>(['fee-catalog'], '/api/v1/fees/catalog')
-  const [plan, setPlan] = useState<string | null>(null)
-  const [extras, setExtras] = useState<string[]>([])
-  const [addons, setAddons] = useState<number[]>([])
-  const [months, setMonths] = useState(1)
+  const [plan, setPlan] = useState<string | null>(initial?.plan ?? null)
+  const [extras, setExtras] = useState<string[]>(initial?.modules ?? [])
+  const [addons, setAddons] = useState<number[]>(initial?.addons ?? [])
+  const [months, setMonths] = useState(initial?.months ?? 1)
+  const [other, setOther] = useState(false)
   const [quote, setQuote] = useState<Quote | null>(null)
   const small = ur ? cls('sm') : 'text-xs font-semibold'
   // a shop with a special price opens on that package (ADR-098)
@@ -53,7 +63,10 @@ export default function PackagePicker({ owed, onChange }: { owed: number; onChan
   const modName = (m: Mod) => { const t = pick(`modules.${m.key}`); return t === `modules.${m.key}` ? (ur ? m.ur : m.en) : t }
   const addName = (a: Addon) => (ur ? a.ur : roman ? a.roman : '') || a.en
   const buyable = cat.modules.filter((m) => !pack.modules.includes(m.key) && Number(m.price) > 0)
-  const term = (d: Term) => (d.years ? pick(d.years === 1 ? 'fees.pick.year' : 'fees.pick.years').replace('{{n}}', String(d.years)) : pick('fees.pick.month1'))
+  const term = (d: Term) => monthsWord(pick, d.months)
+  const max = cat.custom_months?.max ?? 60
+  const listed = cat.durations.some((d) => d.months === months)
+  const custom = other || !listed
   const tick = (on: boolean) => <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border-2 ${on ? 'border-emerald bg-emerald text-white' : 'border-line bg-surface'}`}>{on ? <Check size={16} /> : null}</span>
   const row = (id: string, on: boolean, name: string, price: string, toggle: () => void) => (
     <button key={id} type="button" role="checkbox" aria-checked={on} onClick={toggle} className="tap flex min-h-12 items-center gap-3 px-4 py-2 text-start" data-testid={`pick-${id}`}>
@@ -122,21 +135,42 @@ export default function PackagePicker({ owed, onChange }: { owed: number; onChan
       <span className="flex items-center gap-1"><BiLabel text="fees.pick.duration" size="sm" bold tone="text-muted" /><Help term="fees.pick.duration" size="sm" /></span>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" data-testid="pick-durations">
         {cat.durations.map((d) => {
-          const on = d.months === months
+          const on = d.months === months && !custom
           return (
-            <button key={d.months} type="button" aria-pressed={on} onClick={() => setMonths(d.months)} data-testid={`pick-term-${d.months}`}
+            <button key={d.months} type="button" aria-pressed={on} onClick={() => { setOther(false); setMonths(d.months) }} data-testid={`pick-term-${d.months}`}
               className={`tap flex min-h-14 flex-col items-center justify-center rounded-2xl border-2 px-2 ${on ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'}`}>
               <span className={ur ? cls('md') : 'text-[15px] font-bold'}>{term(d)}</span>
               {d.discount_pct ? <span className={`${on ? 'text-ground/80' : 'text-emerald-deep'} ${small}`}>{pick('fees.pick.off').replace('{{n}}', String(d.discount_pct))}</span> : null}
             </button>
           )
         })}
+        {cat.custom_months ? (
+          <button type="button" aria-pressed={custom} onClick={() => { setOther(true); if (listed) setMonths(months === 1 ? 2 : months) }} data-testid="pick-term-other"
+            className={`tap flex min-h-14 flex-col items-center justify-center rounded-2xl border-2 px-2 ${custom ? 'border-ink bg-ink text-ground' : 'border-dashed border-line bg-surface text-ink'}`}>
+            <span className={ur ? cls('md') : 'text-[15px] font-bold'}>{pick('fees.pick.other')}</span>
+            <span className={`${custom ? 'text-ground/80' : 'text-muted'} ${small}`}>{pick('fees.pick.otherHint')}</span>
+          </button>
+        ) : null}
       </div>
+      {custom && cat.custom_months ? (
+        <div className="card flex flex-col gap-2" data-testid="pick-custom">
+          <div className="flex items-center gap-2">
+            <button type="button" aria-label="−" onClick={() => setMonths(Math.max(1, months - 1))} className="tap flex h-12 w-12 items-center justify-center rounded-2xl border border-line bg-surface text-xl font-extrabold">−</button>
+            <input type="number" inputMode="numeric" min={1} max={max} value={months} onChange={(e) => setMonths(Math.min(max, Math.max(1, Math.round(Number(e.target.value) || 1))))} className="num h-12 w-20 rounded-2xl border border-line bg-surface text-center text-xl font-extrabold" dir="ltr" data-testid="pick-months" aria-label={pick('fees.months')} />
+            <button type="button" aria-label="+" onClick={() => setMonths(Math.min(max, months + 1))} className="tap flex h-12 w-12 items-center justify-center rounded-2xl border border-line bg-surface text-xl font-extrabold">+</button>
+            <span className={`flex-1 ${ur ? cls('md') : 'text-[15px] font-bold'}`}>{monthsWord(pick, months)}</span>
+          </div>
+          <div className="pills flex flex-wrap gap-1.5">
+            {QUICK.map((n) => <button key={n} type="button" aria-pressed={months === n} onClick={() => setMonths(n)} className={`tap h-10 rounded-full border-2 px-3.5 font-bold ${months === n ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'} ${ur ? cls('sm') : 'text-sm'}`} data-testid={`pick-quick-${n}`}>{monthsWord(pick, n)}</button>)}
+          </div>
+          <span className={`text-muted ${small}`}>{pick('fees.pick.otherNote')}</span>
+        </div>
+      ) : null}
 
       {quote ? (
         <div className="card flex flex-col gap-1.5" data-testid="pick-summary">
           <Line k={pick('fees.pick.sum.monthly')} v={rs(quote.per_month ?? quote.monthly)} />
-          <Line k={`${term({ months: quote.months, years: quote.years, discount_pct: 0 })}`} v={rs(quote.recurring)} />
+          <Line k={monthsWord(pick, quote.months)} v={rs(quote.recurring)} />
           {Number(quote.discount) ? <Line k={pick('fees.pick.sum.discount').replace('{{n}}', String(quote.discount_pct))} v={`− ${rs(quote.discount)}`} tone="text-emerald-deep" testid="pick-discount" /> : null}
           {Number(quote.saved ?? 0) ? <Line k={pick('fees.pick.sum.saved')} v={rs(quote.saved ?? 0)} tone="text-emerald-deep" testid="pick-saved" /> : null}
           {quote.deal_months && quote.deal_months < quote.months ? <span className={`text-muted ${small}`}>{pick('fees.pick.sum.dealPart').replace('{{n}}', String(quote.deal_months))}</span> : null}

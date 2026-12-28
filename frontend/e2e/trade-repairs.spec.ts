@@ -27,6 +27,7 @@ test('unticking Mobiles switches Repairs off with it', async ({ page, request, b
   await page.getByPlaceholder('Search').fill(name)
   await page.getByRole('button', { name: new RegExp(name) }).first().click()
 
+  await page.getByTestId('shopc-tab-package').click()
   const trade = page.getByTestId('trade-picker').first()
   await trade.scrollIntoViewIfNeeded()
   await expect(trade.getByTestId('trade-mobiles')).toBeChecked()

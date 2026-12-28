@@ -6,7 +6,7 @@
  *  one screen, so any shopkeeper can read it). */
 
 import i18next from 'i18next'
-import { AlertTriangle, Check, ChevronDown, Copy, CreditCard, Download, Lock, MessageCircle, Phone, Printer, X } from 'lucide-react'
+import { AlertTriangle, Check, ChevronDown, Copy, CreditCard, Download, Lock, MessageCircle, PartyPopper, Phone, Printer, Rocket, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useLang } from './Bilingual'
@@ -17,6 +17,7 @@ import { downloadFile, fileUrl, openPrintable } from '@/lib/files'
 import { popupAllowedOn, romanBarLine, usePlanReminder, type Reminder, type SnoozeOption } from '@/lib/planReminder'
 import {withCur } from '@/lib/format'
 import { waNumber } from '@/lib/phone'
+import { monthsWord } from '@/features/more/PackagePicker'
 
 const IDLE_MS = 60_000
 const REFRESH_EVERY_MS = 5 * 60_000
@@ -336,19 +337,65 @@ function ThanksCard() {
   const r = usePlanReminder((s) => s.thanks)
   const open = usePlanReminder((s) => s.thanksOpen)
   const seen = usePlanReminder((s) => s.thanksSeen)
-  const { ur } = useLang()
+  const { pick, ur, roman, cls } = useLang()
+  const nav = useNavigate()
   if (!open || !r) return null
+  const rs = (v?: string | null) => withCur(Number(v ?? 0).toLocaleString('en-US'))
+  const saved = Number(r.saved ?? 0)
+  const small = ur ? cls('sm') : 'text-sm'
+  // ADR-205: the payment's own figures, worded in the reader's language
+  const row = (k: string, v: React.ReactNode, tone = 'text-ink', testid?: string) => (
+    <div className="flex items-center justify-between gap-3 py-1.5">
+      <span className={`text-muted ${small}`}>{pick(k)}</span>
+      <span className={`num font-extrabold ${tone}`} dir="ltr" data-testid={testid}>{v}</span>
+    </div>
+  )
   return (
     <div className="fixed inset-0 z-40 flex items-center justify-center bg-ink/60 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" data-testid="plan-thanks">
-      <div className="flex w-full max-w-md flex-col gap-3 rounded-3xl bg-ground p-5 shadow-hero">
-        <div className="flex items-center gap-3 text-emerald-deep"><span className="well h-12 w-12 bg-emerald-tint text-emerald-deep"><Check size={24} /></span><Tri k="plan.thanks.title" size="lg" tone="text-emerald-deep" /></div>
-        <Tri k="plan.thanks.body" vars={{ date: r.until ? fmtDate(r.until) : '—' }} size="sm" />
-        {r.receipt_no ? <span className="num text-sm font-bold" dir="ltr">{i18next.t('plan.thanks.receipt', { lng: 'en' }).replace('{{no}}', r.receipt_no)}</span> : null}
+      <div className="thanks-pop relative flex max-h-[92dvh] w-full max-w-md flex-col gap-3 overflow-y-auto rounded-3xl bg-ground p-5 shadow-hero">
+        <Confetti />
+        <div className="flex flex-col items-center gap-2 text-center">
+          <span className="well h-16 w-16 rounded-full bg-emerald text-white"><PartyPopper size={30} /></span>
+          <Tri k="plan.thanks.title" size="lg" tone="text-emerald-deep" />
+        </div>
+        <div className="rounded-2xl bg-emerald-tint px-4 py-3 text-center text-emerald-deep" data-testid="thanks-paid">
+          <span className={ur ? cls('md') : 'text-[15px] font-bold'}>{pick('plan.thanks.paid')}</span>
+          <span className="num block text-3xl font-extrabold" dir="ltr">{rs(r.amount)}</span>
+          {r.months ? <span className={small}>{pick('plan.thanks.for').replace('{{pkg}}', r.plan ? pick(`fees.pick.pkg.${r.plan}`) : '').replace('{{n}}', monthsWord(pick, r.months))}</span> : null}
+        </div>
+        <div className="card flex flex-col divide-y divide-line py-1">
+          {saved > 0 ? row('plan.thanks.actual', rs(r.actual), 'text-muted line-through') : null}
+          {saved > 0 ? row(r.discount_pct ? 'plan.thanks.savedYears' : 'plan.thanks.saved', `− ${rs(r.saved)}`, 'text-emerald-deep', 'thanks-saved') : null}
+          {Number(r.to_dues ?? 0) > 0 ? row('plan.thanks.toDues', rs(r.to_dues)) : null}
+          {r.from && r.to ? row('plan.thanks.valid', <span className="flex flex-wrap justify-end gap-x-1"><span className="whitespace-nowrap">{fmtDate(r.from)}</span><span>–</span><span className="whitespace-nowrap">{fmtDate(r.to)}</span></span>, 'text-ink', 'thanks-valid') : r.until ? row('plan.thanks.valid', fmtDate(r.until)) : null}
+          {r.next ? row('plan.thanks.next', fmtDate(r.next), 'text-ink', 'thanks-next') : null}
+        </div>
+        <div className="flex items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3">
+          <span className="well h-10 w-10 shrink-0 bg-gold/20 text-gold-text"><Rocket size={20} /></span>
+          <span className={`flex-1 ${small}`}>{pick('plan.thanks.upgrade')}</span>
+          <button type="button" onClick={() => { void seen(); nav('/more/fees') }} className={`tap rounded-full bg-ink px-3 py-2 font-bold text-ground ${ur ? cls('sm') : 'text-xs'}`} data-testid="thanks-upgrade">{pick('plan.thanks.upgradeBtn')}</button>
+        </div>
+        {r.receipt_no ? <span className="num text-center text-sm font-bold text-muted" dir="ltr">{i18next.t('plan.thanks.receipt', { lng: 'en' }).replace('{{no}}', r.receipt_no)}</span> : null}
         <div className="grid grid-cols-2 gap-2">
-          <button type="button" onClick={() => void openPrintable(`/api/v1/plan/receipts/${r.payment_id}?lang=${ur ? 'ur' : 'en'}`)} className="tap flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-line bg-surface text-sm font-bold"><Printer size={18} /> {i18next.t('plan.thanks.print', { lng: 'en' })}</button>
-          <button type="button" onClick={() => void seen()} className="tap flex min-h-12 items-center justify-center rounded-2xl bg-ink text-sm font-bold text-ground" data-testid="plan-thanks-ok">{i18next.t('plan.thanks.ok', { lng: 'en' })} · <span className="ur ms-1">{i18next.t('plan.thanks.ok', { lng: 'ur' })}</span></button>
+          <button type="button" onClick={() => void openPrintable(`/api/v1/plan/receipts/${r.payment_id}?lang=${ur ? 'ur' : roman ? 'roman' : 'en'}`)} className="tap flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-line bg-surface text-sm font-bold"><Printer size={18} /> {pick('plan.thanks.print')}</button>
+          <button type="button" onClick={() => void seen()} className="tap flex min-h-12 items-center justify-center rounded-2xl bg-ink text-sm font-bold text-ground" data-testid="plan-thanks-ok">{pick('plan.thanks.ok')}</button>
         </div>
       </div>
     </div>
+  )
+}
+
+const CONFETTI = ['bg-emerald', 'bg-gold', 'bg-[#2563EB]', 'bg-[#E11D48]', 'bg-[#7C3AED]', 'bg-emerald-deep']
+
+/** a short shower of paper over the card (ADR-205); hidden when the device asks for less motion */
+function Confetti() {
+  return (
+    <span className="confetti" aria-hidden="true">
+      {Array.from({ length: 42 }, (_, i) => {
+        const left = (i * 37) % 100
+        const style = { left: `${left}%`, animationDelay: `${(i % 14) * 0.09}s`, ['--dx' as string]: `${((i * 53) % 120) - 60}px`, ['--rot' as string]: `${360 + ((i * 97) % 540)}deg` }
+        return <i key={i} className={CONFETTI[i % CONFETTI.length]} style={style} />
+      })}
+    </span>
   )
 }
