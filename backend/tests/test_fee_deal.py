@@ -105,8 +105,9 @@ def test_provider_records_a_payment_with_package_modules_and_months(client, owne
     assert q.status_code == 200, q.text
     assert Decimal(q.json()["total"]) == 10500 and q.json()["extras"] == ["loans"]
     assert owner.post(f"/api/v1/admin/shops/{owner.shop_id}/quote", json=body).status_code == 403
-    # a shop itself cannot pick three months
-    assert owner.post("/api/v1/fees/quote", json=body).status_code == 422
+    # ADR-205: the shop may choose any number of months too, at the same price
+    mine = owner.post("/api/v1/fees/quote", json=body)
+    assert mine.status_code == 200 and Decimal(mine.json()["total"]) == 10500
 
     before = _plan(owner)
     r = admin.post(

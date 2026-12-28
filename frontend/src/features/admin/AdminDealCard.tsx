@@ -25,7 +25,9 @@ interface Paid { id?: string; receipt_no?: string | null }
 const rs = (v: string | number) => withCur(Number(v).toLocaleString('en-US', { maximumFractionDigits: 0 }))
 const paid = (p: string): PlanKey => ((PLANS as readonly string[]).includes(p) ? (p as PlanKey) : 'basic')
 
-export default function AdminDealCard<S extends ShopLite>({ shop, onSaved }: { shop: S; onSaved: (s: S) => void }) {
+/** `payment={false}`: the special price only — the customer's page records payments in one form
+ *  of its own (ADR-205), with the package, modules and months */
+export default function AdminDealCard<S extends ShopLite>({ shop, onSaved, payment = true }: { shop: S; onSaved: (s: S) => void; payment?: boolean }) {
   const { pick, ur, cls } = useLang()
   const inv = useInvalidate()
   const deal = shop.fee_deal ?? null
@@ -85,6 +87,7 @@ export default function AdminDealCard<S extends ShopLite>({ shop, onSaved }: { s
         </button>
       ) : null}
 
+      {payment ? <>
       <span className="mt-2 flex items-center gap-1"><BiLabel text="admin.payOrder.title" size="md" bold /><Help term="admin.payOrder" size="sm" /></span>
       <BiLabel text="admin.payOrder.hint" size="sm" tone="text-muted" />
       <div className="flex flex-wrap gap-1.5">
@@ -123,6 +126,7 @@ export default function AdminDealCard<S extends ShopLite>({ shop, onSaved }: { s
         }} />
       {pay.data ? <BiAlert text={{ en: `${pick('admin.payOrder.done')} ${pay.data.receipt_no ?? ''}`, ur: `${pick('admin.payOrder.done')} ${pay.data.receipt_no ?? ''}`, roman: `${pick('admin.payOrder.done')} ${pay.data.receipt_no ?? ''}` }} kind="success" /> : null}
       {pay.data?.id ? <FeeReceipt id={pay.data.id} no={pay.data.receipt_no} admin /> : null}
+      </> : null}
     </div>
   )
 }

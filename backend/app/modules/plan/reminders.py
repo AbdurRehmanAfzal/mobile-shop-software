@@ -220,11 +220,26 @@ def status(db: Session, ctx, *, event: str = "open") -> dict:
         and st.thanked_payment_id != paid.id
         and _fresh(paid.handled_at, now)
     ):
+        from app.modules.admin.fees import summary
+
+        sm = summary(db, paid)
         renewed = {
             "payment_id": str(paid.id),
             "until": org.plan_expires_at,
             "receipt_no": paid.receipt_no,
             "amount": f"{paid.amount:.2f}",
+            # ADR-205: what the package costs at its list price, what the shop saved, what it paid
+            # for, the days it covers and when the next fee is due — the payment's own figures
+            "plan": sm["plan"],
+            "months": sm["months"],
+            "actual": f"{sm['actual']:.2f}",
+            "saved": f"{sm['saved']:.2f}",
+            "total": f"{sm['total']:.2f}",
+            "to_dues": f"{sm['to_dues']:.2f}",
+            "discount_pct": sm["discount_pct"],
+            "from": sm["from"],
+            "to": sm["to"],
+            "next": sm["next"],
         }
     options = snooze_options(stage, org, now)
     return {

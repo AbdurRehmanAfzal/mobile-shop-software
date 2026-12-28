@@ -46,10 +46,11 @@ def test_only_the_provider_and_only_an_approved_payment(client, owner, other_own
     assert owner.get(f"{A}/fee-payments/{p['id']}/receipt").status_code == 403
     # another shop cannot print it from its own side either
     assert other_owner.get(f"/api/v1/plan/receipts/{p['id']}").status_code == 404
-    # a proof still waiting has no receipt
+    # ADR-205: a proof still waiting prints as an unpaid invoice, never as a receipt
     r = owner.post("/api/v1/fees", json={"amount": 3000, "method": "sadapay", "months": 1})
     assert r.status_code == 201, r.text
-    assert admin.get(f"{A}/fee-payments/{r.json()['id']}/receipt").status_code == 404
+    wait = admin.get(f"{A}/fee-payments/{r.json()['id']}/receipt")
+    assert wait.status_code == 200 and "UNPAID" in wait.text and "Renewal receipt" not in wait.text
 
 
 def test_the_provider_corrects_an_owners_login_number(client, owner, other_owner, monkeypatch):

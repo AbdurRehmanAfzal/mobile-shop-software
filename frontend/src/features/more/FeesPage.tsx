@@ -2,12 +2,12 @@
  *  pay into (copy with one tap), reports "I have paid" with the transaction reference and a
  *  screenshot, and sees what was approved. */
 
-import { Camera, Check, Copy, CreditCard, Download, KeyRound, MessageCircle, Printer, Send } from 'lucide-react'
+import { Camera, Check, Copy, CreditCard, Download, KeyRound, MessageCircle, Pencil, Printer, Send, Undo2 } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { BiAlert, BiButton, BiInput, BiLabel, useLang } from '@/components/Bilingual'
 import Help from '@/components/Help'
 import FeeReceipt from '@/components/FeeReceipt'
-import { Chip, ErrorText, KV, Loading, MoneyText, PageHeader, Section, fmtDate } from '@/components/ui'
+import { Chip, ErrorText, KV, Loading, MoneyText, PageHeader, Section, Sheet, fmtDate } from '@/components/ui'
 import type { PlanOut } from '@/lib/auth'
 import { openPrintable, uploadFile } from '@/lib/files'
 import { isoDay, withCur } from '@/lib/format'
@@ -15,10 +15,11 @@ import { usePlanReminder, type Reminder } from '@/lib/planReminder'
 import { backupNow, waLink } from '@/components/PlanReminders'
 import { useDocMutation, useGet } from '@/lib/queries'
 import { dueTone, type Dues } from '@/features/admin/FeeCreditCard'
-import PackagePicker, { type OrderIn, type Quote } from './PackagePicker'
+import { api } from '@/lib/api'
+import PackagePicker, { monthsWord, type OrderIn, type Quote } from './PackagePicker'
 
 interface Account { label: string; account_name: string; number: string; note: string | null }
-interface Fee { id: string; amount: string; method: string; reference: string | null; proof_path: string | null; months: number; note: string | null; status: 'pending' | 'approved' | 'rejected'; decision_note: string | null; created_at: string; handled_at: string | null; paid_on: string | null; receipt_no: string | null; to_dues?: string }
+interface Fee { id: string; amount: string; method: string; reference: string | null; proof_path: string | null; months: number; note: string | null; status: 'pending' | 'approved' | 'rejected' | 'void'; decision_note: string | null; created_at: string; handled_at: string | null; paid_on: string | null; receipt_no: string | null; to_dues?: string; order?: (OrderIn & { total?: string }) | null; period_from?: string | null; period_to?: string | null; void_reason?: string | null }
 interface MyFees { plan: PlanOut; accounts: Account[]; payments: Fee[]; dues?: Dues }
 
 export default function FeesPage() {
@@ -54,6 +55,8 @@ export default function FeesPage() {
   const [copied, setCopied] = useState<string | null>(null)
   const file = useRef<HTMLInputElement>(null)
   const small = ur ? cls('sm') : 'text-xs font-semibold'
+  // ADR-205: a payment still waiting is changed or taken back by the shop itself
+  const [editing, setEditing] = useState<Fee | null>(null)
 
   if (isLoading || !data) return <Loading />
   const plan = data.plan
@@ -215,11 +218,19 @@ export default function FeesPage() {
                   <span className="flex-1 text-sm font-semibold">{p.method}{p.reference ? <span className="text-muted" dir="ltr"> · {p.reference}</span> : null}</span>
                   <MoneyText value={p.amount} tone="ink" />
                 </div>
-                <div className="flex items-center gap-2">
-                  <span className={`text-muted ${small}`} dir="ltr">{fmtDate(p.created_at)} · {p.months} {pick(p.months === 1 ? 'admin.month' : 'admin.months')}</span>
-                  <Chip text={`fees.status.${p.status}`} tone={p.status === 'approved' ? 'ok' : p.status === 'rejected' ? 'bad' : 'warn'} />
-                  {p.status === 'approved' ? <FeeReceipt id={p.id} no={p.receipt_no} /> : null}
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className={`text-muted ${small}`}><span dir="ltr">{fmtDate(p.created_at)}</span> · {monthsWord(pick, p.months || 1)}</span>
+                  <Chip text={`fees.status.${p.status}`} tone={p.status === 'approved' ? 'ok' : p.status === 'pending' ? 'warn' : 'bad'} />
+                  <FeeReceipt id={p.id} no={p.status === 'approved' ? p.receipt_no : null} />
                 </div>
+                {p.period_from && p.period_to && p.status === 'approved' ? <span className={`text-emerald-deep ${small}`} data-testid="fee-period">{pick('fees.periodSpan').replace('{{a}}', fmtDate(p.period_from)).replace('{{b}}', fmtDate(p.period_to))}</span> : null}
+                {p.status === 'void' && p.void_reason ? <span className={`text-muted ${small}`}>{p.void_reason}</span> : null}
+                {p.status === 'pending' ? (
+                  <div className="flex gap-2">
+                    <button type="button" onClick={() => setEditing(p)} className={`tap flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border border-line bg-surface font-bold ${ur ? cls('sm') : 'text-sm'}`} data-testid="fee-change"><Pencil size={16} />{pick('fees.change')}</button>
+                    <button type="button" onClick={async () => { if (!window.confirm(pick('fees.withdrawAsk'))) return; await api('DELETE', `/api/v1/fees/${p.id}`); refetch(); void refetchRem(); void refreshBar('open') }} className={`tap flex h-10 items-center justify-center gap-1.5 rounded-xl border border-line bg-surface px-3 font-bold text-payable ${ur ? cls('sm') : 'text-sm'}`} data-testid="fee-withdraw"><Undo2 size={16} />{pick('fees.withdraw')}</button>
+                  </div>
+                ) : null}
                 {Number(p.to_dues ?? 0) > 0 ? <span className={`text-muted ${small}`}>{pick('fees.due.toDues')} <span className="num" dir="ltr">{withCur(Number(p.to_dues).toLocaleString('en-US'))}</span></span> : null}
                 {p.decision_note ? <span className="text-sm text-payable">{p.decision_note}</span> : null}
               </div>
@@ -227,6 +238,41 @@ export default function FeesPage() {
           </div>
         </Section>
       ) : null}
+      <Sheet open={!!editing} onClose={() => setEditing(null)} title="fees.changeTitle">
+        {editing ? <ChangePayment key={editing.id} fee={editing} owed={owed} methods={data.accounts.map((a) => a.label)} onDone={() => { setEditing(null); refetch(); void refetchRem(); void refreshBar('open') }} /> : null}
+      </Sheet>
+    </div>
+  )
+}
+
+/** ADR-205: the shop changes a payment it reported, before the provider checked it — another
+ *  package or number of months (the server prices it again), the amount, how and when it paid. */
+function ChangePayment({ fee, owed, methods, onDone }: { fee: Fee; owed: number; methods: string[]; onDone: () => void }) {
+  const { ur, cls } = useLang()
+  const save = useDocMutation<Record<string, unknown>, Fee>('PUT', () => `/api/v1/fees/${fee.id}`)
+  const [order, setOrder] = useState<OrderIn | null>(null)
+  const [quote, setQuote] = useState<Quote | null>(null)
+  const [amount, setAmount] = useState('')
+  const [method, setMethod] = useState(fee.method)
+  const [reference, setReference] = useState(fee.reference ?? '')
+  const [paidOn, setPaidOn] = useState(fee.paid_on ?? '')
+  // the order as the server kept it: its extra modules and the add-ons of its lines
+  const kept = fee.order as (OrderIn & { extras?: string[]; lines?: { kind: string; key: string }[] }) | null | undefined
+  const start: OrderIn | null = kept ? { plan: kept.plan, modules: kept.extras ?? [], addons: (kept.lines ?? []).filter((l) => l.kind === 'addon').map((l) => Number(l.key)), months: kept.months } : null
+  const amt = amount !== '' ? amount : quote ? String(owed + Number(quote.total)) : String(Number(fee.amount))
+  const options = methods.length ? methods : [fee.method]
+  return (
+    <div className="flex flex-col gap-3" data-testid="fee-change-sheet">
+      <BiLabel text="fees.changeHint" size="sm" tone="text-muted" />
+      <PackagePicker owed={owed} initial={start} onChange={(o, q) => { setOrder(o); setQuote(q); setAmount('') }} />
+      <BiInput label="fees.amount" type="number" inputMode="numeric" min={1} value={amt} onChange={(e) => setAmount(e.target.value)} className="num" help={<Help term="fees.amount" size="sm" />} data-testid="fee-change-amount" />
+      <div className="pills flex flex-wrap gap-1.5">
+        {options.map((m) => <button key={m} type="button" aria-pressed={method === m} onClick={() => setMethod(m)} className={`tap h-10 rounded-full border-2 px-3.5 font-bold ${method === m ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'} ${ur ? cls('sm') : 'text-sm'}`}>{m}</button>)}
+      </div>
+      <BiInput label="fees.reference" value={reference} onChange={(e) => setReference(e.target.value)} maxLength={80} dir="ltr" help={<Help term="fees.reference" size="sm" />} />
+      <BiInput label="fees.paidOn" type="date" value={paidOn} onChange={(e) => setPaidOn(e.target.value)} dir="ltr" help={<Help term="fees.paidOn" size="sm" />} />
+      <ErrorText error={save.error} />
+      <BiButton text="common.save" full disabled={!Number(amt)} loading={save.isPending} onClick={async () => { await save.mutateAsync({ amount: Number(amt), method, reference: reference || null, paid_on: paidOn || null, ...(order && quote ? { order } : {}) }); onDone() }} data-testid="fee-change-save" />
     </div>
   )
 }

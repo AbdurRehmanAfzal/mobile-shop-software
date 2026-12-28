@@ -41,6 +41,7 @@ test('renewal invoice on a shop that has a week left, and the offline app link',
   expect(await links.getByTestId('links-all-wa').getAttribute('href')).not.toContain('offline.apk')
 
   await page.goto(`/control?shop=${shop.id}`)
+  await page.getByTestId('shopc-tab-fees').click()
   const box = page.getByTestId('renewal')
   await expect(box).toBeVisible({ timeout: 30_000 })
   await box.scrollIntoViewIfNeeded()
@@ -57,6 +58,7 @@ test('renewal invoice on a shop that has a week left, and the offline app link',
   await box.screenshot({ path: 'test-results/renewal-invoice.png' })
 
   // ADR-198: the login card for a shopkeeper who changed his phone — the number, never a password
+  await page.getByTestId('shopc-tab-logins').click()
   const card = page.getByTestId('login-card')
   await card.scrollIntoViewIfNeeded()
   await expect(card.getByTestId('login-card-no')).toHaveText(owner)

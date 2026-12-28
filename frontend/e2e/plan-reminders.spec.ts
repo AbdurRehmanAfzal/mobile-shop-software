@@ -95,6 +95,9 @@ test('plan reminders: bar, trilingual popup, snooze, no popup on the sale form, 
   await expect(page.getByTestId('plan-popup')).toHaveCount(0)
 
   // the provider verifies: the bar is gone, the thank-you shows once with the receipt number
+  // no reminder call of this page still in flight: one landing after the approval would show
+  // (and mark seen) the thank-you on this page, just before the reload below
+  await page.waitForLoadState('networkidle')
   const pending = await (await request.get(`${API}/admin/fee-payments?status=pending`, { headers: ah })).json()
   const approved = await (await request.post(`${API}/admin/fee-payments/${pending[0].id}/approve`, { headers: ah, data: {} })).json()
   expect(approved.receipt_no).toMatch(/^SUB-\d{4}$/)
@@ -159,7 +162,11 @@ test('plan reminders: bar, trilingual popup, snooze, no popup on the sale form, 
   await expect(page.getByLabel('Bank name')).toHaveValue('Meezan Bank')
   await page.getByLabel('Grace days after expiry').fill('10')
   await page.getByRole('button', { name: 'Save', exact: true }).click()
-  await page.getByText('Reminder Shop').first().click()
+  // the shop's row of the list (its name is also on the "WhatsApp before a package ends" card)
+  await page.getByPlaceholder('Search').fill('Reminder Shop')
+  await page.getByRole('button', { name: /Reminder Shop/ }).first().click()
+  await page.getByTestId('shopc-tab-fees').click()
+  await page.getByTestId('pay-amount').fill('1500')
   await page.getByTestId('record-payment').click()
   await expect(page.getByText(/Receipt SUB-\d{4}/).first()).toBeVisible()
   await page.getByTestId('make-code').click()

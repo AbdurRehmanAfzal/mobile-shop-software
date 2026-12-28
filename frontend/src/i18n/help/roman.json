@@ -2153,6 +2153,16 @@
       "title": "Package khatam hone se pehle WhatsApp",
       "body": "Dukaan ka package khatam hone se aik hafta pehle (trial ya demo se do din pehle) maalik ko renewal invoice WhatsApp par aik dafa jata hai. Yeh wohi message hai jo renewal invoice ka button bhejta hai, is liye raqam wohi hai jo us ke fees ke page par hai. Server par WhatsApp laga ho to khud jata hai; warna yahan aur aap ke Messages mein aik tap ka intezar karta hai. Frozen customer, bin wale ya jis ki payment aap ke paas ruki ho, use kabhi nahin.",
       "example": "Bilal ka Pro 5 January ko khatam: 29 December subah 10 baje us ka invoice ban jata hai; aap \"Bhejein\" dabayein."
+    },
+    "feeHistory": {
+      "title": "Tamam payments",
+      "body": "Is customer ki har payment: intezar mein, approve, reject aur wapas li gayi. Kisi ki tafseel badlein, approve shuda ko durust karein ya wapas lein. Kuch mitaya nahi jata.",
+      "example": "6 mahine diye magar 1 likha gaya: 'Durust karein' dabayein, 6 mahine chunein."
+    },
+    "feeUntil": {
+      "title": "Aakhri tareekh",
+      "body": "Khaali chhorein to tareekh mahinon se khud banegi. Tareekh sirf tab likhein jab customer se koi aur tay hui ho.",
+      "example": "Tay hua: 31-07-2027 tak."
     }
   },
   "provider": {

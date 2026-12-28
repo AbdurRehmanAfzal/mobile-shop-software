@@ -34,6 +34,11 @@ class FeeOut(BaseModel):
     receipt_no: str | None = None
     to_dues: Decimal = Decimal(0)
     order: dict | None = None  # the package order it paid for (ADR-095)
+    # ADR-205: the days it paid for, and a payment taken back
+    period_from: dt.date | None = None
+    period_to: dt.date | None = None
+    voided_at: dt.datetime | None = None
+    void_reason: str | None = None
 
 
 class DueOut(BaseModel):
@@ -140,3 +145,33 @@ def report_payment(data: ReportIn, ctx: Owner, db: DB):
         order=snap,
     )
     return fees.out(p)
+
+
+class ChangeIn(BaseModel):
+    """ADR-205: the shop changes its payment while it waits — the package and months (priced
+    again by the server), the amount, how and when it paid"""
+
+    amount: Decimal | None = Field(default=None, gt=0)
+    method: str | None = Field(default=None, min_length=1, max_length=60)
+    reference: str | None = Field(default=None, max_length=80)
+    months: int | None = Field(default=None, ge=1, le=60)
+    note: str | None = Field(default=None, max_length=300)
+    paid_on: dt.date | None = None
+    order: OrderIn | None = None
+
+
+@router.put("/{payment_id}", response_model=FeeOut)
+def change_payment(payment_id: uuid.UUID, data: ChangeIn, ctx: Owner, db: DB):
+    raw = data.model_dump(exclude_unset=True)
+    order = raw.pop("order", None)
+    if order is not None:
+        q = orders.quote(db, ctx.shop.organisation, **order)
+        raw["package_order"] = orders.snapshot(q)
+        raw["months"] = q["months"]
+    return fees.out(fees.shop_change(db, ctx.shop, ctx.user, payment_id, raw))
+
+
+@router.delete("/{payment_id}", response_model=FeeOut)
+def withdraw_payment(payment_id: uuid.UUID, ctx: Owner, db: DB):
+    """the shop takes back a payment it reported, before it was checked; the row stays"""
+    return fees.out(fees.shop_withdraw(db, ctx.shop, ctx.user, payment_id))

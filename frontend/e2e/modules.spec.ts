@@ -60,6 +60,7 @@ test('a basic-plan shop without repairs: no tile, a plain "not in your plan" pag
   await page.goto('/admin')
   await page.getByPlaceholder('Search').fill(shopName)
   await page.getByRole('button', { name: new RegExp(shopName) }).first().click()
+  await page.getByTestId('shopc-tab-package').click()
   await page.getByLabel('Repairs').check()
   await page.getByTestId('mods-save-now').click()
   await expect(page.getByTestId('mods-save-now')).toHaveCount(0) // saved

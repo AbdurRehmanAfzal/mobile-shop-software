@@ -35,6 +35,7 @@ test('a receipt for a recorded payment, and a corrected login number', async ({ 
   await page.getByRole('button', { name: new RegExp(shopName) }).first().click()
 
   // record a payment: its receipt is offered at once, in both sizes
+  await page.getByTestId('shopc-tab-fees').click()
   await page.getByTestId('pay-amount').fill('3000')
   const pay = page.getByTestId('record-payment')
   await pay.scrollIntoViewIfNeeded()
@@ -64,6 +65,7 @@ test('a receipt for a recorded payment, and a corrected login number', async ({ 
   await view.close()
 
   // the login number was typed wrong: correct it
+  await page.getByTestId('shopc-tab-logins').click()
   const box = page.getByTestId('login-phone')
   await box.scrollIntoViewIfNeeded()
   await expect(page.getByTestId('login-phone-save')).toBeDisabled()

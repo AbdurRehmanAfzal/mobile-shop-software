@@ -146,16 +146,18 @@ def receipt(
     payment_id: uuid.UUID,
     ctx: Money,
     db: DB,
-    lang: Lang = None,
+    lang: Annotated[str | None, Query(pattern="^(en|ur|roman)$")] = None,
     format: Annotated[str, Query(pattern="^(a4|thermal)$")] = "a4",
 ):
-    """A print-ready receipt (SUB-0001 …) for an approved payment of this shop: A4 or 80 mm."""
+    """A print-ready page for a payment of this shop, A4 or 80 mm: the receipt (SUB-0001 …) of an
+    approved one, the unpaid invoice of one still waiting to be checked, a cancelled one marked so
+    (ADR-205)."""
     from app.modules.plan import receipt as rc
 
     p = db.get(FeePayment, payment_id)
-    if p is None or p.organisation_id != ctx.shop.organisation_id or p.status != fees.APPROVED:
+    if p is None or p.organisation_id != ctx.shop.organisation_id:
         raise NotFound(code="receipt_not_found")
-    return HTMLResponse(rc.page(db, p, ur=lang == "ur", fmt=format))
+    return HTMLResponse(rc.page(db, p, lang=lang, fmt=format))
 
 
 @router.get("/fee-invoice", response_class=HTMLResponse)

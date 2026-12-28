@@ -2261,7 +2261,17 @@
       "body": "{{date}} tak ada shuda.",
       "receipt": "Raseed {{no}}",
       "print": "Raseed print karein",
-      "ok": "Theek hai"
+      "ok": "Theek hai",
+      "paid": "Aap ki payment mil gayi",
+      "for": "{{pkg}} package · {{n}}",
+      "actual": "Package ki asal qeemat",
+      "saved": "Aap ka discount",
+      "savedYears": "Aap ka discount (saal ki payment)",
+      "toDues": "Pichhli baqi fee mein gayi",
+      "valid": "Aap ka software chalega",
+      "next": "Agli payment",
+      "upgrade": "Aap kisi bhi waqt apna package barha sakte hain.",
+      "upgradeBtn": "Upgrade"
     }
   },
   "offline": {
@@ -2326,7 +2336,8 @@
     "status": {
       "pending": "Check ho rahi hai",
       "approved": "Wasool ho gayi",
-      "rejected": "Qabool nahi hui"
+      "rejected": "Qabool nahi hui",
+      "void": "Wapas li gayi"
     },
     "paidOn": "Adaigi ki tareekh",
     "backup": "Mera data backup karein",
@@ -2392,8 +2403,18 @@
         "noEnd": "Is qeemat ki koi aakhri tareekh nahi."
       },
       "sale": "Sale: {{n}}% riayat",
-      "saleUntil": "{{date}} tak"
-    }
+      "saleUntil": "{{date}} tak",
+      "monthsN": "{{n}} mahine",
+      "other": "Apni marzi ke mahine",
+      "otherHint": "2, 3, 4, 5 …",
+      "otherNote": "1 se 60 tak koi bhi mahine. Har poore saal par saal wala discount milta hai."
+    },
+    "periodSpan": "{{a}} se {{b}} tak chalega",
+    "change": "Badlein",
+    "withdraw": "Wapas lein",
+    "withdrawAsk": "Yeh payment wapas lein? Yeh list mein 'wapas li gayi' likhi rahegi.",
+    "changeTitle": "Yeh payment badlein",
+    "changeHint": "Check hone se pehle aap doosra package ya mahine chun sakte hain aur raqam badal sakte hain. Kul raqam dobara banegi."
   },
   "landing": {
     "badge": "Pakistan ki mobile, laptop aur accessories dukaanon ke liye bana",
@@ -8873,5 +8894,45 @@
     "left": "{{n}} din baqi",
     "queued": "Message ban gaya",
     "none": "Koi package jald khatam nahin ho raha."
+  },
+  "fpay": {
+    "quote": "{{n}} ki raqam {{total}}",
+    "recordHint": "Haath se mili raqam: foran approve hogi aur package aage chalega. Package aur mahine chunein; is dukaan ki raqam khud banegi.",
+    "withOrder": "Package aur mahinon ke liye",
+    "history": "Tamam payments",
+    "none": "Abhi koi payment nahi",
+    "replaces": "{{no}} ki durusti",
+    "correct": "Durust karein",
+    "undo": "Wapas lein",
+    "correctTitle": "Yeh payment durust karein",
+    "undoTitle": "Yeh payment wapas lein",
+    "editTitle": "Payment ki tafseel badlein",
+    "editHint": "Zariya, reference, tareekh aur note yahan badlein. Approve shuda payment ki raqam aur mahine 'Durust karein' se badalte hain.",
+    "editWaiting": "Yeh abhi intezar mein hai: sab kuch badal sakta hai — package, mahine aur raqam bhi.",
+    "note": "Note",
+    "changeOrder": "Package ya mahine badlein",
+    "correctHint": "Ghalat entry wapas hogi aur dukaan ko purani aakhri tareekh wapas milegi; phir payment sahi likhi jayegi, nayi raseed ke saath. Purani nishaan ke saath rahegi.",
+    "was": "Abhi: {{no}} · {{amount}} · {{n}}",
+    "until": "Aakhri tareekh (agar tay hai)",
+    "reason": "Kyun?",
+    "block": {
+      "changed": "Is payment ke baad package badla gaya (doosri payment, udhaar mahine ya haath se tareekh), is liye purani tareekh seedhi wapas nahi aa sakti.",
+      "old": "Yeh purani payment hai, is se pehle wali tareekh mehfooz nahi."
+    },
+    "keepPlan": "Sirf raqam wapas lein; aakhri tareekh main Package tab par khud likhunga",
+    "undoHint": "Dukaan ko bilkul wohi package, fee aur aakhri tareekh wapas milegi jo is payment se pehle thi. Payment list mein 'wapas li gayi' likhi rahegi.",
+    "undoWaiting": "Yeh approve nahi hui thi, dukaan par kuch nahi badlega. Yeh list mein 'wapas li gayi' likhi rahegi."
+  },
+  "shopc": {
+    "tab": {
+      "summary": "Khulasa",
+      "fees": "Fees aur payments",
+      "package": "Package aur modules",
+      "logins": "Login aur demo",
+      "more": "Branch aur data"
+    },
+    "plan": "Package",
+    "lastPay": "Aakhri payment",
+    "branchAdded": "Branch ban gayi"
   }
 }
