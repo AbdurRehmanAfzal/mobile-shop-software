@@ -38,6 +38,11 @@ DEFAULTS: dict = {
         # owner 2026-12-21 (ADR-201): added to that late fee for every day it stays unpaid
         # (30 days at most); 0 = no fine per day
         "late_fee_per_day": 0,
+        # owner 2026-12-28 (ADR-204): the owner gets the renewal invoice on WhatsApp by itself
+        # this many days before a package ends (`plan/ending_wa.py`); 0 = off
+        "auto_wa_days": 7,
+        # … and before a trial / demo ends
+        "auto_wa_trial_days": 2,
     },
     # a short note shown in the popup under the warning, per language (optional)
     "note": {"en": "", "ur": "", "roman": ""},
@@ -76,6 +81,8 @@ def set_(db: Session, value: dict) -> dict:
         s[k] = max(0, min(int(s[k]), 365))
     s["late_fee"] = max(0, min(int(s.get("late_fee") or 0), 100000))
     s["late_fee_per_day"] = max(0, min(int(s.get("late_fee_per_day") or 0), 10000))
+    s["auto_wa_days"] = max(0, min(int(s.get("auto_wa_days") or 0), 60))
+    s["auto_wa_trial_days"] = max(0, min(int(s.get("auto_wa_trial_days") or 0), 30))
     if not (s["urgent_days"] <= s["warn_days"] <= s["info_days"]):
         s["info_days"], s["warn_days"], s["urgent_days"] = (
             max(s["info_days"], s["warn_days"], s["urgent_days"]),

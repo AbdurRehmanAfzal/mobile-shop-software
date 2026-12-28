@@ -1691,7 +1691,9 @@
       "safe": "Keep these files somewhere safe and private: they hold every shop's data. \"Back up now\" is the database only; photos are in the nightly file."
     },
     "lateFee": "Late fee after the grace days",
-    "lateFeeDay": "Fine for each late day"
+    "lateFeeDay": "Fine for each late day",
+    "autoWaDays": "WhatsApp before a package ends (days)",
+    "autoWaTrialDays": "WhatsApp before a trial ends (days)"
   },
   "field": {
     "badMobile": "Enter a 10-digit mobile number starting with 3, e.g. 300 1234567",
@@ -8821,5 +8823,55 @@
     "oldStockFrom": "Old stock from {{name}}",
     "oldStockNote": "Each phone will show that it came from this person. Their khata does not change. For money still owed, use Old balance.",
     "backTo": "Back to {{name}}"
+  },
+  "demo": {
+    "isDemo": "Demo account: I will call him",
+    "hint": "Write when you will call to show him the software. It goes in his WhatsApp and on your list of calls.",
+    "date": "Call date",
+    "time": "Call time",
+    "days": "Demo runs for (days)",
+    "note": "Note for yourself",
+    "notePh": "Wants accessories, call after Asr…",
+    "title": "Demo call",
+    "none": "No call written down.",
+    "remove": "No call",
+    "send": "Send demo details on WhatsApp",
+    "noPw": "This message does not hold the password: nobody can see it. If he forgot it, set a new one above.",
+    "calls": "Demo calls",
+    "missed": "missed",
+    "call": "Call"
+  },
+  "prlist": {
+    "title": "Price list",
+    "hint": "For a shopkeeper who asks for prices: every package, setup, what it holds, prices for years, modules and services, and the free trial. From your website prices.",
+    "note": "A price typed here is only on this paper: nothing is saved or charged. A shop's own price is set in its sheet.",
+    "packs": "Packages on the list",
+    "parts": "What the list shows",
+    "part": {
+      "features": "What it holds",
+      "setup": "Setup fee",
+      "years": "Prices for years",
+      "modules": "Modules",
+      "addons": "Services",
+      "trial": "Free trial"
+    },
+    "to": "For (shop or person)",
+    "toPh": "Ali Mobiles, Hall Road",
+    "noteLabel": "A line of your own",
+    "notePh": "This price is for this week",
+    "offer": "Your price for him, a month (empty = the list price)"
+  },
+  "pend": {
+    "title": "WhatsApp before a package ends",
+    "rule": "The renewal invoice goes to the owner {{n}} days before a package ends and {{t}} days before a trial or demo ends, once.",
+    "off": "Switched off (Billing settings).",
+    "auto": "Goes out by itself (WhatsApp is set on the server).",
+    "byHand": "WhatsApp is not set on the server: each message waits here for one tap.",
+    "waiting": "Waiting to be sent",
+    "send": "Send",
+    "soon": "Ending soon",
+    "left": "{{n}} days left",
+    "queued": "Message made",
+    "none": "No package ends soon."
   }
 }
