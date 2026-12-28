@@ -3,6 +3,14 @@
 Started 2026-11-30 (owner: "YouTube par tutorial videos banani hain"). The list of nine is in
 `docs/45-MARKETING-PLAN.md` §7; this file holds all nine scripts.
 
+**2026-12-23:** the whole series (Season 1: 12 episodes, Season 2: 10, Shorts, dates, channel) is
+planned in `docs/47-YOUTUBE-SERIES-PLAN.md`. Its §4 lists what in these scripts has changed in
+the app since they were written — update a script before recording it.
+
+**2026-12-24:** Season 1 episodes are now written in `frontend/scripts/episodes.mjs` and printed as
+`docs/48-YOUTUBE-SEASON-1.md` (Ep 1–4 so far) — those replace Videos 1, 2 and 4 here. The rest of this
+file is the draft for the episodes still to write.
+
 The spoken lines are Roman Urdu, the way a shopkeeper talks. Screen names are the English ones;
 where a button's exact words are not quoted here, **read out what the screen shows** — the app
 changes, the script should not teach a name that is no longer there.

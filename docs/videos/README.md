@@ -62,5 +62,26 @@ never on the live server. The steps and captions of each video are the `MODULES`
 - A caption says what the screen shows. Never promise what the software does not do (see the
   "Never promise" list in `docs/45-MARKETING-PLAN.md`). The offline Android app is a trial and is
   not in any video.
-- Longer YouTube tutorials with your voice follow `docs/46-YOUTUBE-TUTORIALS.md`. These short
+- Longer YouTube tutorials with your voice follow `docs/48-YOUTUBE-SEASON-1.md`. These short
   videos can be cut into them.
+
+## The YouTube episodes (`episodes/`)
+
+Owner 2026-12-24: the long tutorials are recorded the same way, at 1920×1080 on the computer
+screen, Roman Urdu, voice only. `episodes/ep<nn>/` holds:
+
+- `ep<nn>-roman.mp4` — the screen, no sound (a caption, a pointer and a card per chapter);
+- `ep<nn>-cues.md` — every line to say with its time in this recording (and, at the end, any step
+  that could not be shown — check it before using the video);
+- `ep<nn>-chapters.txt` — the chapters with the real times, for the description.
+
+```
+node scripts/episode-videos.mjs                    every episode
+ONLY=1,2 node scripts/episode-videos.mjs           only these
+SHOTS=1 node scripts/episode-videos.mjs            also a picture after every step (for checking)
+```
+
+The episodes — titles, tags, chapters, and step by step what the screen does, its caption and the
+line to say — live in one file, `frontend/scripts/episodes.mjs`. `node scripts/episode-script.mjs`
+writes `docs/48-YOUTUBE-SEASON-1.md` from it, so the script and the video never disagree: change a
+line there, then run both. The recorder refuses the live server (it makes demo shops).

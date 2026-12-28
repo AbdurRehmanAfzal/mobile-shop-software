@@ -182,6 +182,8 @@ Write captions in **Roman Urdu** (it is how shopkeepers type), with an Urdu line
 
 ## 6. Image prompts
 
+**2026-12-24:** posters for every module and problem, poster types, festivals and engagement posts: `docs/marketing/poster-prompts.md`.
+
 **Rules first**
 - **Screens are real screenshots**, never AI-drawn: an AI picture of the app shows buttons that do not exist. Take them on the demo shop (`frontend/scripts/landing-assets.mjs` already makes the landing ones in English and Urdu).
 - AI image tools spell Urdu wrongly. Generate the picture **without text**, then add the Urdu / Roman line in Canva (font: Noto Nastaliq Urdu for Urdu, Inter for English).
@@ -228,7 +230,7 @@ post them as they are with the caption from the sheet. The list and how to remak
 5. **"Salesman sab kuch na dekhe"** — staff → switches off → login as salesman → no profit shown.
 6. **"Internet band, dukaan chalu"** — the Windows program opening with the cable unplugged.
 
-Long tutorials for YouTube (8–12 min, Urdu voice, chapters in the description): first day set-up;
+**The YouTube series (2026-12-23):** episodes, dates, production and the channel are in `docs/47-YOUTUBE-SERIES-PLAN.md`; the scripts in `docs/46-YOUTUBE-TUTORIALS.md`. The first list of long tutorials (8–12 min, Urdu voice, chapters in the description): first day set-up;
 buying a used phone; selling and exchange; khata and payments; accessories with variants;
 repairs and labs; reports and downloads; staff and the security PIN; offline install and the key.
 
