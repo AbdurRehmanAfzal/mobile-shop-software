@@ -362,6 +362,18 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-204 · 2026-12-28 · Accepted · A demo account with its call, the price list, and the renewal invoice on WhatsApp before a package ends
+
+**Context.** The owner: shopkeepers ring and ask for a demo account and a call at a given day and time; some ask for a price list, which should be complete and shaped for the person; and a shop with a week left should get a WhatsApp by itself.
+
+**Decision.**
+- **Demo account.** The new-shop form has a "Demo account" tick: the day and time of the call, for how many days the demo runs (sets `plan_expires_at`), and a note for the provider. The call is `organisations.demo_call_at` / `demo_note` (migration `5a8c0e2f4b6d`, safe to run twice; NULL = no call) — a note, never a lock or a plan; set, changed and taken away from the shop's sheet (`PUT /admin/shops/{id}/demo-call`, audited `demo_call`). The WhatsApp words are the server's (`admin/demo.py`, `POST …/demo-message`, three languages, the call in Pakistan's time): the password is in them only when the provider has just typed it — sent once in the request's body, put into the words, never stored or logged; later the words say what the login card says. The note never goes to the shopkeeper. The control room lists the calls to make (`GET /admin/demo-calls`, from yesterday on), each with a call button.
+- **Price list.** `admin/pricelist.py`: an A4 page, an 80 mm slip (ends with `THERMAL_INK`) and the WhatsApp words, made with `ProviderDoc`. Every figure is the provider's website prices (`pricing.get`) worked the way a payment works them (`order.sale_pct`, `order.durations`): a running sale off the list price, a year = 12 months less the discount for years. It may be shaped for one shopkeeper — which packages and parts, for whom, a note, an offered monthly price per package (printed beside the list price, crossed out). An offered price is only words on that paper: never stored, never charged; a shop's own price stays `fee_deal` (ADR-098). What every package holds is `CORE` plus the smallest package's modules; what a package adds is `PLAN_DEFAULTS` beyond that.
+- **The renewal invoice on WhatsApp before an ending.** `plan/ending_wa.py`, run by `jobs.tick`: `billing.schedule.auto_wa_days` (7) before a paid package ends and `auto_wa_trial_days` (2) before a trial / demo ends (0 = off), once per ending (`job_runs`, job `plan_end_wa`, day = the end date), from 10 in the morning Pakistan time. The text is `renewal_invoice.message` — no second message, so the amount is `order.quote`'s. It waits in the provider's own outbox (`fees.provider_home`, like the shop-request messages): with the WhatsApp Cloud API it goes by itself (template key `plan_ending`), without it the control-room card holds it for one tap (`POST /admin/plan-ending/{id}/sent`). Never on a one-PC install, for a customer in the bin or frozen, the provider's own shop, or a shop with a payment waiting to be checked.
+- A Cloud API template parameter cannot hold a line break, so a templated message is sent as one line (`provider.send_whatsapp`).
+
+**Consequences.** Nothing changes for an existing shop until its package is within the days. With WhatsApp not set on the server nothing leaves by itself. `tests/test_demo_pricelist.py` and `e2e/demo-pricelist.spec.ts` pin it.
+
 ## ADR-203 · 2026-12-23 · Accepted · Every list sorts, as cards too, and keeps its order
 
 **Context.** The owner: a sort in every module. Tables (ADR-183) already sorted by a heading, but cards — what every list shows first — kept the server's order.

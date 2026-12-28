@@ -69,6 +69,8 @@ class AdminShopOut(BaseModel):
     frozen_at: datetime | None = None  # ADR-170
     frozen_reason: str | None = None
     signup_source: str | None = None  # ADR-157: opened by its owner, from this channel
+    demo_call_at: datetime | None = None  # ADR-204: when the provider calls to show the software
+    demo_note: str | None = None
 
 
 class DeleteIn(BaseModel):
@@ -153,6 +155,22 @@ class AdminShopCreate(SignupRequest):
     plan: Literal["trial", "basic", "pro", "chain"] = "trial"
     modules: list[str] | None = None
     request_id: uuid.UUID | None = None  # the landing-page request this shop answers
+    # ADR-204: a demo account — when the provider will call, a note, and for how many days it runs
+    demo_call_at: datetime | None = None
+    demo_note: str | None = Field(default=None, max_length=200)
+    demo_days: int | None = Field(default=None, ge=1, le=90)
+
+
+class DemoCallIn(BaseModel):
+    at: datetime | None = None  # None = no call any more
+    note: str | None = Field(default=None, max_length=200)
+
+
+class DemoMessageIn(BaseModel):
+    lang: Literal["en", "ur", "roman"] | None = None
+    # only right after the shop was made: put into the words, never stored or logged
+    password: str | None = Field(default=None, max_length=128)
+    site: str | None = Field(default=None, max_length=120)
 
 
 class PlanIn(BaseModel):
@@ -389,6 +407,8 @@ def _rows(db, shops: list[Shop]) -> list[AdminShopOut]:
                 deleted_reason=org.deleted_reason,
                 frozen_at=org.frozen_at,
                 frozen_reason=org.frozen_reason,
+                demo_call_at=org.demo_call_at,
+                demo_note=org.demo_note,
             )
         )
     return out
@@ -518,6 +538,14 @@ def create_shop(data: AdminShopCreate, current: Super, db: DB):
     org.plan = data.plan
     modules.assert_trades_something(data.modules)
     org.modules = modules.clean(data.modules)
+    if data.demo_days:
+        from app.db.base import utcnow
+
+        org.plan_expires_at = utcnow() + timedelta(days=data.demo_days)
+    if data.demo_call_at is not None:
+        from app.modules.admin import demo
+
+        demo.set_call(db, shop, at=data.demo_call_at, note=data.demo_note, by=current.id)
     if data.request_id is not None:
         from app.modules.public.router import ShopRequest
 
@@ -851,6 +879,141 @@ def login_card_message(
     from app.modules.admin import logincard
 
     return logincard.message(db, _shop(db, shop_id), lang=lang, site=site)
+
+
+# ---- a demo account, the price list, the message before a package ends (ADR-204) -------------
+
+
+@router.put("/shops/{shop_id}/demo-call", response_model=AdminShopOut)
+def set_demo_call(shop_id: uuid.UUID, data: DemoCallIn, current: Super, db: DB):
+    """when the provider will call the shopkeeper to show the software (None = no call)"""
+    from app.modules.admin import demo
+
+    shop = _shop(db, shop_id)
+    demo.set_call(db, shop, at=data.at, note=data.note, by=current.id)
+    db.commit()
+    db.refresh(shop)
+    return _rows(db, [shop])[0]
+
+
+@router.post("/shops/{shop_id}/demo-message")
+def demo_message(shop_id: uuid.UUID, data: DemoMessageIn, _: Super, db: DB):
+    """the WhatsApp words of a demo account: login, addresses, until when, the call. A password
+    sent here is only put into the words (POST, so it is never in an address or a log)."""
+    from app.modules.admin import demo
+
+    return demo.message(
+        db, _shop(db, shop_id), lang=data.lang, password=data.password, site=data.site
+    )
+
+
+@router.get("/demo-calls")
+def demo_calls(_: Super, db: DB):
+    from app.modules.admin import demo
+
+    return demo.upcoming(db)
+
+
+PriceLang = Annotated[str, Query(pattern="^(en|ur|roman)$")]
+PriceText = Annotated[str, Query(max_length=300)]
+
+
+def _offers(
+    basic: Decimal | None, pro: Decimal | None, chain: Decimal | None
+) -> dict[str, Decimal]:
+    return {
+        k: v.quantize(Decimal(1))
+        for k, v in (("basic", basic), ("pro", pro), ("chain", chain))
+        if v is not None and Decimal(0) <= v <= Decimal(10_000_000)
+    }
+
+
+Offer = Annotated[Decimal | None, Query(ge=0, le=10_000_000)]
+
+
+@router.get("/price-list", response_class=HTMLResponse)
+def price_list(
+    _: Super,
+    db: DB,
+    lang: PriceLang = "roman",
+    format: Annotated[str, Query(pattern="^(a4|thermal)$")] = "a4",
+    plans: Annotated[str | None, Query(max_length=60)] = None,
+    parts: Annotated[str | None, Query(max_length=120)] = None,
+    to: Annotated[str, Query(max_length=80)] = "",
+    note: PriceText = "",
+    basic: Offer = None,
+    pro: Offer = None,
+    chain: Offer = None,
+):
+    """every package's price, setup, contents and yearly price, the modules and services sold on
+    their own and the trial — from the provider's own prices. `basic` / `pro` / `chain`: a monthly
+    price offered to this one shopkeeper, printed beside the list price and never stored."""
+    from app.modules.admin import pricelist
+
+    return HTMLResponse(
+        pricelist.page(
+            db,
+            lang=lang,
+            fmt=format,
+            plans_=pricelist.clean_plans(plans),
+            parts=pricelist.clean_parts(parts),
+            to=to.strip(),
+            note=note.strip(),
+            offers=_offers(basic, pro, chain),
+        )
+    )
+
+
+@router.get("/price-list/message")
+def price_list_message(
+    _: Super,
+    db: DB,
+    lang: PriceLang = "roman",
+    plans: Annotated[str | None, Query(max_length=60)] = None,
+    parts: Annotated[str | None, Query(max_length=120)] = None,
+    to: Annotated[str, Query(max_length=80)] = "",
+    note: PriceText = "",
+    basic: Offer = None,
+    pro: Offer = None,
+    chain: Offer = None,
+    site: CardSite = None,
+):
+    from app.modules.admin import pricelist
+
+    return pricelist.message(
+        db,
+        lang=lang,
+        plans_=pricelist.clean_plans(plans),
+        parts=pricelist.clean_parts(parts),
+        to=to.strip(),
+        note=note.strip(),
+        offers=_offers(basic, pro, chain),
+        site=site,
+    )
+
+
+@router.get("/plan-ending")
+def plan_ending(_: Super, db: DB):
+    """who gets the renewal invoice on WhatsApp next, and what went out lately"""
+    from app.modules.plan import clockguard, ending_wa
+
+    return ending_wa.overview(db, clockguard.now(db))
+
+
+@router.post("/plan-ending/{message_id}/sent", status_code=204)
+def plan_ending_sent(message_id: uuid.UUID, _: Super, db: DB):
+    """the provider opened WhatsApp with it and sent it himself"""
+    from app.db.base import utcnow
+    from app.modules.admin.fees import provider_home
+    from app.modules.notifications.models import Message, MessageStatus
+    from app.modules.plan import ending_wa
+
+    home = provider_home(db)
+    m = db.get(Message, message_id)
+    if m is None or home is None or m.shop_id != home.id or m.event_type != ending_wa.EVENT:
+        raise NotFound()
+    m.status, m.sent_at, m.provider = MessageStatus.SENT, utcnow(), "manual"
+    db.commit()
 
 
 @router.post("/shops/{shop_id}/delete", response_model=AdminShopOut)

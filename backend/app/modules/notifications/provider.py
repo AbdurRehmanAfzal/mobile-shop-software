@@ -49,6 +49,8 @@ def send_whatsapp(recipient: str, body: str, template_key: str | None = None) ->
     tpl = _templates().get(template_key or "")
     payload: dict = {"messaging_product": "whatsapp", "to": to_international(recipient)}
     if tpl:
+        # a template's parameter may hold no line break or tab (Meta refuses it): one line
+        body = " · ".join(x.strip() for x in body.replace("\t", " ").splitlines() if x.strip())
         payload["type"] = "template"
         payload["template"] = {
             "name": tpl["name"],

@@ -290,6 +290,10 @@ def tick(db: Session, now: dt.datetime | None = None) -> dict:
     from app.modules.plan import latefee
 
     ran["late_fees"] = latefee.sweep(db, clockguard.now(db))
+    # ADR-204: the renewal invoice on WhatsApp a week before a package ends
+    from app.modules.plan import ending_wa
+
+    ran["plan_ending"] = ending_wa.sweep(db, clockguard.now(db))
     for shop in db.scalars(
         select(Shop)
         .join(Organisation, Organisation.id == Shop.organisation_id)

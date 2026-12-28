@@ -1691,7 +1691,9 @@
       "safe": "Ye files mehfooz aur private jagah rakhein: in mein har dukaan ka data hai. \"Abhi backup\" sirf database ka hai; tasveerein raat wali file mein hain."
     },
     "lateFee": "Mohlat ke baad late fee",
-    "lateFeeDay": "Har late din ka jurmana"
+    "lateFeeDay": "Har late din ka jurmana",
+    "autoWaDays": "Package khatam hone se pehle WhatsApp (din)",
+    "autoWaTrialDays": "Trial khatam hone se pehle WhatsApp (din)"
   },
   "field": {
     "badMobile": "3 se shuru hone wala 10 hindson ka mobile number likhein, maslan 300 1234567",
@@ -8821,5 +8823,55 @@
     "oldStockFrom": "{{name}} se aaya purana stock",
     "oldStockNote": "Har phone par likha aaye ga ke yeh is shakhs se aaya. Is ka khata nahin badle ga. Jo raqam abhi baqi hai woh Purana hisaab mein darj karein.",
     "backTo": "{{name}} ke page par wapas"
+  },
+  "demo": {
+    "isDemo": "Demo account: main use call karunga",
+    "hint": "Likhein ke software dikhane ke liye kab call karenge. Yeh us ke WhatsApp mein aur aap ki calls ki list mein jayega.",
+    "date": "Call ki tareekh",
+    "time": "Call ka waqt",
+    "days": "Demo kitne din chale",
+    "note": "Apne liye note",
+    "notePh": "Accessories chahta hai, Asr ke baad call…",
+    "title": "Demo call",
+    "none": "Koi call nahin likhi.",
+    "remove": "Call nahin",
+    "send": "Demo ki tafseel WhatsApp par bhejein",
+    "noPw": "Is message mein password nahin: use koi nahin dekh sakta. Bhool gaya ho to upar naya lagayein.",
+    "calls": "Demo calls",
+    "missed": "reh gayi",
+    "call": "Call"
+  },
+  "prlist": {
+    "title": "Price list",
+    "hint": "Qeemat poochne wale dukaandar ke liye: har package, setup, us mein kya hai, saalon ki qeemat, modules aur services, aur free trial. Aap ki website ki qeematon se.",
+    "note": "Yahan likhi qeemat sirf is kaghaz par hai: na save hoti hai na li jati hai. Dukaan ki apni qeemat us ki sheet mein lagti hai.",
+    "packs": "List mein packages",
+    "parts": "List mein kya dikhe",
+    "part": {
+      "features": "Is mein kya hai",
+      "setup": "Setup fee",
+      "years": "Saalon ki qeemat",
+      "modules": "Modules",
+      "addons": "Services",
+      "trial": "Free trial"
+    },
+    "to": "Baraye (dukaan ya banda)",
+    "toPh": "Ali Mobiles, Hall Road",
+    "noteLabel": "Apni aik line",
+    "notePh": "Yeh qeemat is hafte ke liye hai",
+    "offer": "Us ke liye aap ki mahana qeemat (khali = list ki qeemat)"
+  },
+  "pend": {
+    "title": "Package khatam hone se pehle WhatsApp",
+    "rule": "Package khatam hone se {{n}} din pehle aur trial ya demo khatam hone se {{t}} din pehle maalik ko renewal invoice aik dafa jata hai.",
+    "off": "Band hai (Billing settings).",
+    "auto": "Khud jata hai (server par WhatsApp laga hai).",
+    "byHand": "Server par WhatsApp nahin laga: har message yahan aik tap ka intezar karta hai.",
+    "waiting": "Bhejne ke liye tayyar",
+    "send": "Bhejein",
+    "soon": "Jald khatam hone wale",
+    "left": "{{n}} din baqi",
+    "queued": "Message ban gaya",
+    "none": "Koi package jald khatam nahin ho raha."
   }
 }

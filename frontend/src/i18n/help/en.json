@@ -1820,6 +1820,16 @@
         "title": "Fine for each late day",
         "body": "An amount added to the late fee for every day the fee stays unpaid after the grace days, for 30 days at most. It raises the same late-fee line, it is never a second charge, and it stops while a payment waits to be checked and once the package is renewed. 0 switches it off. The shop is told the amount before the grace days end.",
         "example": "Late fee 500, fine 50: the first late day the shop owes Rs. 550 more, after ten days Rs. 1,000."
+      },
+      "autoWaDays": {
+        "title": "WhatsApp before a package ends",
+        "body": "How many days before a paid package ends its owner gets the renewal invoice on WhatsApp, once. 0 = never.",
+        "example": "7: a package ending on 5 January gets it on 29 December."
+      },
+      "autoWaTrialDays": {
+        "title": "WhatsApp before a trial ends",
+        "body": "The same for a trial or a demo account. 0 = never.",
+        "example": "2: a demo ending on Friday gets it on Wednesday."
       }
     },
     "accounts": {
@@ -2118,6 +2128,31 @@
       "title": "Services",
       "body": "What your company offers, one on each line, in each language. They are printed on the back of the login card and in its WhatsApp message. A language left empty prints the built-in list (websites, AI chatbot, AI voice agent, automation, shop software).",
       "example": "In English you write “AI receptionist for clinics”: a shop whose card is in English sees it, a shop whose card is in Urdu still sees the built-in Urdu list until you write the Urdu lines."
+    },
+    "demo": {
+      "title": "Demo account",
+      "body": "Tick it when a shopkeeper asked for a demo. Write the day and time you will call him to show the software, and for how many days the demo runs. After the shop is made, one WhatsApp holds his login, the password you just typed, the web address, the app, until when the demo runs and your call. The password is put into that message once and never kept.",
+      "example": "Bilal rings on Monday: open his shop, tick Demo account, Tuesday 4:30 PM, 7 days, and send. His WhatsApp says: \"We will call you on Tuesday 29-12-2026 at 4:30 PM\"."
+    },
+    "demoCall": {
+      "title": "Demo call",
+      "body": "When you will call this shopkeeper to show the software. Change it if he asks for another time, or choose No call. The WhatsApp button sends him the login, the addresses and the call again, without the password.",
+      "example": "Bilal asks for Wednesday instead: choose Wednesday 11:00 AM, Save, then send the demo details again."
+    },
+    "demoCalls": {
+      "title": "Demo calls",
+      "body": "Every demo call you wrote down, soonest first. A call that was yesterday stays in red for a day. Tap a row to open the shop, tap the phone to call him.",
+      "example": "Two calls today: 11:00 AM Ali Mobiles and 4:30 PM Bilal Mobiles."
+    },
+    "priceList": {
+      "title": "Price list",
+      "body": "A page and WhatsApp words with your prices: every package's monthly fee, its one-time setup, what it holds, the price for 1 to 5 years paid at once, modules sold on their own, your services and the free trial. Choose the packages and parts to show, whom it is for, a line of your own, and a monthly price offered to him. That price is printed beside the list price, crossed out; it is never saved or charged.",
+      "example": "Ali asks for prices on WhatsApp: choose Pro only, For: Ali Mobiles, your price 4,000, and tap WhatsApp."
+    },
+    "planEnding": {
+      "title": "WhatsApp before a package ends",
+      "body": "A week before a shop's package ends (two days before a trial or demo ends) its owner gets the renewal invoice on WhatsApp, once for that ending. It is the same message as the renewal invoice's button, so the amount is the one his fees page shows. With WhatsApp set on the server it goes by itself; without it, it waits here and in your Messages for one tap. Never for a frozen customer, one in the bin, or a shop whose payment waits for you.",
+      "example": "Bilal's Pro ends on 5 January: on 29 December at 10 in the morning the invoice is made for him; you tap Send."
     }
   },
   "provider": {

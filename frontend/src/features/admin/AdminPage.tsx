@@ -8,7 +8,7 @@ import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { BiAlert, BiButton, BiInput, BiLabel, BiSegmented, useLang } from '@/components/Bilingual'
 import Help from '@/components/Help'
 import { PhoneInput, isMobileOk } from '@/components/FieldInputs'
-import { BtnText, Empty, ErrorText, Loading, PageHeader, SearchBox, Sheet, fmtDate } from '@/components/ui'
+import { BtnText, Empty, ErrorText, Loading, PageHeader, SearchBox, Sheet, fmtDate, fmtDateTime } from '@/components/ui'
 import PinResets from './PinResets'
 import { useAuth, type MeOut } from '@/lib/auth'
 import { api, get } from '@/lib/api'
@@ -19,6 +19,9 @@ import FeeReceipt from '@/components/FeeReceipt'
 import FeeCreditCard from './FeeCreditCard'
 import RenewalInvoice from './RenewalInvoice'
 import LoginCard from './LoginCard'
+import { DEMO_EMPTY, DemoCallCard, DemoCalls, DemoFields, DemoWa, demoBody, useDemoMessage, type DemoBody } from './DemoCall'
+import PlanEndingCard from './PlanEndingCard'
+import PriceListCard from './PriceListCard'
 import BackupsCard from './BackupsCard'
 import ShopBinCard from './ShopBinCard'
 import ShopDataCard, { DataWipes } from './ShopDataCard'
@@ -30,8 +33,8 @@ import { waNumber } from '@/lib/phone'
 import { useDocMutation, useGet, useInvalidate } from '@/lib/queries'
 
 interface CityRow { key: string; city: string | null; shops: number; customers: number; frozen: number }
-interface AdminShop { id: string; organisation_id: string; name: string; city: string | null; city_key?: string; owner_name: string | null; owner_phone: string | null; users: number; branches: number; created_at: string; plan: string; plan_expires_at: string | null; days_left: number | null; monthly_fee: string; signup_source?: string | null; fee_note: string | null; plan_status: 'unlimited' | 'ok' | 'due_soon' | 'expired' | 'locked'; modules: string[]; modules_custom: boolean; grace_days?: number | null; fee_due?: string; fee_deal?: { plan: string; price: string; months: number | null; months_left: number | null; note: string | null } | null; deleted_at?: string | null; deleted_reason?: string | null; frozen_at?: string | null; frozen_reason?: string | null }
-interface BillingOut { bank: { bank_name: string; account_title: string; account_number: string; iban: string; branch: string }; support: { phone: string; whatsapp: string }; schedule: { info_days: number; warn_days: number; urgent_days: number; grace_days: number; snooze_hours: number; late_fee?: number; late_fee_per_day?: number }; note: { en: string; ur: string; roman: string }; qr_path: string | null; placeholders: boolean }
+interface AdminShop { id: string; organisation_id: string; name: string; city: string | null; city_key?: string; owner_name: string | null; owner_phone: string | null; users: number; branches: number; created_at: string; plan: string; plan_expires_at: string | null; days_left: number | null; monthly_fee: string; signup_source?: string | null; fee_note: string | null; plan_status: 'unlimited' | 'ok' | 'due_soon' | 'expired' | 'locked'; modules: string[]; modules_custom: boolean; grace_days?: number | null; fee_due?: string; fee_deal?: { plan: string; price: string; months: number | null; months_left: number | null; note: string | null } | null; deleted_at?: string | null; deleted_reason?: string | null; frozen_at?: string | null; frozen_reason?: string | null; demo_call_at?: string | null; demo_note?: string | null }
+interface BillingOut { bank: { bank_name: string; account_title: string; account_number: string; iban: string; branch: string }; support: { phone: string; whatsapp: string }; schedule: { info_days: number; warn_days: number; urgent_days: number; grace_days: number; snooze_hours: number; late_fee?: number; late_fee_per_day?: number; auto_wa_days?: number; auto_wa_trial_days?: number }; note: { en: string; ur: string; roman: string }; qr_path: string | null; placeholders: boolean }
 type DueFilter = 'all' | 'due' | 'locked' | 'unpaid' | 'frozen' | 'bin'
 interface Account { label: string; account_name: string; number: string; note: string | null }
 interface FeeRow { id: string; shop_id: string; shop_name: string; plan: string; amount: string; method: string; reference: string | null; proof_path: string | null; months: number; note: string | null; status: string; decision_note: string | null; created_at: string; paid_on?: string | null; receipt_no?: string | null; to_dues?: string; fee_due?: string; order?: { plan: string; months: number; years: number; discount_pct: number; total: string; extras: string[] } | null }
@@ -131,6 +134,8 @@ export default function AdminPage() {
   const [open, setOpen] = useState(false)
   const [f, setF] = useState(EMPTY)
   const [made, setMade] = useState<{ shop: AdminShop; password: string } | null>(null)
+  const [demoD, setDemoD] = useState(DEMO_EMPTY)
+  const welcome = useDemoMessage(made?.shop.id ?? null, made?.password)
   const [due, setDue] = useState<DueFilter>('all')
   // ADR-171: one city's shops; null = every city. The counts are the server's
   const [city, setCity] = useState<string | null>(null)
@@ -196,7 +201,7 @@ export default function AdminPage() {
   const { data, isLoading } = useGet<AdminShop[]>(['admin-shops', q], isSuper ? `/api/v1/admin/shops${q ? `?q=${encodeURIComponent(q)}` : ''}` : null)
   // the bin (ADR-054): customers the super admin deleted, kept until restored
   const { data: binned, isLoading: binLoading } = useGet<AdminShop[]>(['admin-shops', 'bin', q], isSuper ? `/api/v1/admin/shops?deleted=true${q ? `&q=${encodeURIComponent(q)}` : ''}` : null)
-  const create = useDocMutation<typeof EMPTY & { request_id?: string | null }, AdminShop>('POST', () => '/api/v1/admin/shops', (x) => ({ ...x, city: x.city || null, phone: normalisePhone(x.phone) }))
+  const create = useDocMutation<typeof EMPTY & { request_id?: string | null } & DemoBody, AdminShop>('POST', () => '/api/v1/admin/shops', (x) => ({ ...x, city: x.city || null, phone: normalisePhone(x.phone) }))
   const { data: catalogue } = useGet<ModuleCatalogue>(['module-catalogue'], isSuper ? '/api/v1/admin/modules' : null)
   const [mods, setMods] = useState<string[] | null>(null)
   const saveModules = useDocMutation<{ modules: string[] | null }, AdminShop>('PATCH', () => `/api/v1/admin/shops/${sel?.id}/modules`)
@@ -227,7 +232,7 @@ export default function AdminPage() {
         title="admin.title"
         help={<Help term="admin.page" />}
         right={
-          <button type="button" aria-label={pick('admin.newShop')} onClick={() => { setMade(null); setF(EMPTY); create.reset(); setOpen(true) }} className="tap flex min-h-14 min-w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl bg-add-fill px-2 py-1 text-white">
+          <button type="button" aria-label={pick('admin.newShop')} onClick={() => { setMade(null); setF(EMPTY); setDemoD(DEMO_EMPTY); create.reset(); setOpen(true) }} className="tap flex min-h-14 min-w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl bg-add-fill px-2 py-1 text-white">
             <Plus size={20} />
             <BtnText k="admin.newShop" />
           </button>
@@ -243,7 +248,10 @@ export default function AdminPage() {
         </button>
         <Help term="admin.business" size="sm" />
       </div>
+      <DemoCalls />
       <AppLinkCard />
+      <PlanEndingCard />
+      <PriceListCard />
       <BackupsCard />
       <section className="card flex flex-col gap-2">
         <div className="flex items-center gap-3">
@@ -304,7 +312,7 @@ export default function AdminPage() {
             </div>
             <span className="flex items-center gap-1"><BiLabel text="admin.schedule" size="md" bold /><Help term="admin.bill.schedule" size="sm" /></span>
             <div className="grid grid-cols-2 gap-2">
-              {([{ k: 'info_days', label: 'admin.infoDays', help: 'admin.bill.infoDays' }, { k: 'warn_days', label: 'admin.warnDays', help: 'admin.bill.warnDays' }, { k: 'urgent_days', label: 'admin.urgentDays', help: 'admin.bill.urgentDays' }, { k: 'grace_days', label: 'admin.graceDays', help: 'admin.bill.graceDays' }, { k: 'snooze_hours', label: 'admin.snoozeHours', help: 'admin.bill.snoozeHours' }, { k: 'late_fee', label: 'admin.lateFee', help: 'admin.bill.lateFee' }, { k: 'late_fee_per_day', label: 'admin.lateFeeDay', help: 'admin.bill.lateFeeDay' }] as const).map(({ k, label, help }) => (
+              {([{ k: 'info_days', label: 'admin.infoDays', help: 'admin.bill.infoDays' }, { k: 'warn_days', label: 'admin.warnDays', help: 'admin.bill.warnDays' }, { k: 'urgent_days', label: 'admin.urgentDays', help: 'admin.bill.urgentDays' }, { k: 'grace_days', label: 'admin.graceDays', help: 'admin.bill.graceDays' }, { k: 'snooze_hours', label: 'admin.snoozeHours', help: 'admin.bill.snoozeHours' }, { k: 'late_fee', label: 'admin.lateFee', help: 'admin.bill.lateFee' }, { k: 'late_fee_per_day', label: 'admin.lateFeeDay', help: 'admin.bill.lateFeeDay' }, { k: 'auto_wa_days', label: 'admin.autoWaDays', help: 'admin.bill.autoWaDays' }, { k: 'auto_wa_trial_days', label: 'admin.autoWaTrialDays', help: 'admin.bill.autoWaTrialDays' }] as const).map(({ k, label, help }) => (
                 <BiInput key={k} label={label} help={<Help term={help} size="sm" />} type="number" inputMode="numeric" min={0} value={String(bill.schedule[k] ?? 0)} onChange={(e) => setBill({ ...bill, schedule: { ...bill.schedule, [k]: Number(e.target.value) } })} className="num" />
               ))}
             </div>
@@ -557,6 +565,7 @@ export default function AdminPage() {
             <AdminDealCard key={sel.id} shop={sel} onSaved={(r) => { setSel(r); setPlan({ plan: r.plan, monthly_fee: Number(r.monthly_fee) ? String(Number(r.monthly_fee)) : '', expires_on: r.plan_expires_at ? r.plan_expires_at.slice(0, 10) : '', note: r.fee_note ?? '' }); setMods(r.modules_custom ? r.modules : null) }} />
 
             <LoginCard key={`lc-${sel.id}`} shopId={sel.id} />
+            <DemoCallCard key={`dc-${sel.id}-${sel.demo_call_at ?? ''}`} shop={sel} onSaved={(r) => setSel(r)} />
 
             {sel.plan_expires_at ? <RenewalInvoice key={sel.id} shopId={sel.id} /> : null}
 
@@ -604,10 +613,14 @@ export default function AdminPage() {
               <span className="mt-2 text-sm text-muted">{pick('auth.password')}</span>
               <span className="num text-xl">{made.password}</span>
             </div>
-            <a href={share} target="_blank" rel="noopener noreferrer" className="tap flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-wa-fill font-bold text-white">
-              <MessageCircle size={20} /> {pick('admin.sendWhatsapp')}
-            </a>
-            <BiButton text="admin.another" icon={<Plus size={20} />} variant="secondary" full onClick={() => { setMade(null); setF(EMPTY); create.reset() }} />
+            {made.shop.demo_call_at ? <span className="flex items-center gap-2 rounded-2xl bg-surface px-3 py-2 text-sm font-bold" data-testid="made-call"><CalendarClock size={18} className="text-emerald-deep" /><BiLabel text="demo.title" size="sm" bold /><span className="num ms-auto" dir="ltr">{fmtDateTime(made.shop.demo_call_at)}</span></span> : null}
+            {/* ADR-204: the server writes the words; the password is put in them once, never kept */}
+            {welcome.msg ? <DemoWa msg={welcome.msg} testid="made-wa" /> : (
+              <a href={share} target="_blank" rel="noopener noreferrer" className="tap flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-wa-fill font-bold text-white">
+                <MessageCircle size={20} /> {pick('admin.sendWhatsapp')}
+              </a>
+            )}
+            <BiButton text="admin.another" icon={<Plus size={20} />} variant="secondary" full onClick={() => { setMade(null); setF(EMPTY); setDemoD(DEMO_EMPTY); create.reset() }} />
           </div>
         ) : (
           <div className="flex flex-col gap-3">
@@ -622,15 +635,16 @@ export default function AdminPage() {
             <BiSegmented<(typeof PLANS)[number]> value={f.plan} onChange={(plan) => setF({ ...f, plan, modules: null })} options={PLANS.map((p) => ({ value: p, text: { en: p, ur: p, roman: p } }))} />
             <TradePicker catalogue={catalogue} plan={f.plan} value={f.modules} onChange={(modules) => setF({ ...f, modules })} />
             <ModulePicker catalogue={catalogue} plan={f.plan} value={f.modules} onChange={(modules) => setF({ ...f, modules })} />
+            <DemoFields value={demoD} onChange={setDemoD} />
             <ErrorText error={create.error} />
             <BiButton
               text="admin.newShop"
               icon={<Store size={20} />}
               full
               loading={create.isPending}
-              disabled={f.shop_name.trim().length < 2 || f.owner_name.trim().length < 2 || !isMobileOk(f.phone) || f.password.length < 6}
+              disabled={f.shop_name.trim().length < 2 || f.owner_name.trim().length < 2 || !isMobileOk(f.phone) || f.password.length < 6 || (demoD.on && !demoD.date)}
               onClick={async () => {
-                const shop = await create.mutateAsync({ ...f, request_id: fromReq })
+                const shop = await create.mutateAsync({ ...f, request_id: fromReq, ...demoBody(demoD) })
                 setFromReq(null)
                 setMade({ shop, password: f.password })
               }}

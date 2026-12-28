@@ -573,6 +573,7 @@ Plan, research, assumptions `docs/34-REPAIR-LABS-PLAN.md`, ADR-044.
 - [x] 2026-12-23 — Old stock from a person on the by-dealer screen (in shop / cost, never billed). Sort on every list (ADR-203): `ListView` keeps one order per list for its cards and its table, remembered on the device; all 33 lists hand their cards the sorted rows.
 - [x] 2026-12-23 — YouTube tutorial series planned (`docs/47-YOUTUBE-SERIES-PLAN.md`): Season 1 (12 episodes) and Season 2 (10), Shorts daily, dated schedule from 2026-12-26, production steps, channel set-up, what in the 46 scripts is out of date. Next: the Season 1 scripts (Ep 1–4 first).
 - [x] 2026-12-24 — Season 1 Ep 1–4 written (`frontend/scripts/episodes.mjs` → `docs/48-YOUTUBE-SEASON-1.md`, Roman Urdu screen, voice only) and recorded by the new screen recorder (`scripts/episode-videos.mjs`: 1920×1080, captions, pointer, chapter cards, cue sheet with real times, chapters). Next: Ep 5–8 (batch 2, record 2026-12-29).
+- [x] 2026-12-28 — Demo account with the day and time of its call (new-shop form, the shop's sheet, the control room's list of calls, one WhatsApp written by the server); the price list (A4 / 80 mm / WhatsApp, shaped per shopkeeper: packages, parts, for whom, note, offered price — never stored); the renewal invoice on WhatsApp by itself 7 days before a package ends and 2 before a trial ends, once per ending (ADR-204).
 
 ## Owner side (open)
 Server env variables, server commands, manual testing and decisions: `docs/29-OWNER-PENDING.md` — none done yet (2026-11-01).

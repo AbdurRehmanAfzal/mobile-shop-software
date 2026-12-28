@@ -128,27 +128,36 @@ def next_receipt_no(db: Session) -> str:
     return _next_no(db, RECEIPT_SEQ_KEY, "SUB")
 
 
-def notify_admin(db: Session, template_key: str, ctx: dict) -> None:
-    """A WhatsApp to the product owner through their own shop's outbox (like shop requests)."""
+def provider_home(db: Session) -> Shop | None:
+    """the product owner's own shop: its outbox carries the provider's messages"""
     from app.core.config import settings
     from app.modules.auth.models import UserShop
 
-    admin_phone = settings.admin_whatsapp or (
-        min(settings.superusers) if settings.superusers else None
-    )
     admin = (
         db.scalar(select(User).where(User.phone.in_(list(settings.superusers))))
         if settings.superusers
         else None
     )
-    if not admin_phone or admin is None:
-        return
-    home = db.scalar(
+    if admin is None:
+        return None
+    return db.scalar(
         select(Shop)
         .join(UserShop, UserShop.shop_id == Shop.id)
         .where(UserShop.user_id == admin.id)
         .order_by(Shop.created_at)
     )
+
+
+def notify_admin(db: Session, template_key: str, ctx: dict) -> None:
+    """A WhatsApp to the product owner through their own shop's outbox (like shop requests)."""
+    from app.core.config import settings
+
+    admin_phone = settings.admin_whatsapp or (
+        min(settings.superusers) if settings.superusers else None
+    )
+    if not admin_phone:
+        return
+    home = provider_home(db)
     if home is None:
         return
     queue(

@@ -81,6 +81,18 @@ the accessories "Opening stock" batches (made by the migration).
 
 ## D. Manual testing (nothing tested by you yet)
 
+### Demo account, price list, WhatsApp before an ending (2026-12-28, ADR-204)
+
+| Done | What | Why |
+|---|---|---|
+| [ ] | Control room → Open a new shop → tick **Demo account**, choose tomorrow and a time, Open | the "Shop opened" screen shows the call; **Send demo details on WhatsApp** holds the login, the password, the addresses and "We will call you on …" |
+| [ ] | Control room → **Demo calls** | the shop is listed with its time; the phone button rings him; a tap opens his sheet, where **Demo call** changes or removes it |
+| [ ] | Control room → **Price list** → only Pro, For: a name, your price 4000 → A4, 80 mm, WhatsApp | the list prints your website prices; 4,000 stands beside 5,000 crossed out; nothing is saved |
+| [ ] | Billing settings → **WhatsApp before a package ends (days)** 7, **… before a trial ends** 2 (the defaults) | 0 switches either off |
+| [ ] | Control room → **WhatsApp before a package ends** | from 10 in the morning, a shop 7 days from its end has a message waiting; tap **Send** (until WhatsApp is set on the server) |
+| [ ] | Optional, with `WHATSAPP_TOKEN` / `WHATSAPP_PHONE_ID`: a Meta template with one `{{1}}` body, mapped in `WHATSAPP_TEMPLATES` as `"plan_ending": {"name": "<your template>", "lang": "ur"}` | then the message goes by itself (sent as one line) |
+
+
 **Demo shop with sample data in every module** (2026-11-02): `cd frontend && node scripts/demo-shop.mjs`
 with the backend running. Locally it made "Demo Mobile Centre": owner `03001112233`, manager
 `03221112233`, salesman `03331112233`, password `demo12345` — about two months of purchases
