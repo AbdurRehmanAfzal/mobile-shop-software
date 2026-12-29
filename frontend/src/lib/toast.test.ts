@@ -32,6 +32,7 @@ describe('announce (ADR-152): what a finished write says', () => {
       ['POST', `/api/v1/accessories/${ID}/adjust`, 'toast.stockChanged'],
       ['POST', '/api/v1/payments', 'toast.payment'],
       ['POST', `/api/v1/payments/settle/${ID}`, 'toast.payment'],
+      ['POST', '/api/v1/payments/split', 'toast.payment'], // ADR-211
       ['POST', '/api/v1/expenses', 'toast.expense'],
       ['POST', '/api/v1/returns/sale', 'toast.return'],
       ['POST', '/api/v1/exchanges', 'toast.exchange'],

@@ -105,6 +105,42 @@ def _apply_allocation(
     return doc.no
 
 
+def create_split(
+    db: Session, shop_id: uuid.UUID, user_id: uuid.UUID, data: PaymentCreate
+) -> list[Payment]:
+    """ADR-211: money given or taken in several ways at once — each part becomes its own payment
+    (its own money account, receipt, correction and delete), all in one transaction. Bills named
+    in `allocations` are shared out over the parts in order; without them each part goes on the
+    oldest open bills, as one payment would."""
+    parts = data.parts or []
+    if len(parts) < 2:
+        raise ValidationFailed(code="parts_needed", message_en="Give at least two ways of paying")
+    paymode.split(db, shop_id, parts, data.amount)  # checks the sum and the number of parts
+    left = [[a, money(a.amount)] for a in data.allocations or []]
+    out = []
+    for part in parts:
+        mine, need = [], money(part.amount)
+        for slot in left:
+            if need <= ZERO:
+                break
+            take = min(slot[1], need)
+            if take > ZERO:
+                mine.append(slot[0].model_copy(update={"amount": take}))
+                slot[1], need = money(slot[1] - take), money(need - take)
+        one = data.model_copy(
+            update={
+                "amount": part.amount,
+                "payment": part.payment,
+                "cash_account_id": part.cash_account_id,
+                "allocations": mine if data.allocations else None,
+                "parts": None,
+            }
+        )
+        out.append(create_payment(db, shop_id, user_id, one, commit=False))
+    db.commit()
+    return out
+
+
 def create_payment(
     db: Session, shop_id: uuid.UUID, user_id: uuid.UUID, data: PaymentCreate, commit: bool = True
 ) -> Payment:

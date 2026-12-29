@@ -45,7 +45,7 @@ const RULES: [RegExp, string, string?][] = [
   [new RegExp(`^/api/v1/accessories/${ID}/variants$`), 'toast.item', 'POST'],
   [new RegExp(`^/api/v1/accessories/${ID}/adjust$`), 'toast.stockChanged', 'POST'],
   [/^\/api\/v1\/bulk\/import\//, 'toast.imported', 'POST'],
-  [/^\/api\/v1\/payments(?:\/settle\/.*)?$/, 'toast.payment', 'POST'],
+  [/^\/api\/v1\/payments(?:\/settle\/.*|\/split)?$/, 'toast.payment', 'POST'],
   [/^\/api\/v1\/expenses$/, 'toast.expense', 'POST'],
   [/^\/api\/v1\/returns\/(?:sale|purchase)$/, 'toast.return', 'POST'],
   [/^\/api\/v1\/exchanges$/, 'toast.exchange', 'POST'],

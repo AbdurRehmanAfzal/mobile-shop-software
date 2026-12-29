@@ -583,6 +583,8 @@ Plan, research, assumptions `docs/34-REPAIR-LABS-PLAN.md`, ADR-044.
 
 - [x] 2026-12-29 — A return's preview and the khata in plain steps (ADR-210): the preview tells the bill's money step by step (bill, still owed, paid for it, cut, handed back, stays in the khata, can pay the next bill) with the khata as now → after; every khata line says what it was (bill, paid, came back, cut…) with the phone and the bill.
 
+- [x] 2026-12-29 — One payment in several ways (ADR-211): a sale, a purchase or a khata / len-den payment can be paid partly in cash and partly online / by cheque ("Paid in two ways?"); each part goes to its own money account, the bill and the printed bill show the parts, a khata payment becomes one payment per way.
+
 ## Owner side (open)
 Server env variables, server commands, manual testing and decisions: `docs/29-OWNER-PENDING.md` — none done yet (2026-11-01).
 

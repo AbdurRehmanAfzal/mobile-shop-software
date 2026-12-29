@@ -5206,6 +5206,11 @@
       "title": "Abhi di gayi raqam ka tareeqa",
       "body": "Udhaar mein jo raqam abhi di gayi woh cash, online (bank ya wallet aur TID) ya cheque (bank aur cheque number) ho sakti hai. Yeh usi account mein jati hai, aur bill aur khata dikhate hain ke kaise di. Baqi udhaar rehta hai.",
       "example": "Bill 50,000: abhi 20,000 JazzCash se, 30,000 udhaar."
+    },
+    "split": {
+      "title": "Do tareeqon se payment",
+      "body": "Jab paise kuch cash mein aur kuch bank mein (ya cheque se) diye jayen to ye dabayen. Har tareeqe se kitne aaye likhen; aakhri hissa hamesha baqi raqam hota hai, is liye jor khud poora ho jata hai. Har hissa apne account mein jata hai, is liye galla aur bank dono sahi raqam dikhate hain. Bill aur khata ek payment jaisa hi rehta hai.",
+      "example": "Bill 5,000: 2,000 cash + 3,000 Meezan Bank (TID 778) → cash +2,000, bank +3,000."
     }
   },
   "picker": {

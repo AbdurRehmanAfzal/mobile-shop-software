@@ -253,6 +253,7 @@ export interface Purchase {
   id: UUID
   no: string
   exchange_id?: UUID | null
+  pay_parts?: { account_id: UUID; amount: Money; name: string; name_ur: string | null; kind: string }[]
   created_by_name: string | null
   kind: 'supplier' | 'walk_in' | 'shop' | 'trade_in'
   party_id: UUID
@@ -308,6 +309,7 @@ export interface Invoice {
   no: string
   exchange_id?: UUID | null
   payment?: PaymentDetail | null
+  pay_parts?: { account_id: UUID; amount: Money; name: string; name_ur: string | null; kind: string }[]
   created_by_name: string | null
   party_id: UUID | null
   party_name: string | null
@@ -344,6 +346,7 @@ export interface Payment {
   amount: Money
   method: string
   reference: string | null
+  payment?: { bank?: string | null } | null
   date: string
   allocations: { document_type: string; document_id: UUID; document_no: string | null; amount: Money }[]
   unallocated: Money

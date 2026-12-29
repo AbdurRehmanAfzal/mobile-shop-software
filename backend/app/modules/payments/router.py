@@ -29,6 +29,20 @@ router = APIRouter(prefix="/api/v1/payments", tags=["payments"])
 Transact = Annotated[Ctx, Depends(require_cap(Cap.TRANSACT))]
 
 
+@router.post("/split", response_model=list[PaymentOut], status_code=201)
+def create_split(data: PaymentCreate, ctx: Transact, db: DB, idem: IdemKey = None):
+    """ADR-211: one payment given / taken in several ways — a payment per way, all or none"""
+    return idempotent(
+        db,
+        ctx.shop_id,
+        idem,
+        "payments-split",
+        lambda: [
+            service.to_out(db, p) for p in service.create_split(db, ctx.shop_id, ctx.id, data)
+        ],
+    )
+
+
 @router.post("", response_model=PaymentOut, status_code=201)
 def create(data: PaymentCreate, ctx: Transact, db: DB, idem: IdemKey = None):
     return idempotent(

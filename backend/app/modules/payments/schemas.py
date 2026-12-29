@@ -5,7 +5,7 @@ from decimal import Decimal
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.modules.payments.models import PaymentDirection, PaymentMethod, PaymentPurpose
-from app.modules.paymode.schemas import PaymentDetailOut, PaymentInfo
+from app.modules.paymode.schemas import PaymentDetailOut, PaymentInfo, PayPart
 
 
 class AllocationIn(BaseModel):
@@ -32,6 +32,9 @@ class PaymentCreate(BaseModel):
     allocations: list[AllocationIn] | None = Field(
         default=None, description="None = auto-allocate FIFO to open documents"
     )
+    # ADR-211: given / taken in several ways (part cash, part bank); they add up to `amount` and
+    # each part is its own payment, with its own receipt (`POST /payments/split`)
+    parts: list[PayPart] | None = None
 
 
 class PaymentEdit(BaseModel):

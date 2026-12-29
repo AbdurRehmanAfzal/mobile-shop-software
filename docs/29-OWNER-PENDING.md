@@ -81,6 +81,15 @@ the accessories "Opening stock" batches (made by the migration).
 
 ## D. Manual testing (nothing tested by you yet)
 
+### One payment in several ways (2026-12-29, ADR-211)
+
+| Done | What | Why |
+|---|---|---|
+| [ ] | Make a sale of 5,000, tap **Paid in two ways?**, write 2,000 with Cash, pick Online + a bank for the rest, save | the bill page and the printed bill say "Cash 2,000 · bank 3,000" |
+| [ ] | Open **Cash & bank** | the drawer went up 2,000 and the bank 3,000 |
+| [ ] | On a person's page **Got money** → amount → **Paid in two ways?** | two payments are saved, each with its own receipt; the khata goes down by the whole amount |
+| [ ] | Do the same on a purchase (also with part paid now on udhaar) | the dealer's khata and both accounts are right |
+
 ### A return's money in plain steps (2026-12-29, ADR-210)
 
 | Done | What | Why |

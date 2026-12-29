@@ -9170,5 +9170,20 @@
     "plan": "Package",
     "lastPay": "Aakhri payment",
     "branchAdded": "Branch ban gayi"
+  },
+  "splitpay": {
+    "toggle": "Do tareeqon se diye?",
+    "toggleHint": "Kuch cash, kuch bank mein — jaise 2,000 cash + 3,000 online",
+    "title": "Ek se zyada tareeqon se payment",
+    "part": "Hissa {{n}}",
+    "rest": "Hissa {{n}} — baqi raqam",
+    "restIs": "Baqi raqam",
+    "amount": "Is tareeqe se kitne",
+    "add": "Ek aur tareeqa",
+    "remove": "Ye hissa hatayen",
+    "off": "Wapis ek tareeqa",
+    "together": "Kul mila kar",
+    "tooMuch": "Hisse raqam se zyada hain. Kisi ek ko kam karen.",
+    "paidAs": "Aise diye gaye"
   }
 }

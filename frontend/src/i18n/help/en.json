@@ -5206,6 +5206,11 @@
       "title": "How the part paid now was paid",
       "body": "On udhaar, the amount paid now can be cash, online (choose the bank or wallet and the TID) or a cheque (bank and cheque number). It goes into that money account, and the bill and the khata show how it was paid. The rest stays udhaar.",
       "example": "Bill 50,000: 20,000 by JazzCash now, 30,000 udhaar."
+    },
+    "split": {
+      "title": "Paid in two ways",
+      "body": "When the money is given partly in cash and partly to the bank (or by cheque), tick this. Write how much came each way; the last part is always the rest, so the parts add up by themselves. Each part goes into its own money account, so your cash drawer and your bank both show the right amount. The bill and the khata are the same as one payment.",
+      "example": "Bill 5,000: 2,000 cash + 3,000 Meezan Bank (TID 778) → cash +2,000, bank +3,000."
     }
   },
   "picker": {
