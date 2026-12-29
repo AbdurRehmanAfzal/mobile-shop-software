@@ -1,4 +1,5 @@
 import WarrantyChip from '@/components/WarrantyChip'
+import { PayParts } from '@/components/SplitPay'
 import BillActions from '@/features/more/BillActions'
 import DeleteBlockers from '@/components/DeleteBlockers'
 import DeleteWarning from '@/components/DeleteWarning'
@@ -140,7 +141,8 @@ export function SaleDetailPage() {
         {canManage && inv.status !== 'void' ? <div className="mt-2 flex items-center gap-1"><div className="flex-1"><BiButton text={inv.party_id ? 'sale.fix.button' : 'sale.fix.buttonWalkIn'} size="md" variant={inv.party_id ? 'secondary' : 'primary'} full onClick={() => { setTo(null); setWhy(''); move.reset(); setMoving(true) }} data-testid="sale-customer-change" /></div><Help term="sale.fixCustomer" size="sm" /></div> : null}
         <KV k="common.date" help="common.date" v={<span dir="ltr">{fmtDate(inv.date)}</span>} />
         {inv.created_by_name ? <KV k="counter.soldBy" help="sale.soldBy" v={inv.created_by_name} /> : null}
-        {inv.payment ? <KV k="counter.howPaid" help="common.method" v={<span dir="ltr">{paidBy(inv.payment, pick)}</span>} /> : null}
+        {inv.payment && !(inv.pay_parts && inv.pay_parts.length > 1) ? <KV k="counter.howPaid" help="common.method" v={<span dir="ltr">{paidBy(inv.payment, pick)}</span>} /> : null}
+        {inv.pay_parts && inv.pay_parts.length > 1 ? <KV k="splitpay.paidAs" help="pay.split" v={<PayParts parts={inv.pay_parts} />} /> : null}
       </div>
       <List>
         {inv.lines.map((l) => (

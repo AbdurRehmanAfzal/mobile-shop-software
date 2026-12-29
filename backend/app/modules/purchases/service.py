@@ -111,7 +111,10 @@ def create_purchase(
             message_ur="ادا شدہ رقم کل سے زیادہ ہے",
         )
     cash: CashAccount | None = None
-    if paid > ZERO:
+    split = paymode.split(db, shop_id, data.parts, paid)  # ADR-211: e.g. part cash, part bank
+    if split:
+        cash = split[0][0]
+    elif paid > ZERO:
         # cash, online or cheque each go out of their own money account
         cash = paymode.account_for(db, shop_id, data.payment, data.cash_account_id)
 
@@ -121,7 +124,9 @@ def create_purchase(
     day = data.date or at.astimezone(ZoneInfo(shop.timezone or "Asia/Karachi")).date()
     if paid > ZERO and db.scalar(
         select(DayClose.id).where(
-            DayClose.shop_id == shop_id, DayClose.cash_account_id == cash.id, DayClose.date == day
+            DayClose.shop_id == shop_id,
+            DayClose.cash_account_id.in_([a.id for a, _, _ in split] if split else [cash.id]),
+            DayClose.date == day,
         )
     ):
         raise Conflict(
@@ -152,7 +157,10 @@ def create_purchase(
     )
     db.add(purchase)
     db.flush()
-    paymode.save(db, shop_id, "purchase", purchase.id, data.payment, paid)
+    if split:
+        paymode.save_parts(db, shop_id, "purchase", purchase.id, split)
+    else:
+        paymode.save(db, shop_id, "purchase", purchase.id, data.payment, paid)
 
     shares = [
         money(off + part)
@@ -275,9 +283,10 @@ def create_purchase(
     if total > ZERO:
         posting.credit(acc.party_account(party.id), total)
     if paid > ZERO:
-        posting.debit(acc.party_account(party.id), paid).credit(
-            acc.cash_account(cash.id), paid, memo=f"Paid {purchase.no}"
-        )
+        for a, _, part in split or [(cash, None, paid)]:
+            posting.debit(acc.party_account(party.id), part).credit(
+                acc.cash_account(a.id), part, memo=f"Paid {purchase.no}"
+            )
     group = post(db, shop_id, user_id, posting) if posting.lines else None
     purchase.ledger_group_id = group.id if group else None
 
@@ -426,6 +435,8 @@ def to_out(db: Session, p: Purchase) -> dict:
         else ZERO,
         "lines": lines,
         "payment": paymode.detail_for(db, p.shop_id, "purchase", p.id),
+        # ADR-211: how the money paid at the purchase went, one line per money account
+        "pay_parts": paymode.parts_of(db, p.shop_id, p.ledger_group_id),
         "exchange_id": _exchange_of(db, p.shop_id, p.id),
     }
 

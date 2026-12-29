@@ -362,6 +362,16 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-211 · 2026-12-29 · Accepted · One payment in several ways (some cash, some bank)
+Context: shopkeepers — on a sale, a purchase or a khata / len-den payment the money often comes or goes in two ways at once: of 5,000, 2,000 in cash and 3,000 to the bank. The software took one way per payment, so a shop typed it as all cash (the drawer and the bank both wrong) or made two entries by hand.
+Decision:
+- A payment may come in `parts` (`paymode.PayPart`: amount + the same `PaymentInfo` + an optional account), at most `MAX_PARTS = 4`. `paymode.split` checks they add up to exactly what was paid (`parts_total`, en / ur) and picks each part's money account with the existing `account_for`; nothing about a single-way payment changes, and a body without `parts` runs exactly as before.
+- Sale and purchase: one document, one posting group with a cash line per part (walk-in and party alike); the bill keeps its first account in `cash_account_id`; each non-cash part keeps its details (`save_parts`). The bill's answer has `pay_parts`, read back from its own ledger group (`parts_of`, derived, nothing stored); the bill page and the printed bill (every design, through `paid_by_html`) say "Cash 2,000 · Meezan Bank 3,000". The cash handed over (change) is set against the cash part only; the day-close check covers every part's account. A delete reverses the whole group, so both parts go back. A correction is the same create, so it takes `parts` too.
+- Khata / len-den: `POST /payments/split` makes one payment per part in one transaction (all or none) — each with its own number, receipt, correction and delete; bills named in `allocations` are shared out over the parts in order, without them each part goes FIFO as one payment would.
+- App: under "How was it paid?" a switch "Paid in two ways?" (`SplitPay.tsx`) on the sale, the purchase (a bill paid in full or the part paid now on udhaar) and the khata payment form: a row per way (Cash · Online · Cheque, with the same bank / TID / cheque details through `PayExtra`), the last row is always "the rest" and fills itself, a summary of every way and the total, save waits until it adds up. No remittance part (it has its own amount in a foreign currency).
+Not built: a split on the paid-amount correction of a purchase (`PaidFix` stays on the bill's first account), on the exchange, installments and repair payments.
+Consequences: a new screen that takes money and can be paid two ways uses `SplitPay` and sends `parts`, never two requests; `tests/test_split_payment.py` and `e2e/split-payment.spec.ts` pin it.
+
 ## ADR-210 · 2026-12-29 · Accepted · A return's preview and a person's khata told in plain steps
 Context: owner — after the flow picture of the Waqas case (two phones, one return with a cut), the return's preview, the customer's screen and the ledger should be as easy to read. The preview showed sentences and, for the owner, accounting rows; the khata showed ledger memos ("INV-1 Waqas", "RET-1 return of INV-1") twice for a bill paid at the counter and twice for a return with a cut.
 Decision:

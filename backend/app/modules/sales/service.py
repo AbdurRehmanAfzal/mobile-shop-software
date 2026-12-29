@@ -241,7 +241,13 @@ def create_sale(
         )
     paid = money(data.paid)
     tendered = money(data.cash_tendered) if data.cash_tendered is not None else None
-    if tendered is not None and tendered < paid:
+    # ADR-211: paid in several ways — the cash handed over is set against the cash part only
+    cash_part = (
+        money(sum((x.amount for x in data.parts if x.payment.method == "cash"), ZERO))
+        if data.parts
+        else paid
+    )
+    if tendered is not None and tendered < cash_part:
         raise ValidationFailed(
             code="tendered_below_paid",
             message_en="The cash given is less than the amount paid",
@@ -295,7 +301,10 @@ def create_sale(
                 message_ur=f"{party.name} کے ادھار کی حد {party.credit_limit:,.0f} ہے۔ اس بل کے بعد ان پر {after:,.0f} ہو جائیں گے۔ ابھی زیادہ رقم لیں، یا مالک / منیجر اجازت دیں۔",
             )
     cash: CashAccount | None = None
-    if paid > ZERO:
+    split = paymode.split(db, shop_id, data.parts, paid)  # ADR-211: e.g. part cash, part bank
+    if split:
+        cash = split[0][0]
+    elif paid > ZERO:
         # cash, online, cheque or remittance each land in their own money account
         cash = paymode.account_for(db, shop_id, data.payment, data.cash_account_id)
 
@@ -322,7 +331,10 @@ def create_sale(
     )
     db.add(invoice)
     db.flush()
-    paymode.save(db, shop_id, "sale", invoice.id, data.payment, paid)
+    if split:
+        paymode.save_parts(db, shop_id, "sale", invoice.id, split)
+    else:
+        paymode.save(db, shop_id, "sale", invoice.id, data.payment, paid)
 
     posting = Posting(
         document_type="invoice",
@@ -455,15 +467,17 @@ def create_sale(
         if party:
             posting.debit(receivable_account, total)
         else:
-            posting.debit(acc.cash_account(cash.id), total, memo=f"Cash sale {invoice.no}")
+            for a, _, part in split or [(cash, None, total)]:
+                posting.debit(acc.cash_account(a.id), part, memo=f"Cash sale {invoice.no}")
         if net_sales > ZERO:
             posting.credit(acc.SysAccount.SALES, net_sales)
         if tax > ZERO:
             posting.credit(acc.SysAccount.TAX_PAYABLE, tax)
     if party and paid > ZERO:
-        posting.debit(acc.cash_account(cash.id), paid, memo=f"Received {invoice.no}").credit(
-            receivable_account, paid
-        )
+        for a, _, part in split or [(cash, None, paid)]:
+            posting.debit(acc.cash_account(a.id), part, memo=f"Received {invoice.no}").credit(
+                receivable_account, part
+            )
     group = post(db, shop_id, user_id, posting) if posting.lines else None
     invoice.ledger_group_id = group.id if group else None
 
@@ -715,6 +729,8 @@ def to_out(db: Session, inv: Invoice, show_cost: bool) -> dict:
         "profit": money(inv.total - inv.tax_amount - inv.cost_total) if show_cost else None,
         "lines": lines,
         "payment": paymode.detail_for(db, inv.shop_id, "sale", inv.id),
+        # ADR-211: how the money paid at the counter went, one line per money account
+        "pay_parts": paymode.parts_of(db, inv.shop_id, inv.ledger_group_id),
         "exchange_id": _exchange_of(db, inv.shop_id, invoice_id=inv.id),
     }
 
@@ -1154,6 +1170,12 @@ def receipt_html(
         if pay.cheque_date:
             bits.append(str(pay.cheque_date))
         text = " · ".join(e(str(x)) for x in bits if x)
+        paid_by_html = f'<tr><td colspan="4">{text}</td></tr>'
+    # ADR-211: paid in several ways — each money account and what went into it
+    if len(parts := out.get("pay_parts") or []) > 1:
+        text = " · ".join(
+            f"{e((ur and x['name_ur']) or x['name'])} {Decimal(x['amount']):,.0f}" for x in parts
+        )
         paid_by_html = f'<tr><td colspan="4">{text}</td></tr>'
     disc_html = (
         f"<tr><td colspan='3'>{T['discount']}</td><td class='n'>-{inv.discount:,.0f}</td></tr>"

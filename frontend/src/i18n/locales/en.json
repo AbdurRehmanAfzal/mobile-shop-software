@@ -9170,5 +9170,20 @@
     "plan": "Package",
     "lastPay": "Last payment",
     "branchAdded": "Branch added"
+  },
+  "splitpay": {
+    "toggle": "Paid in two ways?",
+    "toggleHint": "Some cash, some to the bank — e.g. 2,000 cash + 3,000 online",
+    "title": "Paid in more than one way",
+    "part": "Part {{n}}",
+    "rest": "Part {{n}} — the rest",
+    "restIs": "The rest comes to",
+    "amount": "How much this way",
+    "add": "One more way",
+    "remove": "Remove this part",
+    "off": "Back to one way",
+    "together": "Together",
+    "tooMuch": "The parts are more than the amount. Make one smaller.",
+    "paidAs": "Paid as"
   }
 }

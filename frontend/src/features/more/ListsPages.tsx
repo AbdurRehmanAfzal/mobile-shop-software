@@ -1,4 +1,5 @@
 import BillActions from './BillActions'
+import { PayParts } from '@/components/SplitPay'
 import PaymentEditSheet, { type EditablePayment } from './PaymentEditSheet'
 import DeleteBlockers from '@/components/DeleteBlockers'
 import DeleteWarning from '@/components/DeleteWarning'
@@ -114,6 +115,7 @@ export function PurchaseDetailPage() {
       <div className="hero flex flex-col gap-1 p-4">
         <KV k="common.total" v={<MoneyText value={p.total} tone="ink" />} help="more.purchaseTotal" />
         <KV k="common.paid" v={<MoneyText value={p.paid} tone="ink" />} help="more.purchasePaid" />
+        {p.pay_parts && p.pay_parts.length > 1 ? <KV k="splitpay.paidAs" help="pay.split" v={<PayParts parts={p.pay_parts} />} /> : null}
         {Number(p.returned_total) > 0 ? <KV k="sale.return" v={<MoneyText value={-Number(p.returned_total)} tone="ink" />} help="more.purchaseReturned" /> : null}
         <div className="mt-1 flex items-center justify-between border-t border-white/15 pt-2">
           <span className="flex items-center gap-1 [&_button]:text-gold-text"><BiLabel text="common.due" size="md" tone="text-gold-text" bold /><Help term="more.purchaseDue" size="sm" /></span>

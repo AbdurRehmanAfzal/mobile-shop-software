@@ -5,6 +5,7 @@ import { BiAlert, BiButton, BiInput, BiLabel, useLang } from '@/components/Bilin
 import { isQueued } from '@/lib/offline'
 import GoodsInstead from '@/components/GoodsInstead'
 import PayPicker, { newPay, payInfo, payReady, remitPkr, type PayState } from '@/components/PayPicker'
+import SplitPay, { newSplit, splitParts, splitReady, type SplitState } from '@/components/SplitPay'
 import Help from '@/components/Help'
 import { ErrorText, MoneyText } from '@/components/ui'
 import { useDocMutation } from '@/lib/queries'
@@ -35,15 +36,20 @@ export default function PaymentForm({ party, direction, onDone, allocation, allo
   const [idem] = useState(uid)
   // cash / online / cheque / from abroad, the same as on a sale (owner 2026-10-28)
   const [pay, setPay] = useState<PayState>(() => newPay())
+  // ADR-211: given / taken in several ways (some cash, some bank) — a payment per way
+  const [split, setSplit] = useState<SplitState>(newSplit)
+  const splitHere = ['cash', 'online', 'cheque'].includes(pay.method) && Number(amount) > 0
+  const splitOn = split.on && splitHere
   const [notes, setNotes] = useState('')
   const [due, setDue] = useState('')
   // owner 2026-11-26 (ADR-136): an entry made late can carry the day it really happened
   const [day, setDay] = useState('')
-  const [result, setResult] = useState<Payment | null>(null)
+  const [results, setResults] = useState<Payment[] | null>(null)
+  const result = results ? results[results.length - 1] : null
   // ADR-164: a phone or an item instead of money — taken from him, or given to him
   const [goods, setGoods] = useState(false)
   const [queued, setQueued] = useState(false)
-  const m = useDocMutation<Record<string, unknown>, Payment>('POST', () => '/api/v1/payments', undefined, { kind: 'payment', label: (b) => `${pick(lending ? (direction === 'in' ? 'lending.take' : 'lending.give') : direction === 'in' ? 'pay.in' : 'pay.out')} · ${party.name} · ${withCur(Number((b as { amount?: number }).amount ?? 0).toLocaleString('en-US'))}` }, { key: () => idem })
+  const m = useDocMutation<Record<string, unknown>, Payment | Payment[]>('POST', (b) => (b.parts ? '/api/v1/payments/split' : '/api/v1/payments'), undefined, { kind: 'payment', label: (b) => `${pick(lending ? (direction === 'in' ? 'lending.take' : 'lending.give') : direction === 'in' ? 'pay.in' : 'pay.out')} · ${party.name} · ${withCur(Number((b as { amount?: number }).amount ?? 0).toLocaleString('en-US'))}` }, { key: () => idem })
 
   async function submit(e: FormEvent) {
     e.preventDefault()
@@ -54,46 +60,54 @@ export default function PaymentForm({ party, direction, onDone, allocation, allo
       alloc = []
       for (const a of many) { if (left <= 0) break; const x = Math.min(left, a.remaining); if (x > 0) alloc.push({ document_type: a.document_type, document_id: a.document_id, amount: Math.round(x * 100) / 100 }); left -= x }
     }
-    const res = await m.mutateAsync({ party_id: party.id, direction, amount: Number(amount), payment: payInfo(pay), notes: notes || undefined, allocations: alloc ?? (noAllocation ? [] : undefined), purpose: lending ? 'lending' : undefined, due_date: lending && due ? due : undefined, date: day || undefined })
+    const res = await m.mutateAsync({ party_id: party.id, direction, amount: Number(amount), payment: splitOn ? undefined : payInfo(pay), parts: splitOn ? splitParts(split, Number(amount)) : undefined, notes: notes || undefined, allocations: alloc ?? (noAllocation ? [] : undefined), purpose: lending ? 'lending' : undefined, due_date: lending && due ? due : undefined, date: day || undefined })
     if (isQueued(res)) {
       setQueued(true)
       return
     }
-    setResult(res)
+    setResults(Array.isArray(res) ? res : [res])
   }
 
   if (queued) return <BiAlert text="offline.queued" kind="info" />
 
-  if (result) {
+  if (results && result) {
+    const allocs = results.flatMap((r) => r.allocations)
+    const unalloc = results.reduce((s, r) => s + Number(r.unallocated || 0), 0)
     return (
       <div className="flex flex-col gap-3">
         <BiLabel text="pay.saved" size="lg" bold tone="text-emerald-deep" />
-        <div className="card flex items-center justify-between">
-          <span className="text-sm text-muted">{result.no}</span>
-          <MoneyText value={result.amount} tone="ink" size="lg" />
-        </div>
-        {result.allocations.length ? (
+        {results.map((r) => (
+          <div key={r.id} className="card flex items-center justify-between" data-testid="pay-saved-row">
+            <span className="text-sm text-muted">{r.no}{results.length > 1 ? ` · ${pick(r.method === 'cash' ? 'counter.cash' : `paym.${r.method}`)}${r.payment?.bank ? ` · ${r.payment.bank}` : ''}` : ''}</span>
+            <MoneyText value={r.amount} tone="ink" size="lg" />
+          </div>
+        ))}
+        {allocs.length ? (
           <div className="card text-sm">
             <span className="flex items-center gap-1"><BiLabel text="pay.allocated" size="sm" tone="text-muted" /><Help term="payment.allocated" size="sm" /></span>
-            {result.allocations.map((a) => (
-              <div key={a.document_id} className="flex justify-between py-1" dir="ltr">
+            {allocs.map((a, i) => (
+              <div key={`${a.document_id}-${i}`} className="flex justify-between py-1" dir="ltr">
                 <span>{a.document_no}</span>
                 <MoneyText value={a.amount} tone="ink" size="sm" />
               </div>
             ))}
           </div>
         ) : null}
-        {Number(result.unallocated) > 0 && !lending ? (
+        {unalloc > 0 && !lending ? (
           <div className="flex items-center gap-1 text-sm text-muted">
-            {pick('pay.unallocated')}<Help term="payment.advance" size="sm" />: <MoneyText value={result.unallocated} tone="ink" size="sm" />
+            {pick('pay.unallocated')}<Help term="payment.advance" size="sm" />: <MoneyText value={unalloc} tone="ink" size="sm" />
           </div>
         ) : null}
         <div className="card flex items-center justify-between">
           <span className="flex items-center gap-1"><BiLabel text="party.balance" size="sm" tone="text-muted" /><Help term="payment.balance" size="sm" /></span>
           <MoneyText value={result.party_balance_after} />
         </div>
-        <PayReceipt id={result.id} big />
-        <WaShare kind="payment" id={result.id} />
+        {results.map((r) => (
+          <div key={r.id} className="flex flex-col gap-2">
+            <PayReceipt id={r.id} big={results.length === 1} />
+            <WaShare kind="payment" id={r.id} />
+          </div>
+        ))}
         <BiButton text="common.done" full onClick={() => onDone(result)} />
       </div>
     )
@@ -130,12 +144,13 @@ export default function PaymentForm({ party, direction, onDone, allocation, allo
       <BiInput label="common.amount" help={lending ? <Help term="payment.lendAmount" size="sm" /> : <Help term="payment.amount" size="sm" />} type="number" inputMode="decimal" min={1} step="1" value={amount} onChange={(e) => setAmount(e.target.value)} required autoFocus hint={allocation && Number(amount) > allocation.remaining ? 'unit.moreThanLeft' : undefined} />
       <span className="flex items-center gap-1"><BiLabel text="pay.method" size="md" tone="text-muted" /><Help term="common.method" size="sm" /></span>
       <PayPicker goods={allocation || many ? undefined : () => setGoods(!goods)} goodsOn={goods} value={pay} onChange={(p) => { setGoods(false); setPay(p); if (p.method === 'remittance' && remitPkr(p) > 0) setAmount(String(remitPkr(p))) }} udhaar={false} remittance={direction === 'in'} />
+      {splitHere && !goods ? <SplitPay value={split} onChange={setSplit} total={Number(amount)} /> : null}
       {goods ? <GoodsInstead dir={direction === 'in' ? 'take' : 'give'} where="khata" party={party} /> : null}
       {lending ? <BiInput label="lending.dueDate" help={<Help term="payment.lendDue" size="sm" />} type="date" value={due} onChange={(e) => setDue(e.target.value)} dir="ltr" /> : null}
       <BiInput label="pkh.e.date" hint="pkh.e.dateHint" type="date" value={day} max={isoDay(0)} onChange={(e) => setDay(e.target.value)} dir="ltr" data-testid="pay-date" />
       <BiInput label="common.notes" help={<Help term="common.notes" size="sm" />} value={notes} onChange={(e) => setNotes(e.target.value)} />
       <ErrorText error={m.error} />
-      <BiButton type="submit" text={lending ? (direction === 'in' ? 'lending.saveTake' : 'lending.saveGive') : direction === 'in' ? 'party.receive' : 'party.pay'} full loading={m.isPending} disabled={!payReady(pay)} act={direction === 'in' ? 'in' : 'out'} />
+      <BiButton type="submit" text={lending ? (direction === 'in' ? 'lending.saveTake' : 'lending.saveGive') : direction === 'in' ? 'party.receive' : 'party.pay'} full loading={m.isPending} disabled={splitOn ? !splitReady(split, Number(amount)) : !payReady(pay)} act={direction === 'in' ? 'in' : 'out'} />
     </form>
   )
 }

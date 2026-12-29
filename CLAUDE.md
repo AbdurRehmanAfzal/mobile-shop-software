@@ -96,6 +96,10 @@ Owner / product decision-maker: **Abdur Rehman Afzal**.
 - Read ADR-115 before touching `ControlShell.tsx`, the `/control` routes, `landing/topics.ts`, `frontend/seo-pages.ts`, `index.html`'s head or the `try_files` line of `deploy/Caddyfile`.
 - Rules: the provider's screens live under `/control` in their own frame, never inside the shop `Shell` (`/admin` only redirects); the server still decides who the provider is on every request. A kind-of-shop landing address is one entry in `topics.ts` with `landing.topic.<key>.*` in three languages, a line in `sitemap.xml` and `robots.txt` (`seo.test.ts`); its HTML head is written by the build from the app's own strings — never hand-copy a head. When a feature ships that a shopkeeper would search for, add it to the landing page (`NEW`, FAQ), `index.html` (`featureList`, `FAQPage`) and `llms.txt` together.
 
+## One payment in several ways (shopkeepers 2026-12-29, ADR-211)
+- Read ADR-211 before touching `paymode.split` / `save_parts` / `parts_of`, the `parts` of a sale, purchase or payment, `POST /payments/split`, `SplitPay.tsx` or `PayExtra` in `PayPicker.tsx`.
+- Rules: the parts add up to exactly what was paid and the server decides (`parts_total`); a sale or purchase stays one document with one posting group, a cash line per part; a khata payment in parts is one payment per part in one transaction; `pay_parts` is read from the ledger group, never stored; a body without `parts` must run exactly as before; `tests/test_split_payment.py` and `e2e/split-payment.spec.ts` pin it.
+
 ## A return's preview and the khata in plain steps (owner 2026-12-29, ADR-210)
 - Read ADR-210 before touching `ledger/plain.py`, the money facts of `returns/preview.sale`, `MoneyStory` in `ReturnPreview.tsx` or the `pkh.say.*` / `ret.st.*` texts.
 - Rules: every figure of the steps is the server's (the preview's rolled-back run), the app only lays them out; a khata line's meaning is facts from the documents (`say`), the words are `pkh.say.<what>` in three languages and the memo stays; a new kind of khata line gets its `what` and its words together.

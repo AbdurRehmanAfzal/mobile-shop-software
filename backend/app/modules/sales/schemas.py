@@ -5,7 +5,7 @@ from decimal import Decimal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.modules.installments.schemas import InstallmentPlanIn
-from app.modules.paymode.schemas import PaymentDetailOut, PaymentInfo
+from app.modules.paymode.schemas import PaymentDetailOut, PaymentInfo, PayPart
 from app.modules.sales.models import InvoiceStatus
 
 
@@ -46,6 +46,7 @@ class SaleCreate(BaseModel):
     paid: Decimal = Field(default=Decimal(0), ge=0)
     cash_account_id: uuid.UUID | None = None
     payment: PaymentInfo | None = None  # how the money paid now was paid
+    parts: list[PayPart] | None = None  # ADR-211: paid in several ways (they add up to `paid`)
     # owner 2026-10-28: tax is chosen per sale (a checkbox, off by default). A rate here is added on top
     # of the bill (0 = no tax); left out, the shop's settings apply as before.
     tax_rate: Decimal | None = Field(default=None, ge=0, le=100)
@@ -115,6 +116,7 @@ class SaleOut(BaseModel):
     party_id: uuid.UUID | None
     party_name: str | None = None
     payment: PaymentDetailOut | None = None
+    pay_parts: list[dict] = []  # ADR-211: the money accounts of what was paid at the counter
     exchange_id: uuid.UUID | None = None  # ADR-090: this sale is the new half of an exchange
     created_by_name: str | None = None
     party_balance_after: Decimal | None = None

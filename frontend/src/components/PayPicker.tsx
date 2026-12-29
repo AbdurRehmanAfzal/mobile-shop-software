@@ -60,28 +60,7 @@ export default function PayPicker({ value, onChange, remittance = false, udhaar 
   const { pick, ur, cls } = useLang()
   const set = (patch: Partial<PayState>) => onChange({ ...value, ...patch })
   const big = (on: boolean) => `tap flex min-h-[68px] flex-col items-center justify-center gap-1 rounded-2xl border-2 px-2 font-bold ${on ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'} ${ur ? cls('md') : 'text-[15px]'}`
-  const small = (on: boolean) => `tap h-10 shrink-0 rounded-full border-2 px-3 font-bold ${on ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'} text-[13px]`
-  const select = 'mt-1.5 block min-h-14 w-full rounded-2xl border border-line bg-surface px-4 text-base font-semibold text-ink'
   const methods = METHODS.filter((x) => (remittance || x.m !== 'remittance') && (udhaar || x.m !== 'udhaar'))
-  const otherBank = value.bank && !POPULAR_BANKS.includes(value.bank)
-
-  const bankChooser = (label: string) => (
-    <div className="flex flex-col gap-2">
-      <span className="flex items-center gap-1"><BiLabel text={label} size="md" bold tone="text-current" /><Help term="pay.bank" size="sm" /></span>
-      <div className="pills flex flex-wrap gap-1.5">
-        {POPULAR_BANKS.map((b) => (
-          <button key={b} type="button" aria-pressed={value.bank === b} onClick={() => set({ bank: b })} className={small(value.bank === b)}>{b}</button>
-        ))}
-      </div>
-      <label className="block">
-        <BiLabel text="paym.otherBank" size="sm" tone="text-muted" />
-        <select aria-label={pick('paym.otherBank')} value={otherBank ? value.bank : ''} onChange={(e) => set({ bank: e.target.value })} className={select}>
-          <option value="">—</option>
-          {ALL_BANKS.filter((b) => !POPULAR_BANKS.includes(b)).map((b) => <option key={b} value={b}>{b}</option>)}
-        </select>
-      </label>
-    </div>
-  )
 
   return (
     <div className="flex flex-col gap-3">
@@ -107,6 +86,39 @@ export default function PayPicker({ value, onChange, remittance = false, udhaar 
         ) : null}
       </div>
 
+      <PayExtra value={value} onChange={onChange} />
+    </div>
+  )
+}
+
+/** the details the chosen way needs (bank and TID, cheque, remittance) — also used by each part
+ *  of a payment made in several ways (ADR-211, `SplitPay`) */
+export function PayExtra({ value, onChange }: { value: PayState; onChange: (p: PayState) => void }) {
+  const { pick } = useLang()
+  const set = (patch: Partial<PayState>) => onChange({ ...value, ...patch })
+  const small = (on: boolean) => `tap h-10 shrink-0 rounded-full border-2 px-3 font-bold ${on ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'} text-[13px]`
+  const select = 'mt-1.5 block min-h-14 w-full rounded-2xl border border-line bg-surface px-4 text-base font-semibold text-ink'
+  const otherBank = value.bank && !POPULAR_BANKS.includes(value.bank)
+  const bankChooser = (label: string) => (
+    <div className="flex flex-col gap-2">
+      <span className="flex items-center gap-1"><BiLabel text={label} size="md" bold tone="text-current" /><Help term="pay.bank" size="sm" /></span>
+      <div className="pills flex flex-wrap gap-1.5">
+        {POPULAR_BANKS.map((b) => (
+          <button key={b} type="button" aria-pressed={value.bank === b} onClick={() => set({ bank: b })} className={small(value.bank === b)}>{b}</button>
+        ))}
+      </div>
+      <label className="block">
+        <BiLabel text="paym.otherBank" size="sm" tone="text-muted" />
+        <select aria-label={pick('paym.otherBank')} value={otherBank ? value.bank : ''} onChange={(e) => set({ bank: e.target.value })} className={select}>
+          <option value="">—</option>
+          {ALL_BANKS.filter((b) => !POPULAR_BANKS.includes(b)).map((b) => <option key={b} value={b}>{b}</option>)}
+        </select>
+      </label>
+    </div>
+  )
+
+  return (
+    <>
       {value.method === 'online' ? (
         <div className="card flex flex-col gap-3">
           {bankChooser('paym.whichBank')}
@@ -165,7 +177,7 @@ export default function PayPicker({ value, onChange, remittance = false, udhaar 
           </div>
         </div>
       ) : null}
-    </div>
+    </>
   )
 }
 

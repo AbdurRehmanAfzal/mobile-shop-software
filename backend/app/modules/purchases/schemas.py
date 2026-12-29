@@ -5,7 +5,7 @@ from decimal import Decimal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.modules.devices.schemas import AccessoryItemIn, DeviceIdentity
-from app.modules.paymode.schemas import PaymentDetailOut, PaymentInfo
+from app.modules.paymode.schemas import PaymentDetailOut, PaymentInfo, PayPart
 from app.modules.purchases.models import PurchaseKind, PurchaseStatus
 
 
@@ -55,6 +55,7 @@ class PurchaseCreate(BaseModel):
     paid: Decimal = Field(default=Decimal(0), ge=0)
     cash_account_id: uuid.UUID | None = None
     payment: PaymentInfo | None = None  # how the money paid now was paid
+    parts: list[PayPart] | None = None  # ADR-211: paid in several ways (they add up to `paid`)
     reference: str | None = Field(default=None, max_length=80)
     notes: str | None = None
 
@@ -96,6 +97,7 @@ class PurchaseOut(BaseModel):
     id: uuid.UUID
     no: str
     payment: PaymentDetailOut | None = None
+    pay_parts: list[dict] = []  # ADR-211: the money accounts of what was paid at the purchase
     exchange_id: uuid.UUID | None = (
         None  # ADR-090: this purchase is the trade-in half of an exchange
     )

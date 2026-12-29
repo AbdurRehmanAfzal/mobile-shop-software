@@ -37,6 +37,15 @@ class PaymentInfo(BaseModel):
         return self
 
 
+class PayPart(BaseModel):
+    """ADR-211: one part of a payment made in more than one way ("2,000 in cash, 3,000 to the
+    bank"). The parts of a payment add up to exactly what was paid; the server checks it."""
+
+    amount: Decimal = Field(gt=0)
+    payment: PaymentInfo = Field(default_factory=PaymentInfo)
+    cash_account_id: uuid.UUID | None = None
+
+
 class PaymentDetailOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
