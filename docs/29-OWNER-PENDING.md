@@ -81,6 +81,13 @@ the accessories "Opening stock" batches (made by the migration).
 
 ## D. Manual testing (nothing tested by you yet)
 
+### A return's money in plain steps (2026-12-29, ADR-210)
+
+| Done | What | Why |
+|---|---|---|
+| [ ] | Start a return of a phone that was part paid, with a cut, then tap **Take it back** | the sheet shows the money step by step and the khata now → after, as on the flow picture |
+| [ ] | Open that customer → **Ledger** (Urdu and Roman Urdu too) | every line says what it was: bill, paid, came back, cut on the return |
+
 ### A return's money on the next bill (2026-12-29, ADR-209)
 
 | Done | What | Why |

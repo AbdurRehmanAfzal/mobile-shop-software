@@ -220,6 +220,8 @@ export interface StatementRow {
   credit: Money
   balance: Money
   reversed: boolean
+  /** ADR-210: what the line was, in facts (bill, paid, returned, cut…); the words are `pkh.say.*` */
+  say?: { what: string; item: string | null; ref: string | null } | null
 }
 export interface Statement {
   party_id: UUID

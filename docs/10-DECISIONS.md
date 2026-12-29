@@ -362,6 +362,13 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-210 · 2026-12-29 · Accepted · A return's preview and a person's khata told in plain steps
+Context: owner — after the flow picture of the Waqas case (two phones, one return with a cut), the return's preview, the customer's screen and the ledger should be as easy to read. The preview showed sentences and, for the owner, accounting rows; the khata showed ledger memos ("INV-1 Waqas", "RET-1 return of INV-1") twice for a bill paid at the counter and twice for a return with a cut.
+Decision:
+- The sale return's preview (`returns/preview.sale`) also sends the bill's money as facts: `bill_total`, `bill_paid`, `bill_due_before`, `due_cleared`, `paid_for_it`, `left_in_khata`, `can_adjust` (read inside the same rolled-back run through `settle_summary`, ADR-209) and, with VIEW_COST, `margin_back` (the sale's own profit taken back, beside `retained_income`). The app's `MoneyStory` lays them out as the picture does — bill − still owed = paid for it − cut − handed back = stays in the khata — and the khata as two boxes, now → after the return. The app adds up nothing.
+- Each statement row carries `say = {what, item, ref}` (`ledger/plain.explain`): bill / paid on the bill / bought / paid on a purchase / came back / cut on the return / handed back / sent back / money back from the seller / paid / lent, with the phone's name and the bill number. The words are the app's (`pkh.say.*`, three languages); the memo stays under it; a line it does not know, or a reversed one, keeps its memo.
+Consequences: a new kind of khata line gets its `what` in `plain.py` and its `pkh.say.<what>` in three languages; `tests/test_return_credit_scenario.py` (preview facts, the five lines of the case) and `e2e/return-settle.spec.ts` pin it.
+
 ## ADR-209 · 2026-12-29 · Accepted · What a return left on a bill pays the person's other open bills
 Context: owner's worked case — a phone sold to a customer for 550,000 (300,000 paid), a second sold to him for 650,000 on udhaar, then the first returned for 500,000 (a 50,000 cut, nothing handed over, the rest left in the khata). The books were right (khata 400,000, profit 100,000, the phone back in stock at 526,000), but the second bill still said 650,000 due: the 250,000 left by the return stayed as "paid" on the returned bill. "Adjust against bills" (ADR-041) used only payments with money left free, and money paid at the counter is the bill's `paid`, not a payment row.
 Decision:

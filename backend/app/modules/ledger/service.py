@@ -309,6 +309,9 @@ def party_statement(
                 "reversed": group.reversed_by_group_id is not None,
             }
         )
+    from app.modules.ledger.plain import explain  # ADR-210: each line in plain words
+
+    explain(db, rows)
     return {
         "party_id": party_id,
         "opening_balance": opening,

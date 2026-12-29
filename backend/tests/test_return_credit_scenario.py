@@ -69,7 +69,12 @@ def test_waqas_two_phones_one_return(owner, cat):
     assert u.status_code == 200 and Decimal(u.json()["total"]) == 250000
     b1 = owner.get(f"/api/v1/sales/{bill1['id']}").json()
     b2 = owner.get(f"/api/v1/sales/{bill2['id']}").json()
-    assert (b1["paid"], b2["paid"], b1["moved_out"], b2["moved_in"]) == ("300000.00", "0.00", None, None)
+    assert (b1["paid"], b2["paid"], b1["moved_out"], b2["moved_in"]) == (
+        "300000.00",
+        "0.00",
+        None,
+        None,
+    )
     assert _khata(owner, waqas) == 400000
     assert owner.post(f"/api/v1/payments/settle/{waqas['id']}", json={}).status_code == 200
 
@@ -103,3 +108,63 @@ def test_force_delete_of_the_bill_that_took_the_move(owner, cat):
     assert (b1["paid"], b1["moved_out"], b2["status"]) == ("300000.00", None, "void")
     assert _khata(owner, waqas) == -250000
     assert _books(owner)["inventory"] == 526000 + 600000
+
+
+def test_preview_and_khata_tell_it_as_the_flow_picture(owner, cat):
+    """ADR-210: the return's preview and the khata lines carry the facts of the owner's flow picture
+    — bill, paid, still due, the cut, what stays in the khata and what can pay the next bill; each
+    khata line says what it was (bill, paid, returned, cut) — so the app can say it in words."""
+    sup, waqas = _supplier(owner), _customer(owner, "Waqas Discovery", "03214440001")
+    d1 = _buy(owner, cat, sup, [A], cost=526000)["lines"][0]["device_id"]
+    d2 = _buy(owner, cat, sup, [B], cost=600000)["lines"][0]["device_id"]
+    bill1 = _sell(owner, waqas, [d1], price=550000, paid=300000)
+    bill2 = _sell(owner, waqas, [d2], price=650000, paid=0)
+    body = {
+        "invoice_id": bill1["id"],
+        "line_ids": [bill1["lines"][0]["id"]],
+        "settlement": "income",
+        "refund_amount": 0,
+        "kept_amount": 50000,
+    }
+    pv = owner.post("/api/v1/returns/sale/preview", json=body)
+    assert pv.status_code == 200, pv.text
+    p = pv.json()
+    got = {k: Decimal(p[k]) for k in ("amount", "bill_paid", "bill_due_before", "paid_for_it")}
+    assert got == {
+        "amount": 550000,
+        "bill_paid": 300000,
+        "bill_due_before": 250000,
+        "paid_for_it": 300000,
+    }
+    assert (Decimal(p["kept"]), Decimal(p["refund"]), Decimal(p["left_in_khata"])) == (
+        50000,
+        0,
+        250000,
+    )
+    assert Decimal(p["can_adjust"]) == 250000  # bill 2 is open: the 250,000 can pay it
+    k = p["khata"][0]
+    assert (Decimal(k["before"]), Decimal(k["after"])) == (900000, 400000)
+    assert (Decimal(p["margin_back"]), Decimal(p["retained_income"]), Decimal(p["profit"])) == (
+        -24000,
+        50000,
+        26000,
+    )
+    # the preview changed nothing
+    assert _khata(owner, waqas) == 900000
+
+    assert (
+        _sale_return(
+            owner, bill1, **{x: body[x] for x in ("settlement", "refund_amount", "kept_amount")}
+        ).status_code
+        == 201
+    )
+    rows = owner.get(f"/api/v1/ledger/parties/{waqas['id']}/statement").json()["rows"]
+    said = [(r["say"]["what"], r["say"]["ref"], Decimal(r["balance"])) for r in rows]
+    assert said == [
+        ("sale", bill1["no"], 550000),
+        ("paid_at_sale", bill1["no"], 250000),
+        ("sale", bill2["no"], 900000),
+        ("returned", bill1["no"], 350000),
+        ("return_cut", bill1["no"], 400000),
+    ]
+    assert rows[0]["say"]["item"] and rows[3]["say"]["item"] == rows[0]["say"]["item"]

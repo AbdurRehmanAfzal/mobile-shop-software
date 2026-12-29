@@ -6024,6 +6024,20 @@
       "t": "Return slip",
       "thermal": "Slip 80 mm",
       "a4": "Slip A4"
+    },
+    "st": {
+      "title": "The money of this return, step by step",
+      "bill": "Bill price of what comes back",
+      "due": "Still owed on this bill (now cleared)",
+      "paid": "The customer had paid for it",
+      "cut": "Cut (the shop keeps it)",
+      "hand": "Handed back now",
+      "left": "Stays in the khata for the customer",
+      "adjust": "{{n}} can pay their other open bill. After saving, tap \"Adjust now\".",
+      "before": "Now",
+      "after": "After the return",
+      "marginBack": "The sale's profit comes off",
+      "cutEarns": "The cut earns"
     }
   },
   "delchk": {
@@ -7275,7 +7289,24 @@
     },
     "colsHint": "Columns: tap the eye to leave one out of the page (also from print and PDF). Kept on this device.",
     "which": "Which phones",
-    "allPhones": "All phones"
+    "allPhones": "All phones",
+    "say": {
+      "sale": "Bill {{ref}}: {{item}}",
+      "paid_at_sale": "{{name}} paid on bill {{ref}}",
+      "purchase": "Bought: {{item}} (bill {{ref}})",
+      "paid_at_purchase": "Paid to {{name}} on bill {{ref}}",
+      "returned": "Came back: {{item}} (bill {{ref}})",
+      "return_cut": "Cut on the return (bill {{ref}})",
+      "refund_given": "Handed back to {{name}} (bill {{ref}})",
+      "returned_to_seller": "Sent back: {{item}} (bill {{ref}})",
+      "refund_taken": "{{name}} gave money back (bill {{ref}})",
+      "seller_cut": "Cut on the return (bill {{ref}})",
+      "paid_in": "{{name}} paid ({{ref}})",
+      "paid_out": "Paid to {{name}} ({{ref}})",
+      "lent_to_us": "{{name}} lent us ({{ref}})",
+      "lent_by_us": "Lent to {{name}} ({{ref}})",
+      "old_balance": "Old balance from before the software"
+    }
   },
   "ihub": {
     "profitVisible": "Profit visible",

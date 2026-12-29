@@ -67,6 +67,7 @@ class StatementRow(BaseModel):
     credit: Decimal
     balance: Decimal
     reversed: bool
+    say: dict | None = None  # ADR-210: {what, item, ref} - the app writes the words
 
 
 class StatementOut(BaseModel):

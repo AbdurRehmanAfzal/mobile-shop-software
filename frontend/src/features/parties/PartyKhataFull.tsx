@@ -259,9 +259,17 @@ export function KhataBook({ party, rows, kh, canCost, showProfit, right, only }:
   const small = ur ? cls('sm') : 'text-xs font-semibold'
   const tiny = ur ? cls('sm') : 'text-[11px] font-semibold'
   const docName = (dt: string): string => { if (dt.startsWith('reversal:')) return `${pick('pkh.reversedOf')}: ${docName(dt.slice(9))}`; const k = `pkh.doc.${dt}`; const v = pick(k); return v === k ? dt.replace(/_/g, ' ') : v }
+  // ADR-210: a line said the way the shopkeeper reads it (bill, paid, returned, cut), the memo kept
+  const said = (r: StatementRow): string | null => {
+    const s = r.say
+    if (!s) return null
+    const k = `pkh.say.${s.what}`
+    const v = pick(k)
+    return v === k ? null : v.replace('{{item}}', s.item ?? '—').replace('{{ref}}', s.ref ?? '—').replace('{{name}}', party.name)
+  }
   const query = q.trim().toLowerCase()
   const stockType = ['unsold', 'sold', 'returned'].includes(type)
-  const ledgerRows = rows.filter((r) => (type === 'all' || stockType || rowType(r) === type) && (!query || (r.memo ?? '').toLowerCase().includes(query) || docName(r.document_type).toLowerCase().includes(query) || String(Number(r.debit) + Number(r.credit)).includes(query.replace(/[,\s]/g, ''))))
+  const ledgerRows = rows.filter((r) => (type === 'all' || stockType || rowType(r) === type) && (!query || (r.memo ?? '').toLowerCase().includes(query) || (said(r) ?? '').toLowerCase().includes(query) || docName(r.document_type).toLowerCase().includes(query) || String(Number(r.debit) + Number(r.credit)).includes(query.replace(/[,\s]/g, ''))))
   const units = kh?.units ?? []
   const unitRows = units.filter((u) => (type === 'all' || !stockType || (type === 'unsold' ? u.state === 'in_shop' : type === 'sold' ? u.state === 'sold' || u.state === 'sold_to' : u.state === 'returned')) && (!query || `${u.label} ${u.imei1 ?? ''} ${u.no} ${u.sold_no ?? ''}`.toLowerCase().includes(query)))
   const modelRows = (kh?.models ?? []).filter((m) => !query || `${m.brand_name ?? ''} ${m.model_name ?? ''}`.toLowerCase().includes(query))
@@ -270,7 +278,7 @@ export function KhataBook({ party, rows, kh, canCost, showProfit, right, only }:
   /* ADR-208: the same rows as a table, with the same live buttons as the cards */
   const btn = 'tap inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line bg-surface text-ink'
   const ledgerCols: Col<StatementRow>[] = [
-    { key: 'what', label: 'lv.c.what', get: (r) => r.memo || docName(r.document_type) },
+    { key: 'what', label: 'lv.c.what', get: (r) => said(r) ?? (r.memo || docName(r.document_type)) },
     { key: 'kind', label: 'lv.c.kind', get: (r) => pick(`pkh.badge.${rowType(r)}`), cell: (r) => { const ty = rowType(r); return <Chip text={`pkh.badge.${ty}`} tone={BADGE[ty] ?? 'muted'} /> } },
     { key: 'date', label: 'lv.c.date', get: (r) => r.at, date: true },
     { key: 'amount', label: 'lv.c.amount', get: (r) => (Number(r.debit) > 0 ? Number(r.debit) : -Number(r.credit)), money: true, main: 0, cell: (r) => { const d = Number(r.debit); return <span className={`num ${d > 0 ? 'text-emerald-deep' : 'text-ink'}`}>{d > 0 ? `+${n0(d)}` : `−${n0(r.credit)}`}</span> } },
@@ -359,8 +367,8 @@ export function KhataBook({ party, rows, kh, canCost, showProfit, right, only }:
                           <Chip text={`pkh.badge.${ty}`} tone={BADGE[ty] ?? 'muted'} />
                           <span className={`text-muted ${tiny}`} dir="ltr">{fmtDate(r.at)} · {timeOf(r.at)}</span>
                         </div>
-                        <div className={`mt-1 text-sm font-semibold text-ink ${r.reversed ? 'line-through' : ''}`} dir="auto">{r.memo || docName(r.document_type)}</div>
-                        <div className={`text-muted ${tiny}`}>{docName(r.document_type)}</div>
+                        <div className={`mt-1 text-sm font-semibold text-ink ${r.reversed ? 'line-through' : ''}`} dir="auto" data-testid="pkh-said">{said(r) ?? (r.memo || docName(r.document_type))}</div>
+                        <div className={`text-muted ${tiny}`} dir="auto">{said(r) && r.memo ? r.memo : docName(r.document_type)}</div>
                       </div>
                       <div className="shrink-0 text-end">
                         <div className={`num text-base ${d > 0 ? 'text-emerald-deep' : 'text-ink'}`} dir="ltr">{d > 0 ? `+${n0(d)}` : `−${n0(c)}`}</div>
