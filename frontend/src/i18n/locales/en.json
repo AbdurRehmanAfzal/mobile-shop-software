@@ -9184,6 +9184,10 @@
     "off": "Back to one way",
     "together": "Together",
     "tooMuch": "The parts are more than the amount. Make one smaller.",
-    "paidAs": "Paid as"
+    "paidAs": "Paid as",
+    "toggleHintUdhaar": "What he pays now, some cash and some to the bank — the rest stays udhaar",
+    "overBill": "The parts are more than the bill. Make one smaller.",
+    "paidNow": "Paid now",
+    "restUdhaar": "Stays udhaar"
   }
 }

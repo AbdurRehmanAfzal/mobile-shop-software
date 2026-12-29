@@ -13,7 +13,7 @@ import PartyPicker from '@/components/PartyPicker'
 import { CnicInput, PhoneInput } from '@/components/FieldInputs'
 import GoodsInstead from '@/components/GoodsInstead'
 import PayPicker, { PartPay, billPayReady, billPayment, newPay, payInfo, remitPkr, type PayState } from '@/components/PayPicker'
-import SplitPay, { newSplit, splitParts, splitReady, type SplitState } from '@/components/SplitPay'
+import SplitPay, { newSplit, splitParts, splitReady, splitSum, type SplitState } from '@/components/SplitPay'
 import StockItemPicker, { type StockItem } from '@/components/StockItemPicker'
 import SaleItemHits from './SaleItemHits'
 import type { PriceFor } from '@/features/accessories/types'
@@ -217,11 +217,14 @@ export default function SaleWizard() {
   const total = Math.round((base + taxAmount) * 100) / 100
   const udhaar = pay.method === 'udhaar' || inst.on
   // a remittance may cover only part of the bill: the rest goes on the customer's khata
-  const paid = udhaar ? Math.min(Number(paidNow || 0), total) : pay.method === 'remittance' ? Math.min(remitPkr(pay), total) : total
+  // ADR-211 (owner 2026-12-30): on udhaar the part paid now may be given in several ways — then
+  // what was paid now is those parts added up (`free`), and the rest stays udhaar
+  const freeSplit = split.on && pay.method === 'udhaar' && !inst.on
+  const paid = udhaar ? Math.min(freeSplit ? splitSum(split) : Number(paidNow || 0), total) : pay.method === 'remittance' ? Math.min(remitPkr(pay), total) : total
   const owes = paid < total
   // owner 2026-11-06: cash given above the bill — change, or (customer owes from before) his old udhaar
   // ADR-211: a payment in several ways — on a bill paid in full, or on the part paid now on udhaar
-  const splitHere = !inst.on && (pay.method === 'udhaar' ? paid > 0 : ['cash', 'online', 'cheque'].includes(pay.method))
+  const splitHere = !inst.on && (pay.method === 'udhaar' || ['cash', 'online', 'cheque'].includes(pay.method))
   const splitOn = split.on && splitHere
   const extra = pay.method === 'cash' && !udhaar && !splitOn && cashGiven !== '' ? Math.max(0, Number(cashGiven) - paid) : 0
   const oldDue = party ? Math.max(0, Number(party.balance) || 0) : 0
@@ -245,7 +248,7 @@ export default function SaleWizard() {
   const instRest = Math.max(0, total - paid)
   const instMonthly = inst.monthly !== '' ? Number(inst.monthly) : Math.ceil(instRest / Math.max(1, Number(inst.months) || 1))
   const instOk = !inst.on || (!!party && instRest > 0 && Number(inst.months) >= 1 && instMonthly > 0 && instMonthly * (Number(inst.months) - 1) < instRest)
-  const canSave = instOk && (!lossLine || (manager && lossOk)) && (!overLimit || (manager && limitOk)) && checkOk && total > 0 && (splitOn ? splitReady(split, paid) : billPayReady(pay, part, paid)) && (!!party || walkIn) && (!owes || !!party) && lines.every((l) => Number(l.price) > 0) && misc.every((x) => x.description.trim() && Number(x.unit_price) > 0 && (x.stock === undefined || negativeOk || Number(x.qty) <= x.stock))
+  const canSave = instOk && (!lossLine || (manager && lossOk)) && (!overLimit || (manager && limitOk)) && checkOk && total > 0 && (splitOn ? splitReady(split, freeSplit ? total : paid, freeSplit) : billPayReady(pay, part, paid)) && (!!party || walkIn) && (!owes || !!party) && lines.every((l) => Number(l.price) > 0) && misc.every((x) => x.description.trim() && Number(x.unit_price) > 0 && (x.stock === undefined || negativeOk || Number(x.qty) <= x.stock))
   // owner addendum 5: the price pre-filled for an item depends on the customer (dealer → wholesale,
   // a running promo → promo, else retail); lines the seller has not touched follow a customer change
   const priceItem = async (it: { id: string; qty: number; price: string; name: string; name_ur: string | null }, pid: string | null) => {
@@ -353,7 +356,7 @@ export default function SaleWizard() {
       cash_tendered: !splitOn && pay.method === 'cash' && cashGiven !== '' && Number(cashGiven) >= paid ? Number(cashGiven) : undefined,
       khata_adjust: adjust > 0 ? adjust : undefined,
       payment: splitOn ? undefined : pay.method === 'udhaar' ? billPayment(pay, part, paid) : payInfo(pay),
-      parts: splitOn ? splitParts(split, paid) : undefined,
+      parts: splitOn ? splitParts(split, paid, freeSplit) : undefined,
       override_reason: overrideReason || undefined,
       below_cost_ok: lossLine && lossOk,
       over_limit_ok: overLimit && limitOk ? true : undefined,
@@ -652,9 +655,9 @@ export default function SaleWizard() {
             <div className="flex flex-col gap-2 rounded-3xl bg-khata p-3 text-khata-fg">
               <BiInput label="counter.promiseDate" help={<Help term="sale.promiseDate" size="sm" />} type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} dir="ltr" hint="counter.promiseHint" />
               <PartyPicker value={party} onChange={setParty} kind="customer" label="counter.whoTakes" />
-              <BiInput label="counter.paidNowOpt" help={<Help term="common.paid" size="sm" />} type="number" inputMode="numeric" min={0} max={total} value={paidNow} onChange={(e) => setPaidNow(e.target.value)} />
+              {splitOn ? null : <BiInput label="counter.paidNowOpt" help={<Help term="common.paid" size="sm" />} type="number" inputMode="numeric" min={0} max={total} value={paidNow} onChange={(e) => setPaidNow(e.target.value)} />}
               {splitOn ? null : <PartPay value={part} onChange={setPart} amount={paid} />}
-              {splitHere ? <SplitPay value={split} onChange={setSplit} total={paid} /> : null}
+              {splitHere ? <SplitPay value={split} onChange={setSplit} total={total} free /> : null}
             </div>
           ) : owes && remitPkr(pay) > 0 ? (
             <div className="flex flex-col gap-2 rounded-3xl bg-khata p-3 text-khata-fg">

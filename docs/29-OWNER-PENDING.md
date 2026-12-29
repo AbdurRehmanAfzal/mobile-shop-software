@@ -81,6 +81,14 @@ the accessories "Opening stock" batches (made by the migration).
 
 ## D. Manual testing (nothing tested by you yet)
 
+### Paid in two ways on udhaar and on a fee (2026-12-30, ADR-211)
+
+| Done | What | Why |
+|---|---|---|
+| [ ] | A sale on **Udhaar** → **Paid in two ways?** → Cash 1,000 + a bank 2,000 on a 10,000 bill | "Paid now 3,000 · stays udhaar 7,000"; the khata shows 7,000 |
+| [ ] | The same on a purchase on udhaar | the dealer's khata is right |
+| [ ] | Control room → a shop → record a fee → **Paid in two ways?** | the receipt's "how" says "Cash … + bank …" |
+
 ### The printed khata reads like the app (2026-12-30, ADR-212)
 
 | Done | What | Why |

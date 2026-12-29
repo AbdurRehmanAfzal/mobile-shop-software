@@ -587,6 +587,8 @@ Plan, research, assumptions `docs/34-REPAIR-LABS-PLAN.md`, ADR-044.
 
 - [x] 2026-12-30 — The printed khata reads like the app (ADR-212): each line in plain words on the PDF, a return's money in the channels, one row per bank, the returned phone counted and out of "sold for".
 
+- [x] 2026-12-30 — Paid in two ways on udhaar and on a fee (ADR-211): the switch shows on udhaar at once, the parts make "Paid now" and the rest stays udhaar; the control room's hand-recorded fee can be cash + bank too.
+
 ## Owner side (open)
 Server env variables, server commands, manual testing and decisions: `docs/29-OWNER-PENDING.md` — none done yet (2026-11-01).
 

@@ -11,7 +11,7 @@ from sqlalchemy import JSON, Date, DateTime, ForeignKey, Integer, String, Text, 
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
 from app.core.clock import today as shop_today
-from app.core.errors import Conflict, NotFound
+from app.core.errors import Conflict, NotFound, ValidationFailed
 from app.core.periods import day_start
 from app.db.base import Base, UUIDPk, utcnow
 from app.modules.admin import plans
@@ -506,6 +506,26 @@ def reject(db: Session, admin: User, payment_id: uuid.UUID, note: str | None) ->
     db.commit()
     db.refresh(p)
     return p
+
+
+def parts_words(parts, amount, reference, note) -> tuple[str, str | None, str | None]:
+    """ADR-211 (owner 2026-12-30): a fee paid in several ways is one payment whose "how" says
+    them — "Cash 2,000 + Meezan Bank 3,000". Nothing moves in any account (a fee payment never
+    posts), so this is words only; the parts must add up to exactly the amount. A long one keeps
+    the ways in `method` (60 letters) and the whole of it at the front of the note."""
+    if money(sum((Decimal(x.amount) for x in parts), Decimal(0))) != money(amount):
+        raise ValidationFailed(
+            code="parts_total",
+            message_en="The ways of paying do not add up to the amount",
+            message_ur="ادائیگی کے حصے کل رقم کے برابر نہیں",
+        )
+    full = " + ".join(f"{x.way.strip()} {money(x.amount):,.0f}" for x in parts)
+    refs = [x.reference.strip() for x in parts if x.reference and x.reference.strip()]
+    ref = " / ".join([*([reference] if reference else []), *refs])[:80] or None
+    if len(full) <= 60:
+        return full, ref, note
+    ways = " + ".join(x.way.strip() for x in parts)[:60]
+    return ways, ref, (f"{full}. {note}" if note else full)[:300]
 
 
 def record_manual(
