@@ -6,6 +6,14 @@
 - For mobile accessories shops: https://mobileshop.oopsolutions.com/accessories-shop-software
 - For laptop shops: https://mobileshop.oopsolutions.com/laptop-shop-software
 - For used-mobile dealers: https://mobileshop.oopsolutions.com/used-mobile-shop-software
+- Mobile shop software: https://mobileshop.oopsolutions.com/mobile-shop-software
+- Mobile shop POS: https://mobileshop.oopsolutions.com/mobile-shop-pos-software
+- Mobile repair shop software: https://mobileshop.oopsolutions.com/mobile-repair-shop-software
+- Udhaar khata for shops: https://mobileshop.oopsolutions.com/udhaar-khata-app-for-shops
+- IMEI stock software: https://mobileshop.oopsolutions.com/imei-stock-software
+- Mobile wholesale software: https://mobileshop.oopsolutions.com/mobile-wholesale-software
+- How to choose mobile shop software: https://mobileshop.oopsolutions.com/how-to-choose-mobile-shop-software
+- Mobile shop software in Urdu: https://mobileshop.oopsolutions.com/mobile-shop-software-urdu
 - Printer guide (which printer, sticker sizes, how to connect): https://mobileshop.oopsolutions.com/printer-guide
 - FBR guide (what a shop brings, who does which step): https://mobileshop.oopsolutions.com/fbr-guide
 - Android app: https://mobileshop.oopsolutions.com/app.apk
@@ -86,3 +94,77 @@
 - Can a customer give an old phone instead of money? Yes — "Phone / item instead of money" puts it on that person's khata, or opens the exchange.
 - Can cost and profit be hidden quickly when a customer looks at the screen? Yes — the eye at the top hides them with one tap.
 - Can staff use it without seeing profit? Yes — the salesman role sells, adds stock, takes returns and payments, but never sees cost or profit.
+
+## Questions shopkeepers ask
+
+### What is the best software for a mobile shop in Pakistan?
+The best mobile shop software in Pakistan keeps every phone by its IMEI with PTA / Non-PTA / JV status, prints the sale bill, keeps each customer's and dealer's udhaar khata, records used phones with the seller's CNIC, handles repairs and shows the day's cash and profit. Mobile Shop does all of this on an Android app and on any browser, works offline, and speaks Urdu, Roman Urdu and English.
+
+### Does it work on a mobile phone, without a computer?
+Yes. Mobile Shop is an Android app and also opens on any browser — phone, tablet, laptop or PC. Sales made without internet are sent once the internet is back, and one shop can use several phones at once.
+
+### How much does mobile shop software cost?
+Basic is Rs. 2,000, Pro Rs. 5,000 and Chain Rs. 7,500 a month, plus a one-time setup fee. Paying for a year costs 10 months. Every shop can try it free for 14 days first.
+
+### What does a mobile shop POS need that a general POS does not?
+A mobile shop sells phones one by one, so the POS must know each phone by its IMEI, its PTA / Non-PTA status, its cost and its warranty, and print them on the bill. Mobile Shop sells phones by IMEI and accessories by barcode on the same bill, splits a payment between cash, bank and udhaar, and keeps the profit of every phone.
+
+### Which printers and scanners work with it?
+Any printer installed on the phone or computer: an 80 mm thermal printer for bills, an A4 printer for big bills and reports, and a 60 × 40 mm label printer for stickers, by USB, Wi-Fi or Bluetooth. A USB or Bluetooth barcode scanner works like a keyboard; the phone's camera also scans.
+
+### Can I sell when the internet is off?
+Yes. A sale made without internet is kept on the device and sent once the internet is back. A one-PC Windows install runs with no internet at all.
+
+### How does a mobile repair shop keep track of every job?
+Each repair is a job sheet with the customer, the device, the fault, the estimate and the advance, and a sticker for the device. The job moves through received, with technician or lab, ready and delivered; the customer gets a status link, and the shop sees what each lab owes and is owed.
+
+### Can a repair lab with no phone stock use it?
+Yes. A shop that only repairs is set up as a repair lab: it sees jobs, technicians, labs, parts and payments, and is never asked about phone stock.
+
+### Does it keep the money of repairs apart?
+Yes. Advances, payments, what a lab charged and the customer's repair udhaar are kept with each job, and the repairs figures show the earnings of repairs on their own.
+
+### Why is a shop's udhaar khata better than a khata app?
+In a khata app the shopkeeper types every amount by hand. In Mobile Shop the khata is written by the bills themselves: a sale on udhaar, a purchase from a dealer, a return and a payment each move the balance, and the statement shows which phone or item each line was for.
+
+### Can I send a customer a reminder of what he owes?
+Yes. The khata has a WhatsApp button that writes the message with the balance and the last entries; nothing is sent without your tap. The statement prints on A4 or 80 mm.
+
+### How do I enter udhaar from before the software?
+Add an old balance on the person's page — what is owed and, if you like, what went. It becomes a balance only, so no stock or sale is made.
+
+### How do I track mobile phones by IMEI in my shop?
+Enter or scan the IMEI when the phone is bought; the software keeps it with its cost, PTA status and condition and prints a barcode sticker. Every later step — repair, amanat to another shop, sale, return — is added to that phone's history, so a search by IMEI shows where it is and everything that happened to it.
+
+### Can I count my stock against the shelf?
+Yes. The stock tally lists every phone by brand and model, with faulty, in-repair, out-on-amanat and reserved phones apart, and prints as a sheet to tick on the shelf.
+
+### Does it check whether a phone is PTA approved?
+It keeps the PTA status of every phone (PTA, Non-PTA, JV with SIM time) and asks for the checks of a used phone before it can be sold; the PTA check itself is done on PTA's DIRBS service.
+
+### How does a mobile wholesaler enter many phones at once?
+Choose the model once, say how many pieces and scan an IMEI for each; every piece is still its own phone with its own history. On a sale, pick several phones and give them one price, and the bill goes on that shop's khata.
+
+### Can it keep each retailer's credit and limit?
+Yes. Every shop you sell to has its own khata; a credit limit warns before a sale goes above it, and only the owner or a manager can go past it. Statements print and go on WhatsApp.
+
+### Does it handle more than one branch?
+Yes. Branches share one login, and stock moves between them at cost with a transfer that keeps each phone's history.
+
+### What should I check before buying mobile shop software in Pakistan?
+Check ten things: 1) every phone kept by IMEI with PTA / Non-PTA / JV; 2) used phones bought with the seller's CNIC and a record you can show; 3) an udhaar khata written by the bills, not by hand; 4) it works on an Android phone and keeps selling without internet; 5) Urdu as well as English; 6) your printers — 80 mm bills, A4 and stickers; 7) a salesman cannot see cost and profit; 8) profit, stock and cash reports you can print; 9) your data backed up and downloadable; 10) a clear monthly price and a free trial.
+
+### Is free mobile shop software good enough?
+A free khata or stock app is fine for a few entries, but a mobile shop needs IMEI-wise stock, used-phone records and udhaar that follow the bills. Try any software free first, then pay only for what your shop uses.
+
+### Should the software be online or offline?
+Both. Online lets you see the shop from home and keeps a backup; offline keeps the counter selling when the internet goes. Mobile Shop does both, and has a one-PC Windows install for a shop with no internet.
+
+### Is the mobile shop software fully in Urdu?
+Yes. Every screen, report, sale bill, receipt and used-phone declaration of Mobile Shop is in Urdu, and every field has a "?" that explains it with a shop example. Each person picks their own language: Urdu, Roman Urdu or English.
+
+### Can a salesman who reads little use it?
+Yes. Work is asked one step at a time with big buttons, totals add up by themselves, and a salesman never sees cost or profit.
+
+### In which language do bills and receipts print?
+In the shop's language — Urdu or English — on 80 mm or A4. Any bill can also be printed in another language there and then.

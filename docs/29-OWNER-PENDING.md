@@ -81,6 +81,19 @@ the accessories "Opening stock" batches (made by the migration).
 
 ## D. Manual testing (nothing tested by you yet)
 
+### SEO: bring the keyword pages to Google, Bing and AI answers (2026-12-29, ADR-207, docs/49 §4)
+
+| Done | What | Why |
+|---|---|---|
+| [ ] | Google Search Console: add `mobileshop.oopsolutions.com`, verify by DNS TXT, submit `/sitemap.xml`, "Request indexing" for the 11 pages | Google learns the new pages in days instead of months |
+| [ ] | Bing Webmaster Tools: "Import from Google Search Console", submit the sitemap | ChatGPT search and Copilot answer from Bing |
+| [ ] | Google Business Profile for OOP Solutions | shows on Maps and "software company near me" |
+| [ ] | Listings on Capterra, G2, SoftwareSuggest, SourceForge, Product Hunt | answer engines quote these directories |
+| [ ] | Ask the "best POS software Pakistan 2026" article writers to add us (sabt.pk, mintpos.pk, netstech.net, hisabkarlay.com) | AI answers copy those lists |
+| [ ] | Put the page of its topic in every YouTube description; post the Urdu page in dealers' Facebook groups | links and first visitors |
+| [ ] | Ask happy shops for a Google review | trust and ranking |
+| [ ] | Open `/mobile-shop-software-urdu` and `/mobile-shop-pos-software` on the phone (no language chosen before) | the Urdu page in Urdu, the POS page in English |
+
 ### A tablet view (2026-12-29, ADR-206)
 
 | Done | What | Why |

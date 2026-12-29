@@ -8,10 +8,10 @@ import { topicHtml } from '../../../seo-pages'
 import en from '@/i18n/locales/en.json'
 import roman from '@/i18n/locales/roman.json'
 import ur from '@/i18n/locales/ur.json'
-import { SITE, TOPICS, TOPIC_KEYS } from './topics'
+import { SITE, TOPICS, TOPIC_KEYS, langOf } from './topics'
 
 const file = (p: string) => readFileSync(resolve(__dirname, '../../..', p), 'utf-8')
-const FIELDS = ['metaTitle', 'metaDesc', 'h1', 'sub', 'q', 'a', 'p1', 'p2', 'p3', 'p4'] as const
+const FIELDS = ['metaTitle', 'metaDesc', 'h1', 'sub', 'q', 'a', 'q2', 'a2', 'q3', 'a3', 'p1', 'p2', 'p3', 'p4', 'nav'] as const
 const ld = (html: string) => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]))
 
 describe('landing topics', () => {
@@ -48,8 +48,9 @@ describe('landing topics', () => {
   it('the build writes each topic its own head from index.html', () => {
     const index = file('index.html')
     for (const k of TOPIC_KEYS) {
-      const t = en.landing.topic[k]
-      const html = topicHtml(index, TOPICS[k], t)
+      const lang = langOf(k)
+      const t = (lang === 'ur' ? ur : en).landing.topic[k]
+      const html = topicHtml(index, TOPICS[k], t, lang)
       const url = `${SITE}${TOPICS[k]}`
       expect(html).toContain(`<link rel="canonical" href="${url}" />`)
       expect(html).toContain(`<meta property="og:url" content="${url}" />`)
@@ -60,7 +61,22 @@ describe('landing topics', () => {
       const data = ld(html)
       expect(data).toHaveLength(2)
       expect(data[1].url).toBe(url)
-      expect(data[1].mainEntity.acceptedAnswer.text).toBe(t.a)
+      // ADR-207: a page of three questions, the first the visitor came with, in the page's language
+      expect(data[1]['@type']).toEqual(['WebPage', 'FAQPage'])
+      expect(data[1].mainEntity.map((q: { acceptedAnswer: { text: string } }) => q.acceptedAnswer.text)).toEqual([t.a, t.a2, t.a3])
+      expect(html).toContain(`<html lang="${lang}" dir="${lang === 'ur' ? 'rtl' : 'ltr'}">`)
+      expect(html).toContain(`<h2>${t.q3}</h2>`)
+    }
+  })
+
+  it('every keyword page is in visits, llms.txt and the Caddy fresh list (ADR-207)', () => {
+    const llms = file('public/llms.txt')
+    const visits = file('../backend/app/modules/public/visits.py')
+    const caddy = file('../deploy/Caddyfile')
+    for (const k of TOPIC_KEYS) {
+      expect(visits).toContain(`"${TOPICS[k]}"`)
+      expect(caddy).toContain(` ${TOPICS[k]}`)
+      if (!['accessories', 'laptops', 'used'].includes(k)) expect(llms).toContain(`${SITE}${TOPICS[k]}`)
     }
   })
 

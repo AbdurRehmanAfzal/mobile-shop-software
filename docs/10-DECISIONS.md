@@ -362,6 +362,11 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-207 · 2026-12-29 · Accepted · Keyword pages for search and answer engines
+Context: no shop had come from the website yet. The public pages were 6, drawn by JavaScript in Urdu by default (an English-keyword page rendered in Urdu), with one question each and nothing for POS, repair, khata, IMEI, wholesale or a buyer's guide; AI crawlers read only the HTML.
+Decision: 8 new landing addresses on the ADR-115 machinery (`topics.ts`, texts `landing.topic.<key>.*` in three languages, the build writes each head), 11 in all; each page has three questions (`q/a`, `q2/a2`, `q3/a3`) shown on the page, in its noscript HTML, in `WebPage`+`FAQPage` data and in `llms.txt`; a page has a language (`TOPIC_LANG`, `langOf` — English except `/mobile-shop-software-urdu`), the build writes `<html lang dir>` and `og:locale` for it and the app shows that language to a visitor who has not chosen one (`showLocale`, never saved, a saved choice wins); sitemap, robots (Bingbot, Applebot-Extended), Caddy `@fresh` and `visits.PAGES` list every page. Plan, keywords and the owner's off-page steps: `docs/49-SEO-AEO-GEO-PLAN.md`.
+Consequences: one more page is data, not code; `seo.test.ts` checks lengths, the three questions, the lang and every list. Ranking needs the owner's side (Search Console, Bing, listings, reviews) — the code alone does not bring visitors.
+
 ## ADR-206 · 2026-12-29 · Accepted · A tablet view between the phone and the computer
 
 **Context.** The owner: on a Mac (and an iPad) the software showed the phone view. The app had two views only: below 1024 px the phone's 448 px column in the middle of the screen with the bottom tabs, from 1024 px the side panel. A Mac browser window a little narrower than 1024 px, an iPad in portrait (768–834 px) or an iPhone turned sideways got a thin phone strip on a big screen.

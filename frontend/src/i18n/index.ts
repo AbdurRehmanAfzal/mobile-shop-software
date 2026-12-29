@@ -34,6 +34,15 @@ export function setLocale(locale: Locale) {
   document.documentElement.dir = locale === 'ur' ? 'rtl' : 'ltr'
 }
 
+/** a page that speaks one language (a landing address, ADR-207) shows it to a visitor who never
+ *  chose one — without saving it, so the app's own default stays as it was */
+export function showLocale(locale: Locale) {
+  try { if (localStorage.getItem('locale')) return } catch { /* private mode */ }
+  void i18n.changeLanguage(locale)
+  document.documentElement.lang = locale === 'roman' ? 'ur-Latn' : locale
+  document.documentElement.dir = locale === 'ur' ? 'rtl' : 'ltr'
+}
+
 /** Every language's text for a key (resolved by `useLang().pick`). */
 export function both(key: string): { en: string; ur: string; roman: string } {
   return {
