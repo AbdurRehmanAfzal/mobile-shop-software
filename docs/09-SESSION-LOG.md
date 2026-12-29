@@ -3409,3 +3409,10 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 - Fixed on the way: "Close" after deleting a binned shop for ever did nothing on the new page (now back to the list); specs that pressed Escape to leave the shop's sheet now use the back link; `plan-reminders.spec` clicked the shop's name on the ADR-204 "WhatsApp before a package ends" card instead of its row, and raced a reminder call still in flight against the approval (now waits for a quiet network). Note: that spec's `API` is a literal `localhost:8000`.
 - Full server suite: green — every test passed, no failure or error (finished after the push).
 - Next: owner's manual steps in docs/29 (ADR-205 block). Open: nothing.
+
+## 2026-12-29 — A tablet view between the phone and the computer (ADR-206)
+- Owner: on a Mac the software showed the phone view. Cause: two views only — below 1024 px the phone's 448 px column (a Mac window a little narrower, an iPad upright, a phone sideways all got a thin strip); from 1024 px the side panel.
+- Built: the tablet view 768–1023 px in `Shell.tsx` (frame `md:max-w-none`, `md:px-8`, full-width bottom tabs centred in `max-w-2xl`, language / theme buttons in the top bar) and `MoneyDock.tsx` (full width). Phone and computer unchanged.
+- Verified: pictures at 390 (iPhone), 820 (iPad), 1000 (narrow Mac window), 1180 (iPad sideways), 1440 (Mac) — phone, tablet, tablet, computer, computer; `tsc -b`; vitest 94; Playwright on a private backend (:8011) and app (:5196): `phone-view.spec` (with the new tablet test), `appearance.spec`, `list-table.spec` — pass (list-table's money-dock check failed once and passed on the next run; once it failed only because the disk was full).
+- Note: the PC's C: drive was full (116 MB free) during the run; only this session's own test files were removed.
+- Not run: the full server suite (no server change).

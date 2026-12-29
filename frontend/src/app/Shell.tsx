@@ -152,11 +152,13 @@ export default function Shell() {
   }, [nav, jobs])
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-md flex-col bg-ground lg:max-w-[1360px]">
+    <div className="mx-auto flex min-h-dvh max-w-md flex-col bg-ground md:max-w-none lg:max-w-[1360px]">
+      {/* a phone: one column as wide as a phone; a tablet or a narrow computer window (768–1023 px):
+          the whole width with the phone's menu and tabs; a computer: the side panel */}
       {/* ADR-184: one even row on a phone — the menu, the shop, then hide, messages and profile */}
       <div className="sticky top-0 z-10">
       <PlanBar />
-      <header className="print:hidden flex flex-wrap items-center gap-x-2 gap-y-1 bg-ground/90 px-5 pb-2 pt-[max(10px,env(safe-area-inset-top))] backdrop-blur max-[479px]:px-4 max-[359px]:px-3 lg:pt-[max(14px,env(safe-area-inset-top))]">
+      <header className="print:hidden flex flex-wrap items-center gap-x-2 gap-y-1 bg-ground/90 px-5 pb-2 pt-[max(10px,env(safe-area-inset-top))] backdrop-blur max-[479px]:px-4 max-[359px]:px-3 md:px-8 lg:px-5 lg:pt-[max(14px,env(safe-area-inset-top))]">
           <button type="button" aria-label={pick('nav.menu')} aria-haspopup="dialog" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)} className="tap phone-head flex shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl bg-ink text-ground lg:hidden" data-testid="phone-menu-button">
             <Menu size={20} />
             <BtnText k={'nav.menu'} />
@@ -171,12 +173,12 @@ export default function Shell() {
         <div className="flex shrink-0 gap-1.5 max-[359px]:gap-1">
           {/* ADR-167: hide cost, khata, balances or asking prices while someone looks on */}
           <ScreenHide />
-          <button type="button" aria-label={pick('more.language')} onClick={() => setLangOpen(true)} className="tap hidden min-h-14 min-w-[52px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl border border-line bg-surface px-1.5 py-1 text-ink lg:flex">
+          <button type="button" aria-label={pick('more.language')} onClick={() => setLangOpen(true)} className="tap hidden min-h-14 min-w-[52px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl border border-line bg-surface px-1.5 py-1 text-ink md:flex">
             <Languages size={20} />
             <BtnText k={locale === 'roman' ? { en: 'Roman', ur: 'Roman', roman: 'Roman' } : LANG_NAMES[locale]} />
           </button>
           {/* shows the mode it switches to: a moon to go dark, a sun to go light */}
-          <button type="button" aria-label={pick(dark ? 'more.themeLight' : 'more.themeDark')} onClick={() => setTheme(dark ? 'light' : 'dark')} className="tap hidden min-h-14 min-w-[52px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl border border-line bg-surface px-1.5 py-1 text-ink lg:flex">
+          <button type="button" aria-label={pick(dark ? 'more.themeLight' : 'more.themeDark')} onClick={() => setTheme(dark ? 'light' : 'dark')} className="tap hidden min-h-14 min-w-[52px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl border border-line bg-surface px-1.5 py-1 text-ink md:flex">
             {dark ? <Sun size={20} /> : <Moon size={20} />}
             <BtnText k={dark ? 'more.themeLight' : 'more.themeDark'} />
           </button>
@@ -195,13 +197,13 @@ export default function Shell() {
       <div className="flex flex-1 gap-6 lg:px-5">
         <SidePanel />
 
-        <main className={`min-w-0 flex-1 px-5 pb-28 pt-1 max-[379px]:px-4 lg:px-0 lg:pb-10 ${wide ? 'lg:max-w-5xl' : 'lg:max-w-3xl'}`}>
+        <main className={`min-w-0 flex-1 px-5 pb-28 pt-1 max-[379px]:px-4 md:px-8 lg:px-0 lg:pb-10 ${wide ? 'lg:max-w-5xl' : 'lg:max-w-3xl'}`}>
           <Outlet />
         </main>
       </div>
 
-      <nav className="print:hidden fixed inset-x-0 bottom-0 z-10 mx-auto max-w-md border-t border-line bg-nav/95 pb-[max(8px,env(safe-area-inset-bottom))] pt-1.5 backdrop-blur lg:hidden">
-        <ul className="grid grid-cols-5 gap-1 px-2" dir={dir}>
+      <nav className="print:hidden fixed inset-x-0 bottom-0 z-10 mx-auto max-w-md border-t border-line bg-nav/95 md:max-w-none pb-[max(8px,env(safe-area-inset-bottom))] pt-1.5 backdrop-blur lg:hidden">
+        <ul className="mx-auto grid max-w-2xl grid-cols-5 gap-1 px-2" dir={dir}>
           {bar.map(({ to, key, Icon }) => (
             <li key={to}>
               <NavLink to={to} end={to === '/'} className={({ isActive }) => `tap flex min-h-14 flex-col items-center justify-center gap-0.5 ${isActive ? 'font-bold text-ink' : 'text-muted'}`}>

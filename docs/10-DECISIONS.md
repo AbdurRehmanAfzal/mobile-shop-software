@@ -362,6 +362,17 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-206 · 2026-12-29 · Accepted · A tablet view between the phone and the computer
+
+**Context.** The owner: on a Mac (and an iPad) the software showed the phone view. The app had two views only: below 1024 px the phone's 448 px column in the middle of the screen with the bottom tabs, from 1024 px the side panel. A Mac browser window a little narrower than 1024 px, an iPad in portrait (768–834 px) or an iPhone turned sideways got a thin phone strip on a big screen.
+
+**Decision.**
+- Three views, by the width of the window only (never by the device's name): a phone below 768 px (as before), a tablet from 768 to 1023 px, a computer from 1024 px (as before).
+- The tablet view is the phone's way of moving about (the Menu button, the bottom tabs, touch-sized pills) on the whole width: the frame drops its `max-w-md` at `md:`, the page and the top bar get `md:px-8`, the bottom tabs and the money buttons run the full width (the tabs centred in `max-w-2xl`), and the language and theme buttons show in the top bar as on a computer.
+- The phone and the computer look exactly as before; screens that lay out two columns from `lg:` keep one column on a tablet.
+
+**Consequences.** `e2e/phone-view.spec.ts` pins it: at 820 and 1000 px the page is the whole width with no sideways slide, at 1280 px the side panel is back. A new frame or bar that is as wide as a phone (`max-w-md`) gets `md:max-w-none`.
+
 ## ADR-205 · 2026-12-28 · Accepted · Fee payments for any months, corrected and undone; the shop's page in the control room; the thank-you with its figures
 
 **Context.** The owner: a customer cannot pick 2, 3, 4 or 5 months, only the fixed terms; a customer paid for 6 months and there is no proper modern invoice (logo, every detail, paid and unpaid); an amount and an "until" date were typed wrong and there is no way to correct them; the shop's popup in the control room holds everything in one narrow place; a customer who chose a term must be able to change it, and so must the provider; and when the provider approves, the customer should see what they paid, the actual price, the discount, from–to, the next payment, "upgrade any time", with a greeting.
