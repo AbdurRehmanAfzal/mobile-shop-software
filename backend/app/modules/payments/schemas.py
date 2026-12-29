@@ -90,6 +90,7 @@ class SettleSide(BaseModel):
     amount: Decimal  # what an adjust would put on bills now
     open_bills: Decimal
     free: Decimal  # money given / taken with no bill that is still free
+    from_returns: Decimal = Decimal(0)  # ADR-209: of `amount`, left on a returned bill
 
 
 class LendingEntry(BaseModel):

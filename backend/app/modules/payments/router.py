@@ -98,6 +98,19 @@ def settle(party_id: uuid.UUID, ctx: Transact, db: DB):
     return service.settle(db, ctx.shop_id, ctx.id, party_id)
 
 
+@router.post("/moved/{invoice_id}/undo", response_model=SettleOut)
+def undo_moves(invoice_id: uuid.UUID, ctx: Transact, db: DB):
+    """ADR-209: paid moved between this bill and another by "Adjust against bills" goes back."""
+    out = service.undo_moves(db, ctx.shop_id, ctx.id, invoice_id)
+    return {
+        "lines": [
+            {"payment_no": u["from"], "document_no": u["to"], "amount": u["amount"]}
+            for u in out["lines"]
+        ],
+        "total": out["total"],
+    }
+
+
 @router.get("/{payment_id}", response_model=PaymentOut)
 def get(payment_id: uuid.UUID, ctx: Ctx, db: DB):
     return service.to_out(db, service.get_payment(db, ctx.shop_id, payment_id))

@@ -362,6 +362,17 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-209 · 2026-12-29 · Accepted · What a return left on a bill pays the person's other open bills
+Context: owner's worked case — a phone sold to a customer for 550,000 (300,000 paid), a second sold to him for 650,000 on udhaar, then the first returned for 500,000 (a 50,000 cut, nothing handed over, the rest left in the khata). The books were right (khata 400,000, profit 100,000, the phone back in stock at 526,000), but the second bill still said 650,000 due: the 250,000 left by the return stayed as "paid" on the returned bill. "Adjust against bills" (ADR-041) used only payments with money left free, and money paid at the counter is the bill's `paid`, not a payment row.
+Decision:
+- What a return left is worked out by the server per returned sale bill: `paid − what is left of the bill − (handed back + cut)` of its returns not undone (`payments.service._return_credits`). It is a source of "Adjust against bills" before advances and len-den, oldest bill first; the summary says how much of the amount came from returns (`settle.in.from_returns`).
+- Adjusting moves the bills' `paid` only: down on the returned bill, up on the open one. No money, no posting, the khata balance unchanged (it was already credited by the return). Both bills keep a note (`invoices.moved_in` / `moved_out`, migration `8d1f3b5c7e9a`), and the bill's page says it in words with an Undo (`POST /payments/moved/{invoice_id}/undo`, both bills as they were, audited).
+- While a move stands neither bill is deleted, corrected or given another customer (`sales._later_links`); the delete-check says so (`bill_moved`) and the owner's delete-with-everything takes the move back first (`delcheck/force.py`). Undoing the return later needs nothing: the bills and the khata still agree (the moved part stays paid on the other bill).
+- A bill's state after adjusting counts its returned lines (`status_for(total − returned, paid)`), as the return does; open bills are measured the same way.
+- Screens: the Len-den tab's "Adjust against bills" adds the line "… was left from a phone or item that came back"; the return's done step shows the same offer (`SettleReturns.tsx`); the bill page shows the move (`BillMoves.tsx`).
+Not built: the same for a return to a seller (purchase side) — the shop's cut and refund rules differ there and no case asked for it.
+Consequences: `tests/test_return_credit_scenario.py` (the owner's case end to end, undo, force delete) and `e2e/return-settle.spec.ts` pin it; `tests/test_lending.py` now expects `from_returns` in the summary.
+
 ## ADR-208 · 2026-12-29 · Accepted · CRUD where it was still missing, and every list as cards or a table
 Context: owner — find where create / see / correct / delete is missing, module by module, and give every list the table layout. ADR-177 (2026-12-14) had found every kind of entry complete; ADR-178…207 added new kinds, and ADR-183 had converted the lists of that day only.
 How it was looked at: every write route (~210) set against the app's source; every list screen in `features/**` checked for `ListView`.

@@ -129,6 +129,8 @@ class SaleOut(BaseModel):
     paid: Decimal
     cash_tendered: Decimal | None = None
     khata_adjusted: Decimal | None = None
+    moved_in: list[dict] | None = None  # ADR-209: paid moved here from a returned bill
+    moved_out: list[dict] | None = None  # ADR-209: paid moved from here to another bill
     balance_due: Decimal
     cost_total: Decimal | None
     returned_total: Decimal

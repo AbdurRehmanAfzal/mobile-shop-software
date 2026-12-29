@@ -96,6 +96,10 @@ Owner / product decision-maker: **Abdur Rehman Afzal**.
 - Read ADR-115 before touching `ControlShell.tsx`, the `/control` routes, `landing/topics.ts`, `frontend/seo-pages.ts`, `index.html`'s head or the `try_files` line of `deploy/Caddyfile`.
 - Rules: the provider's screens live under `/control` in their own frame, never inside the shop `Shell` (`/admin` only redirects); the server still decides who the provider is on every request. A kind-of-shop landing address is one entry in `topics.ts` with `landing.topic.<key>.*` in three languages, a line in `sitemap.xml` and `robots.txt` (`seo.test.ts`); its HTML head is written by the build from the app's own strings — never hand-copy a head. When a feature ships that a shopkeeper would search for, add it to the landing page (`NEW`, FAQ), `index.html` (`featureList`, `FAQPage`) and `llms.txt` together.
 
+## What a return left pays the next bill (owner 2026-12-29, ADR-209)
+- Read ADR-209 before touching `payments.service._return_credits` / `_move` / `undo_moves` / `_bill_status`, `invoices.moved_in / moved_out`, `SettleReturns.tsx` or `BillMoves.tsx`.
+- Rules: adjusting moves only the bills' `paid` — never money, a posting or the khata balance; what a return left is the server's (`paid − left − (handed back + cut)`); both bills keep the note and neither is deleted or corrected while it stands (`_later_links`, delete-check `bill_moved`, `force.py` undoes it first); `tests/test_return_credit_scenario.py` and `e2e/return-settle.spec.ts` pin it.
+
 ## CRUD gaps closed, every list a ListView (owner 2026-12-29, ADR-208)
 - Read ADR-208 before touching `admin/fees.edit_due / void_due`, `fee_dues.voided_at`, `FeeCreditCard.tsx`, `ModelSpecs.tsx`, `BoxContents.tsx` or `PATCH /expenses/claims/{id}`.
 - Rules: a fee due is never deleted — waived with a reason, out of every sum and the shop's pages, never charged again; nothing paid against it is waived and the months come back only while the end is where it left it; a waived late fee stops the fine; a list on a new screen is a `ListView` (ADR-183) with the row's live buttons; `tests/test_fee_due_crud.py` and `e2e/crud-208.spec.ts` pin it.

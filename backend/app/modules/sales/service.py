@@ -755,6 +755,8 @@ def _later_links(
             )
         )
     )
+    # ADR-209: paid moved onto this bill from a returned one, or from this one onto another
+    later = later or bool(inv.moved_in or inv.moved_out)
     return bool(later), bool(linked)
 
 

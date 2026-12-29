@@ -81,6 +81,14 @@ the accessories "Opening stock" batches (made by the migration).
 
 ## D. Manual testing (nothing tested by you yet)
 
+### A return's money on the next bill (2026-12-29, ADR-209)
+
+| Done | What | Why |
+|---|---|---|
+| [ ] | Sell a phone to a customer with part paid, sell him a second one on udhaar, then return the first with a cut and "keep in khata" | the done screen offers **Adjust now** with the amount the return left |
+| [ ] | Tap **Adjust now**, open the second bill | it shows "… came from returned bill …" and the right amount still due; the khata total is the same as before |
+| [ ] | On that bill tap **Undo the adjustment** | both bills show what they showed before; deleting the second bill works again |
+
 ### Corrections and tables (2026-12-29, ADR-208)
 
 | Done | What | Why |

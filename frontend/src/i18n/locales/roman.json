@@ -629,7 +629,12 @@
     "addPicked": "{{n}} bill mein daalein",
     "priceEach": "Fi piece qeemat",
     "setAll": "Sab {{n}} par lagayein",
-    "searchAll": "IMEI, model, naam, phone ya accessory"
+    "searchAll": "IMEI, model, naam, phone ya accessory",
+    "moved": {
+      "in": "Yahan paid mein se {{amount}} wapis hue bill {{no}} se aaye",
+      "out": "Is bill par paid {{amount}} ab bill {{no}} par lage hain",
+      "undo": "Adjustment khatam karein"
+    }
   },
   "pay": {
     "title": "Paise",
@@ -4822,7 +4827,8 @@
     "cancelHint": "Ghalti se daali gayi raqam ke liye, maslan diye thay magar liye likh diya. Yeh mitti nahi: cancel hoti hai (raqam khate aur cash se wapas), aur history mein wajah ke saath rehti hai.",
     "cancelOnly": "Sirf cancel karein",
     "cancelAsGive": "Cancel kar ke diye mein daalein",
-    "cancelAsTake": "Cancel kar ke liye mein daalein"
+    "cancelAsTake": "Cancel kar ke liye mein daalein",
+    "settleReturn": "Is mein se {{amount}} wapis aaye mobile ya saman ke bill par bache thay"
   },
   "rlab": {
     "sticker": "Repair sticker",
@@ -6042,7 +6048,8 @@
       "moved_after_sale": "{{phone}} ab is customer ke paas waisa nahi jaisa becha gaya tha.",
       "moved_after_return": "{{phone}} is wapsi ke baad aage ja chuka hai.",
       "repair_given_back": "Repair {{ref}} customer ko wapas di ja chuki hai.",
-      "lab_charge_booked": "Repair {{ref}} par lab ka kharcha likha ja chuka hai. Is ki jagah \"theek nahi hua\" kar ke wapas karein."
+      "lab_charge_booked": "Repair {{ref}} par lab ka kharcha likha ja chuka hai. Is ki jagah \"theek nahi hua\" kar ke wapas karein.",
+      "bill_moved": "Is bill aur {{ref}} ke darmiyan {{amount}} adjust hue thay. Pehle is bill par woh khatam karein."
     }
   },
   "ledgerRep": {

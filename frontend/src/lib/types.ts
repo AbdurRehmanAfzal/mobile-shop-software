@@ -319,6 +319,9 @@ export interface Invoice {
   total: Money
   paid: Money
   returned_total: Money
+  /** ADR-209: paid moved here from a returned bill / from here to another bill */
+  moved_in?: { invoice_id: UUID; no: string; amount: Money; at: string }[] | null
+  moved_out?: { invoice_id: UUID; no: string; amount: Money; at: string }[] | null
   balance_due: Money
   cost_total: Money | null
   profit: Money | null

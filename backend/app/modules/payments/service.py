@@ -402,6 +402,106 @@ def lending_balances(
     return {k: v for k, v in out.items() if v != ZERO}
 
 
+def _bill_due(d) -> Decimal:
+    """What is still to pay on a bill; a sale bill's returned lines are not owed (ADR-209)."""
+    back = getattr(d, "returned_total", ZERO) if isinstance(d, Invoice) else ZERO
+    return money(d.total - (back or ZERO) - d.paid)
+
+
+def _bill_status(d) -> None:
+    """A sale bill is paid when what is left of it after returns is paid (as the return itself
+    works it out, `returns.service.sale_return`)."""
+    if isinstance(d, Invoice) and d.status not in (InvoiceStatus.VOID, InvoiceStatus.RETURNED):
+        d.status = status_for(money(d.total - (d.returned_total or ZERO)), d.paid)
+
+
+def _return_credits(db: Session, shop_id: uuid.UUID, party_id: uuid.UUID) -> list:
+    """ADR-209: what was paid on a sale bill whose phone or item came back, that the return neither
+    handed back nor kept as a cut, stays on that bill as paid. It is already in the khata (the
+    return credited it), so it may pay the person's other open bills — the bills' paid moves, the
+    khata balance and the books do not."""
+    from app.modules.returns.models import ReturnDoc, ReturnKind  # here: an import cycle
+
+    bills = db.scalars(
+        select(Invoice)
+        .where(
+            Invoice.shop_id == shop_id,
+            Invoice.party_id == party_id,
+            Invoice.returned_total > ZERO,
+            Invoice.status != InvoiceStatus.VOID,
+        )
+        .order_by(Invoice.date, Invoice.created_at)
+    ).all()
+    out = []
+    for inv in bills:
+        rets = db.scalars(
+            select(ReturnDoc).where(
+                ReturnDoc.shop_id == shop_id,
+                ReturnDoc.kind == ReturnKind.SALE,
+                ReturnDoc.document_id == inv.id,
+                ReturnDoc.status != "voided",
+            )
+        ).all()
+        handed = money(sum((money(r.refund_amount + r.kept_amount) for r in rets), ZERO))
+        free = money(inv.paid - max(ZERO, money(inv.total - inv.returned_total)) - handed)
+        if free > ZERO:
+            out.append((inv, free))
+    return out
+
+
+def _move(src: Invoice, dst: Invoice, amount: Decimal, user_id) -> None:
+    """`amount` of what was paid on `src` is now paid on `dst` — both bills keep a note of it, so
+    neither is deleted or corrected while the move stands (`sales._later_links`, delete-check)."""
+    src.paid = money(src.paid - amount)
+    dst.paid = money(dst.paid + amount)
+    at = utcnow().isoformat()
+    note = {"amount": str(amount), "at": at, "by": str(user_id) if user_id else None}
+    src.moved_out = [*(src.moved_out or []), {**note, "invoice_id": str(dst.id), "no": dst.no}]
+    dst.moved_in = [*(dst.moved_in or []), {**note, "invoice_id": str(src.id), "no": src.no}]
+    _bill_status(src)
+    _bill_status(dst)
+
+
+def undo_moves(db: Session, shop_id: uuid.UUID, user_id, invoice_id: uuid.UUID, *, commit=True):
+    """Every move this bill took part in, either way, taken back: each bill's paid as it was."""
+    inv = db.get(Invoice, invoice_id)
+    if inv is None or inv.shop_id != shop_id:
+        raise NotFound(code="invoice_not_found")
+    pairs = [(db.get(Invoice, uuid.UUID(m["invoice_id"])), inv) for m in inv.moved_in or []]
+    pairs += [(inv, db.get(Invoice, uuid.UUID(m["invoice_id"]))) for m in inv.moved_out or []]
+    undone = []
+    for src, dst in pairs:
+        if src is None or dst is None:
+            continue
+        mine = [m for m in dst.moved_in or [] if m["invoice_id"] == str(src.id)]
+        amount = money(sum((money(m["amount"]) for m in mine), ZERO))
+        if amount <= ZERO:
+            continue
+        if amount > dst.paid:
+            raise Conflict(code="move_used", message_en=f"{dst.no} was changed since")
+        dst.paid = money(dst.paid - amount)
+        src.paid = money(src.paid + amount)
+        dst.moved_in = [m for m in dst.moved_in if m["invoice_id"] != str(src.id)] or None
+        src.moved_out = [m for m in src.moved_out or [] if m["invoice_id"] != str(dst.id)] or None
+        _bill_status(src)
+        _bill_status(dst)
+        undone.append({"from": src.no, "to": dst.no, "amount": amount})
+    if not undone:
+        raise ValidationFailed(code="nothing_to_undo")
+    record_audit(
+        db,
+        shop_id=shop_id,
+        user_id=user_id,
+        entity="invoice",
+        entity_id=inv.id,
+        action="undo_bill_move",
+        after={"moves": [{**u, "amount": str(u["amount"])} for u in undone]},
+    )
+    if commit:
+        db.commit()
+    return {"lines": undone, "total": money(sum((u["amount"] for u in undone), ZERO))}
+
+
 def _settle_plan(db: Session, shop_id: uuid.UUID, party_id: uuid.UUID) -> dict:
     """What can be put on the person's open bills from money already given / taken with no bill:
     money they gave the shop (advance or len-den) against their unpaid sale bills, money the shop
@@ -435,7 +535,13 @@ def _settle_plan(db: Session, shop_id: uuid.UUID, party_id: uuid.UUID) -> dict:
             if free > ZERO:
                 sources.append((p, free))
         docs = _open_documents(db, shop_id, party_id, direction)
-        due = money(sum((money(d.total - d.paid) for d in docs), ZERO))
+        if direction == PaymentDirection.IN:
+            docs = [d for d in docs if _bill_due(d) > ZERO]
+        from_returns = (
+            _return_credits(db, shop_id, party_id) if direction == PaymentDirection.IN else []
+        )
+        sources = [*from_returns, *sources]  # what a return left on a bill goes first
+        due = money(sum((_bill_due(d) for d in docs), ZERO))
         free_total = money(sum((f for _, f in sources), ZERO))
         out[direction] = {
             "sources": sources,
@@ -443,6 +549,7 @@ def _settle_plan(db: Session, shop_id: uuid.UUID, party_id: uuid.UUID) -> dict:
             "amount": min(due, free_total),
             "open_bills": due,
             "free": free_total,
+            "from_returns": min(due, money(sum((f for _, f in from_returns), ZERO))),
         }
     return out
 
@@ -450,7 +557,12 @@ def _settle_plan(db: Session, shop_id: uuid.UUID, party_id: uuid.UUID) -> dict:
 def settle_summary(db: Session, shop_id: uuid.UUID, party_id: uuid.UUID) -> dict:
     s = _settle_plan(db, shop_id, party_id)
     return {
-        d: {"amount": s[d]["amount"], "open_bills": s[d]["open_bills"], "free": s[d]["free"]}
+        d: {
+            "amount": s[d]["amount"],
+            "open_bills": s[d]["open_bills"],
+            "free": s[d]["free"],
+            "from_returns": s[d]["from_returns"],
+        }
         for d in ("in", "out")
     }
 
@@ -464,7 +576,7 @@ def settle(db: Session, shop_id: uuid.UUID, user_id: uuid.UUID, party_id: uuid.U
     plan = _settle_plan(db, shop_id, party_id)
     done: list[dict] = []
     for direction in ("in", "out"):
-        docs = [[d, money(d.total - d.paid)] for d in plan[direction]["docs"]]
+        docs = [[d, _bill_due(d)] for d in plan[direction]["docs"]]
         for p, free in plan[direction]["sources"]:
             for slot in docs:
                 if free <= ZERO:
@@ -474,6 +586,12 @@ def settle(db: Session, shop_id: uuid.UUID, user_id: uuid.UUID, party_id: uuid.U
                 if take <= ZERO:
                     continue
                 kind = "invoice" if isinstance(doc, Invoice) else "purchase"
+                if isinstance(p, Invoice):  # ADR-209: what a return left on a bill
+                    _move(p, doc, take, user_id)
+                    done.append({"payment_no": p.no, "document_no": doc.no, "amount": take})
+                    slot[1] = money(due - take)
+                    free = money(free - take)
+                    continue
                 no = _apply_allocation(db, shop_id, party_id, direction, kind, doc.id, take, +1)
                 p.allocations = [
                     *p.allocations,
@@ -486,6 +604,7 @@ def settle(db: Session, shop_id: uuid.UUID, user_id: uuid.UUID, party_id: uuid.U
                     },
                 ]
                 p.updated_at = utcnow()
+                _bill_status(doc)
                 slot[1] = money(due - take)
                 free = money(free - take)
                 done.append({"payment_no": p.no, "document_no": no, "amount": take})

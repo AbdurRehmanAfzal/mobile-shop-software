@@ -236,6 +236,11 @@ class _Run:
         ex = self._exchange_of(invoice_id=inv.id)
         if ex is not None:
             return self.exchange(ex, depth)
+        if inv.moved_in or inv.moved_out:  # ADR-209: the bills' paid as it was before the move
+            from app.modules.payments.service import undo_moves
+
+            undo_moves(self.db, self.shop_id, self.ctx.id, inv.id, commit=False)
+            self.done("bill_move", inv.no, inv.party_id)
         self.returns_of(inv.id)
         self.payments_on(inv.party_id, inv.id)
         plan = self.db.scalar(

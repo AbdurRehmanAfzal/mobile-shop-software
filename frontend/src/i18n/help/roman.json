@@ -3331,6 +3331,11 @@
       "title": "Len-den ki entry cancel karein",
       "body": "Owner ya manager. Ghalat entry wajah ke saath cancel hoti hai, kabhi mitti nahi: raqam khate aur cash se wapas, aur entry list mein kati hui rehti hai. \"Cancel kar ke … mein daalein\" usi raqam ke saath doosri taraf kholta hai taake durust daalein.",
       "example": "Ali se 5,000 liye likha, magar aap ne diye thay: Cancel → Cancel kar ke diye mein daalein → Save."
+    },
+    "settleReturn": {
+      "title": "Wapsi se bachi raqam",
+      "body": "Jab koi mobile ya saman wapis aaye aur us par di gayi raqam na wapis di jaye na katoti mein rakhi jaye, to woh khata mein rehti hai. \"Adjust now\" use is shakhs ke khule bills par lagata hai, purane pehle. Khata ka kul nahi badalta, sirf bills paid dikhte hain. Bill par ise khatam kiya ja sakta hai.",
+      "example": "550,000 ke mobile par 300,000 diye, 50,000 katoti ke saath wapis kiya: 250,000 bache. Phir 650,000 ke naye bill par 400,000 baqi dikhte hain."
     }
   },
   "device": {
@@ -5013,6 +5018,11 @@
       "title": "Sab ki ek qeemat",
       "body": "Jab bill mein ek model ke kai phone hon to yahan ek ki qeemat likhein, sab par lag jati hai. Neeche kisi ek phone ki qeemat phir bhi badal sakte hain.",
       "example": "Ek dukaan ko 5 iPhone 17, har ek 3,10,000 → 310000 likhein → sab 5 par lagayein."
+    },
+    "moved": {
+      "title": "Bills ke darmiyan paid raqam",
+      "body": "Jis bill ka mobile ya saman wapis aaya, us par paid ka kuch hissa ab is shakhs ke doosre bill par laga hai. Koi raqam na aayi na gayi, khata wohi hai. Jab tak yeh rahe, koi bill delete ya theek nahi hota; \"Undo\" dono bill pehle jaise kar deta hai.",
+      "example": "INV-1 wapis aaya aur us par 250,000 bache; INV-2 ke 250,000 ab paid hain aur 400,000 baqi hain."
     }
   },
   "exchange": {

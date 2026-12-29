@@ -69,6 +69,9 @@ class Invoice(UUIDPk, ShopScoped, Timestamped, Base):
     # owner 2026-11-06: of the cash given, the part kept against the customer's old udhaar instead of
     # handed back as change (a payment received is posted for it with the sale)
     khata_adjusted: Mapped[Decimal | None] = mapped_column()
+    # ADR-209: paid moved from a bill whose goods came back onto another open bill of the person
+    moved_in: Mapped[list[dict] | None] = mapped_column(JSON)
+    moved_out: Mapped[list[dict] | None] = mapped_column(JSON)
     notes: Mapped[str | None] = mapped_column(Text)
     created_by: Mapped[uuid.UUID | None] = mapped_column(
         Uuid, ForeignKey("users.id", ondelete="SET NULL")
