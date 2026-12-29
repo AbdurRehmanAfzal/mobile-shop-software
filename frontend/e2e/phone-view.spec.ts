@@ -96,3 +96,20 @@ for (const [lang, width] of [['en', 360], ['ur', 390], ['roman', 320]] as const)
     }
   })
 }
+
+// ADR-206: a tablet or a narrow computer window (768–1023 px) uses the whole width — never the
+// phone's 448 px column in the middle of a big screen; a computer from 1024 px has the side panel
+test('a tablet and a narrow computer window use the whole width; a computer has the side panel', async ({ page, request }) => {
+  await shop(page, request)
+  for (const w of [820, 1000]) {
+    await page.setViewportSize({ width: w, height: 900 })
+    await page.goto('/')
+    await expect(page.getByTestId('phone-menu-button')).toBeVisible()
+    const main = await page.locator('main').first().boundingBox()
+    expect(main!.width).toBeGreaterThan(w - 80)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(w)
+  }
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/')
+  await expect(page.getByTestId('phone-menu-button')).toBeHidden()
+})

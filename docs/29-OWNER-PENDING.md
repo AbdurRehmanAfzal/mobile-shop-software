@@ -81,6 +81,13 @@ the accessories "Opening stock" batches (made by the migration).
 
 ## D. Manual testing (nothing tested by you yet)
 
+### A tablet view (2026-12-29, ADR-206)
+
+| Done | What | Why |
+|---|---|---|
+| [ ] | Open the software on the Mac in Safari, full screen, then make the window narrower bit by bit | full screen: the side panel; narrower: the whole width with Menu and the bottom tabs; never a thin phone strip in the middle |
+| [ ] | On an iPad: upright and sideways; on an iPhone: upright | iPad upright: the whole width with tabs; sideways: the side panel; iPhone: the phone view as before |
+
 ### Fee payments: any months, correct / undo, the shop's page (2026-12-28, ADR-205)
 
 The deploy runs the migration `6b9d1f3a5c7e` by itself (seven new columns on `fee_payments`, nothing changed).

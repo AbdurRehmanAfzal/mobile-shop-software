@@ -209,6 +209,7 @@ Owner / product decision-maker: **Abdur Rehman Afzal**.
 
 ## The phone view (shopkeepers 2026-12-16, ADR-184)
 - Read ADR-184 before touching `app/menu.ts`, `PhoneMenu.tsx`, the top bar in `Shell.tsx`, `OtherJobs` on the home screen or the ADR-184 part of `index.css`.
+- ADR-206: three views by width only — phone < 768 px, tablet 768–1023 px (the phone's menu and tabs on the whole width, `md:`), computer ≥ 1024 px (`lg:`); a frame or bar as wide as a phone (`max-w-md`) gets `md:max-w-none`; never decide the view from the device's name.
 - Rules: a page of the side panel is added in `app/menu.ts` only (the panel and the phone's menu both read it); a row of pills gets the class `pills` (tabs with an icon: `pills pill-tabs`) and never a sideways scroll of its own; phone sizes live in that one media rule (pills 44 px, top buttons 48 px), never per screen; the computer's look stays; `e2e/phone-view.spec.ts` pins the menu, the sizes and the widths (320 / 360 / 390 px, three languages).
 
 ## A customer's data: full backup, clear, delete for ever, shops by city (owner 2026-12-06, ADR-171)
