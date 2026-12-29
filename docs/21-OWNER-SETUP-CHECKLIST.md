@@ -12,7 +12,7 @@ Log in with the super-admin number → More → Super admin → **Fees** card.
 | Button | What to enter | Shown to shopkeepers as |
 |---|---|---|
 | **Billing settings** → Bank | Bank name · Account title · Account number · IBAN · Branch | the first block of the popup and of More → Software fees, each line with a Copy button. While any of these still says `PLACEHOLDER`, the whole bank block is hidden. |
-| **Billing settings** → Support | Support phone · Support WhatsApp (e.g. `+92 316 4001668`) | the "WhatsApp us" button (prefilled with the shop's name and plan). Until changed from `+92 300 0000000` the app falls back to the number in `AuthLayout.MAKER`. |
+| **Billing settings** → Support | Support phone · Support WhatsApp (e.g. `+92 334 1500888`) | the "WhatsApp us" button (prefilled with the shop's name and plan). Until changed from `+92 300 0000000` the app falls back to the number in `AuthLayout.MAKER`. |
 | **Billing settings** → Reminder schedule | Yellow bar from **7** days · Orange bar + popup from **3** · Red bar + popup from **1** · Grace days after expiry **7** · Snooze hours **4** | the stages in §3. These are the spec's defaults; change them here, no deploy needed. |
 | **Billing settings** → Note (en / ur / roman) | optional one-liner, e.g. "Send the screenshot on WhatsApp after paying" | under the warning text in the popup |
 | **Accounts** | Easypaisa / JazzCash / SadaPay / bank wallets: label, account name, number, note | the wallet rows under the bank block (this existed before; it is reused) |

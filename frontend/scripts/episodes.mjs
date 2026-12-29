@@ -24,7 +24,7 @@ const IMEI = { a15: imei(1), dealer: imei(2), used: imei(3) }
 export const DESCRIPTION = [
   'Mobile Shop software — mobile, laptop aur accessories dukaan ke liye. Urdu / Roman Urdu / English.',
   'Free trial: https://mobileshop.oopsolutions.com/welcome?utm_source=youtube',
-  'WhatsApp: 0316 4001668',
+  'WhatsApp: 0334 1500888',
 ]
 
 // pick a phone of the list by its name

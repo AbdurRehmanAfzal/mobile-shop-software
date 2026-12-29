@@ -6,7 +6,7 @@ for training shops. Each folder holds one module's video.
 **What a video is:** a screen recording of the real app on a fresh demo shop ("Al-Madina Mobile
 Zone", made-up people and numbers — never a real shop), phone size 9:16 (1080×1920, MP4, H.264),
 the app in Roman Urdu, a caption on the screen for each step, an opening card (module name) and a
-closing card (free demo, WhatsApp 0316 4001668, mobileshop.oopsolutions.com). **No voice and no
+closing card (free demo, WhatsApp 0334 1500888, mobileshop.oopsolutions.com). **No voice and no
 music** — post it as it is with the caption from the posting sheet, or add your voice / music in
 CapCut. About 25–40 seconds each: right for Reels, TikTok, YouTube Shorts and WhatsApp status.
 

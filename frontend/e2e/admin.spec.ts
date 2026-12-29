@@ -19,7 +19,7 @@ test('login page: no create-shop button, maker footer', async ({ page }) => {
   await expect(page.getByText(/Create a new shop|Create shop/)).toHaveCount(0)
   await expect(page.getByRole('link', { name: /oopsolutions\.com/ })).toHaveAttribute('href', 'https://oopsolutions.com')
   await expect(page.getByText(/Abdur Rehman Afzal/)).toBeVisible()
-  await expect(page.getByRole('link', { name: /Abdur Rehman Afzal/ })).toHaveAttribute('href', 'tel:+923164001668')
+  await expect(page.getByRole('link', { name: /Abdur Rehman Afzal/ })).toHaveAttribute('href', 'tel:+923341500888')
   await page.screenshot({ path: 'test-results/login.png', fullPage: true })
   await page.getByRole('button', { name: 'اردو' }).click()
   await page.screenshot({ path: 'test-results/login-ur.png', fullPage: true })

@@ -23,7 +23,7 @@ Owner 2026-12-24: **Roman Urdu on screen, voice only** (no face). The series pla
 ```
 Mobile Shop software — mobile, laptop aur accessories dukaan ke liye. Urdu / Roman Urdu / English.
 Free trial: https://mobileshop.oopsolutions.com/welcome?utm_source=youtube
-WhatsApp: 0316 4001668
+WhatsApp: 0334 1500888
 ```
 
 Never tap WhatsApp on a demo number; never show a real shop, CNIC or number. The lines say only what the

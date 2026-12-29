@@ -248,6 +248,6 @@ These are **planned** and are **not available yet**:
 ## 7. Contact
 
 **OOP Solutions** · oopsolutions.com
-**Abdur Rehman Afzal** · +92 316 4001668
+**Abdur Rehman Afzal** · +92 334 1500888
 
 Want this app for your shop? Contact us, and we will open your shop and set it up for you.

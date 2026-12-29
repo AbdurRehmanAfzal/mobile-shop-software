@@ -1,6 +1,6 @@
 // n8n Code node "Pick today's row" (Run once for all items).
 // Finds the sheet row whose post_date is today (Pakistan time) and still a draft, and builds the prompt.
-const WA = '0316 4001668'
+const WA = '0334 1500888'
 const today = $now.setZone('Asia/Karachi').toFormat('yyyy-MM-dd')
 const row = $input.all().map((i) => i.json)
   .find((r) => String(r.post_date || '').slice(0, 10) === today && String(r.status || 'draft').toLowerCase() === 'draft')

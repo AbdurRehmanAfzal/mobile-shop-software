@@ -15,7 +15,7 @@ shopkeepers and their customers, in the software's own look. The posting calenda
 3. Layout in Canva, every poster the same:
    - top third: the headline (Urdu big, Roman Urdu small under it, or only one of them);
    - middle: the picture;
-   - bottom band (emerald #1E6B45): logo left · "Free trial" in the middle · WhatsApp 0316 4001668 right;
+   - bottom band (emerald #1E6B45): logo left · "Free trial" in the middle · WhatsApp 0334 1500888 right;
    - website line: mobileshop.oopsolutions.com.
 4. **A screen of the app is always a real screenshot**, put into a phone frame in Canva. Never ask the
    AI to draw the app: it invents buttons that do not exist. (Screenshots: `frontend/scripts/landing-assets.mjs`,

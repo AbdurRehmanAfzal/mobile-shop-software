@@ -293,7 +293,7 @@ Yeh settings sab dukaanon ke liye aik sath hain. Super admin page par, **Softwar
 Aik baar bharein:
 
 - **Bank ka naam**, **Account title** (bilkul waisa jaisa bank dikhata hai), **Account number**, **IBAN** (24 huroof, PK se shuru) aur **Branch**.
-- **Support phone** aur **Support WhatsApp**: jahan dukaanein madad ke liye call karti hain aur adaigi ke screenshot bhejti hain, maslan +92 316 4001668.
+- **Support phone** aur **Support WhatsApp**: jahan dukaanein madad ke liye call karti hain aur adaigi ke screenshot bhejti hain, maslan +92 334 1500888.
 - **Note (English)**, **Note (Urdu)**, **Note (Roman)**: aik chhoti line jo aap ki adaigi ki tafseel ke sath nazar aati hai, maslan "Transfer ke remarks mein apni dukaan ka naam likhein."
 
 Jab tak bank wali lines mein "PLACEHOLDER" likha hai, sheet khabardar karti hai **Abhi sample tafseel lagi hai — apni asli tafseel bharein.** aur dukaanon ko bank wala hissa bilkul nazar nahi aata.

@@ -145,7 +145,7 @@ def test_billing_settings_belong_to_the_provider(client, owner, db, monkeypatch)
                 "iban": "PK36MEZN0000000123456789",
                 "branch": "Faisalabad",
             },
-            "support": {"phone": "+92 316 4001668", "whatsapp": "+92 316 4001668"},
+            "support": {"phone": "+92 334 1500888", "whatsapp": "+92 334 1500888"},
             "schedule": {"grace_days": 10, "warn_days": 4},
         },
     )
@@ -163,7 +163,7 @@ def test_billing_settings_belong_to_the_provider(client, owner, db, monkeypatch)
     }
     r = owner.get("/api/v1/plan/reminder").json()
     assert r["billing"]["bank"]["iban"].startswith("PK36") and r["grace_days"] == 10
-    assert r["billing"]["support"]["whatsapp"] == "+92 316 4001668"
+    assert r["billing"]["support"]["whatsapp"] == "+92 334 1500888"
     # 4 days before is now a popup day; a shop can get its own grace
     _expire_in(db, owner, 4)
     assert owner.get("/api/v1/plan/reminder").json()["stage"] == "warn"

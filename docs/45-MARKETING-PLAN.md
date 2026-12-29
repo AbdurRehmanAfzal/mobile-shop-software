@@ -151,7 +151,7 @@ Write captions in **Roman Urdu** (it is how shopkeepers type), with an Urdu line
 > Chori ka phone khareed liya to nuqsan bhi aap ka, pareshani bhi aap ki.
 > Mobile Shop software mein phone khareedne se pehle: CNIC scan, PTA aur IMEI check, aur bechne wale ka dastakhat screen par.
 > Har phone ki poori history IMEI se — kis se liya, kab becha.
-> Free demo ke liye WhatsApp: 0316 4001668
+> Free demo ke liye WhatsApp: 0334 1500888
 
 **Khata (day 4)**
 > Register mein udhaar dhoondte dhoondte customer chala jata hai.
@@ -169,7 +169,7 @@ Write captions in **Roman Urdu** (it is how shopkeepers type), with an Urdu line
 
 **Offer (day 14)**
 > Free demo. Aap ki dukaan, aap ka data, 15 minute.
-> WhatsApp par "DEMO" likh kar bhejein: 0316 4001668
+> WhatsApp par "DEMO" likh kar bhejein: 0334 1500888
 
 **Urdu image lines (short, for the picture itself):**
 - چوری کا فون؟ پہلے تصدیق، پھر خریداری
