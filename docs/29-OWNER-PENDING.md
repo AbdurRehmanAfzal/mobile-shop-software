@@ -85,7 +85,8 @@ the accessories "Opening stock" batches (made by the migration).
 
 | Done | What | Why |
 |---|---|---|
-| [ ] | Google Search Console: add `mobileshop.oopsolutions.com`, verify by DNS TXT, submit `/sitemap.xml`, "Request indexing" for the 11 pages | Google learns the new pages in days instead of months |
+| [x] | 2026-12-29 — Google Search Console: `oopsolutions.com` and `mobileshop.oopsolutions.com` verified (Domain properties); `/sitemap.xml` submitted — Success, 14 pages discovered |
+| [ ] | "Request indexing" (URL inspection) for the 11 keyword pages, a few a day | Google learns the new pages in days instead of months |
 | [ ] | Bing Webmaster Tools: "Import from Google Search Console", submit the sitemap | ChatGPT search and Copilot answer from Bing |
 | [ ] | Google Business Profile for OOP Solutions | shows on Maps and "software company near me" |
 | [ ] | Listings on Capterra, G2, SoftwareSuggest, SourceForge, Product Hunt | answer engines quote these directories |
