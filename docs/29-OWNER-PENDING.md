@@ -87,7 +87,8 @@ the accessories "Opening stock" batches (made by the migration).
 |---|---|---|
 | [x] | 2026-12-29 — Google Search Console: `oopsolutions.com` and `mobileshop.oopsolutions.com` verified (Domain properties); `/sitemap.xml` submitted — Success, 14 pages discovered |
 | [ ] | "Request indexing" (URL inspection) for the 11 keyword pages, a few a day | Google learns the new pages in days instead of months |
-| [ ] | Bing Webmaster Tools: "Import from Google Search Console", submit the sitemap | ChatGPT search and Copilot answer from Bing |
+| [x] | 2026-12-29 — Bing Webmaster Tools: `oopsolutions.com` imported, `mobileshop.oopsolutions.com` verified by `BingSiteAuth.xml` (keep that file in `frontend/public`) |
+| [x] | 2026-12-29 — Bing: `/sitemap.xml` submitted (Success, 14 URLs) and the 14 addresses sent by URL Submission | ChatGPT search and Copilot answer from Bing |
 | [ ] | Google Business Profile for OOP Solutions | shows on Maps and "software company near me" |
 | [ ] | Listings on Capterra, G2, SoftwareSuggest, SourceForge, Product Hunt | answer engines quote these directories |
 | [ ] | Ask the "best POS software Pakistan 2026" article writers to add us (sabt.pk, mintpos.pk, netstech.net, hisabkarlay.com) | AI answers copy those lists |

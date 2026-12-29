@@ -26,7 +26,7 @@ const RAW = join(tmpdir(), `mshop-videos-${Date.now()}`)
 const PHONE = `037${Math.floor(10_000_000 + Math.random() * 89_999_999)}`
 const PASS = 'demo12345'
 const SITE = 'mobileshop.oopsolutions.com'
-const WA = '0316 4001668'
+const WA = '0334 1500888'
 // a phone-sized screen (the app's phone view) recorded at its own size, then doubled to 1080×1920
 const VW = 540
 const VH = 960

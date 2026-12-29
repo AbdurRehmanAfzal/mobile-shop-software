@@ -248,6 +248,6 @@ Yeh sab **planned** hai, **abhi app mein nahi**:
 ## 7. Raabta
 
 **OOP Solutions** · oopsolutions.com
-**Abdur Rehman Afzal** · +92 316 4001668
+**Abdur Rehman Afzal** · +92 334 1500888
 
 Apni dukaan ke liye yeh app chahiye? Hum se raabta karein, hum aap ki dukaan khol kar set kar denge.

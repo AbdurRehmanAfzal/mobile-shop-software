@@ -56,7 +56,7 @@ unless it was, WooCommerce / courier sync.
 | **LinkedIn** (company page) | distributors, chains, credibility | 1 post / week |
 
 **Set-up, once (same on every profile):**
-- Name: `Mobile Shop Software — OOP Solutions`. Same logo, same cover, same phone (+92 316 4001668), same link.
+- Name: `Mobile Shop Software — OOP Solutions`. Same logo, same cover, same phone (+92 334 1500888, as on the Google Business Profile), same link.
 - Link: `https://mobileshop.oopsolutions.com/welcome?utm_source=<channel>&utm_medium=social` (one per channel, so you see where shops come from).
 - Bio: `Mobile, laptop aur accessories dukaan ka software. Urdu / Roman / English. Android + Web + Offline. Demo ke liye WhatsApp.`
 - WhatsApp Business: greeting message, away message, quick replies (`/demo`, `/price`, `/app`, `/offline`), catalogue with three items (Web, Android app, Windows offline) and their links — the same three links the control room's card sends.
@@ -151,7 +151,7 @@ Write captions in **Roman Urdu** (it is how shopkeepers type), with an Urdu line
 > Chori ka phone khareed liya to nuqsan bhi aap ka, pareshani bhi aap ki.
 > Mobile Shop software mein phone khareedne se pehle: CNIC scan, PTA aur IMEI check, aur bechne wale ka dastakhat screen par.
 > Har phone ki poori history IMEI se — kis se liya, kab becha.
-> Free demo ke liye WhatsApp: 0316 4001668
+> Free demo ke liye WhatsApp: 0334 1500888
 
 **Khata (day 4)**
 > Register mein udhaar dhoondte dhoondte customer chala jata hai.
@@ -169,7 +169,7 @@ Write captions in **Roman Urdu** (it is how shopkeepers type), with an Urdu line
 
 **Offer (day 14)**
 > Free demo. Aap ki dukaan, aap ka data, 15 minute.
-> WhatsApp par "DEMO" likh kar bhejein: 0316 4001668
+> WhatsApp par "DEMO" likh kar bhejein: 0334 1500888
 
 **Urdu image lines (short, for the picture itself):**
 - چوری کا فون؟ پہلے تصدیق، پھر خریداری

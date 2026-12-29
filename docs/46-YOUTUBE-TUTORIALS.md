@@ -33,7 +33,7 @@ changes, the script should not teach a name that is no longer there.
 ```
 Mobile Shop software — mobile, laptop aur accessories dukaan ke liye. Urdu / Roman Urdu / English.
 Free trial: https://mobileshop.oopsolutions.com/welcome?utm_source=youtube
-WhatsApp: 0316 4001668
+WhatsApp: 0334 1500888
 ```
 
 **End card (say it, show it):** "Free trial ka link description mein hai. Koi sawal ho to WhatsApp

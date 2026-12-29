@@ -293,7 +293,7 @@ These settings are for all shops at once. On the Super admin page, in the **Soft
 Fill in once:
 
 - **Bank name**, **Account title** (exactly as the bank shows it), **Account number**, **IBAN** (24 characters starting with PK) and **Branch**.
-- **Support phone** and **Support WhatsApp**: where shops call for help and send payment screenshots, for example +92 316 4001668.
+- **Support phone** and **Support WhatsApp**: where shops call for help and send payment screenshots, for example +92 334 1500888.
 - **Note (English)**, **Note (Urdu)**, **Note (Roman)**: one short line shown with your payment details, for example "Please write your shop name in the transfer remarks."
 
 While the bank lines still say "PLACEHOLDER", the sheet warns **Placeholders are still in place — fill in your real details.** and shops do not see the bank block at all.

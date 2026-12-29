@@ -2,7 +2,7 @@
 the CSV (the sheet n8n reads). Facts come from the landing page and llms.txt; nothing is promised
 that the product does not do."""
 
-WA = "0316 4001668"
+WA = "0334 1500888"
 SITE = "https://mobileshop.oopsolutions.com"
 CTA = f"Free demo ke liye WhatsApp: {WA}"
 

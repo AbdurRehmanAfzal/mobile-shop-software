@@ -190,7 +190,7 @@ How to run it: `docs/videos/README.md` and the top of `docs/48`.
 - **Banner:** "Mobile, Laptop aur Accessories Dukaan ka Software — Urdu · Roman Urdu · English" +
   WhatsApp number + website.
 - **About:** what it does in three lines, the free-trial link with `?utm_source=youtube`, WhatsApp
-  0316 4001668, email.
+  0334 1500888, email.
 - **Trailer (60 s):** the 6 best moments from the module videos, your voice: "Register chhorein —
   stock, bill, udhaar aur munafa ek app mein. Free trial link neeche."
 - **Playlists:** "Poori Training (Season 1)", "Business aur Advanced (Season 2)", "1 Minute Mein (Shorts)", "Sawal Jawab (FAQ)".
