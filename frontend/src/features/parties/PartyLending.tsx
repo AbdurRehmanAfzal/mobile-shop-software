@@ -25,7 +25,7 @@ import type { Message, Party } from '@/lib/types'
 import { openExternal } from '@/lib/open'
 
 type M = string
-interface Side { amount: M; open_bills: M; free: M }
+interface Side { amount: M; open_bills: M; free: M; from_returns?: M }
 interface Entry { id: string; no: string; direction: 'in' | 'out'; amount: M; open: M; date: string; method: string; notes: string | null; status: string; due_date: string | null }
 interface Due { side: 'owes_us' | 'we_owe'; amount: M; due_date: string; days_late: number; status: 'late' | 'today' | 'soon' | 'later'; reminded_at: string | null }
 interface Lending { balance: M; lending: M; bills: M; lent: M; borrowed: M; settle: { in: Side; out: Side }; due: Due | null; entries: Entry[] }
@@ -185,6 +185,7 @@ export default function PartyLending({ party }: { party: Party }) {
           {(['in', 'out'] as const).map((d) => Number(data.settle[d].amount) > 0 ? (
             <span key={d} className={small}>{pick(d === 'in' ? 'lending.settleIn' : 'lending.settleOut').replace('{{amount}}', withCur(n(data.settle[d].amount)))}</span>
           ) : null)}
+          {Number(data.settle.in.from_returns ?? 0) > 0 ? <span className={small} data-testid="lending-settle-returns">{pick('lending.settleReturn').replace('{{amount}}', withCur(n(data.settle.in.from_returns ?? 0)))}</span> : null}
           <BiButton text="lending.settle" variant="secondary" loading={busy} onClick={settle} />
         </div>
       ) : null}

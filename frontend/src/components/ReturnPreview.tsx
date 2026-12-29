@@ -4,7 +4,7 @@
  *  value, the profit effect and the accounting lines only when the server sent them (owner /
  *  manager). `usePreview` fetches it and keeps the token the confirm must send back. */
 
-import { AlertTriangle } from 'lucide-react'
+import { AlertTriangle, ArrowRight } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { BiLabel, useLang } from '@/components/Bilingual'
 import { ErrorText, Loading, MoneyText, fmtDate } from '@/components/ui'
@@ -19,6 +19,8 @@ export interface Preview {
   original?: { bill_no?: string; bill_date?: string; party_name?: string | null; no?: string; status?: string; refund?: M; kept?: M; amount?: M; items?: { label: string | null; imei: string | null; sold_for?: M; cost?: M }[] }
   amount?: M; refund?: M; kept?: M; devices?: Dev[]; stock_count?: number
   cash?: { account: string; change: M }[]; cash_total?: M; khata?: { party_id: string; name: string; before: M; after: M }[]
+  /** ADR-210: the bill's money told as the flow picture tells it (a return of a sale) */
+  bill_total?: M; bill_paid?: M; bill_due_before?: M; due_cleared?: M; paid_for_it?: M; left_in_khata?: M; can_adjust?: M; margin_back?: M
   stock_value?: M; sales_change?: M; cogs_reversed?: M; retained_income?: M; profit?: M; journal?: { account: string; debit: M; credit: M }[]; balanced?: boolean
 }
 
@@ -105,6 +107,8 @@ export default function ReturnPreview({ pv, loading, error, changed }: { pv: Pre
         {pv.undo ? devices.map((d) => <div key={d.device_id} className="flex flex-col py-2"><span className="truncate text-[15px] font-extrabold">{d.label}</span><span className={`num text-muted ${tiny}`} dir="ltr">{d.imei ?? ''}</span></div>) : null}
       </div>
 
+      {pv.kind === 'sale' && !pv.undo && pv.paid_for_it != null ? <MoneyStory pv={pv} /> : null}
+
       <BiLabel text="ret.pv.will" size="md" bold />
       <div className="flex flex-col gap-1.5" data-testid="pv-impact">
         {stockLine ? say(stockLine, 'pv-stock') : null}
@@ -112,16 +116,24 @@ export default function ReturnPreview({ pv, loading, error, changed }: { pv: Pre
           : say(pick('ret.pv.cashNone'), 'pv-cash')}
         {!pv.undo && Number(pv.kept ?? 0) ? say(pick(pv.kind === 'sale' ? 'ret.pv.kept' : 'ret.pv.keptSupplier').replace('{{n}}', rs(pv.kept)), 'pv-kept') : null}
         {(pv.khata ?? []).filter((k) => k.before !== k.after || Number(k.after)).map((k) => (
-          <span key={k.party_id} className={`flex flex-wrap items-center justify-between gap-x-2 rounded-xl bg-ground px-3 py-2 ${small}`} data-testid="pv-khata">
+          <div key={k.party_id} className={`flex flex-col gap-1.5 rounded-xl bg-ground px-3 py-2 ${small}`} data-testid="pv-khata">
             <span>{pick('ret.pv.khata').replace('{{name}}', k.name)}</span>
-            <span>{owed(k.before)} → <b>{owed(k.after)}</b></span>
-          </span>
+            {/* ADR-210: before → after as two boxes, as on the flow picture */}
+            <span className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+              <span className="flex flex-col rounded-xl border border-line bg-surface px-2.5 py-1.5"><span className={`text-muted ${tiny}`}>{pick('ret.st.before')}</span><span className="num text-base font-bold" dir="ltr">{rs(k.before)}</span><span className={tiny}>{owed(k.before)}</span></span>
+              <ArrowRight size={18} className="rtl:rotate-180" aria-hidden />
+              <span className="flex flex-col rounded-xl border-2 border-ink bg-surface px-2.5 py-1.5"><span className={`text-muted ${tiny}`}>{pick('ret.st.after')}</span><span className="num text-lg font-extrabold" dir="ltr" data-testid="pv-khata-after">{rs(k.after)}</span><b className={tiny}>{owed(k.after)}</b></span>
+            </span>
+          </div>
         ))}
       </div>
 
       {pv.profit != null ? (
         <div className="card flex flex-col divide-y divide-line py-1" data-testid="pv-books">
           <span className={`py-1.5 text-muted ${tiny}`}>{pick('ret.pv.books')}</span>
+          {/* ADR-210: the profit in two plain parts first — the sale's own profit back, what the cut earns */}
+          {pv.margin_back != null && Number(pv.margin_back) ? <div className="flex items-center justify-between gap-3 py-1.5 text-sm"><span>{pick('ret.st.marginBack')}</span><span data-testid="pv-margin-back"><MoneyText value={pv.margin_back} tone="auto" size="sm" signed /></span></div> : null}
+          {Number(pv.retained_income ?? 0) ? <div className="flex items-center justify-between gap-3 py-1.5 text-sm"><span>{pick('ret.st.cutEarns')}</span><MoneyText value={pv.retained_income ?? 0} tone="auto" size="sm" signed /></div> : null}
           {pv.stock_value != null && Number(pv.stock_value) ? row(pick('ret.pv.stockValue'), `${Number(pv.stock_value) < 0 ? '− ' : '+ '}${rs(pv.stock_value)}`, 'pv-stock-value') : null}
           {Number(pv.sales_change ?? 0) ? row(pick('ret.pv.salesReturn'), `${Number(pv.sales_change) < 0 ? '− ' : '+ '}${rs(pv.sales_change)}`, 'pv-sales') : null}
           {Number(pv.cogs_reversed ?? 0) ? row(pick('ret.pv.cogs'), `${Number(pv.cogs_reversed) < 0 ? '− ' : '+ '}${rs(pv.cogs_reversed)}`, 'pv-cogs') : null}
@@ -137,6 +149,32 @@ export default function ReturnPreview({ pv, loading, error, changed }: { pv: Pre
           ) : null}
         </div>
       ) : null}
+    </div>
+  )
+}
+
+/** ADR-210: the money of the returned lines step by step, as the owner's flow picture tells it —
+ *  every figure the server's: the bill, what was still owed on it (now cleared), what the customer
+ *  had paid for it, the cut, what is handed back, what stays in the khata, what can pay a next bill */
+function MoneyStory({ pv }: { pv: Preview }) {
+  const { pick, ur, cls } = useLang()
+  const tiny = ur ? cls('sm') : 'text-xs font-semibold'
+  const line = (sign: string, k: string, v: M | undefined, testid: string, strong = false) => (
+    <div className={`flex items-center justify-between gap-3 py-1.5 ${strong ? 'border-t-2 border-ink text-base font-extrabold' : 'text-sm'}`} data-testid={testid}>
+      <span className="flex items-center gap-2"><span className="num w-4 text-center text-muted" dir="ltr">{sign}</span>{pick(k)}</span>
+      <span className="num shrink-0 whitespace-nowrap font-bold" dir="ltr">{rs(v)}</span>
+    </div>
+  )
+  return (
+    <div className="card flex flex-col py-1" data-testid="pv-story">
+      <span className={`py-1.5 text-muted ${tiny}`}>{pick('ret.st.title')}</span>
+      {line('', 'ret.st.bill', pv.amount, 'pv-st-bill')}
+      {Number(pv.due_cleared ?? 0) > 0 ? line('−', 'ret.st.due', pv.due_cleared, 'pv-st-due') : null}
+      {line('=', 'ret.st.paid', pv.paid_for_it, 'pv-st-paid', false)}
+      {Number(pv.kept ?? 0) > 0 ? line('−', 'ret.st.cut', pv.kept, 'pv-st-cut') : null}
+      {line('−', 'ret.st.hand', pv.refund, 'pv-st-hand')}
+      {line('=', 'ret.st.left', pv.left_in_khata, 'pv-st-left', true)}
+      {Number(pv.can_adjust ?? 0) > 0 ? <span className={`mt-1 rounded-xl bg-khata px-3 py-2 text-khata-fg ${tiny}`} data-testid="pv-st-adjust">{pick('ret.st.adjust').replace('{{n}}', rs(pv.can_adjust))}</span> : null}
     </div>
   )
 }

@@ -629,7 +629,12 @@
     "addPicked": "Add {{n}} to the bill",
     "priceEach": "Price each",
     "setAll": "Set for all {{n}}",
-    "searchAll": "IMEI, model, name, phone or accessory"
+    "searchAll": "IMEI, model, name, phone or accessory",
+    "moved": {
+      "in": "{{amount}} of the paid here came from returned bill {{no}}",
+      "out": "{{amount}} paid on this bill now pays bill {{no}}",
+      "undo": "Undo the adjustment"
+    }
   },
   "pay": {
     "title": "Payment",
@@ -4822,7 +4827,8 @@
     "cancelHint": "For an entry made by mistake, e.g. Took money when you Gave it. It is not deleted: it is cancelled (its money comes back off the khata and the cash), and the history keeps it with the reason.",
     "cancelOnly": "Cancel only",
     "cancelAsGive": "Cancel and enter as Gave money",
-    "cancelAsTake": "Cancel and enter as Took money"
+    "cancelAsTake": "Cancel and enter as Took money",
+    "settleReturn": "{{amount}} of it was left from a phone or item that came back"
   },
   "rlab": {
     "sticker": "Repair sticker",
@@ -6018,6 +6024,20 @@
       "t": "Return slip",
       "thermal": "Slip 80 mm",
       "a4": "Slip A4"
+    },
+    "st": {
+      "title": "The money of this return, step by step",
+      "bill": "Bill price of what comes back",
+      "due": "Still owed on this bill (now cleared)",
+      "paid": "The customer had paid for it",
+      "cut": "Cut (the shop keeps it)",
+      "hand": "Handed back now",
+      "left": "Stays in the khata for the customer",
+      "adjust": "{{n}} can pay their other open bill. After saving, tap \"Adjust now\".",
+      "before": "Now",
+      "after": "After the return",
+      "marginBack": "The sale's profit comes off",
+      "cutEarns": "The cut earns"
     }
   },
   "delchk": {
@@ -6042,7 +6062,8 @@
       "moved_after_sale": "{{phone}} is no longer with this customer as it was sold.",
       "moved_after_return": "{{phone}} has moved on since this return.",
       "repair_given_back": "Repair {{ref}} was already given back to the customer.",
-      "lab_charge_booked": "A lab's charge is booked on repair {{ref}}. Give it back as not repaired instead."
+      "lab_charge_booked": "A lab's charge is booked on repair {{ref}}. Give it back as not repaired instead.",
+      "bill_moved": "{{amount}} was adjusted between this bill and {{ref}}. Undo that on this bill first."
     }
   },
   "ledgerRep": {
@@ -7268,7 +7289,24 @@
     },
     "colsHint": "Columns: tap the eye to leave one out of the page (also from print and PDF). Kept on this device.",
     "which": "Which phones",
-    "allPhones": "All phones"
+    "allPhones": "All phones",
+    "say": {
+      "sale": "Bill {{ref}}: {{item}}",
+      "paid_at_sale": "{{name}} paid on bill {{ref}}",
+      "purchase": "Bought: {{item}} (bill {{ref}})",
+      "paid_at_purchase": "Paid to {{name}} on bill {{ref}}",
+      "returned": "Came back: {{item}} (bill {{ref}})",
+      "return_cut": "Cut on the return (bill {{ref}})",
+      "refund_given": "Handed back to {{name}} (bill {{ref}})",
+      "returned_to_seller": "Sent back: {{item}} (bill {{ref}})",
+      "refund_taken": "{{name}} gave money back (bill {{ref}})",
+      "seller_cut": "Cut on the return (bill {{ref}})",
+      "paid_in": "{{name}} paid ({{ref}})",
+      "paid_out": "Paid to {{name}} ({{ref}})",
+      "lent_to_us": "{{name}} lent us ({{ref}})",
+      "lent_by_us": "Lent to {{name}} ({{ref}})",
+      "old_balance": "Old balance from before the software"
+    }
   },
   "ihub": {
     "profitVisible": "Profit visible",

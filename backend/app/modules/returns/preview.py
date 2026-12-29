@@ -163,8 +163,9 @@ def _watch(db: Session, shop_id: uuid.UUID, party_ids, device_ids) -> dict:
     return {"devices": devices, "parties": parties}
 
 
-def _dry(db: Session, run, watch: dict, show_cost: bool) -> dict:
-    """run the real posting without committing, read its effect, roll it all back"""
+def _dry(db: Session, run, watch: dict, show_cost: bool, extra=None) -> dict:
+    """run the real posting without committing, read its effect, roll it all back; `extra` reads
+    more of the state the posting left (before the roll back)"""
     seen: list[LedgerEntry] = []
 
     def grab(session, _ctx, _instances):
@@ -222,9 +223,13 @@ def _dry(db: Session, run, watch: dict, show_cost: bool) -> dict:
             "khata": parties,
             "balanced": money(sum((ln["debit"] - ln["credit"] for ln in lines), ZERO)) == ZERO,
         }
+        if extra is not None:
+            out.update(extra())
         if show_cost:
             out.update(
                 {
+                    # ADR-210: the sale's own profit taken back, apart from what the cut earns
+                    "margin_back": money(profit - income),
                     "stock_value": money(stock_value),
                     "sales_change": money(-sales),
                     "cogs_reversed": money(cogs),
@@ -271,9 +276,32 @@ def sale(db: Session, shop_id: uuid.UUID, ctx, data) -> dict:
         ],
     }
     watch = _watch(db, shop_id, [party_id], [ln.device_id for ln in picked])
+    # ADR-210: the bill's money as the shopkeeper's own flow picture tells it
+    due_before = money(max(ZERO, inv.total - inv.returned_total - inv.paid))
+    amount = money(sum((ln.line_total for ln in picked), ZERO))
+    money_story = {
+        "bill_total": inv.total,
+        "bill_paid": inv.paid,
+        "bill_due_before": due_before,
+        "due_cleared": min(amount, due_before),
+        "paid_for_it": money(max(ZERO, amount - due_before)),
+    }
+
+    def after() -> dict:
+        from app.modules.payments.service import settle_summary
+
+        side = settle_summary(db, shop_id, party_id)["in"] if party_id else None
+        return {"can_adjust": side["from_returns"] if side else ZERO}
+
     out = _dry(
-        db, lambda: service.sale_return(db, shop_id, ctx.id, data, commit=False), watch, show_cost
+        db,
+        lambda: service.sale_return(db, shop_id, ctx.id, data, commit=False),
+        watch,
+        show_cost,
+        after,
     )
+    left = money(max(ZERO, money_story["paid_for_it"] - out["refund"] - out["kept"]))
+    out.update({**money_story, "left_in_khata": left})
     return {"kind": "sale", "token": token, "original": original, **out}
 
 

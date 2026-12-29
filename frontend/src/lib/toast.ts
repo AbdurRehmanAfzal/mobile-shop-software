@@ -58,6 +58,7 @@ const RULES: [RegExp, string, string?][] = [
   [new RegExp(`^/api/v1/(?:ledger/transfers|cash-days/owner-money)/${ID}$`), 'toast.corrected', 'PUT'],
   [/^\/api\/v1\/cash-days\/close$/, 'toast.dayClosed', 'POST'],
   [/^\/api\/v1\/cash-days\/day\/[^/]+\/reopen$/, 'toast.undone', 'POST'],
+  [/^\/api\/v1\/payments\/moved\/[^/]+\/undo$/, 'toast.undone', 'POST'], // ADR-209
   [/^\/api\/v1\/cash-days\/notebook\/[^/]+\/delete$/, 'toast.deleted', 'POST'],
   [/^\/api\/v1\/staff$/, 'toast.staff', 'POST'],
   [/^\/api\/v1\/(?:shops\/current|notifications\/settings|security\/rules|barcodes\/settings|privacy\/(?:pin|areas|reset|pin\/remove))$/, 'toast.settings'],

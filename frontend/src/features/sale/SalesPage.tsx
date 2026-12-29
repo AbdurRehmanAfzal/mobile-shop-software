@@ -19,6 +19,7 @@ import type { Invoice, Party, PaymentDetail, ReturnDoc } from '@/lib/types'
 import ListView, { amt, type Col } from '@/components/ListView'
 import PartyPicker from '@/components/PartyPicker'
 import WaShare from '@/components/WaShare'
+import BillMoves from './BillMoves'
 
 const TONE: Record<Invoice['status'], 'ok' | 'warn' | 'bad' | 'muted' | 'ink'> = { paid: 'ok', partially_paid: 'warn', open: 'bad', returned: 'muted', void: 'muted' }
 
@@ -178,6 +179,7 @@ export function SaleDetailPage() {
         </div>
         {inv.profit != null ? <KV k="dashboard.profit" help="sale.billProfit" v={<MoneyText value={inv.profit} tone="ink" />} /> : null}
       </div>
+      <BillMoves id={inv.id} moved_in={inv.moved_in} moved_out={inv.moved_out} />
       <DocLangPicker />
       <div className="grid grid-cols-2 gap-2">
         <BiButton text="sale.printThermal" act="paper" size="md" onClick={() => openPrintable(`/api/v1/sales/${inv.id}/receipt?format=thermal`)} />

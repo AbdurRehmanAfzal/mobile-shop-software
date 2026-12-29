@@ -2,6 +2,7 @@
  *  A walk-in sale asks who brought it back, so the device history knows. `?device=` or `?invoice=`
  *  starts on step two. Backed by POST /returns/sale (refund + kept may go together). */
 
+import SettleReturns from '@/features/parties/SettleReturns'
 import { Banknote, BookOpen, Check, Home, ListChecks, Tag, Undo2, Wallet, Wrench } from 'lucide-react'
 import { useStepUrl } from '@/lib/steps'
 import { uid } from '@/lib/id'
@@ -343,6 +344,8 @@ export default function ReturnWizard() {
           {inv?.lines.some((l) => selected.includes(l.id) && l.device_id) ? <BiLabel text="counter.backInStock" size="md" align="center" tone="text-muted" /> : null}
           {/* ADR-161: the slip to hand to whoever brought it back */}
           <ReturnSlip id={done.id} big />
+          {/* ADR-209: what the return left in the khata can pay the person's other open bills */}
+          {(inv?.party_id ?? who?.id) ? <SettleReturns partyId={(inv?.party_id ?? who?.id) as string} /> : null}
           {/* ADR-097: what usually comes next — he takes another phone; a faulty one gets its fault written */}
           {(inv?.party_id ?? who?.id) ? <BiButton text="ret.sellAnother" icon={<Tag size={20} />} full onClick={() => nav(`/sale/new?party=${inv?.party_id ?? who?.id}`)} data-testid="return-sell-another" /> : null}
           {why === 'fault' && returnedDevice ? <BiButton text="ret.markFaulty" icon={<Wrench size={20} />} full variant="secondary" onClick={() => nav(`/stock/${returnedDevice}`)} data-testid="return-mark-faulty" /> : null}

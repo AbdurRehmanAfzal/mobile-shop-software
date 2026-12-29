@@ -158,6 +158,11 @@ def _sale(db: Session, shop_id: uuid.UUID, doc_id: uuid.UUID) -> list[dict]:
     out = _payments_against(db, shop_id, inv.party_id, inv.id)
     if inv.returned_total > ZERO:
         out.append({"code": "has_return", "amount": inv.returned_total, "to": "/returns"})
+    for m in [*(inv.moved_in or []), *(inv.moved_out or [])]:
+        # ADR-209: paid moved between this bill and another; undone on the bill's page
+        out.append(
+            {"code": "bill_moved", "ref": m["no"], "amount": m["amount"], "to": f"/sales/{inv.id}"}
+        )
     if (inv.khata_adjusted or ZERO) > ZERO:
         out.append(
             {

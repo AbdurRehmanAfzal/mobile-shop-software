@@ -3331,6 +3331,11 @@
       "title": "Cancel a len-den entry",
       "body": "Owner or manager. A wrong entry is cancelled with a reason, never deleted: the money comes back off the khata and the cash account, and the entry stays in the list crossed out. \"Cancel and enter as …\" opens the other side with the same amount to save it the right way.",
       "example": "Entered Took Rs. 5,000 from Ali, but you gave it: Cancel → Cancel and enter as Gave money → Save."
+    },
+    "settleReturn": {
+      "title": "Money left from a return",
+      "body": "When a phone or item comes back and what was paid for it is neither handed over nor kept as a cut, it stays in the khata. \"Adjust now\" puts it on the person's open bills, oldest first. The khata total does not change; only the bills show as paid. It can be undone on the bill.",
+      "example": "Paid 300,000 on a 550,000 phone, gave it back with a 50,000 cut: 250,000 is left. A new bill of 650,000 then shows 400,000 still due."
     }
   },
   "device": {
@@ -5013,6 +5018,11 @@
       "title": "One price for all",
       "body": "When the bill has several phones of one model, write the price of one here and it is put on all of them. You can still change any single phone below.",
       "example": "5 iPhone 17 to a shop at 3,10,000 each → type 310000 → Set for all 5."
+    },
+    "moved": {
+      "title": "Paid moved between bills",
+      "body": "Part of what was paid on a bill whose phone or item came back now pays this person's other bill. No money came in or went out; the khata is the same. While it stands, neither bill is deleted or corrected; Undo puts both bills back as they were.",
+      "example": "INV-1 came back with 250,000 left on it; 250,000 of INV-2 is now paid, and 400,000 is still due on it."
     }
   },
   "exchange": {

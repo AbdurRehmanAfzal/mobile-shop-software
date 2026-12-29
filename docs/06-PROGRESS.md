@@ -579,6 +579,10 @@ Plan, research, assumptions `docs/34-REPAIR-LABS-PLAN.md`, ADR-044.
 - [x] 2026-12-29 — SEO / AEO / GEO (ADR-207): 8 new keyword pages (mobile shop software, POS, repair, udhaar khata, IMEI stock, wholesale, how to choose, Urdu), 11 in all, each in its own language with three questions on the page and in FAQ data; sitemap, robots (Bing), llms.txt with every answer; keyword research and the owner's off-page steps in `docs/49`.
 - [x] 2026-12-29 — CRUD where it was missing and every list as cards or a table (ADR-208): a fee given on credit / a late fee corrected or waived (kept, out of every sum, months back only when asked); a model's details and a phone's box contents corrected on their pages; a staff member's own request corrected while it waits; about forty card lists (shop and control room) now have the Cards | Table switch with their live buttons.
 
+- [x] 2026-12-29 — What a return left on a bill pays the person's next bill (ADR-209): "Adjust against bills" (Len-den tab and the return's done step) puts it on their open bills, the bill shows where its paid came from with an Undo; no money, posting or khata change; both bills locked against delete / correction while it stands.
+
+- [x] 2026-12-29 — A return's preview and the khata in plain steps (ADR-210): the preview tells the bill's money step by step (bill, still owed, paid for it, cut, handed back, stays in the khata, can pay the next bill) with the khata as now → after; every khata line says what it was (bill, paid, came back, cut…) with the phone and the bill.
+
 ## Owner side (open)
 Server env variables, server commands, manual testing and decisions: `docs/29-OWNER-PENDING.md` — none done yet (2026-11-01).
 

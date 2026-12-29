@@ -629,7 +629,12 @@
     "addPicked": "{{n}} bill mein daalein",
     "priceEach": "Fi piece qeemat",
     "setAll": "Sab {{n}} par lagayein",
-    "searchAll": "IMEI, model, naam, phone ya accessory"
+    "searchAll": "IMEI, model, naam, phone ya accessory",
+    "moved": {
+      "in": "Yahan paid mein se {{amount}} wapis hue bill {{no}} se aaye",
+      "out": "Is bill par paid {{amount}} ab bill {{no}} par lage hain",
+      "undo": "Adjustment khatam karein"
+    }
   },
   "pay": {
     "title": "Paise",
@@ -4822,7 +4827,8 @@
     "cancelHint": "Ghalti se daali gayi raqam ke liye, maslan diye thay magar liye likh diya. Yeh mitti nahi: cancel hoti hai (raqam khate aur cash se wapas), aur history mein wajah ke saath rehti hai.",
     "cancelOnly": "Sirf cancel karein",
     "cancelAsGive": "Cancel kar ke diye mein daalein",
-    "cancelAsTake": "Cancel kar ke liye mein daalein"
+    "cancelAsTake": "Cancel kar ke liye mein daalein",
+    "settleReturn": "Is mein se {{amount}} wapis aaye mobile ya saman ke bill par bache thay"
   },
   "rlab": {
     "sticker": "Repair sticker",
@@ -6018,6 +6024,20 @@
       "t": "Wapsi ki slip",
       "thermal": "Slip 80 mm",
       "a4": "Slip A4"
+    },
+    "st": {
+      "title": "Is wapsi ki raqam, qadam ba qadam",
+      "bill": "Wapis aane wale saman ki bill qeemat",
+      "due": "Is bill par baqi tha (ab khatam)",
+      "paid": "Customer ne is ke diye thay",
+      "cut": "Katoti (shop rakhti hai)",
+      "hand": "Abhi hath mein wapis",
+      "left": "Customer ke liye khata mein rahenge",
+      "adjust": "{{n}} us ke doosre khule bill par lag sakte hain. Save ke baad \"Adjust now\" dabayein.",
+      "before": "Abhi",
+      "after": "Wapsi ke baad",
+      "marginBack": "Sale ka munafa kam hoga",
+      "cutEarns": "Katoti ki kamai"
     }
   },
   "delchk": {
@@ -6042,7 +6062,8 @@
       "moved_after_sale": "{{phone}} ab is customer ke paas waisa nahi jaisa becha gaya tha.",
       "moved_after_return": "{{phone}} is wapsi ke baad aage ja chuka hai.",
       "repair_given_back": "Repair {{ref}} customer ko wapas di ja chuki hai.",
-      "lab_charge_booked": "Repair {{ref}} par lab ka kharcha likha ja chuka hai. Is ki jagah \"theek nahi hua\" kar ke wapas karein."
+      "lab_charge_booked": "Repair {{ref}} par lab ka kharcha likha ja chuka hai. Is ki jagah \"theek nahi hua\" kar ke wapas karein.",
+      "bill_moved": "Is bill aur {{ref}} ke darmiyan {{amount}} adjust hue thay. Pehle is bill par woh khatam karein."
     }
   },
   "ledgerRep": {
@@ -7268,7 +7289,24 @@
     },
     "colsHint": "Column: aankh daba kar koi column safhe se hatayein (print aur PDF se bhi). Isi device par yaad rehta hai.",
     "which": "Kaun se phone",
-    "allPhones": "Tamam phone"
+    "allPhones": "Tamam phone",
+    "say": {
+      "sale": "Bill {{ref}}: {{item}}",
+      "paid_at_sale": "{{name}} ne bill {{ref}} par diye",
+      "purchase": "Khareeda: {{item}} (bill {{ref}})",
+      "paid_at_purchase": "{{name}} ko bill {{ref}} par diye",
+      "returned": "Wapis aaya: {{item}} (bill {{ref}})",
+      "return_cut": "Wapsi ki katoti (bill {{ref}})",
+      "refund_given": "{{name}} ko wapis diye (bill {{ref}})",
+      "returned_to_seller": "Wapis bheja: {{item}} (bill {{ref}})",
+      "refund_taken": "{{name}} ne raqam wapis di (bill {{ref}})",
+      "seller_cut": "Wapsi ki katoti (bill {{ref}})",
+      "paid_in": "{{name}} ne diye ({{ref}})",
+      "paid_out": "{{name}} ko diye ({{ref}})",
+      "lent_to_us": "{{name}} ne udhaar diya ({{ref}})",
+      "lent_by_us": "{{name}} ko udhaar diya ({{ref}})",
+      "old_balance": "Software se pehle ka purana baqaya"
+    }
   },
   "ihub": {
     "profitVisible": "Munafa nazar aa raha hai",

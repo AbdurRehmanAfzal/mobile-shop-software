@@ -125,7 +125,12 @@ def test_borrowed_money_is_adjusted_against_a_later_bill(owner, cat):
     lend = owner.get(f"{P}/lending/{cus['id']}").json()
     assert lend["balance"] == "-2500.00"  # the khata already nets
     # only the net 6,000 of len-den can go on bills; the bill needs 3,500
-    assert lend["settle"]["in"] == {"amount": "3500.00", "open_bills": "3500.00", "free": "6000.00"}
+    assert lend["settle"]["in"] == {
+        "amount": "3500.00",
+        "open_bills": "3500.00",
+        "free": "6000.00",
+        "from_returns": "0.00",
+    }
     s = owner.post(f"{P}/settle/{cus['id']}").json()
     assert s["total"] == "3500.00" and s["lines"][0]["document_no"] == sale["no"]
     assert owner.get(f"/api/v1/sales/{sale['id']}").json()["status"] == "paid"

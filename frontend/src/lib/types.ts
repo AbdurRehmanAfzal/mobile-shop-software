@@ -220,6 +220,8 @@ export interface StatementRow {
   credit: Money
   balance: Money
   reversed: boolean
+  /** ADR-210: what the line was, in facts (bill, paid, returned, cut…); the words are `pkh.say.*` */
+  say?: { what: string; item: string | null; ref: string | null } | null
 }
 export interface Statement {
   party_id: UUID
@@ -319,6 +321,9 @@ export interface Invoice {
   total: Money
   paid: Money
   returned_total: Money
+  /** ADR-209: paid moved here from a returned bill / from here to another bill */
+  moved_in?: { invoice_id: UUID; no: string; amount: Money; at: string }[] | null
+  moved_out?: { invoice_id: UUID; no: string; amount: Money; at: string }[] | null
   balance_due: Money
   cost_total: Money | null
   profit: Money | null
