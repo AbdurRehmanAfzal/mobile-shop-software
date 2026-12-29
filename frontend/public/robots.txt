@@ -6,6 +6,14 @@ Allow: /welcome
 Allow: /accessories-shop-software
 Allow: /laptop-shop-software
 Allow: /used-mobile-shop-software
+Allow: /mobile-shop-software
+Allow: /mobile-shop-pos-software
+Allow: /mobile-repair-shop-software
+Allow: /udhaar-khata-app-for-shops
+Allow: /imei-stock-software
+Allow: /mobile-wholesale-software
+Allow: /how-to-choose-mobile-shop-software
+Allow: /mobile-shop-software-urdu
 Allow: /printer-guide
 Allow: /fbr-guide
 Allow: /llms.txt
@@ -32,6 +40,13 @@ Allow: /
 Disallow: /api/
 
 User-agent: Google-Extended
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+Disallow: /api/
+
+User-agent: Applebot-Extended
 Allow: /
 
 Sitemap: https://mobileshop.oopsolutions.com/sitemap.xml

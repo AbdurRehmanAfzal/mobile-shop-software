@@ -3416,3 +3416,9 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 - Verified: pictures at 390 (iPhone), 820 (iPad), 1000 (narrow Mac window), 1180 (iPad sideways), 1440 (Mac) — phone, tablet, tablet, computer, computer; `tsc -b`; vitest 94; Playwright on a private backend (:8011) and app (:5196): `phone-view.spec` (with the new tablet test), `appearance.spec`, `list-table.spec` — pass (list-table's money-dock check failed once and passed on the next run; once it failed only because the disk was full).
 - Note: the PC's C: drive was full (116 MB free) during the run; only this session's own test files were removed.
 - Not run: the full server suite (no server change).
+
+## 2026-12-29 — SEO / AEO / GEO keyword pages (ADR-207)
+- Done: keyword research (competitors, the lists answer engines quote, the empty Urdu search); 8 new landing pages on the ADR-115 machinery with three questions each, in three languages; each page shows its own language to a new visitor (`showLocale`), the build writes `<html lang dir>`, `og:locale` and `WebPage`+`FAQPage` with three questions; sitemap, robots (Bingbot, Applebot-Extended), llms.txt (every Q/A), Caddy fresh list, `visits.PAGES`; `docs/49-SEO-AEO-GEO-PLAN.md` with the keyword map and the owner's off-page steps.
+- Verified: `seo.test.ts` 6 passed (new test: every page in visits, llms and Caddy); vitest 95 passed; `tsc -b` clean; `test_site_visits.py` passed; ruff clean; `vite build` writes all 11 pages (the Urdu one `lang="ur" dir="rtl"`).
+- Note: the C: drive was full (20 MB) during the work; about 850 MB was free by the build. No e2e run this time.
+- Next: the owner's side in docs/29 (Search Console first); later, a page per city ("mobile shop software Lahore / Karachi") once Search Console shows which words bring impressions.

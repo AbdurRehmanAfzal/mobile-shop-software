@@ -9,7 +9,21 @@ export const TOPICS = {
   accessories: '/accessories-shop-software',
   laptops: '/laptop-shop-software',
   used: '/used-mobile-shop-software',
+  // ADR-207: one address per search people make (keyword research in docs/49)
+  shop: '/mobile-shop-software',
+  pos: '/mobile-shop-pos-software',
+  repair: '/mobile-repair-shop-software',
+  khata: '/udhaar-khata-app-for-shops',
+  imei: '/imei-stock-software',
+  wholesale: '/mobile-wholesale-software',
+  guide: '/how-to-choose-mobile-shop-software',
+  urdu: '/mobile-shop-software-urdu',
 } as const
 
 export type Topic = keyof typeof TOPICS
 export const TOPIC_KEYS = Object.keys(TOPICS) as Topic[]
+
+/** the language a page's head and first words are written in (ADR-207): the build reads that
+ *  language's texts, and a visitor who never chose a language sees the page in it */
+export const TOPIC_LANG: Partial<Record<Topic, 'en' | 'ur'>> = { urdu: 'ur' }
+export const langOf = (t: Topic): 'en' | 'ur' => TOPIC_LANG[t] ?? 'en'

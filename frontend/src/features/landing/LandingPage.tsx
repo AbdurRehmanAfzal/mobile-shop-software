@@ -9,13 +9,13 @@ import { BiAlert, BiInput, BiLabel, useLang } from '@/components/Bilingual'
 import { PhoneInput, isMobileOk } from '@/components/FieldInputs'
 import { ErrorText } from '@/components/ui'
 import { MAKER } from '@/features/auth/AuthLayout'
-import { LOCALES, setLocale, type Locale } from '@/i18n'
+import { LOCALES, setLocale, showLocale, type Locale } from '@/i18n'
 import { ApiError, post } from '@/lib/api'
 import { countVisit, visitSource } from '@/lib/visit'
 import { normalisePhone } from '@/lib/format'
 import { useGet } from '@/lib/queries'
 import { waNumber } from '@/lib/phone'
-import { SITE, TOPICS, TOPIC_KEYS, type Topic } from './topics'
+import { SITE, TOPICS, TOPIC_KEYS, langOf, type Topic } from './topics'
 
 interface Addon { en: string; ur: string; roman: string; price: number; per: 'month' | 'year' | 'once' }
 interface Info { self_signup?: boolean; plans: { key: string; price: number; yearly_price?: number; setup_fee?: number; modules: string[] }[]; trial_days: number; yearly_paid_months?: number; addons?: Addon[]; modules: Record<string, { en: string; ur: string }>; accounts: { label: string; account_name: string; number: string; note: string | null }[]; whatsapp: string | null }
@@ -107,7 +107,7 @@ const NEW: { key: string; Icon: LucideIcon; shot?: string }[] = [
 /** the newest round shown open; the rounds before fold under "earlier" */
 const LATEST = 12
 /** who it is for; a kind of shop with its own page (topics.ts) links to it */
-const FOR: { key: string; topic?: Topic }[] = [{ key: 'used', topic: 'used' }, { key: 'new' }, { key: 'repair' }, { key: 'accessories', topic: 'accessories' }, { key: 'laptops', topic: 'laptops' }, { key: 'dealers' }]
+const FOR: { key: string; topic?: Topic }[] = [{ key: 'used', topic: 'used' }, { key: 'new', topic: 'shop' }, { key: 'repair', topic: 'repair' }, { key: 'accessories', topic: 'accessories' }, { key: 'laptops', topic: 'laptops' }, { key: 'dealers', topic: 'wholesale' }]
 const FAQ = ['android', 'appUpdate', 'offline', 'verify', 'consent', 'repairs', 'repairLab', 'hide', 'screenEye', 'returns', 'goodsPay', 'deleteAll', 'oldStock', 'partners', 'designs', 'accessoriesOnly', 'variants', 'laptops', 'reports', 'oldBalance', 'many', 'foreign', 'printers', 'priceCode', 'yearly', 'data', 'phone', 'scanner', 'staff', 'fbr', 'branches', 'cancel'] as const
 /** in every plan, no extra charge (owner 2026-11-16) */
 const INCLUDED = ['app', 'users', 'langs', 'offline', 'whatsapp', 'backup', 'updates', 'support', 'contract'] as const
@@ -172,6 +172,8 @@ export default function LandingPage({ topic }: { topic?: Topic }) {
     return () => { document.title = before; undo.forEach((u) => u()) }
   }, [locale, topic]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { window.scrollTo(0, 0) }, [topic])
+  // ADR-207: a keyword page is read in the language its head is written in, until the visitor picks one
+  useEffect(() => { if (topic) showLocale(langOf(topic)) }, [topic])
   const h2 = ur ? `${cls('xl')} font-bold` : 'text-[24px] font-extrabold tracking-[-0.02em] sm:text-[28px]'
   const body = ur ? cls('md') : 'text-[15px] font-medium'
 
@@ -234,6 +236,15 @@ export default function LandingPage({ topic }: { topic?: Topic }) {
             <ul className="flex min-w-0 flex-col gap-2.5">
               {[1, 2, 3, 4].map((i) => <li key={i} className={`card flex items-start gap-3 ${ur ? cls('sm') : 'text-[15px] font-semibold'}`}><Check size={18} className="mt-0.5 shrink-0 text-emerald" />{pick(`${tk}.p${i}`)}</li>)}
             </ul>
+            {/* the page's other questions, the same as its structured data (ADR-207) */}
+            <div className="grid grid-cols-1 gap-3 md:col-span-2 md:grid-cols-2" data-testid="topic-faq">
+              {[2, 3].map((i) => (
+                <div key={i} className="card flex flex-col gap-1.5">
+                  <h3 className={ur ? 'ur text-lg font-bold leading-[1.8]' : 'text-[17px] font-extrabold'}>{pick(`${tk}.q${i}`)}</h3>
+                  <p className={`text-muted ${body}`}>{pick(`${tk}.a${i}`)}</p>
+                </div>
+              ))}
+            </div>
           </div>
         </section>
       ) : null}
@@ -544,7 +555,7 @@ export default function LandingPage({ topic }: { topic?: Topic }) {
           </nav>
           <nav aria-label={pick('landing.topicAlso')} className="flex flex-wrap gap-x-4 gap-y-1" data-testid="landing-topics">
             <Link to="/welcome" className="font-bold text-emerald-deep underline-offset-4 hover:underline">{pick('landing.for.new.t')}</Link>
-            {TOPIC_KEYS.map((k) => <Link key={k} to={TOPICS[k]} className="font-bold text-emerald-deep underline-offset-4 hover:underline">{pick(`landing.for.${k}.t`)}</Link>)}
+            {TOPIC_KEYS.map((k) => <Link key={k} to={TOPICS[k]} className="font-bold text-emerald-deep underline-offset-4 hover:underline">{pick(`landing.topic.${k}.nav`)}</Link>)}
           </nav>
           <span>{pick('landing.footer')}</span>
         </div>
