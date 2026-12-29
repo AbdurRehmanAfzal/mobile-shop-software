@@ -56,7 +56,7 @@ unless it was, WooCommerce / courier sync.
 | **LinkedIn** (company page) | distributors, chains, credibility | 1 post / week |
 
 **Set-up, once (same on every profile):**
-- Name: `Mobile Shop Software — OOP Solutions`. Same logo, same cover, same phone (+92 316 4001668), same link.
+- Name: `Mobile Shop Software — OOP Solutions`. Same logo, same cover, same phone (+92 334 1500888, as on the Google Business Profile), same link.
 - Link: `https://mobileshop.oopsolutions.com/welcome?utm_source=<channel>&utm_medium=social` (one per channel, so you see where shops come from).
 - Bio: `Mobile, laptop aur accessories dukaan ka software. Urdu / Roman / English. Android + Web + Offline. Demo ke liye WhatsApp.`
 - WhatsApp Business: greeting message, away message, quick replies (`/demo`, `/price`, `/app`, `/offline`), catalogue with three items (Web, Android app, Windows offline) and their links — the same three links the control room's card sends.
