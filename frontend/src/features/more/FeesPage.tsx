@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { BiAlert, BiButton, BiInput, BiLabel, useLang } from '@/components/Bilingual'
 import Help from '@/components/Help'
 import FeeReceipt from '@/components/FeeReceipt'
+import ListView, { amt as money, type Col } from '@/components/ListView'
 import { Chip, ErrorText, KV, Loading, MoneyText, PageHeader, Section, Sheet, fmtDate } from '@/components/ui'
 import type { PlanOut } from '@/lib/auth'
 import { openPrintable, uploadFile } from '@/lib/files'
@@ -14,7 +15,7 @@ import { isoDay, withCur } from '@/lib/format'
 import { usePlanReminder, type Reminder } from '@/lib/planReminder'
 import { backupNow, waLink } from '@/components/PlanReminders'
 import { useDocMutation, useGet } from '@/lib/queries'
-import { dueTone, type Dues } from '@/features/admin/FeeCreditCard'
+import { dueTone, type Due, type Dues } from '@/features/admin/FeeCreditCard'
 import { api } from '@/lib/api'
 import PackagePicker, { monthsWord, type OrderIn, type Quote } from './PackagePicker'
 
@@ -65,6 +66,32 @@ export default function FeesPage() {
   // what is still unpaid is cleared first, so the suggested amount includes it (ADR-053)
   const amt = amount !== '' ? amount : quote ? String(owed + Number(quote.total)) : fee || owed ? String(owed + fee * Math.max(1, Number(months) || 1)) : amount
   const chosen = method || data.accounts[0]?.label || ''
+  // the dues and the payments as tables: the same rows and buttons as their cards, nothing added up
+  const dueCols: Col<Due>[] = [
+    { key: 'bill', label: 'lv.c.bill', get: (d) => d.invoice_no, ltr: true },
+    { key: 'amount', label: 'lv.c.amount', get: (d) => money(d.amount), money: true },
+    { key: 'paid', label: 'lv.c.paid', get: (d) => (Number(d.paid) ? money(d.paid) : null), money: true },
+    { key: 'status', label: 'lv.c.status', get: (d) => pick(`fees.due.${d.status}`), cell: (d) => <Chip text={`fees.due.${d.status}`} tone={dueTone(d.status)} /> },
+    { key: 'what', label: 'lv.c.what', get: (d) => (d.kind === 'late' ? pick('fees.due.late') : `${d.months} ${pick(d.months === 1 ? 'admin.month' : 'admin.months')}`) },
+    { key: 'date', label: 'lv.c.date', get: (d) => d.period_from, cell: (d) => <span className="num whitespace-nowrap" dir="ltr">{d.period_from ? fmtDate(d.period_from) : '—'} – {d.period_to ? fmtDate(d.period_to) : '—'}</span> },
+    { key: 'promised', label: 'lv.c.promised', get: (d) => (d.status !== 'paid' ? d.due_on : null), date: true },
+  ]
+  const changeBtns = (p: Fee) => (p.status === 'pending' ? (
+    <>
+      <button type="button" onClick={() => setEditing(p)} className={`tap flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border border-line bg-surface font-bold ${ur ? cls('sm') : 'text-sm'}`} data-testid="fee-change"><Pencil size={16} />{pick('fees.change')}</button>
+      <button type="button" onClick={async () => { if (!window.confirm(pick('fees.withdrawAsk'))) return; await api('DELETE', `/api/v1/fees/${p.id}`); refetch(); void refetchRem(); void refreshBar('open') }} className={`tap flex h-10 items-center justify-center gap-1.5 rounded-xl border border-line bg-surface px-3 font-bold text-payable ${ur ? cls('sm') : 'text-sm'}`} data-testid="fee-withdraw"><Undo2 size={16} />{pick('fees.withdraw')}</button>
+    </>
+  ) : null)
+  const payCols: Col<Fee>[] = [
+    { key: 'method', label: 'lv.c.method', get: (p) => p.method },
+    { key: 'amount', label: 'lv.c.amount', get: (p) => money(p.amount), money: true },
+    { key: 'status', label: 'lv.c.status', get: (p) => pick(`fees.status.${p.status}`), cell: (p) => <Chip text={`fees.status.${p.status}`} tone={p.status === 'approved' ? 'ok' : p.status === 'pending' ? 'warn' : 'bad'} /> },
+    { key: 'date', label: 'lv.c.date', get: (p) => p.created_at, date: true },
+    { key: 'what', label: 'lv.c.what', get: (p) => monthsWord(pick, p.months || 1) },
+    { key: 'reference', label: 'lv.c.reference', get: (p) => p.reference, ltr: true },
+    { key: 'number', label: 'lv.c.number', get: (p) => (p.status === 'approved' ? p.receipt_no : null), ltr: true, off: true },
+    { key: 'note', label: 'lv.c.note', get: (p) => p.decision_note ?? (p.status === 'void' ? p.void_reason : null) ?? null, off: true },
+  ]
 
   async function copy(a: Account) {
     try {
@@ -104,8 +131,10 @@ export default function FeesPage() {
 
       {data.dues?.rows.length ? (
         <Section title="fees.due.title" help="fees.due">
+          <ListView id="fee-dues" rows={data.dues.rows} cols={dueCols} rowKey={(d) => d.id} dim={(d) => d.status === 'void'}>
+          {(rows) => (
           <div className="card divide-y divide-line p-0" data-testid="fees-dues">
-            {data.dues.rows.map((d) => (
+            {rows.map((d) => (
               <div key={d.invoice_no} className="flex flex-col gap-1 px-4 py-3">
                 <div className="flex items-center gap-2">
                   <span className="flex min-w-0 flex-1 flex-col"><span className="num text-sm font-bold" dir="ltr">{d.invoice_no}</span><span className="num whitespace-nowrap text-xs text-muted" dir="ltr">{d.period_from ? fmtDate(d.period_from) : '—'} – {d.period_to ? fmtDate(d.period_to) : '—'}</span></span>
@@ -121,6 +150,8 @@ export default function FeesPage() {
               </div>
             ))}
           </div>
+          )}
+          </ListView>
           <div className={`flex items-center justify-between rounded-2xl px-4 py-3 ${owed > 0 ? 'bg-payable-tint text-payable' : 'bg-ok-tint text-ok'}`}>
             <BiLabel text={owed > 0 ? 'fees.due.left' : 'fees.due.allPaid'} size="sm" bold tone="text-current" />
             {owed > 0 ? <span className="num text-lg font-extrabold" dir="ltr" data-testid="fees-due-left">{withCur(owed.toLocaleString('en-US'))}</span> : null}
@@ -211,8 +242,10 @@ export default function FeesPage() {
 
       {data.payments.length ? (
         <Section title="fees.history" help="fees.history">
+          <ListView id="fee-payments" rows={data.payments} cols={payCols} rowKey={(p) => p.id} dim={(p) => p.status === 'void'} actions={(p) => <><FeeReceipt id={p.id} no={p.status === 'approved' ? p.receipt_no : null} />{changeBtns(p)}</>}>
+          {(rows) => (
           <div className="card divide-y divide-line p-0">
-            {data.payments.map((p) => (
+            {rows.map((p) => (
               <div key={p.id} className="flex flex-col gap-1 px-4 py-3">
                 <div className="flex items-center gap-2">
                   <span className="flex-1 text-sm font-semibold">{p.method}{p.reference ? <span className="text-muted" dir="ltr"> · {p.reference}</span> : null}</span>
@@ -225,17 +258,14 @@ export default function FeesPage() {
                 </div>
                 {p.period_from && p.period_to && p.status === 'approved' ? <span className={`text-emerald-deep ${small}`} data-testid="fee-period">{pick('fees.periodSpan').replace('{{a}}', fmtDate(p.period_from)).replace('{{b}}', fmtDate(p.period_to))}</span> : null}
                 {p.status === 'void' && p.void_reason ? <span className={`text-muted ${small}`}>{p.void_reason}</span> : null}
-                {p.status === 'pending' ? (
-                  <div className="flex gap-2">
-                    <button type="button" onClick={() => setEditing(p)} className={`tap flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border border-line bg-surface font-bold ${ur ? cls('sm') : 'text-sm'}`} data-testid="fee-change"><Pencil size={16} />{pick('fees.change')}</button>
-                    <button type="button" onClick={async () => { if (!window.confirm(pick('fees.withdrawAsk'))) return; await api('DELETE', `/api/v1/fees/${p.id}`); refetch(); void refetchRem(); void refreshBar('open') }} className={`tap flex h-10 items-center justify-center gap-1.5 rounded-xl border border-line bg-surface px-3 font-bold text-payable ${ur ? cls('sm') : 'text-sm'}`} data-testid="fee-withdraw"><Undo2 size={16} />{pick('fees.withdraw')}</button>
-                  </div>
-                ) : null}
+                {p.status === 'pending' ? <div className="flex gap-2">{changeBtns(p)}</div> : null}
                 {Number(p.to_dues ?? 0) > 0 ? <span className={`text-muted ${small}`}>{pick('fees.due.toDues')} <span className="num" dir="ltr">{withCur(Number(p.to_dues).toLocaleString('en-US'))}</span></span> : null}
                 {p.decision_note ? <span className="text-sm text-payable">{p.decision_note}</span> : null}
               </div>
             ))}
           </div>
+          )}
+          </ListView>
         </Section>
       ) : null}
       <Sheet open={!!editing} onClose={() => setEditing(null)} title="fees.changeTitle">

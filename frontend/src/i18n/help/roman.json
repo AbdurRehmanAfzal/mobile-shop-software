@@ -4425,6 +4425,11 @@
       "title": "Naya daalen",
       "body": "Ghayab naam likhen aur Save dabayen: aap ki dukaan ki list mein jur jata hai; stock daalte waqt foran chun bhi liya jata hai.",
       "example": "Model \"Spark 30C\" list mein nahi → likhen → Save → chun liya gaya."
+    },
+    "specs": {
+      "title": "Model ki tafseel",
+      "body": "Naye phone ke form par is model ko milne wali tafseel: model number, RAM aur baaqi. Software yeh aap ki khareedari se seekhta hai; yahan aap ghalat tafseel durust karte hain. \"Pehle se di gayi tafseel par wapas\" aap ki apni hata deta hai.",
+      "example": "Redmi Note 13: RAM 8, Android 14."
     }
   },
   "counter": {

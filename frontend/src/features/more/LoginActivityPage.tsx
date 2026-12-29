@@ -7,6 +7,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { BiButton, BiLabel, useLang } from '@/components/Bilingual'
 import Help from '@/components/Help'
+import ListView, { type Col } from '@/components/ListView'
 import { Chip, Empty, ErrorText, Loading, PageHeader, Sheet, fmtDateTime } from '@/components/ui'
 import { post } from '@/lib/api'
 import { useGet, useInvalidate } from '@/lib/queries'
@@ -61,6 +62,36 @@ export default function LoginActivityPage() {
       setBusy(false)
     }
   }
+  // a session's buttons, the same on a card and in the table
+  const rowBtns = (r: Row) => (
+    <>
+      <button type="button" onClick={() => nav(`/more/staff?tab=activity&who=${r.user_id}`)} className={`tap min-h-10 rounded-xl border border-line px-3 font-bold ${small}`}>{pick('logins.whatTheyDid')}</button>
+      {!r.ended_at && !r.this_device ? (
+        <button type="button" onClick={() => { setErr(null); setEnding(r) }} className={`tap inline-flex min-h-10 items-center gap-1 rounded-xl border border-line px-3 font-bold text-payable ${small}`} data-testid="login-end">
+          <LogOut size={14} />{pick('logins.end')}
+        </button>
+      ) : null}
+    </>
+  )
+  const chips = (r: Row) => (
+    <>
+      {r.this_device ? <Chip text="logins.thisDevice" tone="ok" /> : null}
+      {r.online ? <Chip text="logins.online" tone="ok" /> : null}
+      {r.ended_at ? <Chip text={r.end_reason === 'owner' ? 'logins.endedByOwner' : 'logins.loggedOut'} tone="muted" /> : null}
+    </>
+  )
+  const stateOf = (r: Row) => pick(r.ended_at ? (r.end_reason === 'owner' ? 'logins.endedByOwner' : 'logins.loggedOut') : r.online ? 'logins.online' : 'logins.loggedIn')
+  const cols: Col<Row>[] = [
+    { key: 'name', label: 'lv.c.name', get: (r) => r.user_name },
+    { key: 'role', label: 'staff.role', get: (r) => pick(`staff.roles.${r.role}`) },
+    { key: 'status', label: 'lv.c.status', get: stateOf, cell: (r) => <span className="inline-flex flex-wrap gap-1">{chips(r)}</span> },
+    { key: 'device', label: 'lv.c.device', get: (r) => deviceText(r.user_agent, pick) },
+    { key: 'since', label: 'logins.since', get: (r) => r.started_at, cell: (r) => <span className="num" dir="ltr">{fmtDateTime(r.started_at)}</span> },
+    { key: 'lastUsed', label: 'logins.lastUsed', get: (r) => r.last_seen_at, cell: (r) => ago(r.last_seen_at, pick) },
+    { key: 'ended', label: 'logins.endedAt', get: (r) => r.ended_at, cell: (r) => (r.ended_at ? <span className="num" dir="ltr">{fmtDateTime(r.ended_at)}</span> : null), auto: true },
+    { key: 'kind', label: 'lv.c.kind', get: (r) => pick(`logins.method.${r.method}`), off: true },
+    { key: 'ip', label: 'lv.c.ip', get: (r) => r.ip, ltr: true, off: true },
+  ]
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title="logins.title" help={<Help term="logins.page" />} />
@@ -71,9 +102,11 @@ export default function LoginActivityPage() {
           </button>
         ))}
       </div>
-      {isLoading ? <Loading /> : !data?.length ? <Empty text="logins.none" /> : groups.filter(([, rows]) => rows.length).map(([title, rows]) => (
+      {isLoading ? <Loading /> : !data?.length ? <Empty text="logins.none" /> : groups.filter(([, rows]) => rows.length).map(([title, list], gi) => (
         <section key={title} className="flex flex-col gap-2" data-testid={`logins-${title.split('.')[1]}`}>
           <BiLabel text={title} size="md" bold />
+          <ListView id={`logins-${title.split('.')[1]}`} bare={gi > 0} rows={list} cols={cols} rowKey={(r) => r.id} dim={(r) => !!r.ended_at} actions={rowBtns}>
+          {(rows) => (
           <div className="card divide-y divide-line p-0">
             {rows.map((r) => (
               <div key={r.id} className={`flex flex-col gap-2 px-4 py-3 ${r.ended_at ? 'opacity-60' : ''}`} data-testid="login-row">
@@ -83,28 +116,19 @@ export default function LoginActivityPage() {
                     <span className="truncate text-[15px] font-bold">{r.user_name} <span className="font-medium text-muted">· {pick(`staff.roles.${r.role}`)}</span></span>
                     <span className={`truncate text-muted ${small}`}>{deviceText(r.user_agent, pick)}{r.ip ? <span dir="ltr"> · {r.ip}</span> : null}</span>
                   </span>
-                  <span className="flex flex-col items-end gap-1">
-                    {r.this_device ? <Chip text="logins.thisDevice" tone="ok" /> : null}
-                    {r.online ? <Chip text="logins.online" tone="ok" /> : null}
-                    {r.ended_at ? <Chip text={r.end_reason === 'owner' ? 'logins.endedByOwner' : 'logins.loggedOut'} tone="muted" /> : null}
-                  </span>
+                  <span className="flex flex-col items-end gap-1">{chips(r)}</span>
                 </div>
                 <div className={`flex flex-wrap gap-x-3 gap-y-0.5 text-muted ${small}`}>
                   <span>{pick('logins.since')} <span dir="ltr">{fmtDateTime(r.started_at)}</span> · {pick(`logins.method.${r.method}`)}</span>
                   <span>{pick('logins.lastUsed')} {ago(r.last_seen_at, pick)}</span>
                   {r.ended_at ? <span>{pick('logins.endedAt')} <span dir="ltr">{fmtDateTime(r.ended_at)}</span></span> : null}
                 </div>
-                <div className="flex flex-wrap gap-2">
-                  <button type="button" onClick={() => nav(`/more/staff?tab=activity&who=${r.user_id}`)} className={`tap min-h-10 rounded-xl border border-line px-3 font-bold ${small}`}>{pick('logins.whatTheyDid')}</button>
-                  {!r.ended_at && !r.this_device ? (
-                    <button type="button" onClick={() => { setErr(null); setEnding(r) }} className={`tap inline-flex min-h-10 items-center gap-1 rounded-xl border border-line px-3 font-bold text-payable ${small}`} data-testid="login-end">
-                      <LogOut size={14} />{pick('logins.end')}
-                    </button>
-                  ) : null}
-                </div>
+                <div className="flex flex-wrap gap-2">{rowBtns(r)}</div>
               </div>
             ))}
           </div>
+          )}
+          </ListView>
         </section>
       ))}
       <Sheet open={ending !== null} onClose={() => setEnding(null)} title="logins.endTitle">

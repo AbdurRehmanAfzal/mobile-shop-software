@@ -20,6 +20,8 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { BiAlert, BiButton, BiInput, BiLabel, BiSegmented, useLang } from '@/components/Bilingual'
 import Help from '@/components/Help'
+import ListView, { amt, type Col } from '@/components/ListView'
+import { useListView } from '@/lib/listView'
 import RemoveSheet from '@/components/RemoveSheet'
 import { DaysTab, TodayTab } from '@/features/cash/CashDays'
 import EntryActions from '@/features/cash/EntryFix'
@@ -119,6 +121,22 @@ function Accounts({ start }: { start: string | null }) {
   const flowOut = num(flow?.totals.cash_out)
 
   const docName = (dt: string): string => { const base = dt.startsWith('reversal:') ? dt.slice(9) : dt; const k = `cashx.doc.${base}`; const v = pick(k); return v === k ? base.replace(/_/g, ' ') : v }
+  const lvMode = useListView((x) => x.mode)
+  type Move = NonNullable<typeof transfers>[number]
+  const moveCols: Col<Move>[] = [
+    { key: 'what', label: 'lv.c.what', get: (tr) => `${tr.from_name ?? ''} → ${tr.to_name ?? ''}` },
+    { key: 'date', label: 'lv.c.date', get: (tr) => tr.at, date: true },
+    { key: 'amount', label: 'lv.c.amount', get: (tr) => amt(tr.amount), money: true, main: 0 },
+    { key: 'by', label: 'lv.c.by', get: (tr) => tr.posted_by_name, auto: true },
+    { key: 'note', label: 'lv.c.note', get: (tr) => tr.memo, auto: true },
+  ]
+  const bookCols: Col<BookRow>[] = [
+    { key: 'what', label: 'lv.c.what', get: (r) => `${r.document_type.startsWith('reversal:') ? `${pick('cd.undoneRow')}: ` : ''}${r.memo || docName(r.document_type)}` },
+    { key: 'kind', label: 'lv.c.kind', get: (r) => docName(r.document_type) },
+    { key: 'date', label: 'lv.c.date', get: (r) => r.at, date: true },
+    { key: 'amount', label: 'lv.c.amount', get: (r) => (num(r.in) > 0 ? num(r.in) : -num(r.out)), money: true, main: 0, cell: (r) => { const inn = num(r.in) > 0; return <span className={`num ${inn ? 'text-in' : 'text-out'}`}>{inn ? `+${rs(r.in)}` : `−${rs(r.out)}`}</span> } },
+    { key: 'balance', label: 'lv.c.balance', get: (r) => amt(r.balance), money: true, cell: (r) => <span className="num text-muted">= {signed(num(r.balance))}</span> },
+  ]
   const query = q.trim().toLowerCase()
   const rows = book?.rows ?? []
   const shown = [...rows].reverse().filter((r) => {
@@ -186,8 +204,10 @@ function Accounts({ start }: { start: string | null }) {
           {transfers?.length ? (
             <>
               <span className="flex items-center gap-1"><BiLabel text="cash.transfers" size="md" bold /><Help term="accounts.transfers" size="sm" /></span>
+              <ListView id="cash-transfers" bare rows={transfers} cols={moveCols} rowKey={(tr) => tr.id} dim={(tr) => tr.reversed} actions={(tr) => <EntryActions type="transfer" id={null} groupId={tr.id} name={`${tr.from_name} → ${tr.to_name}`} undone={tr.reversed} onDone={() => void inv()} />}>
+              {(moves) => (
               <div className="card divide-y divide-line p-0" data-testid="transfers">
-                {transfers.map((tr) => (
+                {moves.map((tr) => (
                   <div key={tr.id} className={`flex items-center gap-3 px-3 py-2 ${tr.reversed ? 'line-through opacity-50' : ''}`}>
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-sm font-semibold" dir="auto">{tr.from_name} → {tr.to_name}</div>
@@ -199,6 +219,8 @@ function Accounts({ start }: { start: string | null }) {
                   </div>
                 ))}
               </div>
+              )}
+              </ListView>
             </>
           ) : null}
         </div>
@@ -234,8 +256,10 @@ function Accounts({ start }: { start: string | null }) {
                 </div>
                 {!book ? null : !rows.length && !num(book.opening_balance) ? <Empty text="cashx.noRows" /> : !shown.length && !opens ? <Empty text="cashx.noMatch" /> : (
                   <>
+                    <ListView id="cash-book" rows={shown} cols={bookCols} rowKey={(r) => r.entry_id} onOpen={(r) => { const l = docLink(r); if (l) nav(l) }} canOpen={(r) => !!docLink(r)} dim={(r) => r.reversed || r.document_type.startsWith('reversal:')} actions={(r) => <EntryActions type={r.document_type} id={r.document_id} groupId={r.group_id} name={r.memo} undone={r.reversed || r.document_type.startsWith('reversal:')} onDone={() => void refetchBook()} />}>
+                    {(bookRows) => (
                     <div className="card divide-y divide-line p-0" data-testid="cashx-rows">
-                      {shown.map((r) => {
+                      {bookRows.map((r) => {
                         const tr = isTransfer(r)
                         const inn = num(r.in) > 0
                         const link = docLink(r)
@@ -264,6 +288,16 @@ function Accounts({ start }: { start: string | null }) {
                         </div>
                       ) : null}
                     </div>
+                    )}
+                    </ListView>
+                    {/* in the table the opening money stands under it, as the cards end with it */}
+                    {lvMode === 'table' && opens && book ? (
+                      <div className="flex items-center gap-3 rounded-2xl bg-see-tint px-3 py-2.5" data-testid="cashx-opening">
+                        <span className="well h-9 w-9 shrink-0 bg-surface text-see"><Wallet size={16} /></span>
+                        <span className="min-w-0 flex-1 text-sm font-bold text-ink">{pick('cd.openingLine')}</span>
+                        <span className="num text-base text-in" dir="ltr">+{rs(book.opening_balance)}</span>
+                      </div>
+                    ) : null}
                     <span className={`text-muted ${tiny}`}>{t('cashx.showing', { n: shown.length, total: rows.length })}</span>
                   </>
                 )}

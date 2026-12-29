@@ -6,6 +6,7 @@ import { BellRing, Check, MessageCircle, Send } from 'lucide-react'
 import { useState } from 'react'
 import { BiAlert, BiLabel, useLang } from '@/components/Bilingual'
 import Help from '@/components/Help'
+import ListView, { amt, type Col } from '@/components/ListView'
 import { Empty, ErrorText, Loading, PageHeader, fmtDate } from '@/components/ui'
 import { api } from '@/lib/api'
 import { useGet, useInvalidate } from '@/lib/queries'
@@ -47,6 +48,19 @@ export default function RemindersPage() {
 
   const n = (v: string) => Number(v).toLocaleString('en-US', { maximumFractionDigits: 0 })
   const small = ur ? cls('sm') : 'text-xs font-semibold'
+  // a person's WhatsApp button, the same on a card and in the table
+  const sendBtn = (r: Row) => (
+    <button type="button" aria-label={`${pick('remind.send')} ${r.name}`} disabled={!!busy || !r.phone} onClick={() => send([r.party_id])} className="tap flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald text-white disabled:opacity-40">
+      {busy === r.party_id ? <Check size={18} /> : <MessageCircle size={18} />}
+    </button>
+  )
+  const cols: Col<Row>[] = [
+    { key: 'name', label: 'lv.c.name', get: (r) => r.name },
+    { key: 'toGet', label: 'lv.c.toGet', get: (r) => amt(r.balance), money: 'get' },
+    { key: 'days', label: 'lv.c.days', get: (r) => r.days_since, num: true },
+    { key: 'lastSent', label: 'lv.c.lastSent', get: (r) => r.last_reminded_at, date: true },
+    { key: 'phone', label: 'lv.c.phone', get: (r) => r.phone, ltr: true, off: true },
+  ]
   return (
     <div className="flex flex-col gap-3">
       <PageHeader title="remind.title" help={<Help term="counter.reminders" />} />
@@ -77,8 +91,10 @@ export default function RemindersPage() {
           <button type="button" disabled={!!busy} onClick={() => send(null)} className={`tap flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-ink font-bold text-ground disabled:opacity-60 ${ur ? cls('md') : ''}`}>
             {auto ? <Send size={20} /> : <BellRing size={20} />} {pick('remind.sendAll').replace('{{n}}', String(data.length))}
           </button>
+          <ListView id="reminders" rows={data} cols={cols} rowKey={(r) => r.party_id} actions={sendBtn}>
+          {(rows) => (
           <div className="card divide-y divide-line p-0">
-            {data.map((r) => (
+            {rows.map((r) => (
               <div key={r.party_id} className="flex items-center gap-3 px-4 py-3">
                 <div className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate text-[15px] font-bold">{r.name}</span>
@@ -88,12 +104,12 @@ export default function RemindersPage() {
                   </span>
                 </div>
                 <span className="num text-lg text-get" dir="ltr">{n(r.balance)}</span>
-                <button type="button" aria-label={`${pick('remind.send')} ${r.name}`} disabled={!!busy || !r.phone} onClick={() => send([r.party_id])} className="tap flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald text-white disabled:opacity-40">
-                  {busy === r.party_id ? <Check size={18} /> : <MessageCircle size={18} />}
-                </button>
+                {sendBtn(r)}
               </div>
             ))}
           </div>
+          )}
+          </ListView>
         </>
       )}
     </div>

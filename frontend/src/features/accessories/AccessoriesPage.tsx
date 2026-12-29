@@ -8,6 +8,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { BiButton, BiLabel, BiSegmented, useLang } from '@/components/Bilingual'
 import Help from '@/components/Help'
 import { kindLabel } from '@/components/ItemKinds'
+import ListView, { type Col } from '@/components/ListView'
 import { BtnText, Chip, Empty, fmtDate, List, Loading, MoneyText, PageHeader, Row, SearchBox, Sheet } from '@/components/ui'
 import RowActions from '@/components/RowActions'
 import { api } from '@/lib/api'
@@ -66,6 +67,16 @@ export default function AccessoriesPage() {
   const active = !!brand || !!grade || !!sub || out
   // the sub-categories of the kind being looked at (all of them while no kind is picked)
   const subs = [...new Set((opts?.subcategories ?? []).filter((x) => !category || x.category === category).map((x) => x.name))]
+  // the pending tab as a table: the same "mark delivered" button as its card
+  const deliverBtn = (p: Pending) => <BiButton text="acc.markDelivered" size="sm" variant="secondary" onClick={() => deliver.mutate({ id: p.item_id })} />
+  const pendCols: Col<Pending>[] = [
+    { key: 'item', label: 'lv.c.item', get: (p) => `${pick(`stock.acc.${p.kind}`)} · ${p.device_label}` },
+    { key: 'status', label: 'lv.c.status', get: (p) => pick(p.pending_from === 'vendor' ? 'acc.fromVendor' : 'acc.toCustomer'), cell: (p) => <span className="inline-flex flex-wrap gap-1"><Chip text={p.pending_from === 'vendor' ? 'acc.fromVendor' : 'acc.toCustomer'} tone={p.pending_from === 'vendor' ? 'warn' : 'bad'} />{p.overdue ? <Chip text="repair.overdue" tone="bad" /> : null}</span> },
+    { key: 'promised', label: 'lv.c.promised', get: (p) => p.promised_to_customer_at ?? p.expected_at, date: true },
+    { key: 'person', label: 'lv.c.person', get: (p) => p.party_name },
+    { key: 'phone', label: 'lv.c.phone', get: (p) => p.party_phone, ltr: true },
+    { key: 'imei', label: 'lv.c.imei', get: (p) => p.imei1, ltr: true, off: true },
+  ]
 
   return (
     <div className="flex flex-col gap-3">
@@ -121,8 +132,10 @@ export default function AccessoriesPage() {
       ) : null}
       {tab === 'pending' ? (
         !pending?.length ? <Empty text="acc.none" /> : (
+          <ListView id="acc-pending" rows={pending} cols={pendCols} rowKey={(p) => p.item_id} actions={deliverBtn}>
+          {(rows) => (
           <List>
-            {pending.map((p) => (
+            {rows.map((p) => (
               <div key={p.item_id} className="flex items-center gap-3 px-3 py-3">
                 <div className="min-w-0 flex-1">
                   <div className="font-semibold">{pick(`stock.acc.${p.kind}`)} · {p.device_label}</div>
@@ -133,10 +146,12 @@ export default function AccessoriesPage() {
                     {p.overdue ? <Chip text="repair.overdue" tone="bad" /> : null}
                   </div>
                 </div>
-                <BiButton text="acc.markDelivered" size="sm" variant="secondary" onClick={() => deliver.mutate({ id: p.item_id })} />
+                {deliverBtn(p)}
               </div>
             ))}
           </List>
+          )}
+          </ListView>
         )
       ) : isLoading ? <Loading /> : !data?.length ? <Empty text="acc.none" /> : (
         <ItemList rows={data}>

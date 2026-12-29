@@ -10,6 +10,7 @@ import { useNavigate } from 'react-router-dom'
 import { BiButton, BiInput, BiLabel, useLang } from '@/components/Bilingual'
 import Help from '@/components/Help'
 import { ErrorText, fmtDateTime } from '@/components/ui'
+import ListView, { type Col } from '@/components/ListView'
 import { api } from '@/lib/api'
 import { useGet, useInvalidate } from '@/lib/queries'
 import { SITE } from './AppLinkCard'
@@ -146,13 +147,32 @@ export function DemoCalls() {
   const nav = useNavigate()
   const { data } = useGet<CallRow[]>(['demo-calls'], '/api/v1/admin/demo-calls')
   if (!data?.length) return null
+  // ADR-208: cards or a table; the table's buttons are the card's own (open the shop, call)
+  const open = (c: CallRow) => nav(`?shop=${c.shop_id}`)
+  const tel = (c: CallRow) => (c.phone ? (
+    <a href={`tel:${c.phone}`} aria-label={pick('demo.call')} title={pick('demo.call')} onClick={(e) => e.stopPropagation()} className="tap inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line bg-surface">
+      <Phone size={16} />
+    </a>
+  ) : null)
+  const cols: Col<CallRow>[] = [
+    { key: 'shop', label: 'lv.c.shop', get: (c) => c.shop },
+    { key: 'callAt', label: 'lv.c.callAt', get: (c) => c.at, cell: (c) => <span className={`num font-bold ${c.past ? 'text-payable' : 'text-emerald-deep'}`} dir="ltr">{fmtDateTime(c.at)}{c.past ? ` · ${pick('demo.missed')}` : ''}</span>, main: 0 },
+    { key: 'city', label: 'lv.c.city', get: (c) => c.city },
+    { key: 'owner', label: 'lv.c.owner', get: (c) => c.owner },
+    { key: 'phone', label: 'lv.c.phone', get: (c) => c.phone, ltr: true },
+    { key: 'plan', label: 'lv.c.plan', get: (c) => c.plan },
+    { key: 'daysLeft', label: 'lv.c.daysLeft', get: (c) => c.days_left, num: true },
+    { key: 'note', label: 'lv.c.note', get: (c) => c.note, auto: true },
+  ]
   return (
     <section className="card flex flex-col gap-2" data-testid="demo-calls">
       <span className="flex items-center gap-1"><CalendarClock size={18} className="text-emerald-deep" /><BiLabel text="demo.calls" size="md" bold /><Help term="admin.demoCalls" size="sm" /></span>
+      <ListView id="control-demo-calls" bare rows={data} cols={cols} rowKey={(c) => c.shop_id} onOpen={open} actions={tel}>
+      {(list) => (
       <div className="divide-y divide-line">
-        {data.map((c) => (
+        {list.map((c) => (
           <div key={c.shop_id} className="flex items-center gap-2 py-2.5" data-testid="demo-call-row">
-            <button type="button" onClick={() => nav(`?shop=${c.shop_id}`)} className="tap flex min-w-0 flex-1 flex-col text-start">
+            <button type="button" onClick={() => open(c)} className="tap flex min-w-0 flex-1 flex-col text-start">
               <span className="truncate text-[15px] font-bold">{c.shop}{c.city ? ` · ${c.city}` : ''}</span>
               <span className={`num text-xs font-bold ${c.past ? 'text-payable' : 'text-emerald-deep'}`} dir="ltr">{fmtDateTime(c.at)}{c.past ? ` · ${pick('demo.missed')}` : ''}</span>
               {c.note ? <span className="truncate text-xs text-muted">{c.note}</span> : null}
@@ -165,6 +185,8 @@ export function DemoCalls() {
           </div>
         ))}
       </div>
+      )}
+      </ListView>
     </section>
   )
 }

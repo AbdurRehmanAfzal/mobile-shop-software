@@ -129,6 +129,8 @@ def ensure(db: Session, org: Organisation, shop: Shop, sched: dict, now: dt.date
         return row
     owed = due_now(org, sched, now)
     if row is not None:
+        if row.voided_at is not None:  # waived by the provider (ADR-208): never charged again
+            return row
         if owed > row.amount:  # the fine of the days since (ADR-201)
             before = row.amount
             row.amount = owed

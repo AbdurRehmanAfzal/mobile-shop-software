@@ -90,8 +90,10 @@ class FeePayment(UUIDPk, Base):
 class FeeDue(UUIDPk, Base):
     """A package extended on credit (owner 2026-11-09, ADR-053): the provider gave the months now,
     the customer pays later (agreed by word). What is paid / left is derived from the approved
-    payments' `to_dues`, oldest first; nothing here is edited after it is made — but for a late
-    fee's row (`LATE-…`, ADR-200), which the fine per day raises while it stays unpaid (ADR-201)."""
+    payments' `to_dues`, oldest first. Its amount, promised day and note are corrected only while
+    nothing was paid against it, a late fee's row (`LATE-…`, ADR-200) is raised by the fine per day
+    while it stays unpaid (ADR-201), and a row put in by mistake is waived (`voided_at`, a reason,
+    ADR-208) — kept, never deleted, and out of every sum."""
 
     __tablename__ = "fee_dues"
 
@@ -116,6 +118,9 @@ class FeeDue(UUIDPk, Base):
     created_at: Mapped[dt.datetime] = mapped_column(
         DateTime(timezone=True), default=utcnow, nullable=False
     )
+    voided_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
+    voided_by: Mapped[uuid.UUID | None] = mapped_column(Uuid)
+    void_reason: Mapped[str | None] = mapped_column(Text)
 
 
 RECEIPT_SEQ_KEY = "receipt_seq"
@@ -964,7 +969,9 @@ def _paid_to_dues(db: Session, org_id: uuid.UUID) -> Decimal:
 
 def dues_left(db: Session, org_id: uuid.UUID) -> Decimal:
     owed = db.scalar(
-        select(func.coalesce(func.sum(FeeDue.amount), 0)).where(FeeDue.organisation_id == org_id)
+        select(func.coalesce(func.sum(FeeDue.amount), 0)).where(
+            FeeDue.organisation_id == org_id, FeeDue.voided_at.is_(None)
+        )
     )
     return money(max(Decimal(0), money(Decimal(str(owed or 0))) - _paid_to_dues(db, org_id)))
 
@@ -976,7 +983,7 @@ def dues_left_by_org(db: Session, org_ids: list[uuid.UUID]) -> dict[uuid.UUID, D
     owed = dict(
         db.execute(
             select(FeeDue.organisation_id, func.sum(FeeDue.amount))
-            .where(FeeDue.organisation_id.in_(org_ids))
+            .where(FeeDue.organisation_id.in_(org_ids), FeeDue.voided_at.is_(None))
             .group_by(FeeDue.organisation_id)
         ).all()
     )
@@ -1005,7 +1012,8 @@ def dues_left_by_org(db: Session, org_ids: list[uuid.UUID]) -> dict[uuid.UUID, D
 def dues(db: Session, org_id: uuid.UUID, *, for_provider: bool) -> dict:
     """Every package given on credit, oldest first, with what was paid against it (the approved
     payments' `to_dues`, applied oldest first) and what is left: unpaid / partial / paid. The
-    provider's note goes only to the provider."""
+    provider's note goes only to the provider. A waived row (ADR-208) is in no sum; the provider
+    sees it as "void" with its reason, the shop does not see it."""
     rows = list(
         db.scalars(
             select(FeeDue)
@@ -1017,6 +1025,10 @@ def dues(db: Session, org_id: uuid.UUID, *, for_provider: bool) -> dict:
     total = paid_total = Decimal(0)
     out_rows = []
     for d in rows:
+        if d.voided_at is not None:
+            if for_provider:
+                out_rows.append(_void_row(d))
+            continue
         paid = min(pool, d.amount)
         pool -= paid
         left = d.amount - paid
@@ -1047,6 +1059,156 @@ def dues(db: Session, org_id: uuid.UUID, *, for_provider: bool) -> dict:
         "paid": money(paid_total),
         "left": money(total - paid_total),
     }
+
+
+def _void_row(d: FeeDue) -> dict:
+    return {
+        "id": d.id,
+        "invoice_no": d.invoice_no,
+        "kind": "late" if d.invoice_no.startswith("LATE-") else "package",
+        "months": d.months,
+        "amount": d.amount,
+        "paid": money(Decimal(0)),
+        "left": money(Decimal(0)),
+        "status": "void",
+        "period_from": d.period_from,
+        "period_to": d.period_to,
+        "due_on": d.due_on,
+        "overdue": False,
+        "created_at": d.created_at,
+        "note": d.note,
+        "void_reason": d.void_reason,
+        "voided_at": d.voided_at,
+    }
+
+
+def _due(db: Session, org_id: uuid.UUID, due_id: uuid.UUID) -> FeeDue:
+    d = db.get(FeeDue, due_id)
+    if d is None or d.organisation_id != org_id:
+        raise NotFound()
+    if d.voided_at is not None:
+        raise Conflict(
+            code="fee_due_void",
+            message_en="This fee was already waived",
+            message_ur="یہ فیس پہلے ہی معاف کی جا چکی ہے",
+        )
+    return d
+
+
+def _paid_on(db: Session, d: FeeDue) -> Decimal:
+    """what the approved payments put against this row (the same oldest-first share as `dues`)"""
+    row = next(
+        (r for r in dues(db, d.organisation_id, for_provider=True)["rows"] if r["id"] == d.id), None
+    )
+    return money(Decimal(str(row["paid"]))) if row else Decimal(0)
+
+
+def _due_state(d: FeeDue) -> dict:
+    return {
+        "invoice_no": d.invoice_no,
+        "amount": str(d.amount),
+        "due_on": str(d.due_on) if d.due_on else None,
+        "note": d.note,
+    }
+
+
+def edit_due(
+    db: Session, admin: User, org_id: uuid.UUID, due_id: uuid.UUID, changes: dict
+) -> FeeDue:
+    """Correct an unpaid fee typed wrong (owner 2026-12-29, ADR-208): its amount (not below what
+    was paid against it; a late fee's amount is the fine's, waive it instead), the promised day and
+    the provider's note. Nothing else moves: the months it gave stay."""
+    d = _due(db, org_id, due_id)
+    before = _due_state(d)
+    if "amount" in changes and changes["amount"] is not None:
+        if d.invoice_no.startswith("LATE-"):
+            raise Conflict(
+                code="fee_due_late",
+                message_en="A late fee is set by the fine; waive it instead",
+                message_ur="لیٹ فیس جرمانے سے بنتی ہے؛ اسے معاف کریں",
+            )
+        amount = money(Decimal(str(changes["amount"])))
+        if amount <= 0 or amount < _paid_on(db, d):
+            raise Conflict(
+                code="fee_due_below_paid",
+                message_en="The amount cannot be less than what was already paid against it",
+                message_ur="رقم اس سے کم نہیں ہو سکتی جو اس میں ادا ہو چکی",
+            )
+        d.amount = amount
+    if "due_on" in changes:
+        d.due_on = changes["due_on"]
+    if "note" in changes:
+        d.note = (changes["note"] or "").strip() or None
+    db.flush()
+    record_audit(
+        db,
+        shop_id=d.shop_id,
+        user_id=admin.id,
+        entity="fee_due",
+        entity_id=d.id,
+        action="edit",
+        before=before,
+        after=_due_state(d),
+    )
+    db.commit()
+    db.refresh(d)
+    return d
+
+
+def void_due(
+    db: Session,
+    admin: User,
+    org_id: uuid.UUID,
+    due_id: uuid.UUID,
+    *,
+    reason: str,
+    take_back_months: bool,
+) -> FeeDue:
+    """Waive an unpaid fee put in by mistake (ADR-208): the row stays, marked with who, when and
+    why, and leaves every sum, the shop's fees page and its invoice. Nothing paid against it may
+    be waived (undo that payment first). Months given on credit are taken back only when asked and
+    only while the package still ends where this credit left it; otherwise the end stays and is
+    the provider's to set on the plan."""
+    d = _due(db, org_id, due_id)
+    if _paid_on(db, d) > 0:
+        raise Conflict(
+            code="fee_due_paid",
+            message_en="Something was paid against this fee; undo that payment first",
+            message_ur="اس فیس میں کچھ ادا ہو چکا ہے؛ پہلے وہ ادائیگی واپس لیں",
+        )
+    org = db.get(Organisation, org_id)
+    moved = None
+    if take_back_months and d.months and d.period_from and d.period_to:
+        if _day(org.plan_expires_at) != d.period_to:
+            raise Conflict(
+                code="fee_due_moved",
+                message_en="The package's end changed after this credit; waive the fee only and set the end on the plan",
+                message_ur="اس کے بعد پیکیج کی آخری تاریخ بدل گئی؛ صرف فیس معاف کریں اور تاریخ پلان میں رکھیں",
+            )
+        moved = {"before": str(org.plan_expires_at)}
+        org.plan_expires_at = dt.datetime.combine(d.period_from, dt.time(23, 59), tzinfo=dt.UTC)
+        moved["after"] = str(org.plan_expires_at)
+    d.voided_at = utcnow()
+    d.voided_by = admin.id
+    d.void_reason = reason.strip()
+    db.flush()
+    record_audit(
+        db,
+        shop_id=d.shop_id,
+        user_id=admin.id,
+        entity="fee_due",
+        entity_id=d.id,
+        action="void",
+        before=_due_state(d),
+        after={"reason": d.void_reason, "plan_end": moved},
+    )
+    if moved:
+        from app.modules.plan.reminders import clear_for_org
+
+        clear_for_org(db, org.id)
+    db.commit()
+    db.refresh(d)
+    return d
 
 
 def stats(db: Session) -> dict:

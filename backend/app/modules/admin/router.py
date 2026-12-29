@@ -795,6 +795,42 @@ def fee_dues(shop_id: uuid.UUID, _: Super, db: DB):
     return fees.dues(db, shop.organisation_id, for_provider=True)
 
 
+class DueEditIn(BaseModel):
+    amount: Decimal | None = Field(default=None, gt=0, max_digits=14, decimal_places=2)
+    due_on: date | None = None
+    note: str | None = Field(default=None, max_length=500)
+
+
+class DueVoidIn(BaseModel):
+    reason: str = Field(min_length=2, max_length=300)
+    take_back_months: bool = False
+
+
+@router.patch("/shops/{shop_id}/fee-dues/{due_id}", response_model=DuesAdminOut)
+def edit_fee_due(shop_id: uuid.UUID, due_id: uuid.UUID, data: DueEditIn, current: Super, db: DB):
+    """correct an unpaid fee typed wrong: amount, promised day, note (ADR-208)"""
+    shop = _shop(db, shop_id)
+    fees.edit_due(
+        db, current.user, shop.organisation_id, due_id, data.model_dump(exclude_unset=True)
+    )
+    return fees.dues(db, shop.organisation_id, for_provider=True)
+
+
+@router.post("/shops/{shop_id}/fee-dues/{due_id}/void", response_model=DuesAdminOut)
+def void_fee_due(shop_id: uuid.UUID, due_id: uuid.UUID, data: DueVoidIn, current: Super, db: DB):
+    """waive an unpaid fee put in by mistake; kept as "void" with the reason (ADR-208)"""
+    shop = _shop(db, shop_id)
+    fees.void_due(
+        db,
+        current.user,
+        shop.organisation_id,
+        due_id,
+        reason=data.reason,
+        take_back_months=data.take_back_months,
+    )
+    return fees.dues(db, shop.organisation_id, for_provider=True)
+
+
 @router.get("/shops/{shop_id}/fee-invoice", response_class=HTMLResponse)
 def fee_invoice(shop_id: uuid.UUID, _: Super, db: DB, lang: Lang = None):
     """the same fee invoice the shop sees (never the provider's notes), to print or send"""

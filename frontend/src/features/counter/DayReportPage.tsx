@@ -5,13 +5,14 @@ import { useTrade } from '@/lib/modules'
 import { DayMoney } from '@/features/cash/CashDays'
 import DownloadButton from '@/components/DownloadButton'
 import { useAuth, useCan } from '@/lib/auth'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { BiLabel, useLang } from '@/components/Bilingual'
 import Help from '@/components/Help'
+import ListView, { amt, type Col } from '@/components/ListView'
 import { Empty, Loading, PageHeader } from '@/components/ui'
 import {isoDay, withCur } from '@/lib/format'
 import { useGet } from '@/lib/queries'
-import type { DayReport, PaidHow } from '@/lib/types'
+import type { DayItem, DayReport, PaidHow } from '@/lib/types'
 import WhyFigure from '@/features/why/WhyFigure'
 import PeriodPicker, { periodQuery, type Period } from './PeriodPicker'
 
@@ -61,6 +62,17 @@ export default function DayReportPage() {
   const span = period.from === period.to ? period.from : `${period.from}-to-${period.to}`
   const { data, isLoading } = useGet<DayReport>(['day', period.from, period.to], `/api/v1/reports/day?${periodQuery(period)}`)
   const digital = data ? Number(data.received.easypaisa) + Number(data.received.jazzcash) + Number(data.received.bank) : 0
+  const nav = useNavigate()
+  // what was sold, as a table: the same rows as the cards, a row opens its sale
+  const howOf = (it: DayItem) => pick(it.returned ? 'counter.returned' : `counter.how.${it.how}`)
+  const soldCols: Col<DayItem>[] = [
+    { key: 'item', label: 'lv.c.item', get: (it) => `${it.qty > 1 ? `${it.qty} × ` : ''}${it.name}` },
+    { key: 'amount', label: 'lv.c.amount', get: (it) => amt(it.amount), money: true },
+    { key: 'method', label: 'lv.c.method', get: howOf },
+    { key: 'customer', label: 'lv.c.customer', get: (it) => it.party_name ?? pick('counter.walkIn') },
+    { key: 'by', label: 'lv.c.by', get: (it) => it.sold_by },
+    { key: 'bill', label: 'lv.c.bill', get: (it) => it.invoice_no, ltr: true, off: true },
+  ]
 
   return (
     <div className="flex flex-col gap-3">
@@ -106,8 +118,10 @@ export default function DayReportPage() {
 
           <span className="flex items-center gap-1"><BiLabel text="counter.whatSold" size="sm" bold tone="text-muted" /><Help term="counter.day.items" size="sm" /></span>
           {!data.items.length ? <Empty text="counter.nothingSold" /> : (
+            <ListView id="day-sold" rows={data.items} cols={soldCols} rowKey={(it) => `${it.invoice_id}-${data.items.indexOf(it)}`} onOpen={(it) => nav(`/sales/${it.invoice_id}`)} dim={(it) => !!it.returned}>
+            {(rows) => (
             <div className="card divide-y divide-line p-0">
-              {data.items.map((it, i) => (
+              {rows.map((it) => { const i = data.items.indexOf(it); return (
                 <Link key={`${it.invoice_id}-${i}`} to={`/sales/${it.invoice_id}`} className={`tap flex items-center gap-3 px-4 py-2.5 ${it.returned ? 'opacity-60' : ''}`}>
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className={`truncate text-[15px] font-extrabold ${it.returned ? 'line-through' : ''}`}>{it.qty > 1 ? `${it.qty} × ` : ''}{it.name}</span>
@@ -116,8 +130,10 @@ export default function DayReportPage() {
                   <span className={`rounded-full px-2.5 py-0.5 font-bold ${it.returned ? 'bg-ret text-ret-fg' : HOW_TONE[it.how]} ${ur ? cls('sm') : 'text-xs'}`}>{pick(it.returned ? 'counter.returned' : `counter.how.${it.how}`)}</span>
                   <span className="num min-w-[72px] text-end text-base" dir="ltr">{n(it.amount)}</span>
                 </Link>
-              ))}
+              ) })}
             </div>
+            )}
+            </ListView>
           )}
         </>
       )}

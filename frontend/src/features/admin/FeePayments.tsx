@@ -11,6 +11,7 @@ import { BiAlert, BiButton, BiInput, BiLabel, useLang } from '@/components/Bilin
 import Help from '@/components/Help'
 import FeeReceipt from '@/components/FeeReceipt'
 import { Chip, ErrorText, Loading, MoneyText, Sheet, fmtDate } from '@/components/ui'
+import ListView, { RowBtn, amt, type Col } from '@/components/ListView'
 import { api } from '@/lib/api'
 import { isoDay, withCur } from '@/lib/format'
 import { useDocMutation, useGet, useInvalidate } from '@/lib/queries'
@@ -144,12 +145,41 @@ export function FeeHistory({ shop, onChanged }: { shop: ShopLite; onChanged: () 
     done()
   }
   const btn = `tap flex h-9 items-center gap-1 rounded-full border border-line bg-surface px-3 font-bold ${ur ? cls('sm') : 'text-xs'}`
+  // ADR-208: cards or a table; the table's buttons are the card's own (receipt, approve, reject, edit, correct, undo)
+  const cols: Col<FeeRow>[] = [
+    { key: 'number', label: 'lv.c.number', get: (r) => r.receipt_no, ltr: true },
+    { key: 'status', label: 'lv.c.status', get: (r) => r.status, cell: (r) => <Chip text={`fees.status.${r.status}`} tone={tone(r.status)} />, main: 0 },
+    { key: 'amount', label: 'lv.c.amount', get: (r) => amt(r.amount), money: true, main: 0 },
+    { key: 'months', label: 'lv.c.months', get: (r) => r.months, num: true },
+    { key: 'plan', label: 'lv.c.plan', get: (r) => r.order?.plan, cell: (r) => (r.order ? pick(`fees.pick.pkg.${r.order.plan}`) : null), auto: true },
+    { key: 'method', label: 'lv.c.method', get: (r) => r.method },
+    { key: 'reference', label: 'lv.c.reference', get: (r) => r.reference, ltr: true },
+    { key: 'date', label: 'lv.c.date', get: (r) => r.paid_on ?? r.created_at, date: true },
+    { key: 'from', label: 'lv.c.periodFrom', get: (r) => (r.status === 'approved' ? r.period_from : null), date: true, auto: true },
+    { key: 'to', label: 'lv.c.periodTo', get: (r) => (r.status === 'approved' ? r.period_to : null), date: true, auto: true },
+    { key: 'why', label: 'lv.c.why', get: (r) => (r.status === 'void' ? r.void_reason : null), auto: true },
+    { key: 'note', label: 'lv.c.note', get: (r) => r.note, auto: true },
+  ]
+  const acts = (r: FeeRow) => (
+    <>
+      <FeeReceipt id={r.id} no={null} admin />
+      {r.status === 'pending' ? <>
+        <RowBtn Icon={Check} label={pick('admin.approveMonths').replace('{{n}}', String(r.months))} onClick={() => void decide(r, 'approve')} solid />
+        <RowBtn Icon={X} label="admin.reject" onClick={() => void decide(r, 'reject')} tone="text-del" />
+      </> : null}
+      {r.status !== 'void' ? <RowBtn Icon={Pencil} label="common.edit" onClick={() => setMode({ kind: 'edit', row: r })} /> : null}
+      {r.status === 'approved' ? <RowBtn Icon={Wrench} label="fpay.correct" onClick={() => setMode({ kind: 'correct', row: r })} /> : null}
+      {r.status !== 'void' ? <RowBtn Icon={Undo2} label="fpay.undo" onClick={() => setMode({ kind: 'void', row: r })} tone="text-del" /> : null}
+    </>
+  )
   return (
     <section className="card flex flex-col gap-2" data-testid="fee-history">
       <span className="flex items-center gap-1"><BiLabel text="fpay.history" size="md" bold /><Help term="admin.feeHistory" size="sm" /></span>
       {isLoading ? <Loading /> : !data?.length ? <BiLabel text="fpay.none" size="sm" tone="text-muted" /> : (
+        <ListView id="control-fee-history" rows={data} cols={cols} rowKey={(r) => r.id} actions={acts} dim={(r) => r.status === 'void'}>
+        {(list) => (
         <div className="divide-y divide-line">
-          {data.map((r) => (
+          {list.map((r) => (
             <div key={r.id} className={`flex flex-col gap-1.5 py-3 ${r.status === 'void' ? 'opacity-70' : ''}`} data-testid="fee-history-row">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="num font-bold" dir="ltr">{r.receipt_no ?? '—'}</span>
@@ -177,6 +207,8 @@ export function FeeHistory({ shop, onChanged }: { shop: ShopLite; onChanged: () 
             </div>
           ))}
         </div>
+        )}
+        </ListView>
       )}
       <Sheet open={!!mode} onClose={() => setMode(null)} title={mode?.kind === 'correct' ? 'fpay.correctTitle' : mode?.kind === 'void' ? 'fpay.undoTitle' : 'fpay.editTitle'}>
         {mode?.kind === 'edit' ? <EditFee key={mode.row.id} row={mode.row} shop={shop} onDone={done} /> : null}

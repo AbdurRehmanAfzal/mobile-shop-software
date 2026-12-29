@@ -21,6 +21,7 @@ import type { DeviceCategory } from '@/lib/types'
 import PriceHint from '@/components/PriceHint'
 import UnitMoney from './UnitMoney'
 import { ExpenseSheet, ItemLedgerCard, LedgerSheetWindow, OWNED, QcCard, UnitCostsCard, useUnitMoney } from './DeviceLedger'
+import BoxContentsSheet from './BoxContents'
 import DeviceEasyView from './DeviceEasyView'
 import StickerPreview from './StickerPreview'
 import { DeviceReserve } from './ReserveCard'
@@ -83,6 +84,7 @@ export default function DeviceDetailPage() {
   const [expOpen, setExpOpen] = useState(false)
   const [expKind, setExpKind] = useState('') // ADR-179: "Add PTA tax" opens the same sheet on that kind
   const [ledgerOpen, setLedgerOpen] = useState(false)
+  const [boxOpen, setBoxOpen] = useState(false) // ADR-208: what came in the box, corrected here
   const { data: unitMoney } = useUnitMoney(id ?? '')
   const shopName = useAuth((st) => activeShop(st)?.name ?? '')
   // owner 2026-11-12 (ADR-066): what is wrong with it
@@ -185,6 +187,7 @@ export default function DeviceDetailPage() {
     { key: 'price', label: 'stock.changePrice', run: () => { setText(d.asking_price ?? ''); setSheet('price') } },
     { key: 'note', label: 'stock.addNote', run: () => { setText(''); setSheet('note') } },
     { key: 'edit', label: 'crud.editDetails', run: () => setSheet('edit') },
+    { key: 'box', label: 'dview.boxEdit', testid: 'device-box', run: () => setBoxOpen(true) },
     canSeeCost && boughtOn ? { key: 'changeSeller', label: 'purchase.fix.partyButton', testid: 'device-change-seller', run: () => nav(`/purchases/${boughtOn}?change=1`) } : null,
     canSeeCost && boughtOn ? { key: 'changePaid', label: 'purchase.paidFix.button', testid: 'device-change-paid', run: () => nav(`/purchases/${boughtOn}?paid=1`) } : null,
     canSeeCost && boughtOn && (inStock || d.status === 'faulty') ? { key: 'returnSeller', label: 'pret.button', testid: 'device-return-seller', run: () => nav(`/purchases/${boughtOn}?return=${d.id}`) } : null,
@@ -249,6 +252,7 @@ export default function DeviceDetailPage() {
       {OWNED.includes(d.status) || (d.faults ?? []).length ? <QcCard d={d} canMark={inStock || d.status === 'faulty'} /> : null}
       <UnitMoney deviceId={d.id} noTiles />
       <ExpenseSheet open={expOpen} start={expKind} d={d} onClose={() => setExpOpen(false)} />
+      <BoxContentsSheet open={boxOpen} onClose={() => setBoxOpen(false)} deviceId={d.id} category={d.category ?? 'phone'} items={d.accessories} />
       {ledgerOpen && unitMoney?.ledger ? <LedgerSheetWindow id={d.id} title={`${d.brand_name} ${d.model_name}`} led={unitMoney.ledger} onClose={() => setLedgerOpen(false)} /> : null}
         </>
       ) : (

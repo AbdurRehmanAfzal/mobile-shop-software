@@ -4425,6 +4425,11 @@
       "title": "Add a new one",
       "body": "Type the missing name and press Save: it is added to the list for your shop; in the add-stock form it is also chosen right away.",
       "example": "Model \"Spark 30C\" not in the list → type it → Save → it is selected."
+    },
+    "specs": {
+      "title": "Model details",
+      "body": "The details this model gets on the new-phone form: model number, RAM and the rest. The software learns them from your purchases; here you correct a wrong one. \"Back to the built-in details\" removes your own.",
+      "example": "Redmi Note 13: RAM 8, Android 14."
     }
   },
   "counter": {

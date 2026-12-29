@@ -1187,7 +1187,17 @@
     "delete": "Mitayein",
     "pickBrand": "Brand chunein",
     "newStorage": "Nayi memory",
-    "newColour": "Naya rang"
+    "newColour": "Naya rang",
+    "specs": "Tafseel",
+    "specsTitle": "Model ki tafseel",
+    "specsHint": "Is model ke liye naye phone ka form khud kya bharta hai. Pehle khareeda gaya phone nahi badalta.",
+    "specsReset": "Pehle se di gayi tafseel par wapas",
+    "cat": {
+      "phone": "Phone",
+      "tablet": "Tablet",
+      "watch": "Ghari",
+      "laptop": "Laptop"
+    }
   },
   "crud": {
     "delete": "Mitayein",
@@ -1543,7 +1553,15 @@
       "waText": "{{shop}} — Mobile Shop software fee\nKul: {{total}}\nAda: {{paid}}\nAbhi deni hai: {{left}}\nBill app mein dekhein: Mazeed → Software fees.",
       "filter": "Fee baqi",
       "chip": "Baqi",
-      "clearsFirst": "Is dukaan ne pichli fee ke {{n}} abhi dene hain. Payment pehle yeh poora karti hai, baqi se mahine barhte hain."
+      "clearsFirst": "Is dukaan ne pichli fee ke {{n}} abhi dene hain. Payment pehle yeh poora karti hai, baqi se mahine barhte hain.",
+      "edit": "Durust karein",
+      "editTitle": "Yeh fee durust karein",
+      "editHint": "Ghalat likhi fee: raqam, waade ka din ya aap ka note. Is ke diye mahine wahi rahenge. Late fee ki raqam jurmane se banti hai — usay maaf karein.",
+      "waive": "Maaf karein",
+      "waiveTitle": "Yeh fee maaf karein",
+      "waiveHint": "Ghalti se daali gayi fee ke liye. Yeh is list mein aap ki wajah ke saath \"Maaf\" rahegi, aur dukaan ke fees page, invoice aur har total se nikal jayegi.",
+      "takeBack": "Is ke diye mahine bhi wapas lein",
+      "takeBackHint": "Phir package wahin khatam hoga jahan is udhaar se pehle hota tha. Sirf tab jab is ke baad aakhri tareekh na badli ho."
     },
     "bin": {
       "title": "Yeh customer delete karein",
@@ -2365,7 +2383,8 @@
       "allPaid": "Saari fee ada ho chuki hai. Shukriya!",
       "invoice": "Fee ka bill",
       "toDues": "Pichli fee mein gaya:",
-      "late": "Late fee"
+      "late": "Late fee",
+      "void": "Maaf"
     },
     "pick": {
       "title": "Apna package chunein",
@@ -5780,7 +5799,9 @@
       "money": "Is phone ki raqam",
       "people": "Log"
     },
-    "skip": "Chhorein"
+    "skip": "Chhorein",
+    "boxTitle": "Dabbe mein kya aaya",
+    "boxEdit": "Dabbe ka saaman"
   },
   "trend": {
     "title": "Graphs",
@@ -8464,7 +8485,8 @@
     "ptaApproved": "Phone ab PTA approved hai",
     "ptaPaidPill": "PTA tax ada hai",
     "ptaPaidHint": "Sirf nishan: khareedte waqt tax pehle se ada tha. Baad mein khud tax dein to phone khol kar usay kharche mein likhein, taake cost mein aa jaye.",
-    "openExpenses": "Kharche kholein"
+    "openExpenses": "Kharche kholein",
+    "editTitle": "Apni darkhwast durust karein"
   },
   "was": {
     "send": "WhatsApp par bhejein",
@@ -8723,7 +8745,32 @@
       "supplier": "Supplier",
       "orderNo": "Order number",
       "neededBy": "Kab tak chahiye",
-      "subcategory": "Sub-category"
+      "subcategory": "Sub-category",
+      "balance": "Balance",
+      "cut": "Katauti",
+      "account": "Account",
+      "rowsOk": "Mukammal lines",
+      "rowsFailed": "Ghalati wali lines",
+      "rowsSkipped": "Chhori gayi lines",
+      "ip": "IP address",
+      "changedBy": "Kis ne badla",
+      "shop": "Dukaan",
+      "owner": "Maalik",
+      "plan": "Package",
+      "months": "Mahine",
+      "daysLeft": "Baqi din",
+      "fee": "Mahana fee",
+      "branches": "Branches",
+      "cameFrom": "Kahan se aaya",
+      "callAt": "Call kab",
+      "endsOn": "Khatam hone ki tareekh",
+      "periodFrom": "Se",
+      "periodTo": "Tak",
+      "waiting": "Intezar mein",
+      "lastPaid": "Aakhri adaigi",
+      "runsOn": "Kahan chalta hai",
+      "lastUsed": "Aakhri istemal",
+      "usedOn": "Istemal ki tareekh"
     },
     "sortBy": "Tarteeb",
     "turn": "Tarteeb ulat dein",

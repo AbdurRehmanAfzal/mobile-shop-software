@@ -66,6 +66,8 @@ class DueAdminOut(DueOut):
     id: uuid.UUID
     note: str | None = None  # the provider's own note
     created_at: dt.datetime
+    void_reason: str | None = None  # a waived fee (ADR-208)
+    voided_at: dt.datetime | None = None
 
 
 class DuesAdminOut(BaseModel):

@@ -6,10 +6,11 @@
 
 import { BookOpen, Pencil, Plus, Trash2, Users } from 'lucide-react'
 import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import FitTable from '@/components/FitTable'
 import { BiButton, BiInput, BiLabel, useLang } from '@/components/Bilingual'
 import DownloadButton from '@/components/DownloadButton'
+import ListView, { amt, type Col } from '@/components/ListView'
 import { BtnText, Empty, ErrorText, Loading, MoneyText, PageHeader, Sheet, fmtDate } from '@/components/ui'
 import { api } from '@/lib/api'
 import { useCan } from '@/lib/auth'
@@ -76,6 +77,7 @@ function Cats({ cats }: { cats: Cat[] }) {
 export default function PartnersPage() {
   const { pick } = useLang()
   const inv = useInvalidate()
+  const navigate = useNavigate()
   const manage = useCan('manage_settings')
   const [span, setSpan] = useState<Span>('month')
   const q = spanQuery(span)
@@ -100,6 +102,23 @@ export default function PartnersPage() {
     } catch (e) { setError(e) } finally { setBusy(false) }
   }
 
+  // a partner's buttons, the same on a card and in the table
+  const actions = (p: PartnerRow) => (manage && p.is_active ? (
+    <>
+      <button type="button" aria-label={pick('common.edit')} onClick={() => { setError(null); setForm({ id: p.id, name: p.name, share: p.share_pct != null ? String(Number(p.share_pct)) : '' }) }} className="tap flex h-11 w-11 items-center justify-center rounded-2xl border border-line bg-surface" data-testid="ptn-edit"><Pencil size={16} /></button>
+      <button type="button" aria-label={pick('ptn.remove')} onClick={() => { setError(null); setRemoving(p) }} className="tap flex h-11 w-11 items-center justify-center rounded-2xl border border-line bg-surface text-payable" data-testid="ptn-remove"><Trash2 size={16} /></button>
+    </>
+  ) : null)
+  const cols: Col<PartnerRow>[] = [
+    { key: 'name', label: 'lv.c.name', get: (p) => p.name },
+    { key: 'share', label: 'ptn.share', get: (p) => (p.share_pct != null ? Number(p.share_pct) : null), cell: (p) => (p.share_pct != null ? <span className="num" dir="ltr">{Number(p.share_pct)}%</span> : null), num: true },
+    { key: 'spent', label: 'ptn.spent', get: (p) => amt(p.spent), money: true },
+    { key: 'took', label: 'ptn.took', get: (p) => amt(p.took), money: true },
+    { key: 'total', label: 'ptn.total', get: (p) => amt(p.total), money: true },
+    { key: 'lastOn', label: 'lv.c.lastOn', get: (p) => p.last_date, date: true, off: true },
+  ]
+  const openLedger = (p: PartnerRow) => navigate(`/partners/${p.id}`)
+
   const card = (p: PartnerRow) => (
     <section key={p.id} className="card flex flex-col gap-3" data-testid="ptn-card">
       <div className="flex items-start justify-between gap-2">
@@ -110,12 +129,7 @@ export default function PartnersPage() {
             {!p.is_active ? ` · ${pick('ptn.past')}` : ''}
           </span>
         </span>
-        {manage && p.is_active ? (
-          <span className="flex shrink-0 gap-1.5">
-            <button type="button" aria-label={pick('common.edit')} onClick={() => { setError(null); setForm({ id: p.id, name: p.name, share: p.share_pct != null ? String(Number(p.share_pct)) : '' }) }} className="tap flex h-11 w-11 items-center justify-center rounded-2xl border border-line bg-surface" data-testid="ptn-edit"><Pencil size={16} /></button>
-            <button type="button" aria-label={pick('ptn.remove')} onClick={() => { setError(null); setRemoving(p) }} className="tap flex h-11 w-11 items-center justify-center rounded-2xl border border-line bg-surface text-payable" data-testid="ptn-remove"><Trash2 size={16} /></button>
-          </span>
-        ) : null}
+        {manage && p.is_active ? <span className="flex shrink-0 gap-1.5">{actions(p)}</span> : null}
       </div>
       <div className="grid grid-cols-3 gap-2">
         <Fig label="ptn.spent" value={p.spent} testid="ptn-spent" />
@@ -161,11 +175,15 @@ export default function PartnersPage() {
           </div>
           {Number(data.unmarked.total) > 0 ? <BiLabel text="ptn.unmarkedHint" size="sm" tone="text-muted" /> : null}
           {!data.shares_agreed && active.length > 1 ? <BiLabel text="ptn.sharesHint" size="sm" tone="text-muted" /> : null}
-          <div className="grid items-start gap-3 lg:grid-cols-2">{active.map(card)}</div>
+          <ListView id="partners" rows={active} cols={cols} rowKey={(p) => p.id} onOpen={openLedger} actions={actions}>
+            {(rows) => <div className="grid items-start gap-3 lg:grid-cols-2">{rows.map(card)}</div>}
+          </ListView>
           {past.length ? (
             <>
               <BiLabel text="ptn.pastTitle" size="md" bold />
-              <div className="grid items-start gap-3 lg:grid-cols-2">{past.map(card)}</div>
+              <ListView id="partners-past" bare rows={past} cols={cols} rowKey={(p) => p.id} onOpen={openLedger}>
+                {(rows) => <div className="grid items-start gap-3 lg:grid-cols-2">{rows.map(card)}</div>}
+              </ListView>
             </>
           ) : null}
         </>

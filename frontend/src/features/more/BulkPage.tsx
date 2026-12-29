@@ -8,6 +8,7 @@ import { useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BiButton, BiLabel, useLang } from '@/components/Bilingual'
 import Help from '@/components/Help'
+import ListView, { type Col } from '@/components/ListView'
 import { Chip, ErrorText, fmtDateTime, PageHeader, Sheet } from '@/components/ui'
 import { ApiError } from '@/lib/api'
 import { authHeaders, BASE, downloadFile } from '@/lib/files'
@@ -110,6 +111,17 @@ export default function BulkPage() {
 
   const counts = preview?.counts
   const createdLine = (c: Record<string, number> | undefined) => Object.entries(c ?? {}).filter(([, n]) => n > 0).map(([k, n]) => `${n} ${pick(`bulk.created.${k}`)}`).join(' · ')
+  // past imports as a table: what the server kept of each, nothing added up
+  const pastCols: Col<PastImport>[] = [
+    { key: 'what', label: 'lv.c.what', get: (h) => `${pick(`bulk.kind.${h.kind}`)}${h.file_name ? ` · ${h.file_name}` : ''}` },
+    { key: 'date', label: 'lv.c.date', get: (h) => h.at, cell: (h) => <span className="num" dir="ltr">{fmtDateTime(h.at)}</span> },
+    { key: 'added', label: 'lv.c.added', get: (h) => createdLine(h.created) || null },
+    { key: 'rowsOk', label: 'lv.c.rowsOk', get: (h) => h.rows_ok, num: true },
+    { key: 'rowsFailed', label: 'lv.c.rowsFailed', get: (h) => h.rows_failed, num: true },
+    { key: 'rowsSkipped', label: 'lv.c.rowsSkipped', get: (h) => h.rows_skipped, num: true, off: true },
+    { key: 'total', label: 'lv.c.total', get: (h) => h.rows_total, num: true, off: true },
+    { key: 'by', label: 'lv.c.by', get: (h) => h.by },
+  ]
 
   return (
     <div className="flex flex-col gap-4" data-testid="bulk-page">
@@ -214,8 +226,10 @@ export default function BulkPage() {
       {history?.length ? (
         <section className="flex flex-col gap-2">
           <span className="flex items-center gap-1"><BiLabel text="bulk.history" size="md" bold /><Help term="more.bulk.history" size="sm" /></span>
+          <ListView id="bulk-history" rows={history} cols={pastCols} rowKey={(h) => h.id}>
+          {(rows) => (
           <div className="card divide-y divide-line p-0" data-testid="bulk-history">
-            {history.map((h) => (
+            {rows.map((h) => (
               <div key={h.id} className="flex items-center gap-3 px-3 py-2">
                 <span className="well h-9 w-9 shrink-0 bg-ground text-ink"><FileSpreadsheet size={18} /></span>
                 <div className="min-w-0 flex-1">
@@ -225,6 +239,8 @@ export default function BulkPage() {
               </div>
             ))}
           </div>
+          )}
+          </ListView>
         </section>
       ) : null}
 

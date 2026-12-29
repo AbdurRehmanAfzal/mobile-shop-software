@@ -1,7 +1,7 @@
 /** More -> Brands & models: add, rename and delete brands, models, storage sizes and colours.
  *  Built-in rows (shared catalogue) are read-only; the shop's own rows can be renamed or deleted. */
 
-import { Pencil, Trash2 } from 'lucide-react'
+import { ListChecks, Pencil, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { BiButton, BiLabel, BiSegmented, useLang } from '@/components/Bilingual'
 import Help from '@/components/Help'
@@ -9,6 +9,7 @@ import ListView, { RowBtn, type Col } from '@/components/ListView'
 import RemoveSheet from '@/components/RemoveSheet'
 import { BtnText, Chip, ErrorText, List, PageHeader, Sheet } from '@/components/ui'
 import { parseStorage, useBrands, useCatalogueEdit, useColours, useModels, useStorages, type CatalogueKind } from '@/lib/queries'
+import ModelSpecsSheet from './ModelSpecs'
 import QuickAdd from './QuickAdd'
 
 interface RowData { id: string; name: string; is_global: boolean; sub?: string }
@@ -32,6 +33,8 @@ export default function CataloguePage() {
     : colours ?? []
 
   const [removing, setRemoving] = useState<RowData | null>(null)
+  const [specsOf, setSpecsOf] = useState<RowData | null>(null) // ADR-208: a model's details, built-in ones too
+  const specsBtn = (r: RowData) => (tab === 'models' ? <RowBtn Icon={ListChecks} label="catalogue.specs" onClick={() => setSpecsOf(r)} testid="model-specs-open" /> : null)
   function remove(r: RowData) {
     setError(null)
     setRemoving(r)
@@ -91,12 +94,13 @@ export default function CataloguePage() {
       ) : null}
       <ErrorText error={error} />
       {rows.length ? (
-        <ListView id="catalogue" key={tab + brandId} rows={rows} cols={cols} rowKey={(r) => r.id} actions={(r) => (r.is_global ? null : <><RowBtn Icon={Pencil} label="catalogue.rename" tone="text-in" onClick={() => setEditing(r)} /><RowBtn Icon={Trash2} label="catalogue.delete" tone="text-payable" onClick={() => remove(r)} /></>)}>
+        <ListView id="catalogue" key={tab + brandId} rows={rows} cols={cols} rowKey={(r) => r.id} actions={(r) => (r.is_global ? specsBtn(r) : <>{specsBtn(r)}<RowBtn Icon={Pencil} label="catalogue.rename" tone="text-in" onClick={() => setEditing(r)} /><RowBtn Icon={Trash2} label="catalogue.delete" tone="text-payable" onClick={() => remove(r)} /></>)}>
         {(sorted) => (
         <List>
           {sorted.map((r) => (
             <div key={r.id} className="flex items-center gap-2 px-3 py-2.5">
               <span className="min-w-0 flex-1 truncate font-semibold" dir="auto">{r.name}</span>
+              {specsBtn(r)}
               {r.is_global ? (
                 <span className="flex items-center gap-1"><Chip text="catalogue.builtin" />{r.id === firstBuiltin ? <Help term="catalogue.builtin" size="sm" /> : null}</span>
               ) : (
@@ -113,6 +117,7 @@ export default function CataloguePage() {
       ) : tab !== 'models' || brandId ? (
         <BiLabel text="common.nothingFound" size="md" tone="text-muted" align="center" className="py-4" />
       ) : null}
+      <ModelSpecsSheet model={specsOf} onClose={() => setSpecsOf(null)} />
       <Sheet open={editing !== null} onClose={() => setEditing(null)} title="catalogue.rename">
         {editing ? <RenameForm key={editing.id} kind={tab} row={editing} onDone={() => setEditing(null)} /> : null}
       </Sheet>

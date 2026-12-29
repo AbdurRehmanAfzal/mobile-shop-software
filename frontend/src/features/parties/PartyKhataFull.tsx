@@ -19,6 +19,7 @@ import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import FitTable from '@/components/FitTable'
+import ListView, { RowBtn, amt, type Col } from '@/components/ListView'
 import { BiAlert, BiButton, BiInput, BiLabel, useLang } from '@/components/Bilingual'
 import { Chip, Empty, SearchBox, Sheet, fmtDate } from '@/components/ui'
 import { api, ApiError } from '@/lib/api'
@@ -266,6 +267,56 @@ export function KhataBook({ party, rows, kh, canCost, showProfit, right, only }:
   const modelRows = (kh?.models ?? []).filter((m) => !query || `${m.brand_name ?? ''} ${m.model_name ?? ''}`.toLowerCase().includes(query))
   const payRows = (kh?.payments ?? []).filter((p) => !query || `${p.no} ${p.method} ${p.reference ?? ''} ${p.notes ?? ''}`.toLowerCase().includes(query))
   const profitShown = (v: string | null | undefined) => (v == null ? '—' : showProfit ? `${Number(v) < 0 ? '−' : '+'}${rs(v)}` : '••••')
+  /* ADR-208: the same rows as a table, with the same live buttons as the cards */
+  const btn = 'tap inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line bg-surface text-ink'
+  const ledgerCols: Col<StatementRow>[] = [
+    { key: 'what', label: 'lv.c.what', get: (r) => r.memo || docName(r.document_type) },
+    { key: 'kind', label: 'lv.c.kind', get: (r) => pick(`pkh.badge.${rowType(r)}`), cell: (r) => { const ty = rowType(r); return <Chip text={`pkh.badge.${ty}`} tone={BADGE[ty] ?? 'muted'} /> } },
+    { key: 'date', label: 'lv.c.date', get: (r) => r.at, date: true },
+    { key: 'amount', label: 'lv.c.amount', get: (r) => (Number(r.debit) > 0 ? Number(r.debit) : -Number(r.credit)), money: true, main: 0, cell: (r) => { const d = Number(r.debit); return <span className={`num ${d > 0 ? 'text-emerald-deep' : 'text-ink'}`}>{d > 0 ? `+${n0(d)}` : `−${n0(r.credit)}`}</span> } },
+    { key: 'balance', label: 'lv.c.balance', get: (r) => amt(r.balance), money: true, cell: (r) => { const b = Number(r.balance); return <span className={b > 0 ? 'text-get' : b < 0 ? 'text-payable' : 'text-muted'}><span className="num">= {n0(b)}</span> {pick(b > 0 ? 'pkh.lene' : b < 0 ? 'pkh.dene' : 'party.clear')}</span> } },
+  ]
+  const ledgerActs = (r: StatementRow) => (r.reversed ? null : (
+    <>
+      {rowWa(r) ? <WaShare {...rowWa(r)!} look="row" /> : null}
+      {(r.document_type === 'payment' || r.document_type === 'lending') && r.document_id ? <PayReceipt id={r.document_id} className={btn} /> : null}
+      <RowBtn Icon={Pencil} label="pkh.fix" onClick={() => setFixing(r)} testid="pkh-fix" />
+    </>
+  ))
+  const itemCols: Col<KhataUnit>[] = [
+    { key: 'device', label: 'lv.c.device', get: (u) => (u.storage_name ? `${u.label} · ${u.storage_name}` : u.label) },
+    { key: 'imei', label: 'lv.c.imei', get: (u) => u.imei1, ltr: true },
+    { key: 'bill', label: 'lv.c.bill', get: (u) => u.no, ltr: true },
+    { key: 'date', label: 'lv.c.date', get: (u) => u.date, date: true },
+    { key: 'status', label: 'lv.c.status', get: (u) => (u.state === 'in_shop' ? t('pkh.st.in_shopDays', { n: u.days_in_shop ?? 0 }) : pick(`pkh.st.${u.state}`)) },
+    { key: 'cost', label: 'lv.c.cost', get: (u) => (u.role === 'sold_to' ? null : amt(u.cost)), money: true, auto: true },
+    { key: 'price', label: 'lv.c.price', get: (u) => amt(u.sold_for), money: true, auto: true },
+    { key: 'left', label: 'lv.c.left', get: (u) => (u.role === 'sold_to' ? amt(u.remaining) : null), money: true, auto: true },
+    // the eye hides profit: then it is not sent to the table at all
+    { key: 'profit', label: 'lv.c.profit', get: (u) => (showProfit ? amt(u.profit) : null), money: 'signed', auto: true },
+  ]
+  const itemActs = (u: KhataUnit) => (u.role === 'bought_from' && u.state === 'in_shop' ? (
+    <>
+      {canCost ? <RowBtn Icon={Undo2} label="pkh.returnDealer" onClick={() => nav(`/purchases/${u.doc_id}?return=${u.device_id}`)} testid="pkh-item-return" /> : null}
+      <RowBtn Icon={Tag} label="pkh.sellNow" onClick={() => nav(`/sale/new?device=${u.device_id}`)} solid testid="pkh-item-sell" />
+    </>
+  ) : null)
+  type Pay = KhataFile['payments'][number]
+  const payCols: Col<Pay>[] = [
+    { key: 'number', label: 'lv.c.number', get: (p) => p.no, ltr: true },
+    { key: 'date', label: 'lv.c.date', get: (p) => p.date, date: true },
+    { key: 'method', label: 'lv.c.method', get: (p) => methodName(p.method, pick) },
+    { key: 'amount', label: 'lv.c.amount', get: (p) => (p.amount == null ? null : (p.direction === 'in' ? 1 : -1) * Number(p.amount)), money: true, main: 0, cell: (p) => <span className={`num ${p.direction === 'in' ? 'text-in' : 'text-out'}`}>{p.amount != null ? `${p.direction === 'in' ? '+' : '−'}${n0(p.amount)}` : '••••'}</span> },
+    { key: 'kind', label: 'lv.c.kind', get: (p) => (p.purpose === 'lending' ? pick('pkh.x.lendBadge') : null), auto: true },
+    { key: 'reference', label: 'lv.c.reference', get: (p) => p.reference, auto: true },
+    { key: 'note', label: 'lv.c.note', get: (p) => p.notes, auto: true },
+  ]
+  const payActs = (p: Pay) => (
+    <>
+      <WaShare kind="payment" id={p.id} look="row" />
+      <PayReceipt id={p.id} className={btn} />
+    </>
+  )
   const tabs: [Tab, string, number | null][] = [['ledger', 'pkh.tabLedger', rows.length], ['items', 'pkh.tabItems', units.length], ['models', 'pkh.tabModels', null], ['methods', 'pkh.tabMethods', null]]
 
   return (
@@ -293,8 +344,10 @@ export function KhataBook({ party, rows, kh, canCost, showProfit, right, only }:
         <>
           <div className={`rounded-2xl bg-warn-tint px-3 py-2 text-ink ${small}`} data-testid="pkh-fix-hint"><strong>{pick('pkh.fixTitle')}</strong> {pick('pkh.fixHint')}</div>
           {!ledgerRows.length ? <Empty text={rows.length ? 'pkh.x.noMatch' : 'common.nothingFound'} /> : (
+            <ListView id="party-khata-ledger" rows={[...ledgerRows].reverse()} cols={ledgerCols} rowKey={(r) => r.entry_id} actions={ledgerActs} dim={(r) => !!r.reversed}>
+            {(list) => (
             <div className="card divide-y divide-line p-0" data-testid="pkh-ledger">
-              {[...ledgerRows].reverse().map((r) => {
+              {list.map((r) => {
                 const d = Number(r.debit), c = Number(r.credit), b = Number(r.balance)
                 const ty = rowType(r)
                 const isPay = (r.document_type === 'payment' || r.document_type === 'lending') && r.document_id
@@ -329,12 +382,16 @@ export function KhataBook({ party, rows, kh, canCost, showProfit, right, only }:
                 )
               })}
             </div>
+            )}
+            </ListView>
           )}
         </>
       ) : tab === 'items' ? (
         !unitRows.length ? <Empty text="pkh.x.noPhones" /> : (
+          <ListView id="party-khata-items" rows={unitRows} cols={itemCols} rowKey={(u) => `${u.role}-${u.device_id}-${u.doc_id}`} onOpen={(u) => nav(`/stock/${u.device_id}`)} actions={itemActs}>
+          {(list) => (
           <div className="grid grid-cols-1 gap-2 lg:grid-cols-2" data-testid="pkh-items">
-            {unitRows.map((u, i) => {
+            {list.map((u, i) => {
               const dearest = kh?.stock.dearest?.device_id === u.device_id
               const theirs = u.role === 'sold_to'
               return (
@@ -377,6 +434,8 @@ export function KhataBook({ party, rows, kh, canCost, showProfit, right, only }:
               )
             })}
           </div>
+          )}
+          </ListView>
         )
       ) : tab === 'models' ? (
         !modelRows.length ? <Empty text="pkh.x.noPhones" /> : (
@@ -418,8 +477,10 @@ export function KhataBook({ party, rows, kh, canCost, showProfit, right, only }:
             ))}
           </div>
           {payRows.length ? (
+            <ListView id="party-khata-payments" rows={payRows} cols={payCols} rowKey={(p) => p.id} actions={payActs}>
+            {(list) => (
             <div className="card divide-y divide-line p-0">
-              {payRows.map((p) => (
+              {list.map((p) => (
                 <div key={p.id} className="flex items-center gap-3 px-3 py-2.5" data-testid="pkh-pay">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-1.5"><span className="num text-sm" dir="ltr">{p.no}</span><Chip text={{ en: methodName(p.method, pick), ur: methodName(p.method, pick) }} tone="muted" />{p.purpose === 'lending' ? <Chip text="pkh.x.lendBadge" tone="warn" /> : null}</div>
@@ -431,6 +492,8 @@ export function KhataBook({ party, rows, kh, canCost, showProfit, right, only }:
                 </div>
               ))}
             </div>
+            )}
+            </ListView>
           ) : <Empty text="pkh.noMoney" />}
         </div>
       )}

@@ -314,6 +314,38 @@ def decide(
     return claim_out(db, c)
 
 
+def edit_claim(db: Session, shop_id: uuid.UUID, user: User, claim_id: uuid.UUID, data) -> dict:
+    """he wrote it wrongly and nobody has answered yet: his own claim is corrected in place
+    (ADR-208) — nothing was posted, so there is nothing to undo"""
+    c = _pending(db, shop_id, claim_id)
+    if c.user_id != user.id:
+        raise NotFound(code="claim_not_found")
+    day = data.date or c.date
+    if day > shop_today():
+        raise ValidationFailed(
+            code="future_date",
+            message_en="The date cannot be later than today",
+            message_ur="تاریخ آج کے بعد کی نہیں ہو سکتی",
+        )
+    before = {"amount": str(c.amount), "date": str(c.date), "description": c.description}
+    c.category_id = _category(db, shop_id, data.category_id).id
+    c.amount = money(data.amount)
+    c.date = day
+    c.description = (data.description or "").strip() or None
+    record_audit(
+        db,
+        shop_id=shop_id,
+        user_id=user.id,
+        entity="staff_claim",
+        entity_id=c.id,
+        action="edit",
+        before=before,
+        after={"amount": str(c.amount), "date": str(c.date), "description": c.description},
+    )
+    db.commit()
+    return claim_out(db, c)
+
+
 def withdraw(db: Session, shop_id: uuid.UUID, user: User, claim_id: uuid.UUID) -> None:
     """he wrote it wrongly: his own, and only while nobody has answered"""
     c = _pending(db, shop_id, claim_id)

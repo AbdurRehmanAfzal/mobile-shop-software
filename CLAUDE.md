@@ -96,6 +96,10 @@ Owner / product decision-maker: **Abdur Rehman Afzal**.
 - Read ADR-115 before touching `ControlShell.tsx`, the `/control` routes, `landing/topics.ts`, `frontend/seo-pages.ts`, `index.html`'s head or the `try_files` line of `deploy/Caddyfile`.
 - Rules: the provider's screens live under `/control` in their own frame, never inside the shop `Shell` (`/admin` only redirects); the server still decides who the provider is on every request. A kind-of-shop landing address is one entry in `topics.ts` with `landing.topic.<key>.*` in three languages, a line in `sitemap.xml` and `robots.txt` (`seo.test.ts`); its HTML head is written by the build from the app's own strings — never hand-copy a head. When a feature ships that a shopkeeper would search for, add it to the landing page (`NEW`, FAQ), `index.html` (`featureList`, `FAQPage`) and `llms.txt` together.
 
+## CRUD gaps closed, every list a ListView (owner 2026-12-29, ADR-208)
+- Read ADR-208 before touching `admin/fees.edit_due / void_due`, `fee_dues.voided_at`, `FeeCreditCard.tsx`, `ModelSpecs.tsx`, `BoxContents.tsx` or `PATCH /expenses/claims/{id}`.
+- Rules: a fee due is never deleted — waived with a reason, out of every sum and the shop's pages, never charged again; nothing paid against it is waived and the months come back only while the end is where it left it; a waived late fee stops the fine; a list on a new screen is a `ListView` (ADR-183) with the row's live buttons; `tests/test_fee_due_crud.py` and `e2e/crud-208.spec.ts` pin it.
+
 ## Keyword pages: SEO, AEO, GEO (owner 2026-12-29, ADR-207)
 - Read `docs/49-SEO-AEO-GEO-PLAN.md` before adding or changing a public page.
 - Rules: a new keyword page = an entry in `topics.ts` (and `TOPIC_LANG` if not English) + `landing.topic.<key>.*` in three languages with `q/a`, `q2/a2`, `q3/a3`, `p1–p4`, `nav` + a line in `sitemap.xml`, `robots.txt`, Caddy `@fresh`, `visits.PAGES` and `llms.txt` (`seo.test.ts`); `showLocale` never saves and never overrides the visitor's own choice; no claim that is not built (FBR, rankings, reviews).

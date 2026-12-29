@@ -6,6 +6,7 @@
 import { Pencil, RotateCcw } from 'lucide-react'
 import { useState } from 'react'
 import { BiButton, BiInput, BiLabel, useLang } from '@/components/Bilingual'
+import ListView, { amt, type Col } from '@/components/ListView'
 import RemoveSheet from '@/components/RemoveSheet'
 import { ErrorText, MoneyText, Sheet, fmtDate } from '@/components/ui'
 import { post } from '@/lib/api'
@@ -24,12 +25,28 @@ export default function DayCloses({ canChange }: { canChange: boolean }) {
   const recount = useDocMutation<{ id: string; counted: number; notes: string | null }, Close>('PATCH', (i) => `/api/v1/expenses/day-close/${i.id}`, ({ id: _id, ...body }) => body)
   if (!data?.length) return null
   const small = ur ? cls('sm') : 'text-xs'
+  const cols: Col<Close>[] = [
+    { key: 'date', label: 'lv.c.date', get: (c) => c.date, date: true },
+    { key: 'expected', label: 'expense.expected', get: (c) => amt(c.expected), money: true },
+    { key: 'counted', label: 'expense.counted', get: (c) => amt(c.counted), money: true },
+    { key: 'difference', label: 'expense.difference', get: (c) => amt(c.difference), money: 'signed' },
+    { key: 'note', label: 'lv.c.note', get: (c) => c.notes },
+  ]
+  // a close's buttons, the same on a card and in the table
+  const actions = (c: Close) => (
+    <>
+      <button type="button" onClick={() => { recount.reset(); setCounted(String(Number(c.counted))); setNotes(c.notes ?? ''); setEdit(c) }} className="tap inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-line bg-surface px-3 text-sm font-bold" data-testid="day-recount"><Pencil size={16} />{pick('dayc.recount')}</button>
+      <button type="button" onClick={() => setReopen(c)} className="tap inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-line bg-surface px-3 text-sm font-bold text-payable" data-testid="day-reopen"><RotateCcw size={16} />{pick('dayc.reopen')}</button>
+    </>
+  )
 
   return (
     <section className="flex flex-col gap-2" data-testid="day-closes">
       <BiLabel text="dayc.title" size="md" bold />
+      <ListView id="day-closes" rows={data} cols={cols} rowKey={(c) => c.id} actions={canChange ? actions : undefined}>
+      {(rows) => (
       <div className="divide-y divide-line rounded-2xl border border-line">
-        {data.slice(0, 14).map((c) => (
+        {rows.map((c) => (
           <div key={c.id} className="flex flex-col gap-2 px-3 py-2.5" data-testid="day-close-row">
             <div className="flex items-center justify-between gap-2">
               <span className="num font-bold" dir="ltr">{fmtDate(c.date)}</span>
@@ -40,15 +57,12 @@ export default function DayCloses({ canChange }: { canChange: boolean }) {
               <span>{pick('expense.counted')}: <span className="num font-bold text-ink" dir="ltr">{Number(c.counted).toLocaleString('en-US')}</span></span>
               {c.notes ? <span dir="auto">{c.notes}</span> : null}
             </div>
-            {canChange ? (
-              <div className="flex flex-wrap gap-2">
-                <button type="button" onClick={() => { recount.reset(); setCounted(String(Number(c.counted))); setNotes(c.notes ?? ''); setEdit(c) }} className="tap inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-line bg-surface px-3 text-sm font-bold" data-testid="day-recount"><Pencil size={16} />{pick('dayc.recount')}</button>
-                <button type="button" onClick={() => setReopen(c)} className="tap inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-line bg-surface px-3 text-sm font-bold text-payable" data-testid="day-reopen"><RotateCcw size={16} />{pick('dayc.reopen')}</button>
-              </div>
-            ) : null}
+            {canChange ? <div className="flex flex-wrap gap-2">{actions(c)}</div> : null}
           </div>
         ))}
       </div>
+      )}
+      </ListView>
 
       <Sheet open={edit !== null} onClose={() => setEdit(null)} title="dayc.recount">
         {edit ? (

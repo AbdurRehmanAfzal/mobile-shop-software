@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { BiButton, BiInput, BiLabel, BiSegmented, useLang } from '@/components/Bilingual'
 import { PhoneInput } from '@/components/FieldInputs'
 import Help from '@/components/Help'
+import ListView, { type Col } from '@/components/ListView'
 import { Chip, Empty, ErrorText, List, Loading, PageHeader, Section, fmtDate } from '@/components/ui'
 import { api } from '@/lib/api'
 import { useDocMutation, useGet, useMessages, useNotificationSettings } from '@/lib/queries'
@@ -61,6 +62,27 @@ export default function NotificationsPage() {
     refetch()
   }
 
+  // a message's buttons, the same on a card and in the table
+  const msgBtns = (m: Message) => (m.status !== 'sent' && m.link ? (
+    <>
+      <a href={m.link} target="_blank" rel="noreferrer" className="tap rounded-full bg-emerald px-3 py-1.5 text-xs font-bold text-white">
+        {pick('common.share')}
+      </a>
+      <button type="button" onClick={() => markSent(m)} className="tap rounded-full border border-line px-3 py-1.5 text-xs font-bold text-muted">
+        {pick('notif.markSent')}
+      </button>
+    </>
+  ) : null)
+  const stateKey = (m: Message) => (m.status === 'sent' ? 'notif.sent' : m.status === 'failed' ? 'notif.failed' : 'notif.queued')
+  const msgCols: Col<Message>[] = [
+    { key: 'person', label: 'lv.c.withWhom', get: (m) => m.recipient, cell: (m) => <span dir="ltr">{m.recipient}</span> },
+    { key: 'status', label: 'lv.c.status', get: (m) => pick(stateKey(m)), cell: (m) => <Chip text={stateKey(m)} tone={m.status === 'sent' ? 'ok' : m.status === 'failed' ? 'bad' : 'warn'} /> },
+    { key: 'date', label: 'lv.c.date', get: (m) => m.created_at, date: true },
+    { key: 'kind', label: 'lv.c.kind', get: (m) => pick(m.channel === 'whatsapp' ? 'notif.whatsapp' : 'notif.email') },
+    { key: 'what', label: 'lv.c.what', get: (m) => m.body },
+    { key: 'why', label: 'lv.c.why', get: (m) => (m.status === 'failed' ? m.error : null), off: true },
+  ]
+
   const header = (
     <>
       <PageHeader title={tab === 'settings' ? 'notif.title' : 'notif.queue'} help={<Help term="more.tile.notifications" />} />
@@ -80,8 +102,10 @@ export default function NotificationsPage() {
           {messages === undefined ? <Loading /> : !messages.length ? (
             <Empty text="notif.none" />
           ) : (
+            <ListView id="messages" rows={messages} cols={msgCols} rowKey={(m) => m.id} actions={msgBtns}>
+            {(rows) => (
             <List>
-              {messages.map((m) => (
+              {rows.map((m) => (
                 <div key={m.id} className="flex items-start gap-3 px-3 py-3">
                   <span className="well h-9 w-9 shrink-0 bg-emerald-tint text-emerald-deep">{m.channel === 'whatsapp' ? <MessageCircle size={18} /> : <Mail size={18} />}</span>
                   <div className="min-w-0 flex-1">
@@ -92,20 +116,13 @@ export default function NotificationsPage() {
                       {m.body}
                     </div>
                     {m.status === 'failed' && m.error ? <div className="mt-1 text-xs text-payable" dir="ltr">{m.error}</div> : null}
-                    {m.status !== 'sent' && m.link ? (
-                      <div className="mt-2 flex gap-2">
-                        <a href={m.link} target="_blank" rel="noreferrer" className="tap rounded-full bg-emerald px-3 py-1.5 text-xs font-bold text-white">
-                          {pick('common.share')}
-                        </a>
-                        <button type="button" onClick={() => markSent(m)} className="tap rounded-full border border-line px-3 py-1.5 text-xs font-bold text-muted">
-                          {pick('notif.markSent')}
-                        </button>
-                      </div>
-                    ) : null}
+                    {m.status !== 'sent' && m.link ? <div className="mt-2 flex gap-2">{msgBtns(m)}</div> : null}
                   </div>
                 </div>
               ))}
             </List>
+            )}
+            </ListView>
           )}
         </Section>
       </div>

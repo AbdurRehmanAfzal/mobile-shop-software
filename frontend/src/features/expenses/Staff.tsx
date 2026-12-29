@@ -12,6 +12,7 @@ import { Link } from 'react-router-dom'
 import { BiButton, BiInput, BiLabel, useLang } from '@/components/Bilingual'
 import { PhoneInput, isMobileOk } from '@/components/FieldInputs'
 import Help from '@/components/Help'
+import ListView, { amt, type Col } from '@/components/ListView'
 import { ErrorText, MoneyText, Sheet, fmtDate } from '@/components/ui'
 import { withCur } from '@/lib/format'
 import { useDocMutation, useGet, useInvalidate } from '@/lib/queries'
@@ -75,23 +76,37 @@ export function StaffMoney() {
     setNo(null); setWhy('')
     await inv()
   }
+  const catOf = (c: Claim) => (ur && c.category_name_ur ? c.category_name_ur : c.category_name)
+  const cols: Col<Claim>[] = [
+    { key: 'name', label: 'lv.c.name', get: (c) => c.staff_name },
+    { key: 'amount', label: 'lv.c.amount', get: (c) => amt(c.amount), money: true },
+    { key: 'category', label: 'expense.category', get: catOf },
+    { key: 'date', label: 'lv.c.date', get: (c) => c.date, date: true },
+    { key: 'what', label: 'expense.description', get: (c) => c.description },
+  ]
+  // a claim's buttons, the same on a card and in the table
+  const actions = (c: Claim) => (
+    <>
+      <BiButton text="stx.no" size="sm" variant="secondary" icon={<X size={16} />} onClick={() => { decide.reset(); setWhy(''); setNo(c) }} data-testid="claim-no" />
+      <BiButton text="stx.yes" size="sm" icon={<Check size={16} />} loading={decide.isPending} onClick={() => void answer(c, true)} data-testid="claim-yes" />
+    </>
+  )
   return (
     <section className="card flex flex-col gap-3" data-testid="staff-money">
       {claims?.length ? (
         <div className="flex flex-col gap-2">
           <span className="flex items-center gap-1"><BiLabel text="stx.waiting" size="md" bold /><Help term="expense.staffClaim" size="sm" /></span>
-          {claims.map((c) => (
+          <ListView id="staff-claims" rows={claims} cols={cols} rowKey={(c) => c.id} actions={actions}>
+          {(rows) => rows.map((c) => (
             <div key={c.id} className="flex flex-col gap-2 rounded-2xl bg-gold/10 px-3 py-2.5" data-testid="staff-claim">
               <div className="flex items-start justify-between gap-2">
-                <span className="flex min-w-0 flex-col"><b dir="auto">{c.staff_name}</b><span className={`text-muted ${small}`} dir="auto">{ur && c.category_name_ur ? c.category_name_ur : c.category_name}{c.description ? ` · ${c.description}` : ''} · <span className="num" dir="ltr">{fmtDate(c.date)}</span></span></span>
+                <span className="flex min-w-0 flex-col"><b dir="auto">{c.staff_name}</b><span className={`text-muted ${small}`} dir="auto">{catOf(c)}{c.description ? ` · ${c.description}` : ''} · <span className="num" dir="ltr">{fmtDate(c.date)}</span></span></span>
                 <MoneyText value={c.amount} tone="ink" />
               </div>
-              <div className="grid grid-cols-2 gap-2">
-                <BiButton text="stx.no" size="sm" variant="secondary" icon={<X size={16} />} onClick={() => { decide.reset(); setWhy(''); setNo(c) }} data-testid="claim-no" />
-                <BiButton text="stx.yes" size="sm" icon={<Check size={16} />} loading={decide.isPending} onClick={() => void answer(c, true)} data-testid="claim-yes" />
-              </div>
+              <div className="grid grid-cols-2 gap-2">{actions(c)}</div>
             </div>
           ))}
+          </ListView>
           {!no ? <ErrorText error={decide.error} /> : null}
         </div>
       ) : null}

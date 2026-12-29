@@ -146,6 +146,14 @@ def test_a_claim_waits_for_the_owner(owner, other_owner, ali, cats):
     )
     assert r.json()["status"] == "rejected" and r.json()["reason"] == "not for the shop"
     c3 = ali.post(f"{E}/claims", json=body).json()
+    # ADR-208: while it waits he corrects it himself; nobody else can, an answered one cannot
+    fix = {**body, "amount": 300, "description": "rickshaw back"}
+    r3 = ali.patch(f"{E}/claims/{c3['id']}", json=fix)
+    assert r3.status_code == 200 and D(r3.json()["amount"]) == 300
+    assert r3.json()["description"] == "rickshaw back" and r3.json()["status"] == "pending"
+    assert owner.patch(f"{E}/claims/{c3['id']}", json=fix).status_code == 404
+    assert ali.patch(f"{E}/claims/{c['id']}", json=fix).json()["error"]["code"] == "claim_decided"
+    assert _profit(owner) == profit - 350  # a correction posts nothing
     assert ali.delete(f"{E}/claims/{c3['id']}").status_code == 204
     assert ali.delete(f"{E}/claims/{c['id']}").json()["error"]["code"] == "claim_decided"
     assert _profit(owner) == profit - 350 and owner.get(f"{E}/claims").json() == []
