@@ -82,7 +82,7 @@ export default function OrdersPage() {
     { key: 'pieces', label: 'lv.c.pieces', get: (o) => o.pieces, num: true },
     { key: 'total', label: 'lv.c.total', get: (o) => amt(o.total), money: true, main: 0 },
     { key: 'bill', label: 'lv.c.bill', get: (o) => o.purchase_no, ltr: true, auto: true },
-    { key: 'why', label: 'lv.c.reason', get: (o) => o.close_reason, auto: true },
+    { key: 'why', label: 'lv.c.why', get: (o) => o.close_reason, auto: true },
     { key: 'by', label: 'lv.c.by', get: (o) => o.created_by, off: true },
   ]
   const actions = (o: Order) => (
@@ -158,7 +158,7 @@ export default function OrdersPage() {
                 <BiInput label={i === 0 ? 'po.item' : ''} aria-label={pick('po.item')} value={l.name} onChange={(e) => setLine(i, 'name', e.target.value)} maxLength={120} data-testid="po-line-name" />
                 <BiInput label={i === 0 ? 'po.qty' : ''} aria-label={pick('po.qty')} type="number" inputMode="numeric" min={1} value={l.qty} onChange={(e) => setLine(i, 'qty', e.target.value)} className="num" data-testid="po-line-qty" />
                 <BiInput label={i === 0 ? 'po.rate' : ''} aria-label={pick('po.rate')} type="number" inputMode="decimal" min={0} value={l.rate} onChange={(e) => setLine(i, 'rate', e.target.value)} className="num" data-testid="po-line-rate" />
-                <button type="button" aria-label={pick('common.delete')} disabled={form.lines.length < 2} onClick={() => setForm({ ...form, lines: form.lines.filter((_, j) => j !== i) })} className="tap flex h-11 w-11 items-center justify-center rounded-2xl border border-line bg-surface disabled:opacity-40"><Trash2 size={16} /></button>
+                <button type="button" aria-label={pick('crud.delete')} disabled={form.lines.length < 2} onClick={() => setForm({ ...form, lines: form.lines.filter((_, j) => j !== i) })} className="tap flex h-11 w-11 items-center justify-center rounded-2xl border border-line bg-surface disabled:opacity-40"><Trash2 size={16} /></button>
               </div>
             ))}
             <button type="button" onClick={() => setForm({ ...form, lines: [...form.lines, blank()] })} className="tap inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl border border-line bg-surface text-sm font-bold" data-testid="po-line-add"><Plus size={16} />{pick('po.lineAdd')}</button>

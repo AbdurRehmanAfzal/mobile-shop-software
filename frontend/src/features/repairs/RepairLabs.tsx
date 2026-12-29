@@ -208,9 +208,22 @@ export function LabDetailPage() {
   const { data: l, isLoading } = useGet<LabDetail>(['repair-lab', id], id ? `/api/v1/repairs/labs/${id}` : null)
   const small = ur ? cls('sm') : 'text-xs font-semibold'
   const may = useRepairRights()
+  const nav = useNavigate()
   const [paying, setPaying] = useState<Pay | null>(null)
   if (isLoading || !l) return <Loading />
   const owe = Number(l.balance) < 0 ? Math.abs(Number(l.balance)) : 0
+  const tripState = (t: Trip) => pick(t.status === 'at_lab' ? 'rlab.atLabShort' : t.status === 'cancelled' ? 'rlab.cancelled' : `rlab.o.${t.outcome}`)
+  const tripCols: Col<Trip>[] = [
+    { key: 'device', label: 'lv.c.device', get: (t) => t.device_desc },
+    { key: 'status', label: 'lv.c.status', get: tripState, cell: (t) => <span className={`font-bold ${t.status === 'at_lab' ? (t.late ? 'text-payable' : 'text-warn') : t.outcome === 'fixed' ? 'text-in' : 'text-muted'}`}>{tripState(t)}</span> },
+    { key: 'labCost', label: 'lv.c.labCost', get: (t) => (Number(t.final_cost) ? amt(t.final_cost) : null), money: true },
+    { key: 'customer', label: 'lv.c.customer', get: (t) => t.customer_name },
+    { key: 'number', label: 'lv.c.number', get: (t) => t.job_no, ltr: true },
+    { key: 'date', label: 'lv.c.date', get: (t) => t.sent_on, date: true },
+    { key: 'cameOn', label: 'lv.c.cameOn', get: (t) => t.back_on, date: true },
+    { key: 'days', label: 'lv.c.days', get: (t) => t.days, num: true },
+    { key: 'fault', label: 'lv.c.fault', get: (t) => t.problem, off: true },
+  ]
   return (
     <div className="flex flex-col gap-3">
       <PageHeader title={{ en: l.name, ur: l.name }} help={<Help term="rlab.labPage" />} right={<DownloadButton path={`/api/v1/repairs/labs/report?lab_id=${id}&date_from=2000-01-01`} name={`lab-${l.name}`} formats={['pdf', 'xlsx']} />} />
@@ -235,8 +248,10 @@ export function LabDetailPage() {
       </div>
       <Section title="rlab.trips" help="rlab.trips">
         {!l.trips.length ? <Empty text="rlab.noTrips" /> : (
+          <ListView id="lab-trips" rows={l.trips} cols={tripCols} rowKey={(t) => t.id} onOpen={(t) => nav(`/repairs/${t.job_id}`)} dim={(t) => t.status === 'cancelled'}>
+          {(rows) => (
           <div className="card divide-y divide-line p-0" data-testid="lab-history">
-            {l.trips.map((t) => (
+            {rows.map((t) => (
               <Link key={t.id} to={`/repairs/${t.job_id}`} className="tap flex items-center gap-3 px-4 py-2.5">
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate font-bold">{t.device_desc}{t.customer_name ? ` · ${t.customer_name}` : ''}</span>
@@ -249,6 +264,8 @@ export function LabDetailPage() {
               </Link>
             ))}
           </div>
+          )}
+          </ListView>
         )}
       </Section>
     </div>

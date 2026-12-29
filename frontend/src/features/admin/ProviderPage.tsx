@@ -11,6 +11,7 @@ import Bars from '@/components/charts/Bars'
 import Help from '@/components/Help'
 import FeeReceipt from '@/components/FeeReceipt'
 import { Empty, ErrorText, Loading, PageHeader, SearchBox, Sheet, fmtDate, fmtDateTime } from '@/components/ui'
+import ListView, { RowBtn, amt, type Col } from '@/components/ListView'
 import { api } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
 import { useGet, useInvalidate } from '@/lib/queries'
@@ -228,6 +229,22 @@ function ShopsTab() {
   const [sel, setSel] = useState<ShopRow | null>(null)
   const chip = (on: boolean) => `tap h-9 rounded-full border-2 px-3 text-[12px] font-bold ${on ? 'border-ink bg-ink text-ground' : 'border-line bg-surface'}`
   const small = ur ? cls('sm') : 'text-xs font-semibold'
+  // ADR-208: cards or a table; a row opens the shop's sheet, as a card does
+  const cols: Col<ShopRow>[] = [
+    { key: 'shop', label: 'lv.c.shop', get: (r) => r.name },
+    { key: 'city', label: 'lv.c.city', get: (r) => r.city },
+    { key: 'phone', label: 'lv.c.phone', get: (r) => r.phone, ltr: true, off: true },
+    { key: 'plan', label: 'lv.c.plan', get: (r) => r.plan },
+    { key: 'status', label: 'lv.c.status', get: (r) => r.plan_status, cell: (r) => <StatusChip s={r.plan_status} />, main: 0 },
+    { key: 'daysLeft', label: 'lv.c.daysLeft', get: (r) => r.days_left, num: true },
+    { key: 'fee', label: 'lv.c.fee', get: (r) => (Number(r.monthly_fee) ? amt(r.monthly_fee) : null), money: true },
+    { key: 'paid', label: 'lv.c.paid', get: (r) => amt(r.paid_total), money: true },
+    { key: 'waiting', label: 'lv.c.waiting', get: (r) => (Number(r.pending_amount) ? amt(r.pending_amount) : null), money: true, auto: true },
+    { key: 'lastPaid', label: 'lv.c.lastPaid', get: (r) => r.last_payment_at, date: true },
+    { key: 'method', label: 'lv.c.method', get: (r) => r.last_channel, off: true },
+    { key: 'runsOn', label: 'lv.c.runsOn', get: (r) => r.deployment, cell: (r) => <UseChip r={r} /> },
+    { key: 'lastUsed', label: 'lv.c.lastUsed', get: (r) => r.last_used_at, date: true },
+  ]
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center gap-1"><div className="min-w-0 flex-1"><SearchBox value={q} onChange={setQ} placeholder="common.search" /></div><Help term="provider.shopList" size="sm" /></div>
@@ -240,8 +257,10 @@ function ShopsTab() {
         <Help term="provider.statuses" size="sm" />
       </div>
       {!data ? <Loading /> : !data.length ? <Empty text="prov.none" /> : (
+        <ListView id="control-business-shops" rows={data} cols={cols} rowKey={(r) => r.organisation_id} onOpen={setSel}>
+        {(list) => (
         <div className="card divide-y divide-line p-0" data-testid="prov-shops">
-          {data.map((r) => (
+          {list.map((r) => (
             <button key={r.organisation_id} type="button" onClick={() => setSel(r)} className="tap flex w-full flex-col gap-1 px-4 py-3 text-start">
               <span className="flex items-center gap-2">
                 <span className="min-w-0 flex-1 truncate text-[15px] font-bold">{r.name}{r.city ? <span className="font-medium text-muted"> · {r.city}</span> : null}</span>
@@ -262,6 +281,8 @@ function ShopsTab() {
             </button>
           ))}
         </div>
+        )}
+        </ListView>
       )}
       <Sheet open={!!sel} onClose={() => setSel(null)} title={sel ? { en: sel.name, ur: sel.name, roman: sel.name } : 'prov.tab.shops'}>
         {sel ? <ShopSheet r={sel} onOpenAdmin={() => nav(`/admin?shop=${sel.shop_id}`)} /> : null}
@@ -296,12 +317,10 @@ function ShopSheet({ r, onOpenAdmin }: { r: ShopRow; onOpenAdmin: () => void }) 
       {r.days_left != null ? <RenewalInvoice key={r.shop_id} shopId={r.shop_id} /> : null}
       <span className="flex items-center gap-1"><BiLabel text="prov.tab.payments" size="md" bold /><Help term="provider.shopPayments" size="sm" /></span>
       {!pays?.rows.filter((p) => p.shop_id === r.shop_id).length ? <BiLabel text="prov.none" size="sm" tone="text-muted" /> : (
-        <div className="card divide-y divide-line p-0">
-          {pays.rows.filter((p) => p.shop_id === r.shop_id).map((p) => <PayLine key={p.id} p={p} />)}
-        </div>
+        <PayList id="control-business-shop-pays" bare rows={pays.rows.filter((p) => p.shop_id === r.shop_id)} />
       )}
       <span className="flex items-center gap-1"><BiLabel text="prov.keys" size="md" bold /><Help term="key.what" size="sm" /></span>
-      <KeyList shopId={r.shop_id} shopName={r.name} />
+      <KeyList shopId={r.shop_id} shopName={r.name} bare />
     </div>
   )
 }
@@ -322,6 +341,27 @@ function PayLine({ p }: { p: PayRow }) {
         <span className={`text-[11px] font-bold ${tone}`}>{pick(`prov.st.${p.status}`)}</span>
       </span>
     </div>
+  )
+}
+
+/** ADR-208: fee payments as cards (`PayLine`) or a table; a row's button is the card's own receipt */
+function PayList({ id, rows, bare, testid }: { id: string; rows: PayRow[]; bare?: boolean; testid?: string }) {
+  const { pick } = useLang()
+  const cols: Col<PayRow>[] = [
+    { key: 'shop', label: 'lv.c.shop', get: (p) => p.shop_name },
+    { key: 'amount', label: 'lv.c.amount', get: (p) => amt(p.amount), money: true, main: 0 },
+    { key: 'status', label: 'lv.c.status', get: (p) => p.status, cell: (p) => <span className={`text-[11px] font-bold ${p.status === 'approved' ? 'text-in' : p.status === 'pending' ? 'text-[#92400E]' : 'text-payable'}`}>{pick(`prov.st.${p.status}`)}</span>, main: 0 },
+    { key: 'date', label: 'lv.c.date', get: (p) => p.paid_on, date: true },
+    { key: 'method', label: 'lv.c.method', get: (p) => p.method.replace(/_/g, ' ') },
+    { key: 'months', label: 'lv.c.months', get: (p) => p.months, num: true },
+    { key: 'reference', label: 'lv.c.reference', get: (p) => p.reference, ltr: true },
+    { key: 'number', label: 'lv.c.number', get: (p) => p.receipt_no, ltr: true, auto: true },
+    { key: 'note', label: 'lv.c.note', get: (p) => p.note, auto: true, off: true },
+  ]
+  return (
+    <ListView id={id} bare={bare} rows={rows} cols={cols} rowKey={(p) => p.id} actions={(p) => (p.status === 'approved' ? <FeeReceipt id={p.id} no={p.receipt_no} admin /> : null)}>
+      {(list) => <div className="card divide-y divide-line p-0" data-testid={testid}>{list.map((p) => <PayLine key={p.id} p={p} />)}</div>}
+    </ListView>
   )
 }
 
@@ -363,7 +403,7 @@ function PaymentsTab() {
             <span className="flex items-center gap-1"><span className="text-sm font-bold">{pick('prov.approvedTotal')}: <span className="num" dir="ltr">{rs(data.approved_total)}</span></span><Help term="provider.approvedTotal" size="sm" /></span>
             <button type="button" onClick={csv} className="tap rounded-full border border-line px-3 py-1.5 text-xs font-bold">{pick('prov.exportCsv')}</button>
           </div>
-          {!data.rows.length ? <Empty text="prov.none" /> : <div className="card divide-y divide-line p-0" data-testid="prov-pays">{data.rows.map((p) => <PayLine key={p.id} p={p} />)}</div>}
+          {!data.rows.length ? <Empty text="prov.none" /> : <PayList id="control-business-pays" rows={data.rows} testid="prov-pays" />}
         </>
       )}
     </div>
@@ -436,7 +476,8 @@ function MakeKey({ shopId, shopName }: { shopId?: string; shopName?: string }) {
   )
 }
 
-function KeyList({ shopId, shopName, status, q }: { shopId?: string; shopName?: string; status?: string; q?: string }) {
+function KeyList({ shopId, shopName, status, q, bare }: { shopId?: string; shopName?: string; status?: string; q?: string; bare?: boolean }) {
+  const { pick } = useLang()
   const [making, setMaking] = useState(false)
   const qs = new URLSearchParams()
   if (shopId) qs.set('shop_id', shopId)
@@ -446,21 +487,41 @@ function KeyList({ shopId, shopName, status, q }: { shopId?: string; shopName?: 
   return (
     <div className="flex flex-col gap-2" data-testid="prov-keys">
       {shopId ? <BiButton text="prov.key.generate" icon={<KeyRound size={18} />} variant="secondary" full onClick={() => setMaking(true)} /> : null}
-      {!data ? <Loading /> : !data.length ? <Empty text="prov.none" /> : data.map((k) => <KeyCard key={k.id} k={k} />)}
+      {!data ? <Loading /> : !data.length ? <Empty text="prov.none" /> : (
+        // ADR-208: cards or a table; the table's buttons are the card's own (send, copy, renew, new link, revoke)
+        <ListView id={shopId ? 'control-shop-keys' : 'control-keys'} bare={bare} rows={data} cols={keyCols(pick)} rowKey={(k) => k.id} actions={(k) => <KeyBtns k={k} />}>
+          {(list) => <div className="flex flex-col gap-2">{list.map((k) => <KeyCard key={k.id} k={k} />)}</div>}
+        </ListView>
+      )}
       {shopId ? <Sheet open={making} onClose={() => setMaking(false)} title="prov.key.generate">{making ? <MakeKey shopId={shopId} shopName={shopName} /> : null}</Sheet> : null}
     </div>
   )
 }
 
-function KeyCard({ k: initial }: { k: KeyRow }) {
-  const { pick, ur, cls } = useLang()
+const keyTone = (s: KeyRow['status']) => (s === 'issued' ? 'bg-ok-tint text-ok' : s === 'redeemed' ? 'bg-ground text-muted' : 'bg-payable-tint text-payable')
+
+function keyCols(pick: (t: string) => string): Col<KeyRow>[] {
+  return [
+    { key: 'shop', label: 'lv.c.shop', get: (k) => k.shop_name },
+    { key: 'status', label: 'lv.c.status', get: (k) => k.status, cell: (k) => <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${keyTone(k.status)}`}>{pick(`prov.key.${k.status}`)}</span>, main: 0 },
+    { key: 'months', label: 'lv.c.months', get: (k) => k.months, num: true },
+    { key: 'code', label: 'lv.c.code', get: (k) => k.code, ltr: true, off: true },
+    { key: 'date', label: 'lv.c.date', get: (k) => k.issued_at, date: true },
+    { key: 'lastSent', label: 'lv.c.lastSent', get: (k) => k.last_sent_at, date: true, auto: true },
+    { key: 'usedOn', label: 'lv.c.usedOn', get: (k) => k.redeemed_at, date: true, auto: true },
+    { key: 'why', label: 'lv.c.why', get: (k) => k.revoke_reason, auto: true },
+    { key: 'note', label: 'lv.c.note', get: (k) => k.note, auto: true },
+  ]
+}
+
+/** a key's live actions, shared by its card and its table row */
+function useKeyActions(initial: KeyRow, again = false) {
+  const { pick } = useLang()
   const inv = useInvalidate()
   const [k, setK] = useState(initial)
   const [copied, setCopied] = useState<string | null>(null)
   const [link, setLink] = useState<string | null>(null)
   const [err, setErr] = useState<unknown>(null)
-  const small = ur ? cls('sm') : 'text-xs font-semibold'
-  const tone = k.status === 'issued' ? 'bg-ok-tint text-ok' : k.status === 'redeemed' ? 'bg-ground text-muted' : 'bg-payable-tint text-payable'
   const copy = async (text: string, what: string) => { try { await navigator.clipboard.writeText(text) } catch { /* no clipboard: the text is shown */ } setCopied(what); setTimeout(() => setCopied(null), 1800) }
   const send = async (via: 'whatsapp' | 'sms' | 'copy' | 'link') => {
     try {
@@ -471,12 +532,45 @@ function KeyCard({ k: initial }: { k: KeyRow }) {
       else if (via === 'sms') window.location.href = r.sms
       else if (via === 'copy') await copy(r.text, 'key')
       else if (r.link) await copy(r.link, 'link')
-      await inv('prov-overview')
+      // a table row shows the list's own figures, so the list is read again
+      if (again) await inv('prov-overview', 'prov-keys')
+      else await inv('prov-overview')
     } catch (e) { setErr(e) }
   }
   const act = async (path: string, body: unknown) => {
     try { const r = await api<KeyRow | { key: KeyRow }>('POST', `/api/v1/admin/keys/${k.id}/${path}`, body); setK('key' in r ? r.key : r); await inv('prov-keys', 'prov-overview', 'prov-shops') } catch (e) { setErr(e) }
   }
+  const revoke = () => { const reason = window.prompt(pick('prov.key.revokeWhy')); if (reason !== null) void act('revoke', { reason: reason || null }) }
+  return { k, copied, link, err, send, act, revoke }
+}
+
+/** the table row's buttons: the card's own actions */
+function KeyBtns({ k: initial }: { k: KeyRow }) {
+  const { k, copied, link, err, send, act, revoke } = useKeyActions(initial, true)
+  return (
+    <span className="flex flex-col gap-1">
+      {k.status === 'issued' ? (
+        <span className="flex flex-wrap items-center gap-1">
+          <RowBtn Icon={MessageCircle} label="prov.key.whatsapp" onClick={() => void send('whatsapp')} />
+          <RowBtn Icon={Send} label="prov.key.sms" onClick={() => void send('sms')} />
+          <RowBtn Icon={Copy} label={copied === 'key' ? 'prov.key.copied' : 'prov.key.copy'} onClick={() => void send('copy')} />
+          <RowBtn Icon={Link2} label={copied === 'link' ? 'prov.key.copied' : 'prov.key.copyLink'} onClick={() => void send('link')} />
+          <RowBtn Icon={RefreshCw} label="prov.key.renew" onClick={() => void act('renew', {})} />
+          <RowBtn Icon={Link2} label="prov.key.newLink" onClick={() => void act('link', {})} />
+          <RowBtn Icon={XCircle} label="prov.key.revoke" onClick={revoke} tone="text-del" />
+        </span>
+      ) : k.status === 'redeemed' ? <RowBtn Icon={RefreshCw} label="prov.key.renew" onClick={() => void act('renew', { revoke_old: false })} /> : null}
+      {link && k.status === 'issued' ? <span className="num select-all break-all text-[11px] text-emerald-deep" dir="ltr">{link}</span> : null}
+      <ErrorText error={err} />
+    </span>
+  )
+}
+
+function KeyCard({ k: initial }: { k: KeyRow }) {
+  const { pick, ur, cls } = useLang()
+  const { k, copied, link, err, send, act, revoke } = useKeyActions(initial)
+  const small = ur ? cls('sm') : 'text-xs font-semibold'
+  const tone = keyTone(k.status)
   const btn = 'tap flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-line bg-surface px-2 text-xs font-bold'
   return (
     <div className="card flex flex-col gap-2" data-testid="key-card">
@@ -504,7 +598,7 @@ function KeyCard({ k: initial }: { k: KeyRow }) {
           <button type="button" onClick={() => send('link')} className={btn} data-testid="copy-link"><Link2 size={16} /> {copied === 'link' ? pick('prov.key.copied') : pick('prov.key.copyLink')}</button>
           <button type="button" onClick={() => act('renew', {})} className={btn}><RefreshCw size={16} /> {pick('prov.key.renew')}</button>
           <button type="button" onClick={() => act('link', {})} className={btn}><Link2 size={16} /> {pick('prov.key.newLink')}</button>
-          <button type="button" onClick={() => { const reason = window.prompt(pick('prov.key.revokeWhy')); if (reason !== null) void act('revoke', { reason: reason || null }) }} className={`${btn} text-payable`}><XCircle size={16} /> {pick('prov.key.revoke')}</button>
+          <button type="button" onClick={revoke} className={`${btn} text-payable`}><XCircle size={16} /> {pick('prov.key.revoke')}</button>
         </div>
       ) : k.status === 'redeemed' ? (
         <button type="button" onClick={() => act('renew', { revoke_old: false })} className={btn}><RefreshCw size={16} /> {pick('prov.key.renew')}</button>

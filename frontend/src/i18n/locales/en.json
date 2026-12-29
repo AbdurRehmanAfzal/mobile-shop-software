@@ -1187,7 +1187,17 @@
     "delete": "Delete",
     "pickBrand": "Choose a brand",
     "newStorage": "New size",
-    "newColour": "New colour"
+    "newColour": "New colour",
+    "specs": "Specs",
+    "specsTitle": "Model details",
+    "specsHint": "What the new-phone form fills in by itself for this model. A phone already bought does not change.",
+    "specsReset": "Back to the built-in details",
+    "cat": {
+      "phone": "Phone",
+      "tablet": "Tablet",
+      "watch": "Watch",
+      "laptop": "Laptop"
+    }
   },
   "crud": {
     "delete": "Delete",
@@ -1543,7 +1553,15 @@
       "waText": "{{shop}} — Mobile Shop software fee\nTotal: {{total}}\nPaid: {{paid}}\nStill to pay: {{left}}\nSee the invoice in the app: More → Software fees.",
       "filter": "Fee unpaid",
       "chip": "Owes",
-      "clearsFirst": "This shop still owes {{n}} of earlier fee. A payment clears that first; the rest buys months."
+      "clearsFirst": "This shop still owes {{n}} of earlier fee. A payment clears that first; the rest buys months.",
+      "edit": "Correct",
+      "editTitle": "Correct this fee",
+      "editHint": "A fee typed wrong: the amount, the day promised or your note. The months it gave stay. A late fee's amount is the fine's — waive it instead.",
+      "waive": "Waive",
+      "waiveTitle": "Waive this fee",
+      "waiveHint": "For a fee put in by mistake. It stays in this list as Waived with your reason, and leaves the shop's fees page, its invoice and every total.",
+      "takeBack": "Also take back the months it gave",
+      "takeBackHint": "The package then ends where it ended before this credit. Only while nothing changed the end since."
     },
     "bin": {
       "title": "Delete this customer",
@@ -2365,7 +2383,8 @@
       "allPaid": "All fees are paid. Thank you!",
       "invoice": "Fee invoice",
       "toDues": "Went to earlier fee:",
-      "late": "Late fee"
+      "late": "Late fee",
+      "void": "Waived"
     },
     "pick": {
       "title": "Choose your package",
@@ -5780,7 +5799,9 @@
       "money": "Money on this phone",
       "people": "People"
     },
-    "skip": "Skip"
+    "skip": "Skip",
+    "boxTitle": "What came in the box",
+    "boxEdit": "Box contents"
   },
   "trend": {
     "title": "Graphs",
@@ -8464,7 +8485,8 @@
     "ptaApproved": "The phone is now PTA approved",
     "ptaPaidPill": "PTA tax paid",
     "ptaPaidHint": "Only a mark: the tax was already paid when you bought it. If you pay it yourself later, open the phone and add it as an expense, so it goes into the cost.",
-    "openExpenses": "Open expenses"
+    "openExpenses": "Open expenses",
+    "editTitle": "Correct my request"
   },
   "was": {
     "send": "Send on WhatsApp",
@@ -8723,7 +8745,32 @@
       "supplier": "Supplier",
       "orderNo": "Order no.",
       "neededBy": "Needed by",
-      "subcategory": "Sub-category"
+      "subcategory": "Sub-category",
+      "balance": "Balance",
+      "cut": "Cut",
+      "account": "Account",
+      "rowsOk": "Rows done",
+      "rowsFailed": "Rows with errors",
+      "rowsSkipped": "Rows skipped",
+      "ip": "IP address",
+      "changedBy": "Changed by",
+      "shop": "Shop",
+      "owner": "Owner",
+      "plan": "Package",
+      "months": "Months",
+      "daysLeft": "Days left",
+      "fee": "Monthly fee",
+      "branches": "Branches",
+      "cameFrom": "Came from",
+      "callAt": "Call on",
+      "endsOn": "Ends on",
+      "periodFrom": "From",
+      "periodTo": "Until",
+      "waiting": "Waiting",
+      "lastPaid": "Last paid on",
+      "runsOn": "Runs on",
+      "lastUsed": "Last used",
+      "usedOn": "Used on"
     },
     "sortBy": "Order by",
     "turn": "Turn the order round",

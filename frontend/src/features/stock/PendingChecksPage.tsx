@@ -8,6 +8,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { BiButton, BiLabel, useLang } from '@/components/Bilingual'
 import Help from '@/components/Help'
+import ListView, { RowBtn, type Col } from '@/components/ListView'
 import { Chip, Empty, ErrorText, Loading, PageHeader, Sheet } from '@/components/ui'
 import { api } from '@/lib/api'
 import { useDevices, useInvalidate } from '@/lib/queries'
@@ -43,6 +44,20 @@ export default function PendingChecksPage() {
     }
   }
 
+  type D = NonNullable<typeof data>[number]
+  const cols: Col<D>[] = [
+    { key: 'device', label: 'lv.c.device', get: (d) => `${d.brand_name ?? ''} ${d.model_name ?? ''}`.trim() },
+    { key: 'imei', label: 'lv.c.imei', get: (d) => d.imei1, ltr: true },
+    { key: 'boughtFrom', label: 'lv.c.boughtFrom', get: (d) => d.source_party_name },
+    { key: 'status', label: 'lv.c.status', get: (d) => pick(`stock.verification.${d.verification_status}`), cell: (d) => <Chip text={`stock.verification.${d.verification_status}`} tone={d.verification_status === 'flagged' ? 'bad' : 'warn'} /> },
+  ]
+  const actions = (d: D) => (
+    <>
+      <RowBtn Icon={ShieldCheck} label="idp.check" onClick={() => nav(`/stock/${d.id}/verify`)} testid="idp-check" />
+      {d.verification_status === 'flagged' ? null : <RowBtn Icon={UserCheck} label="purchase.skipKnown" onClick={() => { if (!busy) void skip([d.id]) }} testid="idp-skip" />}
+    </>
+  )
+
   return (
     <div className="flex flex-col gap-3" data-testid="id-pending">
       <PageHeader title="idp.title" help={<Help term="idp.page" />} />
@@ -56,7 +71,9 @@ export default function PendingChecksPage() {
       <ErrorText error={error} />
       {!data.length ? <Empty text="idp.none" /> : null}
 
-      {[...pending, ...flagged].map((d) => {
+      {data.length ? (
+        <ListView id="pending-checks" rows={[...pending, ...flagged]} cols={cols} rowKey={(d) => d.id} onOpen={(d) => nav(`/stock/${d.id}`)} actions={actions}>
+          {(list) => <div className="flex flex-col gap-3">{list.map((d) => {
         const bad = d.verification_status === 'flagged'
         return (
           <div key={d.id} className="card flex flex-col gap-3" data-testid="idp-row">
@@ -75,7 +92,9 @@ export default function PendingChecksPage() {
             </div>
           </div>
         )
-      })}
+          })}</div>}
+        </ListView>
+      ) : null}
 
       <Sheet open={ask} onClose={() => setAsk(false)} title={say('idp.skipAllAsk', pending.length)}>
         <div className="flex flex-col gap-3">

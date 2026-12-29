@@ -91,6 +91,12 @@ def add_claim(data: ClaimIn, ctx: Ctx, db: DB):
     return staff.add_claim(db, ctx.shop_id, ctx.user, data)
 
 
+@router.patch("/claims/{claim_id}", response_model=ClaimOut)
+def edit_claim(claim_id: uuid.UUID, data: ClaimIn, ctx: Ctx, db: DB):
+    """his own claim corrected while it waits (ADR-208)"""
+    return staff.edit_claim(db, ctx.shop_id, ctx.user, claim_id, data)
+
+
 @router.delete("/claims/{claim_id}", status_code=204)
 def withdraw_claim(claim_id: uuid.UUID, ctx: Ctx, db: DB):
     staff.withdraw(db, ctx.shop_id, ctx.user, claim_id)

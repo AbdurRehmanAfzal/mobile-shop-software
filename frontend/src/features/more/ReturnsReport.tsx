@@ -9,6 +9,7 @@ import { useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { BiButton, BiInput, BiLabel, useLang } from '@/components/Bilingual'
 import Help from '@/components/Help'
+import ListView, { amt, type Col } from '@/components/ListView'
 import { Chip, Empty, ErrorText, KV, List, MoneyText, Pending, Row, Section, Sheet, fmtDate } from '@/components/ui'
 import { useAuth } from '@/lib/auth'
 import { withCur } from '@/lib/format'
@@ -50,6 +51,18 @@ export default function ReturnsReport({ url, qk }: { url: string; qk: unknown[] 
   const t = side.totals
   const sale = tab === 'sale'
   const reason = (k: string | null) => pick(`ret.reason.${k ?? 'none'}`)
+  const cols: Col<ReturnRow>[] = [
+    { key: 'what', label: 'lv.c.what', get: (r) => r.items.map((i) => i.label).join(', ') },
+    { key: 'person', label: sale ? 'lv.c.customer' : 'lv.c.supplier', get: (r) => r.party_name },
+    { key: 'number', label: 'lv.c.number', get: (r) => r.no, ltr: true },
+    { key: 'date', label: 'lv.c.date', get: (r) => r.date, date: true },
+    { key: 'why', label: 'lv.c.why', get: (r) => reason(r.reason_code) },
+    { key: 'amount', label: 'lv.c.amount', get: (r) => amt(r.amount), money: true, main: 0 },
+    { key: 'cut', label: 'lv.c.cut', get: (r) => (Number(r.kept) ? amt(r.kept) : null), money: true, auto: true },
+    { key: 'bill', label: 'lv.c.bill', get: (r) => r.bill_no, ltr: true, off: true },
+    { key: 'by', label: 'lv.c.by', get: (r) => r.by, off: true },
+  ]
+  const acts = (r: ReturnRow) => <BillActions kind={r.kind === 'sale' ? 'saleReturn' : 'purchaseReturn'} id={r.id} no={r.no} canDelete editTo={null} onDone={() => { setUndone(r.id); void refetch() }} previewUrl={`/api/v1/returns/${r.id}/void-preview`} />
   const tile = (k: string, v: ReactNode, sub?: string, tone = '') => (
     <div className="flex min-w-0 flex-col rounded-2xl bg-surface px-3 py-2.5 shadow-sm ring-1 ring-line">
       <span className={`text-muted ${ur ? cls('sm') : 'text-[11px] font-semibold'}`}>{pick(k)}</span>
@@ -110,8 +123,10 @@ export default function ReturnsReport({ url, qk }: { url: string; qk: unknown[] 
             <Section title="ret.who">{groups(side.by_user, (g) => g.name ?? '—')}</Section>
           </div>
           <Section title="ret.list" help="ret.page">
+            <ListView id="returns-list" rows={side.rows} cols={cols} rowKey={(r) => r.id} onOpen={(r) => setOpen(r)} actions={manage ? acts : undefined}>
+            {(list) => (
             <List>
-              {side.rows.map((r) => (
+              {list.map((r) => (
                 <div key={r.id} className="flex items-center" data-testid="ret-row">
                   <div className="min-w-0 flex-1">
                     <Row
@@ -125,6 +140,8 @@ export default function ReturnsReport({ url, qk }: { url: string; qk: unknown[] 
                 </div>
               ))}
             </List>
+            )}
+            </ListView>
           </Section>
         </>
       )}

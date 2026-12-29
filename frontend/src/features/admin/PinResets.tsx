@@ -8,6 +8,7 @@ import { useState } from 'react'
 import { BiLabel, useLang } from '@/components/Bilingual'
 import Help from '@/components/Help'
 import { ErrorText, fmtDate } from '@/components/ui'
+import ListView, { RowBtn, type Col } from '@/components/ListView'
 import { api } from '@/lib/api'
 import { useGet, useInvalidate } from '@/lib/queries'
 
@@ -35,6 +36,19 @@ export default function PinResets({ on }: { on: boolean }) {
     }
   }
   if (!data?.length && !given) return null
+  // ADR-208: cards or a table; the table's buttons are the card's own approve and reject
+  const cols: Col<Row>[] = [
+    { key: 'person', label: 'lv.c.name', get: (r) => r.name },
+    { key: 'shop', label: 'lv.c.shop', get: (r) => r.shop_name },
+    { key: 'phone', label: 'lv.c.phone', get: (r) => r.phone, ltr: true, main: 0 },
+    { key: 'date', label: 'lv.c.date', get: (r) => r.requested_at, date: true },
+  ]
+  const acts = (r: Row) => busy === r.id ? null : (
+    <>
+      <RowBtn Icon={Check} label="admin.pinResetApprove" onClick={() => void decide(r, 'approve')} solid />
+      <RowBtn Icon={X} label="admin.pinResetReject" onClick={() => void decide(r, 'reject')} tone="text-del" />
+    </>
+  )
   return (
     <section className="flex flex-col gap-2" data-testid="pin-resets">
       <span className="flex items-center gap-1"><BiLabel text="admin.pinResets" size="md" bold /><Help term="admin.pinResets" size="sm" /></span>
@@ -49,8 +63,10 @@ export default function PinResets({ on }: { on: boolean }) {
       ) : null}
       <ErrorText error={error} />
       {data?.length ? (
+        <ListView id="control-pin-resets" bare rows={data} cols={cols} rowKey={(r) => r.id} actions={acts}>
+        {(list) => (
         <div className="card divide-y divide-line p-0">
-          {data.map((r) => (
+          {list.map((r) => (
             <div key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
               <span className="well h-10 w-10 shrink-0 bg-khata-soft text-khata-icon"><ShieldCheck size={18} /></span>
               <span className="flex min-w-0 flex-1 basis-[calc(100%-3.25rem)] flex-col">
@@ -62,6 +78,8 @@ export default function PinResets({ on }: { on: boolean }) {
             </div>
           ))}
         </div>
+        )}
+        </ListView>
       ) : null}
     </section>
   )

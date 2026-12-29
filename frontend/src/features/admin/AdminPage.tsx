@@ -9,6 +9,7 @@ import { BiAlert, BiButton, BiInput, BiLabel, BiSegmented, useLang } from '@/com
 import Help from '@/components/Help'
 import { PhoneInput, isMobileOk } from '@/components/FieldInputs'
 import { BtnText, Empty, ErrorText, Loading, PageHeader, SearchBox, Sheet, fmtDate, fmtDateTime } from '@/components/ui'
+import ListView, { RowBtn, amt, type Col } from '@/components/ListView'
 import PinResets from './PinResets'
 import { useAuth } from '@/lib/auth'
 import { api } from '@/lib/api'
@@ -97,6 +98,81 @@ export default function AdminPage() {
   // an old link to a shop (`?shop=`) opens its page
   if (wantShop) return <Navigate to={`/control/shops/${wantShop}`} replace />
 
+  // ADR-208: every list as cards or as a table — the table's buttons are the cards' own actions
+  const waiting = (fees ?? []).filter((f) => !decided.includes(f.id))
+  const feeCols: Col<FeeRow>[] = [
+    { key: 'shop', label: 'lv.c.shop', get: (f) => f.shop_name },
+    { key: 'amount', label: 'lv.c.amount', get: (f) => amt(f.amount), money: true, main: 0 },
+    { key: 'months', label: 'lv.c.months', get: (f) => f.months, num: true },
+    { key: 'method', label: 'lv.c.method', get: (f) => f.method },
+    { key: 'reference', label: 'lv.c.reference', get: (f) => f.reference, ltr: true },
+    { key: 'date', label: 'lv.c.date', get: (f) => f.created_at, date: true },
+    { key: 'plan', label: 'lv.c.plan', get: (f) => f.order?.plan, cell: (f) => (f.order ? pick(`fees.pick.pkg.${f.order.plan}`) : null), auto: true },
+    { key: 'total', label: 'lv.c.total', get: (f) => (f.order ? amt(f.order.total) : null), money: true, auto: true },
+    { key: 'toGet', label: 'lv.c.toGet', get: (f) => (Number(f.fee_due ?? 0) > 0 ? amt(f.fee_due) : null), money: 'get', auto: true },
+    { key: 'note', label: 'lv.c.note', get: (f) => f.note, auto: true },
+  ]
+  const feeActs = (f: FeeRow) => (
+    <>
+      {f.proof_path ? <RowBtn Icon={ImageIcon} label="admin.proof" onClick={async () => setProofUrl(await fileObjectUrl(f.proof_path!, f.shop_id))} /> : null}
+      <RowBtn Icon={Check} label={pick('admin.approveMonths').replace('{{n}}', String(f.months))} onClick={() => void decide(f, 'approve')} solid />
+      <RowBtn Icon={X} label="admin.reject" onClick={() => void decide(f, 'reject')} tone="text-del" />
+      {f.order ? <RowBtn Icon={CalendarClock} label="admin.order.moneyOnly" onClick={() => void decide(f, 'approve', true)} /> : null}
+    </>
+  )
+  const fromRequest = (r: ShopReq) => { setMade(null); setF({ ...EMPTY, shop_name: r.shop_name, city: r.city ?? '', owner_name: r.name, phone: r.phone.replace(/^0/, ''), plan: (r.plan as (typeof PLANS)[number]) || 'trial', password: PASSWORD() }); setFromReq(r.id); create.reset(); setOpen(true) }
+  const shopReqDone = async (r: ShopReq) => { await api('POST', `/api/v1/admin/shop-requests/${r.id}/done`); create.reset() }
+  const pwReqDone = async (r: PwReq) => { await api('POST', `/api/v1/admin/password-requests/${r.id}/done`); create.reset() }
+  const waLink = (phone: string) => (
+    <a href={`https://wa.me/${waNumber(phone)}`} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" onClick={(e) => e.stopPropagation()} className="tap inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-wa-fill text-white"><MessageCircle size={16} /></a>
+  )
+  const shopReqCols: Col<ShopReq>[] = [
+    { key: 'shop', label: 'lv.c.shop', get: (r) => r.shop_name },
+    { key: 'city', label: 'lv.c.city', get: (r) => r.city },
+    { key: 'person', label: 'lv.c.name', get: (r) => r.name },
+    { key: 'phone', label: 'lv.c.phone', get: (r) => r.phone, ltr: true, main: 0 },
+    { key: 'plan', label: 'lv.c.plan', get: (r) => r.plan },
+    { key: 'date', label: 'lv.c.date', get: (r) => r.created_at, date: true },
+    { key: 'from', label: 'lv.c.cameFrom', get: (r) => (r.source ? `${r.source}${r.landing && r.landing !== '/welcome' ? ` · ${r.landing}` : ''}` : null), ltr: true, auto: true },
+    { key: 'note', label: 'lv.c.note', get: (r) => r.note, auto: true },
+  ]
+  const shopReqActs = (r: ShopReq) => (
+    <>
+      <RowBtn Icon={Store} label="admin.newShop" onClick={() => fromRequest(r)} solid />
+      {waLink(r.phone)}
+      <RowBtn Icon={Check} label="admin.markDone" onClick={() => void shopReqDone(r)} />
+    </>
+  )
+  const pwCols: Col<PwReq>[] = [
+    { key: 'person', label: 'lv.c.name', get: (r) => r.name },
+    { key: 'shop', label: 'lv.c.shop', get: (r) => r.shop_name },
+    { key: 'phone', label: 'lv.c.phone', get: (r) => r.phone, ltr: true, main: 0 },
+    { key: 'date', label: 'lv.c.date', get: (r) => r.created_at, date: true },
+  ]
+  const pwActs = (r: PwReq) => (
+    <>
+      <RowBtn Icon={KeyRound} label="admin.setPassword" onClick={() => nav(`/control/shops/${r.shop_id}?tab=logins&pw=${r.id}`)} solid />
+      <RowBtn Icon={Check} label="admin.markDone" onClick={() => void pwReqDone(r)} />
+    </>
+  )
+  const shopCols: Col<AdminShop>[] = [
+    { key: 'shop', label: 'lv.c.shop', get: (s) => s.name },
+    { key: 'city', label: 'lv.c.city', get: (s) => s.city },
+    { key: 'owner', label: 'lv.c.owner', get: (s) => s.owner_name },
+    { key: 'phone', label: 'lv.c.phone', get: (s) => s.owner_phone, ltr: true },
+    { key: 'plan', label: 'lv.c.plan', get: (s) => s.plan, cell: (s) => (
+      <span className="inline-flex flex-wrap items-center gap-1">
+        <PlanChip s={s} />
+        {s.frozen_at ? <span className="rounded-full bg-[#2563EB]/15 px-2 py-0.5 text-xs font-bold text-[#1D4ED8]">{pick('admin.freeze.chip')}</span> : null}
+      </span>
+    ), main: 0 },
+    { key: 'daysLeft', label: 'lv.c.daysLeft', get: (s) => s.days_left, num: true },
+    { key: 'fee', label: 'lv.c.fee', get: (s) => (Number(s.monthly_fee) ? amt(s.monthly_fee) : null), money: true },
+    { key: 'toGet', label: 'lv.c.toGet', get: (s) => (Number(s.fee_due ?? 0) > 0 ? amt(s.fee_due) : null), money: 'get', auto: true },
+    { key: 'branches', label: 'lv.c.branches', get: (s) => s.branches, num: true, off: true },
+    { key: 'added', label: 'lv.c.added', get: (s) => s.created_at, date: true, off: true },
+  ]
+
   const share = made
     ? `https://wa.me/${waNumber((made.shop.owner_phone ?? ''))}?text=${encodeURIComponent(
         `${made.shop.name}\nMobile Shop app\nLogin: ${made.shop.owner_phone}\nPassword: ${made.password}\n${SITE}\nAndroid app: ${APP_LINK}`,
@@ -144,9 +220,11 @@ export default function AdminPage() {
           <button type="button" onClick={() => { if (billing) setBill(JSON.parse(JSON.stringify(billing))); setBillOpen(true) }} className={`tap rounded-full px-3 py-1.5 text-xs font-bold ${billing?.placeholders ? 'bg-payable-tint text-payable' : 'border border-line'} ${ur ? cls('sm') : ''}`} data-testid="billing-open">{pick('admin.billing')}</button>
           <AdminPricing />
         </div>
-        {fees?.filter((f) => !decided.includes(f.id)).length ? (
+        {waiting.length ? (
+          <ListView id="control-fees-waiting" bare rows={waiting} cols={feeCols} rowKey={(f) => f.id} actions={feeActs}>
+          {(list) => (
           <div className="divide-y divide-line">
-            {fees.filter((f) => !decided.includes(f.id)).map((f) => (
+            {list.map((f) => (
               <div key={f.id} className="flex flex-col gap-1.5 py-3">
                 <div className="flex items-center gap-2">
                   <span className="flex min-w-0 flex-1 flex-col">
@@ -173,6 +251,8 @@ export default function AdminPage() {
               </div>
             ))}
           </div>
+          )}
+          </ListView>
         ) : <BiLabel text="admin.noFees" size="sm" tone="text-muted" />}
       </section>
       <Sheet open={billOpen} onClose={() => setBillOpen(false)} title="admin.billing">
@@ -230,8 +310,10 @@ export default function AdminPage() {
       {shopReqs?.length ? (
         <section className="flex flex-col gap-2">
           <span className="flex items-center gap-1"><BiLabel text="admin.shopRequests" size="md" bold /><Help term="admin.shopRequests" size="sm" /></span>
+          <ListView id="control-shop-requests" bare rows={shopReqs} cols={shopReqCols} rowKey={(r) => r.id} actions={shopReqActs}>
+          {(list) => (
           <div className="card divide-y divide-line p-0">
-            {shopReqs.map((r) => (
+            {list.map((r) => (
               <div key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
                 <span className="well h-10 w-10 shrink-0 bg-emerald-tint text-emerald-deep"><Store size={18} /></span>
                 <span className="flex min-w-0 flex-1 basis-[calc(100%-3.25rem)] flex-col">
@@ -240,12 +322,14 @@ export default function AdminPage() {
                   {r.note ? <span className="text-xs text-muted">{r.note}</span> : null}
                   {r.source ? <span className="text-xs font-semibold text-emerald-deep" data-testid="req-source">{pick('admin.reqFrom')} <span dir="ltr">{r.source}{r.landing && r.landing !== '/welcome' ? ` · ${r.landing}` : ''}</span></span> : null}
                 </span>
-                <button type="button" onClick={() => { setMade(null); setF({ ...EMPTY, shop_name: r.shop_name, city: r.city ?? '', owner_name: r.name, phone: r.phone.replace(/^0/, ''), plan: (r.plan as (typeof PLANS)[number]) || 'trial', password: PASSWORD() }); setFromReq(r.id); create.reset(); setOpen(true) }} className="tap ms-[3.25rem] rounded-full bg-ink px-3 py-1.5 text-xs font-bold text-ground">{pick('admin.newShop')}</button>
+                <button type="button" onClick={() => fromRequest(r)} className="tap ms-[3.25rem] rounded-full bg-ink px-3 py-1.5 text-xs font-bold text-ground">{pick('admin.newShop')}</button>
                 <a href={`https://wa.me/${waNumber(r.phone)}`} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="tap flex h-9 w-9 items-center justify-center rounded-full bg-wa-fill text-white"><MessageCircle size={16} /></a>
-                <button type="button" aria-label={pick('admin.markDone')} onClick={async () => { await api('POST', `/api/v1/admin/shop-requests/${r.id}/done`); create.reset() }} className="tap flex h-9 w-9 items-center justify-center rounded-full border border-line text-emerald"><Check size={16} /></button>
+                <button type="button" aria-label={pick('admin.markDone')} onClick={() => void shopReqDone(r)} className="tap flex h-9 w-9 items-center justify-center rounded-full border border-line text-emerald"><Check size={16} /></button>
               </div>
             ))}
           </div>
+          )}
+          </ListView>
         </section>
       ) : null}
       {/* owner 2026-11-27 (ADR-148): shops that forgot their security PIN */}
@@ -253,8 +337,10 @@ export default function AdminPage() {
       {reqs?.length ? (
         <section className="flex flex-col gap-2">
           <span className="flex items-center gap-1"><BiLabel text="admin.pwRequests" size="md" bold /><Help term="admin.pwRequests" size="sm" /></span>
+          <ListView id="control-pw-requests" bare rows={reqs} cols={pwCols} rowKey={(r) => r.id} actions={pwActs}>
+          {(list) => (
           <div className="card divide-y divide-line p-0">
-            {reqs.map((r) => (
+            {list.map((r) => (
               <div key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
                 <span className="well h-10 w-10 shrink-0 bg-payable-tint text-payable"><KeyRound size={18} /></span>
                 <span className="flex min-w-0 flex-1 basis-[calc(100%-3.25rem)] flex-col">
@@ -262,10 +348,12 @@ export default function AdminPage() {
                   <span className="text-xs text-muted" dir="ltr">{r.phone} · {fmtDate(r.created_at)}</span>
                 </span>
                 <button type="button" onClick={() => nav(`/control/shops/${r.shop_id}?tab=logins&pw=${r.id}`)} className={`tap ms-[3.25rem] rounded-full bg-ink px-3 py-1.5 text-xs font-bold text-ground`}>{pick('admin.setPassword')}</button>
-                <button type="button" aria-label={pick('admin.markDone')} onClick={async () => { await api('POST', `/api/v1/admin/password-requests/${r.id}/done`); create.reset() }} className="tap flex h-9 w-9 items-center justify-center rounded-full border border-line text-emerald"><Check size={16} /></button>
+                <button type="button" aria-label={pick('admin.markDone')} onClick={() => void pwReqDone(r)} className="tap flex h-9 w-9 items-center justify-center rounded-full border border-line text-emerald"><Check size={16} /></button>
               </div>
             ))}
           </div>
+          )}
+          </ListView>
         </section>
       ) : null}
       <SearchBox value={q} onChange={setQ} placeholder="common.search" />
@@ -294,8 +382,10 @@ export default function AdminPage() {
       ) : null}
       <span className="flex items-center gap-1"><BiLabel text="admin.shops" size="md" bold /><Help term="admin.shops" size="sm" /></span>
       {(due === 'bin' ? binLoading : isLoading) ? <Loading /> : !shown.length ? <Empty text="admin.none" /> : (
+        <ListView id="control-shops" rows={shown} cols={shopCols} rowKey={(s) => s.id} onOpen={openShop} dim={(s) => !!s.deleted_at}>
+        {(list) => (
         <div className="card divide-y divide-line p-0">
-          {shown.map((s) => (
+          {list.map((s) => (
             <button key={s.id} type="button" onClick={() => openShop(s)} className="tap flex w-full items-center gap-3 px-4 py-3 text-start">
               <span className="well h-11 w-11 shrink-0 bg-emerald-tint text-emerald-deep"><Store size={20} /></span>
               <span className="flex min-w-0 flex-1 flex-col">
@@ -311,6 +401,8 @@ export default function AdminPage() {
             </button>
           ))}
         </div>
+        )}
+        </ListView>
       )}
 
       {due === 'bin' ? <DataWipes /> : null}

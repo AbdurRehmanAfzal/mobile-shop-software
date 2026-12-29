@@ -373,6 +373,20 @@ def set_model_specs(
     return model_specs(db, shop_id, model_id)
 
 
+def reset_model_specs(db: Session, shop_id: uuid.UUID, model_id: uuid.UUID) -> dict:
+    """the shop's own sheet for a model taken away (ADR-208): the built-in one shows again, and the
+    next unit bought teaches it afresh; no unit already bought changes"""
+    if db.get(Model, model_id) is None:
+        raise NotFound(code="model_not_found")
+    own = db.scalar(
+        select(ModelSpec).where(ModelSpec.shop_id == shop_id, ModelSpec.model_id == model_id)
+    )
+    if own is not None:
+        db.delete(own)
+        db.commit()
+    return model_specs(db, shop_id, model_id)
+
+
 def import_library(db: Session, shop_id: uuid.UUID, user_id: uuid.UUID, text: str) -> dict:
     """CSV with columns brand, model, category, model_number and any spec columns (os, chipset,
     display_in, …). Unknown brands / models are made for the shop. Returns counts."""

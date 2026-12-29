@@ -11,6 +11,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { BiLabel, BiSegmented, useLang } from '@/components/Bilingual'
 import Help from '@/components/Help'
+import ListView, { RowBtn, amt, type Col } from '@/components/ListView'
 import { Chip, Empty, Loading, Section, Sheet, fmtDate } from '@/components/ui'
 import PaymentForm, { type Allocation } from '@/features/payments/PaymentForm'
 import { useAuth } from '@/lib/auth'
@@ -43,6 +44,7 @@ type Paying = { rows: UnitRow[]; dir: 'in' | 'out'; title: string }
 
 export default function PartyUnits({ party }: { party: Party }) {
   const { pick } = useLang()
+  const nav = useNavigate()
   const inv = useInvalidate()
   const canCost = useAuth((s) => s.me?.user.role === 'owner' || s.me?.user.role === 'manager')
   const { data } = usePartyUnits(party.id)
@@ -52,6 +54,25 @@ export default function PartyUnits({ party }: { party: Party }) {
   if (!data) return <Loading />
   const pay = (rows: UnitRow[], dir: 'in' | 'out', title: string) => setPaying({ rows, dir, title })
   const all = sum(data.rows)
+  const payOne = (x: UnitRow) => pay([x], x.role === 'bought_from' ? 'out' : 'in', x.no)
+  // a phone bought from them shows its money only to a login that sees cost (as the card does)
+  const shown = (r: UnitRow) => r.role !== 'bought_from' || canCost
+  const cols: Col<UnitRow>[] = [
+    { key: 'device', label: 'lv.c.device', get: (r) => (r.storage_name ? `${r.label} · ${r.storage_name}` : r.label) },
+    { key: 'imei', label: 'lv.c.imei', get: (r) => r.imei1, ltr: true },
+    { key: 'kind', label: 'lv.c.kind', get: (r) => pick(r.role === 'bought_from' ? 'unit.boughtFromShort' : 'unit.soldToShort') },
+    { key: 'bill', label: 'lv.c.bill', get: (r) => r.no, ltr: true },
+    { key: 'date', label: 'lv.c.date', get: (r) => r.date, date: true },
+    { key: 'price', label: 'lv.c.price', get: (r) => (shown(r) ? amt(r.agreed) : null), money: true },
+    { key: 'paid', label: 'lv.c.paid', get: (r) => (shown(r) ? amt(r.paid) : null), money: true },
+    { key: 'left', label: 'lv.c.left', get: (r) => (shown(r) ? amt(r.remaining) : null), money: true, main: 0 },
+    { key: 'status', label: 'lv.c.status', get: (r) => pick(r.returned_at ? 'unit.returned' : Number(r.remaining ?? 0) > 0 ? (r.role === 'bought_from' ? 'unit.weOwe' : 'unit.theyOwe') : 'unit.settled') },
+  ]
+  const actions = (r: UnitRow) => {
+    const bought = r.role === 'bought_from'
+    if (!shown(r) || r.returned_at || !(Number(r.remaining ?? 0) > 0)) return null
+    return <RowBtn Icon={bought ? ArrowUp : ArrowDown} label={bought ? 'unit.payForThis' : 'unit.receiveForThis'} onClick={() => payOne(r)} solid testid="unit-pay" />
+  }
   return (
     <Section title={{ en: `${pick('unit.phones')} (${data.rows.length})`, ur: `${pick('unit.phones')} (${data.rows.length})`, roman: `${pick('unit.phones')} (${data.rows.length})` }} help="party.units">
       {!data.rows.length ? <Empty text="unit.noPhones" /> : (
@@ -62,9 +83,13 @@ export default function PartyUnits({ party }: { party: Party }) {
             <Help term="party.unitsByBrand" size="sm" />
           </div>
           {view === 'list' ? (
-            <div className="card divide-y divide-line p-0">
-              {data.rows.map((r) => <UnitCard key={`${r.doc_id}-${r.device_id}`} r={r} canCost={canCost} onPay={(x) => pay([x], x.role === 'bought_from' ? 'out' : 'in', x.no)} />)}
-            </div>
+            <ListView id="party-units" bare rows={data.rows} cols={cols} rowKey={(r) => `${r.doc_id}-${r.device_id}`} onOpen={(r) => nav(`/stock/${r.device_id}`)} actions={actions}>
+              {(list) => (
+                <div className="card divide-y divide-line p-0">
+                  {list.map((r) => <UnitCard key={`${r.doc_id}-${r.device_id}`} r={r} canCost={canCost} onPay={payOne} />)}
+                </div>
+              )}
+            </ListView>
           ) : (
             <Brands rows={data.rows} canCost={canCost} onPay={pay} />
           )}

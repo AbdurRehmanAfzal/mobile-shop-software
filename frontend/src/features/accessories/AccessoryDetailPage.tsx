@@ -11,6 +11,7 @@ import { BiButton, BiInput, BiLabel, useLang } from '@/components/Bilingual'
 import Help from '@/components/Help'
 import { kindLabel } from '@/components/ItemKinds'
 import LabelSheet from '@/components/LabelSheet'
+import ListView, { amt, type Col } from '@/components/ListView'
 import RemoveSheet from '@/components/RemoveSheet'
 import RowActions from '@/components/RowActions'
 import { BtnText, Chip, Empty, ErrorText, fmtDate, fmtDateTime, KV, Loading, MoneyText, PageHeader, Section, Sheet } from '@/components/ui'
@@ -43,8 +44,6 @@ export default function AccessoryDetailPage() {
   const [labels, setLabels] = useState(false)
   const [removing, setRemoving] = useState(false)
   // ADR-126: the lots and the history start short; one tap shows them whole
-  const [allLots, setAllLots] = useState(false)
-  const [allTl, setAllTl] = useState(false)
   const [making, setMaking] = useState(false)
   const [delta, setDelta] = useState('')
   const [cost, setCost] = useState('')
@@ -55,6 +54,36 @@ export default function AccessoryDetailPage() {
   if (isLoading || !it) return <Loading />
   const refresh = () => inv('item', 'item-batches', 'item-timeline', 'accessories')
   const variant = [it.color, it.size, it.capacity, it.connector, it.wattage].filter(Boolean).join(' · ')
+  // the batches and the timeline as tables: the same rows, the same buttons as their cards
+  const lotName = (b: Batch) => b.party_name ?? b.batch_ref ?? pick(`acc.${b.source === 'opening' ? 'openingQty' : b.source === 'purchase' ? 'cost' : 'adjust'}`)
+  const lotCols: Col<Batch>[] = [
+    { key: 'name', label: 'lv.c.boughtFrom', get: lotName },
+    { key: 'date', label: 'lv.c.date', get: (b) => b.date, date: true },
+    { key: 'left', label: 'lv.c.left', get: (b) => b.qty_left, num: true },
+    { key: 'received', label: 'lv.c.received', get: (b) => b.qty_in, num: true },
+    { key: 'cost', label: 'lv.c.cost', get: (b) => amt(b.unit_cost), money: true, auto: true },
+    { key: 'size', label: 'lv.c.size', get: (b) => (b.pack_unit ? `${b.pack_qty} ${unitLabel(pick, b.pack_unit, exists)}` : null), off: true },
+    { key: 'reference', label: 'lv.c.reference', get: (b) => (b.party_name ? b.batch_ref : null), ltr: true, off: true },
+  ]
+  const openDoc = (r: TimelineRow) => (r.kind === 'move' && r.document_id && (r.document_type === 'purchase' || r.document_type === 'invoice') ? (r.document_type === 'purchase' ? `/purchases/${r.document_id}` : `/sales/${r.document_id}`) : null)
+  const priceField = (f: string) => pick(f === 'avg_cost' ? 'acc.avgCost' : f === 'wholesale_price' ? 'acc.wholesale' : f === 'min_price' ? 'acc.minPrice' : f === 'promo_price' ? 'acc.promo' : 'acc.price')
+  const num = (v: string | null) => (v != null ? Number(v).toLocaleString('en-US') : '—')
+  const tlCols: Col<TimelineRow>[] = [
+    { key: 'what', label: 'lv.c.what', get: (r) => (r.kind === 'price' ? `${pick('acc.priceChange')} · ${priceField(r.field)}` : pick(`acc.move.${r.reason}`)) },
+    { key: 'date', label: 'lv.c.date', get: (r) => r.at, cell: (r) => <span className="num" dir="ltr">{fmtDateTime(r.at)}</span> },
+    { key: 'pieces', label: 'lv.c.pieces', get: (r) => (r.kind === 'move' ? r.qty_delta : null), cell: (r) => (r.kind === 'move' ? <span className={`num ${r.qty_delta > 0 ? 'text-in' : 'text-out'}`} dir="ltr">{r.qty_delta > 0 ? '+' : ''}{r.qty_delta}</span> : null), num: true },
+    { key: 'left', label: 'lv.c.left', get: (r) => (r.kind === 'move' ? r.qty_after : null), num: true },
+    { key: 'person', label: 'lv.c.person', get: (r) => (r.kind === 'move' ? r.party_name : null) },
+    { key: 'bill', label: 'lv.c.bill', get: (r) => (r.kind === 'move' && r.doc_no !== 'Opening stock' ? r.doc_no : null), ltr: true },
+    { key: 'amount', label: 'lv.c.amount', get: (r) => (r.kind === 'move' ? amt(r.amount) : null), money: true },
+    { key: 'left_due', label: 'common.due', get: (r) => (r.kind === 'move' && r.remaining != null && Number(r.remaining) > 0 ? amt(r.remaining) : null), money: true, off: true },
+    { key: 'cost', label: 'lv.c.cost', get: (r) => (canCost && r.kind === 'move' ? amt(r.unit_cost) : null), money: true, auto: true },
+    { key: 'price', label: 'lv.c.price', get: (r) => (r.kind === 'price' ? `${num(r.old)} → ${num(r.new)}` : null), ltr: true },
+  ]
+  // ADR-090: an adjustment made by mistake is undone (count and books as before), once
+  const undoBtn = (r: TimelineRow) => (r.kind === 'move' && canCost && r.id && r.reason === 'adjust' && r.document_type !== 'adjust_undo' && !tl?.some((x) => x.kind === 'move' && x.document_type === 'adjust_undo' && x.document_id === r.id) ? (
+    <RowActions warn="stockAdjust" reason title="del.undoAdjust" name={`${r.qty_delta > 0 ? '+' : ''}${r.qty_delta} · ${fmtDateTime(r.at)}`} canDelete onDelete={async (why) => { await post(`/api/v1/accessories/${it.id}/movements/${r.id}/undo`, { reason: why }); await inv('item', 'item-timeline', 'accessories') }} />
+  ) : null)
 
   return (
     <div className="flex flex-col gap-4">
@@ -122,11 +151,13 @@ export default function AccessoryDetailPage() {
       {canCost ? (
         <Section title="acc.batches" help="items.batches">
           {!batches?.length ? <Empty text="acc.none" /> : (
+            <ListView id="item-batches" rows={batches} cols={lotCols} rowKey={(b) => b.id}>
+            {(rows) => (
             <div className="card flex flex-col divide-y divide-line" data-testid="item-batches">
-              {(allLots ? batches : batches.slice(0, 5)).map((b) => (
+              {rows.map((b) => (
                 <div key={b.id} className="flex items-center gap-3 py-2 first:pt-0 last:pb-0">
                   <div className="min-w-0 flex-1">
-                    <div className="text-sm font-bold">{b.party_name ?? b.batch_ref ?? pick(`acc.${b.source === 'opening' ? 'openingQty' : b.source === 'purchase' ? 'cost' : 'adjust'}`)}</div>
+                    <div className="text-sm font-bold">{lotName(b)}</div>
                     <div className={`text-muted ${small}`} dir="ltr">{fmtDate(b.date)}{b.pack_unit ? ` · ${b.pack_qty} ${unitLabel(pick, b.pack_unit, exists)}` : ''}{b.batch_ref && b.party_name ? ` · ${b.batch_ref}` : ''}</div>
                   </div>
                   <div className="flex flex-col items-end">
@@ -135,16 +166,19 @@ export default function AccessoryDetailPage() {
                   </div>
                 </div>
               ))}
-              {batches.length > 5 && !allLots ? <button type="button" onClick={() => setAllLots(true)} className="tap min-h-11 py-2 text-start text-sm font-bold text-emerald-deep" data-testid="item-lots-all">{pick('acc.showAll').replace('{{n}}', String(batches.length))}</button> : null}
             </div>
+            )}
+            </ListView>
           )}
         </Section>
       ) : null}
 
       <Section title="acc.timeline" help="items.timeline">
         {!tl?.length ? <Empty text="acc.none" /> : (
+          <ListView id="item-timeline" rows={tl} cols={tlCols} rowKey={(r) => String(tl.indexOf(r))} canOpen={(r) => !!openDoc(r)} onOpen={(r) => { const to = openDoc(r); if (to) nav(to) }} actions={undoBtn}>
+          {(rows) => (
           <div className="card flex flex-col divide-y divide-line" data-testid="item-timeline">
-            {(allTl ? tl : tl.slice(0, 8)).map((r, i) => (
+            {rows.map((r) => { const i = tl.indexOf(r); return (
               r.kind === 'price' ? (
                 <div key={i} className="flex items-center gap-3 py-2 first:pt-0 last:pb-0">
                   <span className="well h-9 w-9 shrink-0 bg-ground text-muted"><Tag size={16} /></span>
@@ -156,7 +190,7 @@ export default function AccessoryDetailPage() {
                 </div>
               ) : (
                 <div key={i} className="flex items-center">
-                <button type="button" disabled={!r.document_id || !(r.document_type === 'purchase' || r.document_type === 'invoice')} onClick={() => nav(r.document_type === 'purchase' ? `/purchases/${r.document_id}` : `/sales/${r.document_id}`)} className="flex w-full items-center gap-3 py-2 text-start first:pt-0 last:pb-0 disabled:cursor-default">
+                <button type="button" disabled={!openDoc(r)} onClick={() => { const to = openDoc(r); if (to) nav(to) }} className="flex w-full items-center gap-3 py-2 text-start first:pt-0 last:pb-0 disabled:cursor-default">
                   <span className={`well h-9 w-9 shrink-0 ${r.qty_delta > 0 ? 'bg-ok-tint text-ok' : 'bg-payable-tint text-payable'}`}>{r.reason === 'adjust' ? <Wrench size={16} /> : r.qty_delta > 0 ? <ArrowDownLeft size={16} /> : <ArrowUpRight size={16} />}</span>
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-sm font-bold">{pick(`acc.move.${r.reason}`)}{r.party_name ? ` · ${r.party_name}` : ''}{r.doc_no && r.doc_no !== 'Opening stock' ? <span className="num text-muted" dir="ltr"> · {r.doc_no}</span> : null}</div>
@@ -167,15 +201,13 @@ export default function AccessoryDetailPage() {
                     <span className={`num text-muted ${small}`} dir="ltr">= {r.qty_after}{canCost && r.unit_cost ? ` · ${Number(r.unit_cost).toLocaleString('en-US')}` : ''}</span>
                   </div>
                 </button>
-                {/* ADR-090: an adjustment made by mistake is undone (count and books as before), once */}
-                {canCost && r.id && r.reason === 'adjust' && r.document_type !== 'adjust_undo' && !tl?.some((x) => x.kind === 'move' && x.document_type === 'adjust_undo' && x.document_id === r.id) ? (
-                  <RowActions warn="stockAdjust" reason title="del.undoAdjust" name={`${r.qty_delta > 0 ? '+' : ''}${r.qty_delta} · ${fmtDateTime(r.at)}`} canDelete onDelete={async (why) => { await post(`/api/v1/accessories/${it.id}/movements/${r.id}/undo`, { reason: why }); await inv('item', 'item-timeline', 'accessories') }} />
-                ) : null}
+                {undoBtn(r)}
                 </div>
               )
-            ))}
-            {tl.length > 8 && !allTl ? <button type="button" onClick={() => setAllTl(true)} className="tap min-h-11 py-2 text-start text-sm font-bold text-emerald-deep" data-testid="item-tl-all">{pick('acc.showAll').replace('{{n}}', String(tl.length))}</button> : null}
+            ) })}
           </div>
+          )}
+          </ListView>
         )}
       </Section>
 

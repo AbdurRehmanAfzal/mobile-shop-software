@@ -77,7 +77,7 @@ export default function DeviceEasyView({ d, acts, canSeeCost, onPta, aside, extr
   const showId = d.verification_status !== 'not_required' || !!act('verify')
   const showBuyer = d.status === 'sold' || (!!d.current_party_name && d.status !== 'in_stock')
   // a job shown beside its line is not repeated in "More"; anything not shown there is
-  const used = new Set(['price', 'fixCost', 'expense', 'ptaTax', 'fixImei', 'edit', 'sticker', act('faulty') ? 'faulty' : 'faultEdit', ...(showLock ? ['lock'] : []), ...(showId ? ['verify', 'skipId'] : []), ...(d.source_party_name ? ['changeSeller'] : []), ...(showBuyer ? ['changeBuyer'] : [])])
+  const used = new Set(['box', 'price', 'fixCost', 'expense', 'ptaTax', 'fixImei', 'edit', 'sticker', act('faulty') ? 'faulty' : 'faultEdit', ...(showLock ? ['lock'] : []), ...(showId ? ['verify', 'skipId'] : []), ...(d.source_party_name ? ['changeSeller'] : []), ...(showBuyer ? ['changeBuyer'] : [])])
   const more = acts.filter((a) => !used.has(a.key) && !MAIN.includes(a.key))
   const lock = lockState(d.lock_checks)
   const days = Math.max(0, Math.floor((Date.now() - new Date(d.first_seen_at).getTime()) / 86_400_000))
@@ -166,12 +166,12 @@ export default function DeviceEasyView({ d, acts, canSeeCost, onPta, aside, extr
             {showBuyer ? <Line icon={<UserRound size={18} />} label={d.status === 'sold' ? 'dview.customer' : 'stock.withParty'} value={d.current_party_name ?? pick('inv.noName')} action={act('changeBuyer') ? { ...act('changeBuyer')!, label: 'dview.change' } : null} help="stock.unit.sold" testid="dline-customer" /> : null}
 
             <Band text="stock.accessories" />
-            {d.accessories.length ? d.accessories.map((a) => {
+            {d.accessories.length ? d.accessories.map((a, i) => {
               const name = a.kind === 'other' && a.label ? a.label : pick(`stock.acc.${a.kind}`)
               const state = a.given_at_sale ? pick('stock.accGiven') : a.pending_from === 'vendor' ? pick('stock.accPendingVendor') : a.pending_from === 'shop' ? pick('stock.accPendingShop') : pick(a.came_with ? 'dview.accHave' : 'dview.accNo')
               const tone = a.pending_from === 'vendor' ? 'text-gold-text' : a.pending_from === 'shop' ? 'text-payable' : a.came_with ? 'text-in' : 'text-muted'
-              return <Line key={a.id ?? a.kind} icon={<Box size={18} />} label={{ en: name, ur: name, roman: name }} value={<span className={tone}>{state}</span>} help="stock.accessories" testid="dline-acc" />
-            }) : <Line icon={<Box size={18} />} label="stock.accessories" value={null} help="stock.accessories" testid="dline-acc" />}
+              return <Line key={a.id ?? a.kind} icon={<Box size={18} />} label={{ en: name, ur: name, roman: name }} value={<span className={tone}>{state}</span>} action={i === 0 && act('box') ? { ...act('box')!, label: 'dview.change' } : null} help="stock.accessories" testid="dline-acc" />
+            }) : <Line icon={<Box size={18} />} label="stock.accessories" value={null} action={act('box') ? { ...act('box')!, label: 'dview.add' } : null} help="stock.accessories" testid="dline-acc" />}
           </div>
         </section>
 

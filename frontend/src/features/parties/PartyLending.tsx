@@ -4,7 +4,8 @@
  *  Return dates (§7): when it is due back, a WhatsApp reminder, and changing the date. */
 
 import PayReceipt from '@/components/PayReceipt'
-import { ArrowDownLeft, ArrowUpRight, BellRing, CalendarClock, HandCoins } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, Ban, BellRing, CalendarClock, HandCoins, Pencil } from 'lucide-react'
+import ListView, { RowBtn, amt, type Col } from '@/components/ListView'
 import ActionButton from '@/components/ActionButton'
 import MoneyDock from '@/components/MoneyDock'
 import { useLaptop } from '@/lib/useMedia'
@@ -53,6 +54,24 @@ export default function PartyLending({ party }: { party: Party }) {
   const small = ur ? cls('sm') : 'text-xs font-semibold'
   if (!data) return null
   const open = Number(data.lending)
+  const live = (e: Entry) => e.status === 'posted'
+  const cols: Col<Entry>[] = [
+    { key: 'kind', label: 'lv.c.kind', get: (e) => pick(e.direction === 'out' ? 'lending.give' : 'lending.take') },
+    { key: 'number', label: 'lv.c.number', get: (e) => e.no, ltr: true },
+    { key: 'date', label: 'lv.c.date', get: (e) => e.date, date: true },
+    { key: 'amount', label: 'lv.c.amount', get: (e) => (e.direction === 'out' ? -1 : 1) * (amt(e.amount) ?? 0), money: true, main: 0, cell: (e) => <span className={`num font-bold ${e.direction === 'out' ? 'text-out' : 'text-in'}`} dir="ltr">{e.direction === 'out' ? '-' : '+'}{n(e.amount)}</span> },
+    { key: 'backBy', label: 'lv.c.backBy', get: (e) => e.due_date, date: true, auto: true },
+    { key: 'status', label: 'lv.c.status', get: (e) => (e.status === 'voided' ? pick('lending.cancelled') : null), auto: true },
+    { key: 'note', label: 'lv.c.note', get: (e) => e.notes, auto: true },
+  ]
+  const actions = (e: Entry) => (
+    <>
+      {live(e) && Number(e.open) > 0 ? <RowBtn Icon={CalendarClock} label="lending.changeDate" onClick={() => { setDating(e); setNewDate(e.due_date ?? '') }} testid="lending-date" /> : null}
+      <PayReceipt id={e.id} className="tap inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line bg-surface text-ink" />
+      {canCancel && live(e) ? <RowBtn Icon={Pencil} label="del.rowEdit" onClick={() => setEditing({ ...e, purpose: 'lending' })} testid="lending-edit" /> : null}
+      {canCancel && live(e) ? <RowBtn Icon={Ban} label="lending.cancel" onClick={() => { setWhy(''); setErr(null); setCancelling(e) }} tone="text-del" testid="lending-cancel" /> : null}
+    </>
+  )
   const canSettle = Number(data.settle.in.amount) > 0 || Number(data.settle.out.amount) > 0
 
   async function remind() {
@@ -172,9 +191,10 @@ export default function PartyLending({ party }: { party: Party }) {
       {done ? <span className={`font-bold text-in ${small}`} data-testid="lending-settled">{done}</span> : null}
       <ErrorText error={err} />
       {data.entries.length ? (
-        <div className="flex flex-col divide-y divide-line" data-testid="lending-entries">
+        <div className="flex flex-col gap-1">
           <span className="flex items-center gap-1 pb-1"><BiLabel text="lending.entries" size="sm" tone="text-muted" bold /><Help term="lending.entries" size="sm" /></span>
-          {data.entries.slice(0, 8).map((e) => (
+          <ListView id="party-lending" rows={data.entries} cols={cols} rowKey={(e) => e.id} actions={actions} dim={(e) => e.status === 'voided'}>
+          {(list) => <div className="flex flex-col divide-y divide-line" data-testid="lending-entries">{list.map((e) => (
             <div key={e.id} className={`flex items-center gap-3 py-2 ${e.status === 'voided' ? 'opacity-50 line-through' : ''}`}>
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate font-semibold">{pick(e.direction === 'out' ? 'lending.give' : 'lending.take')}{e.status === 'voided' ? ` · ${pick('lending.cancelled')}` : ''}</span>
@@ -191,7 +211,8 @@ export default function PartyLending({ party }: { party: Party }) {
               {canCancel && e.status === 'posted' ? <button type="button" onClick={() => setEditing({ ...e, purpose: 'lending' })} className={`tap min-h-9 shrink-0 rounded-xl border border-line px-2 font-bold text-emerald-deep ${small}`} data-testid="lending-edit">{pick('del.rowEdit')}</button> : null}
               {canCancel && e.status === 'posted' ? <button type="button" onClick={() => { setWhy(''); setErr(null); setCancelling(e) }} className={`tap min-h-9 shrink-0 rounded-xl border border-line px-2 font-bold text-payable ${small}`} data-testid="lending-cancel">{pick('lending.cancel')}</button> : null}
             </div>
-          ))}
+          ))}</div>}
+          </ListView>
         </div>
       ) : null}
       <Sheet open={dating !== null} onClose={() => setDating(null)} title="lending.changeDate">

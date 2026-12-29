@@ -118,6 +118,14 @@ export function InstallmentDetailPage() {
   if (isLoading || !p) return <Loading />
   const amt = amount === '' ? String(Number(p.next_amount ?? p.monthly)) : amount
   const tone = (s: string) => (s === 'paid' ? 'ok' : s === 'late' ? 'bad' : s === 'partial' || s === 'today' ? 'warn' : undefined)
+  // the schedule as a table: what each installment is, nothing added up
+  const schedCols: Col<Detail['schedule'][number]>[] = [
+    { key: 'date', label: 'lv.c.date', get: (s) => s.due_date, date: true },
+    { key: 'amount', label: 'lv.c.amount', get: (s) => Number(s.amount), money: true },
+    { key: 'paid', label: 'lv.c.paid', get: (s) => Number(s.paid), money: true },
+    { key: 'status', label: 'lv.c.status', get: (s) => pick(`inst.st.${s.status}`), cell: (s) => <Chip text={`inst.st.${s.status}`} tone={tone(s.status)} /> },
+    { key: 'no', label: 'lv.c.number', get: (s) => s.seq, num: true },
+  ]
 
   return (
     <div className="flex flex-col gap-3">
@@ -154,8 +162,10 @@ export function InstallmentDetailPage() {
       {done ? <BiAlert text={{ en: `${pick('inst.collected')} ${done}`, ur: `${pick('inst.collected')} ${done}`, roman: `${pick('inst.collected')} ${done}` }} kind="success" /> : null}
 
       <Section title="inst.schedule" help="inst.schedule">
+        <ListView id="inst-schedule" rows={p.schedule} cols={schedCols} rowKey={(s) => String(s.seq)}>
+        {(rows) => (
         <div className="card divide-y divide-line p-0">
-          {p.schedule.map((s) => (
+          {rows.map((s) => (
             <div key={s.seq} className="flex items-center gap-3 px-4 py-2.5">
               <span className={`well h-9 w-9 shrink-0 ${s.status === 'paid' ? 'bg-ok-tint text-ok' : s.status === 'late' ? 'bg-payable-tint text-payable' : 'bg-ground text-muted'}`}>{s.status === 'paid' ? <Check size={16} /> : <span className="num text-sm">{s.seq}</span>}</span>
               <span className="flex min-w-0 flex-1 flex-col">
@@ -167,6 +177,8 @@ export function InstallmentDetailPage() {
             </div>
           ))}
         </div>
+        )}
+        </ListView>
       </Section>
 
       <Section title="inst.people" help="inst.guarantor">

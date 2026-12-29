@@ -378,6 +378,14 @@ def put_model_specs(model_id: uuid.UUID, data: ModelSpecsIn, ctx: Transact, db: 
     )
 
 
+@router.delete("/model-specs/{model_id}")
+def reset_model_specs(model_id: uuid.UUID, ctx: Transact, db: DB):
+    """back to the built-in sheet (ADR-208)"""
+    from app.modules.devices import types as dtypes
+
+    return dtypes.reset_model_specs(db, ctx.shop_id, model_id)
+
+
 @router.post("/model-specs/import")
 def import_model_specs(data: LibraryCsvIn, ctx: Transact, db: DB):
     """CSV: brand, model, category, model_number + spec columns (os, chipset, display_in, …)"""

@@ -81,6 +81,16 @@ the accessories "Opening stock" batches (made by the migration).
 
 ## D. Manual testing (nothing tested by you yet)
 
+### Corrections and tables (2026-12-29, ADR-208)
+
+| Done | What | Why |
+|---|---|---|
+| [ ] | Control room → a shop → Fees: give a month on credit, then **Correct** its amount and **Waive** it (tick "take back the months") | the fee leaves the shop's fees page and the end date goes back |
+| [ ] | More → Brands & models → Models → a brand → **Specs** on a model: change RAM, save, add a phone of that model | the new-phone form fills the RAM you saved |
+| [ ] | A phone's page → "What came with it" → **Change**: tick box and charger, save | the phone's page shows them |
+| [ ] | Log in as a salesman → My expenses → write one → **Edit** it before you answer it | the corrected amount reaches the owner |
+| [ ] | Open khata, cash & bank, fees, partners and the control room's shop list → **Table** | every list has the table with its buttons |
+
 ### SEO: bring the keyword pages to Google, Bing and AI answers (2026-12-29, ADR-207, docs/49 §4)
 
 | Done | What | Why |

@@ -7,6 +7,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { BiButton, BiLabel, useLang } from '@/components/Bilingual'
 import DownloadButton from '@/components/DownloadButton'
+import ListView, { type Col } from '@/components/ListView'
 import RemoveSheet from '@/components/RemoveSheet'
 import { Chip, Empty, Pending, Sheet, fmtDate } from '@/components/ui'
 import { post } from '@/lib/api'
@@ -32,6 +33,17 @@ export default function DayDetail({ date, onDay, onClose, onCount, onNotebook }:
   const counted = !!d?.accounts.some((a) => a.close_id)
   const who = d?.accounts.find((a) => a.closed_by)?.closed_by
   const note = d?.accounts.find((a) => a.notes)?.notes
+  type Entry = DayFull['entries'][number]
+  const inOf = (e: Entry) => num(e.cash_in) !== 0
+  const whyOf = (e: Entry) => pick(`counter.${inOf(e) ? 'in' : 'out'}Why.${e.reason}`)
+  const valOf = (e: Entry) => num(inOf(e) ? e.cash_in : e.cash_out)
+  const cols: Col<Entry>[] = [
+    { key: 'what', label: 'lv.c.what', get: (e) => e.text || whyOf(e) },
+    { key: 'why', label: 'lv.c.why', get: whyOf },
+    { key: 'account', label: 'lv.c.account', get: (e) => (ur ? e.account_ur : e.account) },
+    { key: 'amount', label: 'lv.c.amount', get: (e) => (inOf(e) ? valOf(e) : -valOf(e)), money: true, main: 0, cell: (e) => { const inn = inOf(e), v = valOf(e); return <span className={`num ${inn ? 'text-in' : 'text-out'}`}>{inn === v >= 0 ? '+' : '−'}{rs(v)}</span> } },
+    { key: 'status', label: 'lv.c.status', get: (e) => (e.undone ? pick('cd.deleted') : null), auto: true },
+  ]
   const arrow = 'tap flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-line bg-surface disabled:opacity-40'
   return (
     <Sheet open onClose={onClose} title="cd.day" wide>
@@ -81,8 +93,10 @@ export default function DayDetail({ date, onDay, onClose, onCount, onNotebook }:
             {data.entries.length ? (
               <>
                 <BiLabel text="cd.entries" size="md" bold />
+                <ListView id="cash-day-entries" rows={data.entries} cols={cols} rowKey={(e) => e.entry_id} onOpen={(e) => { const l = docLink(e.document_type, e.document_id); if (l) nav(l) }} canOpen={(e) => !!docLink(e.document_type, e.document_id)} dim={(e) => !!e.undone} actions={(e) => <EntryActions type={e.document_type} id={e.document_id} groupId={e.group_id} name={e.text} undone={e.undone} onDone={() => void refetch()} />}>
+                {(list) => (
                 <div className="card divide-y divide-line p-0" data-testid="cd-day-entries">
-                  {data.entries.map((e) => {
+                  {list.map((e) => {
                     const link = docLink(e.document_type, e.document_id)
                     const inn = num(e.cash_in) !== 0
                     const v = num(inn ? e.cash_in : e.cash_out)
@@ -99,6 +113,8 @@ export default function DayDetail({ date, onDay, onClose, onCount, onNotebook }:
                     )
                   })}
                 </div>
+                )}
+                </ListView>
               </>
             ) : null}
           </>

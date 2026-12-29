@@ -188,4 +188,7 @@ def test_filters_library_csv_and_stock_by_type(owner, cat):
     assert sheet["model_number"] == "23073RPBFG" and sheet["ram_gb"] == 6 and sheet["specs"]["chipset"] == "Snapdragon 680"
     sheet = owner.put(f"/api/v1/devices/model-specs/{mods[0]['id']}", json={"model_number": "23073RPBFG", "ram_gb": 8, "specs": {"os": "Android 14"}}).json()
     assert sheet["ram_gb"] == 8 and sheet["specs"] == {"os": "Android 14"}
+    # ADR-208: the shop's own sheet is taken away; the built-in one (if any) shows again
+    back = owner.delete(f"/api/v1/devices/model-specs/{mods[0]['id']}").json()
+    assert back["learned"] is False and back["specs"].get("os") != "Android 14"
     assert owner.get("/api/v1/devices/options").json()["grades"] == ["a", "b", "refurbished", "copy"]
