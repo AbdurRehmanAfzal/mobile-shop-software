@@ -194,7 +194,18 @@ def columns(
         def total(us, parts=parts, money_=money_) -> str:
             if not money_:
                 return ""
-            sums = [sum((Decimal(value(u, p, ur) or 0) for u in us), Decimal(0)) for p in parts]
+            # a phone that came back is no longer a sale: it stays out of "sold for" and profit
+            sums = [
+                sum(
+                    (
+                        Decimal(value(u, p, ur) or 0)
+                        for u in us
+                        if not (p in ("soldFor", "profit") and u["state"] == "returned")
+                    ),
+                    Decimal(0),
+                )
+                for p in parts
+            ]
             return "<br>".join(("−" if s < 0 else "") + rs(s) for s in sums)
 
         out.append(

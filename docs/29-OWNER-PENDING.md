@@ -81,6 +81,12 @@ the accessories "Opening stock" batches (made by the migration).
 
 ## D. Manual testing (nothing tested by you yet)
 
+### The printed khata reads like the app (2026-12-30, ADR-212)
+
+| Done | What | Why |
+|---|---|---|
+| [ ] | Waqas Discovery → Ledger report → PDF (English and Urdu) | each line says what it was; "Paid" by channel shows the 250,000 handed back; one Bank row; the returned phone is "Returned 1" and not in "Sold for" |
+
 ### One payment in several ways (2026-12-29, ADR-211)
 
 | Done | What | Why |

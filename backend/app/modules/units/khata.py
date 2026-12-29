@@ -27,6 +27,7 @@ from app.modules.parties.models import Party
 from app.modules.payments.lending_due import due_by_party
 from app.modules.payments.models import Payment
 from app.modules.purchases.models import Purchase, PurchaseStatus
+from app.modules.returns.models import ReturnDoc
 from app.modules.sales.models import Invoice, InvoiceLine, InvoiceStatus
 from app.modules.units import phonecols
 from app.modules.units.service import party_units
@@ -64,7 +65,8 @@ def by_model(units: list[dict], *, can_cost: bool) -> list[dict]:
             },
         )
         if u["role"] == "sold_to":
-            g["sold_to"] += 1 if u["state"] == "sold_to" else 0
+            # a phone they gave back is counted as returned (2026-12-30: it read 0 everywhere)
+            g["sold_to" if u["state"] == "sold_to" else "returned"] += 1
             continue
         g["bought"] += 1
         if u["state"] in ("in_shop", "sold", "returned"):
@@ -217,8 +219,16 @@ def party_khata(db: Session, shop_id: uuid.UUID, party_id: uuid.UUID, *, can_cos
         )
     ).all()
     log = []
+    # "online" is said by the account it went to (a bank or a wallet), the same as a bill's counter
+    # money — it was a second row for the same bank (2026-12-30); a payment's own method (cash,
+    # bank, easypaisa … from before the picker) stays what it says
+    kinds = {
+        a.id: str(a.kind)
+        for a in db.scalars(select(CashAccount).where(CashAccount.shop_id == shop_id))
+    }
     for p in pays:
-        c = chan[str(p.method)]
+        m = str(p.method)
+        c = chan[kinds.get(p.cash_account_id, m) if m == "online" else m]
         c["in" if p.direction == "in" else "out"] += p.amount
         c["count"] += 1
         log.append(
@@ -256,6 +266,31 @@ def party_khata(db: Session, shop_id: uuid.UUID, party_id: uuid.UUID, *, can_cos
         ).all():
             c = chan[str(kind)]
             c[side] += money(total)
+            c["count"] += n
+    # money handed back on a return (or taken back from a seller) moved through a channel too
+    rets = db.scalars(
+        select(ReturnDoc.ledger_group_id).where(
+            ReturnDoc.shop_id == shop_id,
+            ReturnDoc.party_id == party_id,
+            ReturnDoc.status == "posted",
+            ReturnDoc.ledger_group_id.is_not(None),
+        )
+    ).all()
+    if rets:
+        for kind, dr, cr, n in db.execute(
+            select(
+                CashAccount.kind,
+                func.coalesce(func.sum(LedgerEntry.debit), 0),
+                func.coalesce(func.sum(LedgerEntry.credit), 0),
+                func.count(LedgerEntry.id),
+            )
+            .join(CashAccount, CashAccount.id == LedgerEntry.cash_account_id)
+            .where(LedgerEntry.shop_id == shop_id, LedgerEntry.group_id.in_(rets))
+            .group_by(CashAccount.kind)
+        ).all():
+            c = chan[str(kind)]
+            c["in"] += money(dr)
+            c["out"] += money(cr)
             c["count"] += n
     channels = [
         {
@@ -356,6 +391,31 @@ METHOD = {
     "remittance": ("From abroad", "بیرون ملک سے"),
     "other": ("Other", "دیگر"),
 }
+# ADR-210: a khata line in plain words — the same words as the app's `pkh.say.*` (en, ur);
+# a new `what` in `ledger/plain.py` gets its line here and in the app's three languages
+SAY = {
+    "sale": ("Bill {{ref}}: {{item}}", "بل {{ref}}: {{item}}"),
+    "paid_at_sale": ("{{name}} paid on bill {{ref}}", "{{name}} نے بل {{ref}} پر دیے"),
+    "purchase": ("Bought: {{item}} (bill {{ref}})", "خریدا: {{item}} (بل {{ref}})"),
+    "paid_at_purchase": ("Paid to {{name}} on bill {{ref}}", "{{name}} کو بل {{ref}} پر دیے"),
+    "returned": ("Came back: {{item}} (bill {{ref}})", "واپس آیا: {{item}} (بل {{ref}})"),
+    "return_cut": ("Cut on the return (bill {{ref}})", "واپسی کی کٹوتی (بل {{ref}})"),
+    "refund_given": ("Handed back to {{name}} (bill {{ref}})", "{{name}} کو واپس دیے (بل {{ref}})"),
+    "returned_to_seller": (
+        "Sent back: {{item}} (bill {{ref}})",
+        "واپس بھیجا: {{item}} (بل {{ref}})",
+    ),
+    "refund_taken": (
+        "{{name}} gave money back (bill {{ref}})",
+        "{{name}} نے رقم واپس دی (بل {{ref}})",
+    ),
+    "seller_cut": ("Cut on the return (bill {{ref}})", "واپسی کی کٹوتی (بل {{ref}})"),
+    "paid_in": ("{{name}} paid ({{ref}})", "{{name}} نے دیے ({{ref}})"),
+    "paid_out": ("Paid to {{name}} ({{ref}})", "{{name}} کو دیے ({{ref}})"),
+    "lent_to_us": ("{{name}} lent us ({{ref}})", "{{name}} نے ادھار دیا ({{ref}})"),
+    "lent_by_us": ("Lent to {{name}} ({{ref}})", "{{name}} کو ادھار دیا ({{ref}})"),
+    "old_balance": ("Old balance from before the software", "سافٹ ویئر سے پہلے کا پرانا بقایا"),
+}
 DOC = {
     "invoice": ("Sale", "فروخت"),
     "purchase": ("Purchase", "خریداری"),
@@ -446,7 +506,13 @@ def report_html(
             table(
                 "channels",
                 [
-                    ("method", T["method"][i], lambda c: e(METHOD.get(c["method"], (c["method"],) * 2)[i]), "", True),
+                    (
+                        "method",
+                        T["method"][i],
+                        lambda c: e(METHOD.get(c["method"], (c["method"],) * 2)[i]),
+                        "",
+                        True,
+                    ),
                     ("in", T["in"][i], lambda c: rs(c["in"]), "n g", True),
                     ("out", T["out"][i], lambda c: rs(c["out"]), "n o", True),
                 ],
@@ -458,7 +524,13 @@ def report_html(
             table(
                 "models",
                 [
-                    ("unit", T["unit"][i], lambda m: f"{e(m['brand_name'] or '')} {e(m['model_name'] or '')}", "", True),
+                    (
+                        "unit",
+                        T["unit"][i],
+                        lambda m: f"{e(m['brand_name'] or '')} {e(m['model_name'] or '')}",
+                        "",
+                        True,
+                    ),
                     ("bought", T["bought"][i], lambda m: m["bought"], "n", True),
                     ("inShop", T["inShop"][i], lambda m: m["in_shop"], "n", True),
                     ("sold", T["sold"][i], lambda m: m["sold"], "n", True),
@@ -498,6 +570,19 @@ def report_html(
             + "</div>"
         )
     if "ledger" in want:
+        who = party.name_ur if ur and party.name_ur else party.name
+
+        def said(r) -> str:
+            # ADR-210: what the line was, in words; the memo stays under it
+            say, memo = r.get("say"), e(r["memo"] or "")
+            if say and say.get("what") in SAY:
+                t = SAY[say["what"]][i]
+                for key, v in (("name", who), ("item", say.get("item")), ("ref", say.get("ref"))):
+                    t = t.replace("{{" + key + "}}", str(v or "—"))
+                return f"<b>{e(t)}</b><br><small>{memo}</small>"
+            kind = DOC.get(r["document_type"], (r["document_type"],) * 2)[i]
+            return f"<b>{e(kind)}</b><br><small>{memo}</small>"
+
         # a deleted entry and its reversal cancel out: neither is printed (the balance is the server's)
         live = [
             r
@@ -508,11 +593,41 @@ def report_html(
             table(
                 "ledger",
                 [
-                    ("date", T["date"][i], lambda r: ltr(r["at"].date() if hasattr(r["at"], "date") else r["at"]), "", True),
-                    ("what", T["what"][i], lambda r: f"<b>{e(DOC.get(r['document_type'], (r['document_type'],) * 2)[i])}</b><br><small>{e(r['memo'] or '')}</small>", "", True),
-                    ("debit", T["debit"][i], lambda r: rs(r["debit"]) if Decimal(r["debit"]) else "—", "n o", True),
-                    ("credit", T["credit"][i], lambda r: rs(r["credit"]) if Decimal(r["credit"]) else "—", "n g", True),
-                    ("running", T["running"][i], lambda r: f"<b>{bal_text(r['balance'])}</b>", "n", True),
+                    (
+                        "date",
+                        T["date"][i],
+                        lambda r: ltr(r["at"].date() if hasattr(r["at"], "date") else r["at"]),
+                        "d",
+                        True,
+                    ),
+                    (
+                        "what",
+                        T["what"][i],
+                        said,
+                        "",
+                        True,
+                    ),
+                    (
+                        "debit",
+                        T["debit"][i],
+                        lambda r: rs(r["debit"]) if Decimal(r["debit"]) else "—",
+                        "n o",
+                        True,
+                    ),
+                    (
+                        "credit",
+                        T["credit"][i],
+                        lambda r: rs(r["credit"]) if Decimal(r["credit"]) else "—",
+                        "n g",
+                        True,
+                    ),
+                    (
+                        "running",
+                        T["running"][i],
+                        lambda r: f"<b>{bal_text(r['balance'])}</b>",
+                        "n",
+                        True,
+                    ),
                 ],
                 live,
                 empty=T["none"][i],
@@ -554,6 +669,7 @@ th {{ background: #f1f1f1; font-size: 11px; }}
 td.n, th.n {{ text-align: {other}; white-space: nowrap; }} .o {{ color: {tones.OUT}; }} .g {{ color: {tones.IN}; }} {tones.CSS}
 .l {{ direction: ltr; unicode-bidi: isolate; display: inline-block; }}
 small {{ color: #555; }}
+td.d {{ white-space: nowrap; }}
 .phones table {{ font-size: 10.5px; }} .phones .l {{ white-space: nowrap; }} .phones th {{ font-size: 9.5px; }} .phones th, .phones td {{ padding: 4px 4px; }} .sum td {{ background: #f1f1f1; }}
 .only {{ margin-top: 10px; border: 1px solid #111; border-radius: 6px; padding: 5px 10px; }}
 .foot {{ display: flex; justify-content: space-between; margin-top: 18px; font-size: 11px; color: #444; }}

@@ -362,6 +362,14 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-212 · 2026-12-30 · Accepted · The printed khata reads like the app
+Context: the owner sent Waqas Discovery's printed khata (A4 PDF) after ADR-210: the screen said each line in words, the paper still said "Sale" for the 300,000 paid and "Sale return" three times; the money by channel showed "Paid Rs. 0" though 250,000 was handed back on the return, and "Bank" and "Online" as two rows for the one bank; the phone that came back read "Returned 0" and its 550,000 was still in the "Sold for" total (1,200,000).
+Decision:
+- The statement's Details column prints the ADR-210 words (`khata.SAY`, the same text as the app's `pkh.say.*` in en / ur) from each row's `say`, the memo under it; a line without `say` keeps its kind and memo.
+- Money by channel also counts a return's money (`ReturnDoc` groups, posted only: cash out = handed back, cash in = taken back from a seller); a payment made "online" is named by the account it went to (bank / wallet), like a bill's counter money; a payment's older method (cash, bank, easypaisa …) stays what it says.
+- A phone they gave back counts as Returned in the by-model table; the phones table's total leaves a phone that came back out of "Sold for" and profit (`phonecols`, so the person's sheet agrees).
+Consequences: a new `what` in `ledger/plain.py` gets its line in `khata.SAY` and in `pkh.say.*` in three languages; `tests/test_khata_report_plain.py` pins it.
+
 ## ADR-211 · 2026-12-29 · Accepted · One payment in several ways (some cash, some bank)
 Context: shopkeepers — on a sale, a purchase or a khata / len-den payment the money often comes or goes in two ways at once: of 5,000, 2,000 in cash and 3,000 to the bank. The software took one way per payment, so a shop typed it as all cash (the drawer and the bank both wrong) or made two entries by hand.
 Decision:

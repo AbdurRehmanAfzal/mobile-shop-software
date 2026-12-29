@@ -585,6 +585,8 @@ Plan, research, assumptions `docs/34-REPAIR-LABS-PLAN.md`, ADR-044.
 
 - [x] 2026-12-29 — One payment in several ways (ADR-211): a sale, a purchase or a khata / len-den payment can be paid partly in cash and partly online / by cheque ("Paid in two ways?"); each part goes to its own money account, the bill and the printed bill show the parts, a khata payment becomes one payment per way.
 
+- [x] 2026-12-30 — The printed khata reads like the app (ADR-212): each line in plain words on the PDF, a return's money in the channels, one row per bank, the returned phone counted and out of "sold for".
+
 ## Owner side (open)
 Server env variables, server commands, manual testing and decisions: `docs/29-OWNER-PENDING.md` — none done yet (2026-11-01).
 
