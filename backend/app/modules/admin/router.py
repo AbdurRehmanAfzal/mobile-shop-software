@@ -199,6 +199,14 @@ class FeeDealIn(BaseModel):
     note: str | None = Field(default=None, max_length=200)  # shown to the shop
 
 
+class FeePartIn(BaseModel):
+    """ADR-211 (owner 2026-12-30): one way a fee was paid — e.g. "Cash" 2,000"""
+
+    way: str = Field(min_length=1, max_length=30)
+    amount: Decimal = Field(gt=0)
+    reference: str | None = Field(default=None, max_length=40)
+
+
 class ManualPaymentIn(BaseModel):
     amount: Decimal = Field(gt=0)
     method: str = Field(default="cash", min_length=1, max_length=60)
@@ -209,6 +217,8 @@ class ManualPaymentIn(BaseModel):
     note: str | None = Field(default=None, max_length=300)
     # ADR-098: the package, modules and months this payment is for; the shop gets them at once
     order: AdminOrderIn | None = None
+    # ADR-211: paid in several ways; they add up to `amount` and become the payment's "how"
+    parts: list[FeePartIn] | None = Field(default=None, max_length=4)
 
 
 class CreditIn(BaseModel):
@@ -714,17 +724,20 @@ def record_payment(shop_id: uuid.UUID, data: ManualPaymentIn, current: Super, db
 
         q = orders.quote(db, shop.organisation, any_months=True, **data.order.model_dump())
         snap = orders.snapshot(q)
+    method, reference, note = data.method, data.reference, data.note
+    if data.parts:
+        method, reference, note = fees.parts_words(data.parts, data.amount, reference, note)
     p = fees.record_manual(
         db,
         shop,
         by=current.user,
         amount=data.amount,
-        method=data.method,
+        method=method,
         months=data.order.months if data.order else data.months,
         order=snap,
-        reference=data.reference,
+        reference=reference,
         paid_on=data.paid_on,
-        note=data.note,
+        note=note,
     )
     return next(r for r in fees.listing(db, None) if r["id"] == p.id)
 

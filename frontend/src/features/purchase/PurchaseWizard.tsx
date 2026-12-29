@@ -8,7 +8,7 @@ import { BiButton, BiInput, BiLabel, BiSegmented, useLang } from '@/components/B
 import Help from '@/components/Help'
 import GoodsInstead from '@/components/GoodsInstead'
 import PayPicker, { PartPay, billPayReady, billPayment, newPay, type PayState } from '@/components/PayPicker'
-import SplitPay, { newSplit, splitParts, splitReady, type SplitState } from '@/components/SplitPay'
+import SplitPay, { newSplit, splitParts, splitReady, splitSum, type SplitState } from '@/components/SplitPay'
 import NotInPackage from '@/components/NotInPackage'
 import StockItemPicker from '@/components/StockItemPicker'
 import PartyPicker from '@/components/PartyPicker'
@@ -118,10 +118,13 @@ export default function PurchaseWizard() {
   const lineOff = misc.reduce((s, x) => s + Number(x.discount || 0), 0)
   const total = Math.max(0, subtotal - lineOff - Number(discount || 0)) + Number(extraCosts || 0)
   const udhaar = pay.method === 'udhaar'
-  const paid = udhaar ? Math.min(Number(paidNow || 0), total) : total
-  const splitHere = udhaar ? paid > 0 : ['cash', 'online', 'cheque'].includes(pay.method)
+  // ADR-211 (owner 2026-12-30): on udhaar what is paid now may be given in several ways — then it
+  // is those parts added up (`free`) and the rest stays owed to the seller
+  const freeSplit = split.on && udhaar
+  const paid = udhaar ? Math.min(freeSplit ? splitSum(split) : Number(paidNow || 0), total) : total
+  const splitHere = udhaar || ['cash', 'online', 'cheque'].includes(pay.method)
   const splitOn = split.on && splitHere
-  const payOk = splitOn ? splitReady(split, paid) : billPayReady(pay, part, paid)
+  const payOk = splitOn ? splitReady(split, freeSplit ? total : paid, freeSplit) : billPayReady(pay, part, paid)
   const chip = (on: boolean) => `tap flex min-h-[68px] flex-col items-center justify-center gap-1 rounded-2xl border-2 px-2 font-bold ${on ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'} ${ur ? cls('md') : 'text-[15px]'}`
   const partyKind = kind === 'supplier' ? 'supplier' : kind === 'shop' ? 'shop' : 'customer'
 
@@ -180,7 +183,7 @@ export default function PurchaseWizard() {
       extra_costs_note: extraNote || undefined,
       paid,
       payment: splitOn ? undefined : billPayment(pay, part, paid),
-      parts: splitOn ? splitParts(split, paid) : undefined,
+      parts: splitOn ? splitParts(split, paid, freeSplit) : undefined,
       reference: reference || undefined,
       due_date: udhaar && dueDate ? dueDate : undefined,
       purchased_at: earlier && when ? new Date(when).toISOString() : undefined,
@@ -335,9 +338,9 @@ export default function PurchaseWizard() {
                   </div>
                 </>
               ) : null}
-              {udhaar ? <BiInput label="counter.paidNowBuy" help={<Help term="purchase.paidNow" size="sm" />} type="number" inputMode="numeric" min={0} max={total} value={paidNow} onChange={(e) => setPaidNow(e.target.value)} /> : null}
+              {udhaar && !splitOn ? <BiInput label="counter.paidNowBuy" help={<Help term="purchase.paidNow" size="sm" />} type="number" inputMode="numeric" min={0} max={total} value={paidNow} onChange={(e) => setPaidNow(e.target.value)} /> : null}
               {udhaar && !splitOn ? <PartPay value={part} onChange={setPart} amount={paid} /> : null}
-              {udhaar && splitHere ? <SplitPay value={split} onChange={setSplit} total={paid} /> : null}
+              {udhaar && splitHere ? <SplitPay value={split} onChange={setSplit} total={total} free /> : null}
               {udhaar ? <BiInput label="counter.promiseDateBuy" help={<Help term="purchase.dueDate" size="sm" />} type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} dir="ltr" hint="counter.promiseHint" /> : null}
 
               <div className="card flex flex-col gap-2">

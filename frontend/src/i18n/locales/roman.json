@@ -9184,6 +9184,10 @@
     "off": "Wapis ek tareeqa",
     "together": "Kul mila kar",
     "tooMuch": "Hisse raqam se zyada hain. Kisi ek ko kam karen.",
-    "paidAs": "Aise diye gaye"
+    "paidAs": "Aise diye gaye",
+    "toggleHintUdhaar": "Jo abhi diye, kuch cash aur kuch bank mein — baqi udhaar rahega",
+    "overBill": "Hisse bill se zyada hain. Kisi ek ko kam karen.",
+    "paidNow": "Abhi diye",
+    "restUdhaar": "Udhaar rahega"
   }
 }

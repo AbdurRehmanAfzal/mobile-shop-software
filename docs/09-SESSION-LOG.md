@@ -3457,3 +3457,9 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 - Built: `khata.SAY` (en / ur, = `pkh.say.*`) in the Details column; returns' money in the channels; "online" payments named by their account; returned phones counted, and out of the total's "sold for" / profit (`phonecols`); the date kept on one line.
 - Verified: `tests/test_khata_report_plain.py` (new, the PDF's case in en and ur), `test_party_khata`, `test_stock_tally`, `test_statements`, `test_units`, `test_return_credit_scenario`, `test_change_to_khata` green; the page rendered and looked at.
 - Next: the owner's check in docs/29.
+
+## 2026-12-30 — Paid in two ways on udhaar and on a fee (ADR-211)
+- Asked (owner, two screenshots): on sale and purchase with Udhaar picked the "paid more than one way" option was missing; also when the provider records a fee.
+- Built: `SplitPay` `free` mode (every part typed, sum = paid now, "stays udhaar" under it, refused above the bill) shown on udhaar at once in the sale and purchase forms (the paid-now box hides while it is on); the fee form in the control room has the switch and sends `parts` (`way`, `amount`, `reference`); `fees.parts_words` checks the sum and writes the "how"; texts in three languages.
+- Verified: `tests/test_split_payment.py` (8, two new: udhaar part paid in two ways, fee in two ways + wrong sum refused), `test_fee_crud.py` green; ruff; `tsc` clean; vitest 95; e2e `split-payment.spec.ts` (2, the new one drives the udhaar sale end to end, screenshot looked at), `udhaar-part-pay`, `purchase-paid`, `paymode` passed (`paymode` failed once on the cold server and passed on the re-run). The whole server suite was not run again.
+- Next: the owner's checks in docs/29.

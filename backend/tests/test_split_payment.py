@@ -179,3 +179,55 @@ def test_lending_given_in_two_ways(owner, cat):
     assert _khata(owner, cust) == 5000
     lend = owner.get(f"/api/v1/payments/lending/{cust['id']}").json()
     assert Decimal(lend["lending"]) == 5000 and len(lend["entries"]) == 2
+
+
+def test_udhaar_with_the_part_paid_now_in_two_ways(owner, cat):
+    """owner 2026-12-30: udhaar, and what he pays now comes 1,000 cash + 2,000 bank — the app
+    sends paid = their sum; the rest (7,000) stays on the khata"""
+    sup, cust = _supplier(owner), _customer(owner)
+    dev = _buy(owner, cat, sup, [A], cost=4000)["lines"][0]["device_id"]
+    r = _sell(
+        owner,
+        cust,
+        [dev],
+        10000,
+        3000,
+        [{"amount": 1000, "payment": CASH}, {"amount": 2000, "payment": BANK}],
+    )
+    assert r.status_code == 201, r.text
+    assert _khata(owner, cust) == 7000 and r.json()["status"] == "partially_paid"
+    parts = owner.get(f"/api/v1/sales/{r.json()['id']}").json()["pay_parts"]
+    assert sorted(Decimal(p["amount"]) for p in parts) == [1000, 2000]
+
+
+def test_a_fee_received_in_two_ways(client, owner, monkeypatch):
+    """the provider records a fee paid 2,000 cash + 3,000 to the bank: one payment, its "how"
+    says both; parts that do not add up are refused and nothing is saved"""
+    from tests.test_plan_reminders import _admin
+
+    admin = _admin(client, monkeypatch)
+    url = f"/api/v1/admin/shops/{owner.shop_id}/payments"
+    bad = admin.post(
+        url,
+        json={
+            "amount": 5000,
+            "months": 1,
+            "parts": [{"way": "Cash", "amount": 2000}, {"way": "Meezan Bank", "amount": 2000}],
+        },
+    )
+    assert bad.status_code == 422 and bad.json()["error"]["code"] == "parts_total"
+    r = admin.post(
+        url,
+        json={
+            "amount": 5000,
+            "months": 1,
+            "parts": [
+                {"way": "Cash", "amount": 2000},
+                {"way": "Meezan Bank", "amount": 3000, "reference": "TID 9"},
+            ],
+        },
+    )
+    assert r.status_code == 201, r.text
+    p = r.json()
+    assert p["method"] == "Cash 2,000 + Meezan Bank 3,000" and p["reference"] == "TID 9"
+    assert p["status"] == "approved"

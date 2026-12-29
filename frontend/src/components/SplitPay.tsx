@@ -2,7 +2,9 @@
  *  3,000 to the bank. One switch under "How was it paid?"; when on, a row per way — its amount and
  *  its way (cash · online · cheque, with the same bank / TID details) — and the last row is always
  *  "the rest", so the parts add up by themselves. The app only helps: the server checks the sum
- *  (`parts_total`) and posts each part to its own money account. */
+ *  (`parts_total`) and posts each part to its own money account.
+ *  `free` (udhaar, owner 2026-12-30): nothing fixed is divided — every part is typed and what was
+ *  paid now is their sum (the rest of the bill stays udhaar); `total` is then the most it may be. */
 
 import { Banknote, Landmark, Plus, ScrollText, Split, Trash2, type LucideIcon } from 'lucide-react'
 import { BiInput, BiLabel, useLang } from './Bilingual'
@@ -17,20 +19,25 @@ export const MAX_PARTS = 4 // the server's paymode.MAX_PARTS
 export const newSplit = (): SplitState => ({ on: false, rows: [{ pay: newPay('cash'), amount: '' }, { pay: newPay('online'), amount: '' }] })
 
 const r2 = (n: number) => Math.round(n * 100) / 100
-/** what each row comes to: the rows typed, and the last one is what is left of `total` */
-export function splitAmounts(s: SplitState, total: number): number[] {
+/** what each row comes to: the rows typed, and the last one is what is left of `total`
+ *  (`free`: every row as typed) */
+export function splitAmounts(s: SplitState, total: number, free = false): number[] {
+  if (free) return s.rows.map((r) => r2(Number(r.amount || 0)))
   const typed = s.rows.slice(0, -1).map((r) => r2(Number(r.amount || 0)))
   return [...typed, r2(total - typed.reduce((a, b) => a + b, 0))]
 }
-/** every part has an amount above 0, its details filled in, and together they make `total` */
-export function splitReady(s: SplitState, total: number): boolean {
-  const am = splitAmounts(s, total)
-  return s.rows.length >= 2 && am.every((a) => a > 0) && s.rows.every((r) => payReady(r.pay))
+/** `free`: what was paid now — the parts added up */
+export const splitSum = (s: SplitState) => r2(s.rows.reduce((a, r) => a + Number(r.amount || 0), 0))
+/** every part has an amount above 0, its details filled in, and together they make `total`
+ *  (`free`: together no more than `total`) */
+export function splitReady(s: SplitState, total: number, free = false): boolean {
+  const am = splitAmounts(s, total, free)
+  return s.rows.length >= 2 && am.every((a) => a > 0) && s.rows.every((r) => payReady(r.pay)) && (!free || splitSum(s) <= total)
 }
 /** the API's `parts` (undefined when the switch is off) */
-export function splitParts(s: SplitState, total: number) {
+export function splitParts(s: SplitState, total: number, free = false) {
   if (!s.on) return undefined
-  const am = splitAmounts(s, total)
+  const am = splitAmounts(s, total, free)
   return s.rows.map((r, i) => ({ amount: am[i], payment: payInfo(r.pay) ?? { method: 'cash' } }))
 }
 
@@ -40,12 +47,14 @@ const WAYS: { m: PayMethod; Icon: LucideIcon; t: string }[] = [
   { m: 'cheque', Icon: ScrollText, t: 'paym.cheque' },
 ]
 
-/** `total`: the money paid now that is being divided */
-export default function SplitPay({ value, onChange, total }: { value: SplitState; onChange: (s: SplitState) => void; total: number }) {
+/** `total`: the money paid now that is being divided (`free`: the most the parts may come to) */
+export default function SplitPay({ value, onChange, total, free = false }: { value: SplitState; onChange: (s: SplitState) => void; total: number; free?: boolean }) {
   const { pick, ur, cls } = useLang()
   if (!(total > 0)) return null
-  const am = splitAmounts(value, total)
-  const last = value.rows.length - 1
+  const am = splitAmounts(value, total, free)
+  // free: no row is "the rest" — every one is typed
+  const last = free ? -1 : value.rows.length - 1
+  const sum = free ? splitSum(value) : total
   const setRow = (i: number, patch: Partial<SplitRow>) => onChange({ ...value, rows: value.rows.map((r, j) => (j === i ? { ...r, ...patch } : r)) })
   const chip = (on: boolean) => `tap flex h-11 items-center gap-1.5 rounded-full border-2 px-3 text-[13px] font-bold ${on ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'}`
 
@@ -56,14 +65,14 @@ export default function SplitPay({ value, onChange, total }: { value: SplitState
           <span className="well h-9 w-9 shrink-0 bg-ground text-ink"><Split size={18} /></span>
           <span className="flex min-w-0 flex-1 flex-col">
             <BiLabel text="splitpay.toggle" size="md" bold />
-            <BiLabel text="splitpay.toggleHint" size="sm" tone="text-muted" />
+            <BiLabel text={free ? 'splitpay.toggleHintUdhaar' : 'splitpay.toggleHint'} size="sm" tone="text-muted" />
           </span>
         </button>
         <Help term="pay.split" size="sm" />
       </div>
     )
 
-  const short = am[last] <= 0
+  const short = free ? sum > total : am[last] <= 0
   return (
     <div className="flex flex-col gap-3 rounded-3xl border-2 border-ink/20 bg-ground p-3" data-testid="split-box">
       <div className="flex items-center gap-2">
@@ -97,7 +106,7 @@ export default function SplitPay({ value, onChange, total }: { value: SplitState
           <PayExtra value={row.pay} onChange={(pay) => setRow(i, { pay })} />
         </div>
       ))}
-      {short ? <BiLabel text="splitpay.tooMuch" size="sm" tone="text-payable" /> : null}
+      {short ? <BiLabel text={free ? 'splitpay.overBill' : 'splitpay.tooMuch'} size="sm" tone="text-payable" /> : null}
       <div className="flex flex-col gap-0.5 rounded-2xl bg-surface px-4 py-3" data-testid="split-sum">
         {value.rows.map((r, i) => (
           <span key={i} className={`flex justify-between gap-2 text-ink ${ur ? cls('sm') : 'text-sm'}`}>
@@ -106,13 +115,19 @@ export default function SplitPay({ value, onChange, total }: { value: SplitState
           </span>
         ))}
         <span className={`mt-1 flex justify-between gap-2 border-t border-line pt-1 font-bold text-ink ${ur ? cls('sm') : 'text-sm'}`}>
-          <span>{pick('splitpay.together')}</span>
-          <span className="num whitespace-nowrap" dir="ltr">{withCur(total.toLocaleString('en-US'))}</span>
+          <span>{pick(free ? 'splitpay.paidNow' : 'splitpay.together')}</span>
+          <span className="num whitespace-nowrap" dir="ltr" data-testid="split-total">{withCur(sum.toLocaleString('en-US'))}</span>
         </span>
+        {free && !short ? (
+          <span className={`flex justify-between gap-2 text-muted ${ur ? cls('sm') : 'text-sm'}`} data-testid="split-udhaar">
+            <span>{pick('splitpay.restUdhaar')}</span>
+            <span className="num whitespace-nowrap" dir="ltr">{withCur(r2(total - sum).toLocaleString('en-US'))}</span>
+          </span>
+        ) : null}
       </div>
       <div className="flex flex-wrap gap-2">
         {value.rows.length < MAX_PARTS ? (
-          <button type="button" onClick={() => onChange({ ...value, rows: [...value.rows.slice(0, -1), { pay: newPay('cash'), amount: '' }, value.rows[last]] })} className="tap flex h-11 items-center gap-1.5 rounded-full border-2 border-line bg-surface px-4 text-sm font-bold text-ink" data-testid="split-add">
+          <button type="button" onClick={() => onChange({ ...value, rows: free ? [...value.rows, { pay: newPay('cash'), amount: '' }] : [...value.rows.slice(0, -1), { pay: newPay('cash'), amount: '' }, value.rows[last]] })} className="tap flex h-11 items-center gap-1.5 rounded-full border-2 border-line bg-surface px-4 text-sm font-bold text-ink" data-testid="split-add">
             <Plus size={16} />{pick('splitpay.add')}
           </button>
         ) : null}
@@ -137,4 +152,16 @@ export function PayParts({ parts }: { parts?: PayPartOut[] | null }) {
       ))}
     </span>
   )
+}
+
+/** ADR-211: a fee paid in several ways is words only (a fee payment never posts) — each part as
+ *  the way it went ("Cash", the bank's name, "Cheque Meezan Bank") with its amount and TID */
+export function splitWays(s: SplitState, total: number) {
+  if (!s.on) return undefined
+  const am = splitAmounts(s, total)
+  return s.rows.map((r, i) => ({
+    way: r.pay.method === 'cash' ? 'Cash' : r.pay.method === 'cheque' ? `Cheque${r.pay.bank ? ` ${r.pay.bank}` : ''}` : r.pay.bank || 'Online',
+    amount: am[i],
+    reference: r.pay.reference.trim() || undefined,
+  }))
 }

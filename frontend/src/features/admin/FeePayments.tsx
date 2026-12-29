@@ -10,6 +10,7 @@ import { useEffect, useState } from 'react'
 import { BiAlert, BiButton, BiInput, BiLabel, useLang } from '@/components/Bilingual'
 import Help from '@/components/Help'
 import FeeReceipt from '@/components/FeeReceipt'
+import SplitPay, { newSplit, splitReady, splitWays, type SplitState } from '@/components/SplitPay'
 import { Chip, ErrorText, Loading, MoneyText, Sheet, fmtDate } from '@/components/ui'
 import ListView, { RowBtn, amt, type Col } from '@/components/ListView'
 import { api } from '@/lib/api'
@@ -92,6 +93,8 @@ export function RecordPayment({ shop, onDone }: { shop: ShopLite; onDone: () => 
   const [o, setO] = useState<Order>({ plan: start, months: 1, modules: [] })
   const [withOrder, setWithOrder] = useState(true)
   const [f, setF] = useState({ amount: '', method: 'cash', reference: '', paid_on: isoDay(0), note: '' })
+  // ADR-211 (owner 2026-12-30): the fee given in several ways — some cash, some to the bank
+  const [split, setSplit] = useState<SplitState>(newSplit)
   const quote = useQuote(shop.id, o, withOrder)
   const owed = Number(shop.fee_due ?? 0)
   const amount = f.amount !== '' ? f.amount : quote ? String(Number(quote.total) + owed) : ''
@@ -110,17 +113,19 @@ export function RecordPayment({ shop, onDone }: { shop: ShopLite; onDone: () => 
       )}
       <div className="grid grid-cols-2 gap-2">
         <BiInput label="fees.amount" help={<Help term="admin.payAmount" size="sm" />} type="number" inputMode="numeric" min={1} value={amount} onChange={(e) => setF({ ...f, amount: e.target.value })} className="num" data-testid="pay-amount" />
-        <BiInput label="fees.method" help={<Help term="admin.payMethod" size="sm" />} value={f.method} onChange={(e) => setF({ ...f, method: e.target.value })} />
-        <BiInput label="fees.reference" help={<Help term="tid" size="sm" />} value={f.reference} onChange={(e) => setF({ ...f, reference: e.target.value })} dir="ltr" />
+        {split.on ? null : <BiInput label="fees.method" help={<Help term="admin.payMethod" size="sm" />} value={f.method} onChange={(e) => setF({ ...f, method: e.target.value })} />}
+        {split.on ? null : <BiInput label="fees.reference" help={<Help term="tid" size="sm" />} value={f.reference} onChange={(e) => setF({ ...f, reference: e.target.value })} dir="ltr" />}
         <BiInput label="admin.paidOn" help={<Help term="admin.paidOn" size="sm" />} type="date" value={f.paid_on} onChange={(e) => setF({ ...f, paid_on: e.target.value })} dir="ltr" />
       </div>
+      <SplitPay value={split} onChange={setSplit} total={Number(amount)} />
       {owed > 0 ? <span className={`rounded-xl bg-payable-tint px-3 py-2 font-semibold text-payable ${ur ? cls('sm') : 'text-xs'}`}>{pick('admin.credit.clearsFirst').replace('{{n}}', rs(owed))}</span> : null}
       <ErrorText error={save.error} />
       {save.data ? <BiAlert text={{ en: `${pick('admin.receipt')} ${save.data.receipt_no ?? ''}`, ur: `${pick('admin.receipt')} ${save.data.receipt_no ?? ''}`, roman: `${pick('admin.receipt')} ${save.data.receipt_no ?? ''}` }} kind="success" /> : null}
       {save.data ? <FeeReceipt id={save.data.id} no={save.data.receipt_no} admin /> : null}
-      <BiButton text="admin.recordPayment" full disabled={!Number(amount)} loading={save.isPending} onClick={async () => {
-        await save.mutateAsync({ amount: Number(amount), method: f.method || 'cash', months: o.months, reference: f.reference || null, paid_on: f.paid_on || null, note: f.note || null, order: withOrder ? { plan: o.plan, modules: o.modules, addons: [], months: o.months } : null })
+      <BiButton text="admin.recordPayment" full disabled={!Number(amount) || (split.on && !splitReady(split, Number(amount)))} loading={save.isPending} onClick={async () => {
+        await save.mutateAsync({ amount: Number(amount), method: f.method || 'cash', months: o.months, reference: f.reference || null, paid_on: f.paid_on || null, note: f.note || null, order: withOrder ? { plan: o.plan, modules: o.modules, addons: [], months: o.months } : null, parts: splitWays(split, Number(amount)) })
         setF({ ...f, amount: '', reference: '' })
+        setSplit(newSplit())
         inv('admin-shops', 'fee-stats', 'admin-shop', 'shop-fees', 'prov-overview', 'prov-pays')
         onDone()
       }} data-testid="record-payment" />
