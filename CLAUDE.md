@@ -102,6 +102,7 @@ Owner / product decision-maker: **Abdur Rehman Afzal**.
 
 ## A return's preview and the khata in plain steps (owner 2026-12-29, ADR-210)
 - Read ADR-210 before touching `ledger/plain.py`, the money facts of `returns/preview.sale`, `MoneyStory` in `ReturnPreview.tsx` or the `pkh.say.*` / `ret.st.*` texts.
+- ADR-212: the printed khata (`units/khata.report_html`) prints the same words from `khata.SAY` (keep it equal to `pkh.say.*` en / ur); its money by channel counts a return's money; a phone that came back is Returned and out of the "Sold for" total; `tests/test_khata_report_plain.py` pins it.
 - Rules: every figure of the steps is the server's (the preview's rolled-back run), the app only lays them out; a khata line's meaning is facts from the documents (`say`), the words are `pkh.say.<what>` in three languages and the memo stays; a new kind of khata line gets its `what` and its words together.
 
 ## What a return left pays the next bill (owner 2026-12-29, ADR-209)
