@@ -1043,7 +1043,29 @@
     "oldCheck": "Purane phone ka shanakhti card check",
     "oldCheckLater": "Baad mein check karein",
     "pendingNew": "Naye phone ka shanakhti card check baqi hai",
-    "skipAndGive": "Chhor kar exchange karein (main jaanta hoon)"
+    "skipAndGive": "Chhor kar exchange karein (main jaanta hoon)",
+    "own": {
+      "badge": "Yahan se liya",
+      "bill": "Is bill par becha",
+      "soldFor": "Usay kitne ka becha",
+      "paid": "Us bill par diya",
+      "owed": "Us bill par udhaar baqi",
+      "cost": "Aap ki cost",
+      "profit": "Aap ka profit",
+      "cut": "Koi cutting? (kaat)",
+      "backFor": "Wapas kitne ka liya",
+      "clears": "Us bill ka udhaar khatam",
+      "frees": "Naye phone mein jata hai",
+      "profitBack": "Is ka profit aap ke profit se kam hoga; cutting aap ki aamdani hai.",
+      "notThis": "Ye phone nahi",
+      "title": "{{name}} ne aap se ye phone liye",
+      "hint": "Kya in mein se koi wapas de raha hai? Tap karein: wo us bill ki wapsi ban kar aata hai, dobara khareed nahi.",
+      "orOther": "Ya aisa phone jo aap ki shop ka nahi:",
+      "ours": "Ye IMEI aap ne bill {{bill}} par becha tha.",
+      "useReturn": "Wapsi ki tarah wapas lein",
+      "cutShort": "Cutting",
+      "returnNo": "Wapsi"
+    }
   },
   "report": {
     "title": "Report",
@@ -4453,7 +4475,9 @@
     "toGiveShort": "dene hain",
     "toGetShort": "lene hain",
     "forBills": "In bills ke liye",
-    "dealTitle": "Is ki khareed o farokht"
+    "dealTitle": "Is ki khareed o farokht",
+    "returnThis": "Wapsi",
+    "giveBackThis": "Wapas dein"
   },
   "confirm": {
     "title": "Bechne se pehle check karein",
@@ -9189,5 +9213,14 @@
     "overBill": "Hisse bill se zyada hain. Kisi ek ko kam karen.",
     "paidNow": "Abhi diye",
     "restUdhaar": "Udhaar rahega"
+  },
+  "gback": {
+    "title": "{{name}} se liya hua phone wapas dena hai?",
+    "hint": "Jo phone us se liya aur abhi aap ke paas hai us par tick karein: wo us khareed ki wapsi ban kar isi bill par usay wapas jata hai.",
+    "cut": "Wo koi cutting rakhega?",
+    "backFor": "Wo wapas kitne ka le raha hai",
+    "left": "Is bill ka baqi usay dena",
+    "heOwes": "Is bill ke baad wo aap ko dega",
+    "khata": "Ye is bill ke saath us ke khate mein jata hai; usay sirf baqi dein."
   }
 }

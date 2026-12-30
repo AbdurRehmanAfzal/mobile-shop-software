@@ -338,11 +338,48 @@ def create_purchase(
         action="create",
         after={"no": purchase.no, "total": str(total), "paid": str(paid), "devices": len(devices)},
     )
+    if data.give_back:
+        _give_back(db, shop_id, user_id, purchase, data.give_back)
     if commit:
         db.commit()
     else:
         db.flush()
     return purchase
+
+
+def _give_back(db: Session, shop_id: uuid.UUID, user_id: uuid.UUID, purchase: Purchase, items):
+    """ADR-213: phones bought from this same person go back to him on this purchase, each group a
+    purchase return of its old bill (its own rules: still in the shop, the cut no more than its
+    value), in this transaction; the khata nets them against the new bill"""
+    from app.modules.returns.schemas import PurchaseReturnIn
+    from app.modules.returns.service import purchase_return
+
+    groups: dict = {}
+    for g in items:
+        groups.setdefault(g.purchase_id, []).append(g)
+    for pid, rows in groups.items():
+        old = db.get(Purchase, pid)
+        if old is None or old.shop_id != shop_id:
+            raise NotFound(code="purchase_not_found")
+        if old.party_id != purchase.party_id or old.id == purchase.id:
+            raise ValidationFailed(
+                code="give_back_other_seller",
+                message_en="That phone was bought from someone else",
+                message_ur="یہ موبائل کسی اور سے خریدا گیا تھا",
+            )
+        purchase_return(
+            db,
+            shop_id,
+            user_id,
+            PurchaseReturnIn(
+                purchase_id=old.id,
+                line_ids=[r.line_id for r in rows],
+                cut_amount=money(sum((r.cut for r in rows), ZERO)),
+                reason_code="another_phone",
+                reason=f"Given back on {purchase.no}",
+            ),
+            commit=False,
+        )
 
 
 def _device_for_purchase(db: Session, shop_id: uuid.UUID, dl) -> Device:

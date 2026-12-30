@@ -4,7 +4,7 @@ import datetime as dt
 import uuid
 from decimal import Decimal
 
-from sqlalchemy import Date, ForeignKey, String, Text, UniqueConstraint, Uuid
+from sqlalchemy import JSON, Date, ForeignKey, String, Text, UniqueConstraint, Uuid
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import ZERO, Base, ShopScoped, Timestamped, UUIDPk
@@ -19,8 +19,9 @@ class Exchange(UUIDPk, ShopScoped, Timestamped, Base):
         Uuid, ForeignKey("parties.id", ondelete="RESTRICT"), nullable=False, index=True
     )
     date: Mapped[dt.date] = mapped_column(Date, nullable=False)
-    purchase_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid, ForeignKey("purchases.id", ondelete="RESTRICT"), nullable=False
+    # ADR-213: empty when the exchange only took back the shop's own phone (a return, no purchase)
+    purchase_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("purchases.id", ondelete="RESTRICT"), nullable=True
     )
     invoice_id: Mapped[uuid.UUID] = mapped_column(
         Uuid, ForeignKey("invoices.id", ondelete="RESTRICT"), nullable=False
@@ -35,6 +36,8 @@ class Exchange(UUIDPk, ShopScoped, Timestamped, Base):
     original_invoice_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
     trade_in_applied: Mapped[Decimal] = mapped_column(default=ZERO, nullable=False)
     refund: Mapped[Decimal] = mapped_column(default=ZERO, nullable=False)
+    # ADR-213: the returns this exchange made — the shop's own phones taken back with their cut
+    return_ids: Mapped[list | None] = mapped_column(JSON)
     notes: Mapped[str | None] = mapped_column(Text)
     created_by: Mapped[uuid.UUID | None] = mapped_column(
         Uuid, ForeignKey("users.id", ondelete="SET NULL")

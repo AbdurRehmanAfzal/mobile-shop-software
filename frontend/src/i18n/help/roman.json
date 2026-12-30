@@ -3914,6 +3914,16 @@
       "title": "Likhne mein ghalti ya asal tabdeeli",
       "body": "Likhne mein ghalti: qeemat ghalat likhi gayi magar khareedari ke waqt paise durust qeemat ke diye gaye — maslan 40,000 likha, 45,000 diye. Farq galle mein durust hota hai (5,000 mazeed nikle); bechne wale ka khata saaf rehta hai. 25,000 ke phone ke liye 30,000 likha: 5,000 galle mein wapas. Qeemat waqai badli: farq baqi hai aur pehle ki tarah bechne wale ke khate mein jata hai.",
       "example": "40,000 likha, 45,000 diye: Likhne mein ghalti → galle mein 5,000 mazeed diye, khata 0."
+    },
+    "giveBack": {
+      "title": "Dealer ko phone wapas dena",
+      "body": "Jo phone isi dealer se liya aur abhi aap ke paas hai, wo nayi khareed par usay wapas ja sakta hai. Stock se apni cost par nikalta hai, us ka bill utna kam hota hai jitne ka wo wapas leta hai, aur khata dono bill jorta hai.",
+      "example": "Naya bill 60,000. 25,000 ka liya phone wapas, cutting 1,000 → 24,000 ka wapas, usay 36,000 dein."
+    },
+    "giveBackCut": {
+      "title": "Dealer ki cutting",
+      "body": "Phone wapas lete waqt dealer qeemat se jo rakhta hai. Ye us phone par aap ka nuqsan hai.",
+      "example": "25,000 ka liya, cutting 1,000 → 24,000 ka wapas."
     }
   },
   "label": {
@@ -5065,6 +5075,16 @@
       "title": "Dukaan abhi de",
       "body": "Jab naya phone purane phone ki tay shuda qeemat se sasta ho to farq dukaan ne dena hota hai. Abhi poora dein, kuch dein ya kuch nahi; jo abhi na diya woh customer ke khate mein un ka haq rehta hai aur baad mein khate se (Adaigi) diya jata hai.",
       "example": "15,000 dene hain, abhi 5,000 diye: 10,000 Customer ko dena. Baad mein 4,000 aur phir 6,000 se hisaab khatam."
+    },
+    "takeBack": {
+      "title": "Wo phone jo usne aap se liya",
+      "body": "Jab customer wo phone wapas de jo aap ki shop ne usay becha tha, to wo dobara khareeda nahi jata: us bill ki wapsi ban kar aata hai. Stock mein purani cost par, us sale ka profit kam hota hai, us bill ka baqi udhaar pehle khatam hota hai, aur jo usne diya tha (cutting ke baad) naye phone mein jata hai.",
+      "example": "30,000 ka becha, usne 20,000 diye (10,000 udhaar). Cutting 2,000 → 28,000 ka wapas: 10,000 udhaar khatam, 18,000 naye phone mein."
+    },
+    "cut": {
+      "title": "Cutting",
+      "body": "Phone wapas lete waqt aap uski qeemat se jo rakhte hain. Likhein aur baqi khud hisaab hota hai: wapas kitne ka = becha tha − cutting. Cutting aap ki aamdani hai.",
+      "example": "30,000 ka becha, cutting 2,000 → 28,000 ka wapas."
     }
   },
   "invoices": {

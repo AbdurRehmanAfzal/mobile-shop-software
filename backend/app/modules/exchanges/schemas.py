@@ -9,11 +9,23 @@ from app.modules.purchases.schemas import DeviceLineIn
 from app.modules.sales.schemas import DeviceSaleLineIn, MiscSaleLineIn
 
 
+class TakeBackIn(BaseModel):
+    """ADR-213: a phone this shop sold to the customer, handed in on the exchange — it comes back
+    as a return of that bill line (the sale's profit undone, back in stock at its cost) less the
+    shop's cut, and what it frees on the old bill pays the new one"""
+
+    invoice_id: uuid.UUID
+    line_id: uuid.UUID
+    cut: Decimal = Field(default=Decimal(0), ge=0)
+
+
 class ExchangeCreate(BaseModel):
     party_id: uuid.UUID
     trade_in: list[DeviceLineIn] = Field(
-        min_length=1, description="Old device(s) the customer hands in; cost = trade-in value"
+        default_factory=list,
+        description="Old device(s) the customer hands in that were not sold by this shop; cost = trade-in value",
     )
+    take_back: list[TakeBackIn] = Field(default_factory=list, max_length=10)
     devices: list[DeviceSaleLineIn] = Field(default_factory=list)
     misc: list[MiscSaleLineIn] = Field(default_factory=list)
     discount: Decimal = Field(default=Decimal(0), ge=0)
@@ -40,7 +52,7 @@ class ExchangeOut(BaseModel):
     party_id: uuid.UUID
     party_name: str | None = None
     date: dt.date
-    purchase_id: uuid.UUID
+    purchase_id: uuid.UUID | None = None
     purchase_no: str | None = None
     invoice_id: uuid.UUID
     invoice_no: str | None = None
@@ -51,6 +63,8 @@ class ExchangeOut(BaseModel):
     new_balance: Decimal
     original_invoice_id: uuid.UUID | None = None
     original_invoice_no: str | None = None
+    # ADR-213: the shop's own phones taken back, as returns
+    returns: list[dict] = []
     trade_in_applied: Decimal = Decimal(0)
     refund: Decimal = Decimal(0)
     notes: str | None

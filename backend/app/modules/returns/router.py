@@ -180,6 +180,7 @@ def candidates(
     mode: Annotated[str, Query(pattern="^(sale|purchase)$")] = "sale",
     q: Annotated[str | None, Query(max_length=80)] = None,
     who: Annotated[str, Query(pattern="^(all|dealer|customer)$")] = "all",
+    party_id: uuid.UUID | None = None,
 ):
     """shopkeepers 2026-12-01 (ADR-158): what can come back — sold lines not yet returned, or
     bought goods still in the shop — for the Return screen's search. The purchases side shows
@@ -188,8 +189,10 @@ def candidates(
 
     if mode == "purchase":
         ctx.require(Cap.VIEW_COST)
-        return plain(cand.bought(db, ctx.shop_id, q, who))
-    return plain(cand.sold(db, ctx.shop_id, q, who))
+        return plain(cand.bought(db, ctx.shop_id, q, who, party_id=party_id))
+    return plain(
+        cand.sold(db, ctx.shop_id, q, who, party_id=party_id, can_cost=ctx.can(Cap.VIEW_COST))
+    )
 
 
 @router.get("/{return_id}", response_model=ReturnOut)

@@ -38,6 +38,16 @@ class MiscLineIn(BaseModel):
     print_labels: int = Field(default=0, ge=0, le=500)
 
 
+class GiveBackIn(BaseModel):
+    """ADR-213 (owner 2026-12-30): a phone the shop bought from this same person, still in the shop,
+    handed back to him on this purchase — a purchase return of that line (back at its cost, less his
+    cut: the shop's loss); the khata nets it against this bill"""
+
+    purchase_id: uuid.UUID
+    line_id: uuid.UUID
+    cut: Decimal = Field(default=Decimal(0), ge=0)
+
+
 class PurchaseCreate(BaseModel):
     due_date: dt.date | None = None  # when we promised to pay the supplier
     kind: PurchaseKind
@@ -56,6 +66,7 @@ class PurchaseCreate(BaseModel):
     cash_account_id: uuid.UUID | None = None
     payment: PaymentInfo | None = None  # how the money paid now was paid
     parts: list[PayPart] | None = None  # ADR-211: paid in several ways (they add up to `paid`)
+    give_back: list[GiveBackIn] = Field(default_factory=list, max_length=10)  # ADR-213
     reference: str | None = Field(default=None, max_length=80)
     notes: str | None = None
 

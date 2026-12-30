@@ -253,6 +253,11 @@ export default function ReturnWizard() {
           )}
 
           {!walkIn && value > 0 ? (
+            // ADR-213 (owner 2026-12-30): the shop asks "any cutting?" first; the credit is worked out
+            // from it (credit = price − cutting), and typing the credit still fills the cutting back
+            <BiInput label="exchange.own.cut" help={<Help term="exchange.cut" size="sm" />} type="number" inputMode="numeric" min={0} max={value} value={deduction ? String(deduction) : ''} placeholder="0" onChange={(e) => { const c = Math.min(value, Math.max(0, Number(e.target.value || 0))); setCredit(String(value - c)) }} className="num text-2xl" data-testid="return-cutting" />
+          ) : null}
+          {!walkIn && value > 0 ? (
             <BiInput label="counter.returnCredit" help={<Help term="sale.returnCredit" size="sm" />} type="number" inputMode="numeric" min={0} max={value} value={credit ?? String(value)} onChange={(e) => setCredit(e.target.value)} className="num" hint="counter.returnCreditHint" data-testid="return-credit" />
           ) : null}
           {paidFor === 0 && value > 0 ? (

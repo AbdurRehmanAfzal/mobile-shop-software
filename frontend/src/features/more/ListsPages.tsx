@@ -7,7 +7,7 @@ import PurchaseReturnSheet from './PurchaseReturnSheet'
 import DownloadButton from '@/components/DownloadButton'
 import Help from '@/components/Help'
 import { useState } from 'react'
-import { ClipboardList } from 'lucide-react'
+import { ClipboardList, Undo2 } from 'lucide-react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import PeriodPicker, { periodOf, periodQuery, type Period } from '@/features/counter/PeriodPicker'
 import ReturnsReport from './ReturnsReport'
@@ -79,6 +79,7 @@ export function PurchasesPage() {
 export function PurchaseDetailPage() {
   const { id } = useParams()
   const nav = useNavigate()
+  const { pick } = useLang()
   const role = useAuth((s) => s.me?.user.role)
   const { data: p, isLoading } = usePurchase(id)
   // owner 2026-11-15 (ADR-081): opened from a phone's page with ?return=<device id>
@@ -86,6 +87,7 @@ export function PurchaseDetailPage() {
   // ADR-158: the Return screen names the line that goes back (`?return=1&line=`)
   const returnLine = new URLSearchParams(window.location.search).get('line')
   const [returning, setReturning] = useState(() => !!returnFor)
+  const [lineBack, setLineBack] = useState<string | null>(null)
   // ADR-090: opened from a phone's page with ?delete=1, the delete sheet opens by itself
   const [voiding, setVoiding] = useState(() => new URLSearchParams(window.location.search).get('delete') === '1')
   const [reason, setReason] = useState('')
@@ -109,7 +111,17 @@ export function PurchaseDetailPage() {
       </div>
       <List>
         {p.lines.map((l) => (
-          <Row key={l.id} title={<span className={l.returned_at ? 'line-through opacity-60' : ''}>{l.device_label ?? l.description}</span>} sub={l.imei1 ? <span dir="ltr">{l.imei1}</span> : <span dir="ltr">× {l.qty}</span>} right={<MoneyText value={l.net_cost} tone="ink" />} onClick={l.device_id ? () => nav(`/stock/${l.device_id}`) : undefined} />
+          <Row key={l.id} title={<span className={l.returned_at ? 'line-through opacity-60' : ''}>{l.device_label ?? l.description}</span>} sub={
+            <span className="flex flex-wrap items-center gap-1.5">
+              {l.imei1 ? <span dir="ltr">{l.imei1}</span> : <span dir="ltr">× {l.qty}</span>}
+              {/* ADR-213: this line goes back to the seller — the live return sheet, on this line */}
+              {p.status === 'posted' && !l.returned_at ? (
+                <button type="button" onClick={(e) => { e.stopPropagation(); setLineBack(l.id); setReturning(true) }} className="tap inline-flex min-h-[32px] items-center gap-1 rounded-full border border-line bg-surface px-2.5 text-xs font-bold text-ink" data-testid="line-give-back">
+                  <Undo2 size={14} />{pick('unit.giveBackThis')}
+                </button>
+              ) : null}
+            </span>
+          } right={<MoneyText value={l.net_cost} tone="ink" />} onClick={l.device_id ? () => nav(`/stock/${l.device_id}`) : undefined} />
         ))}
       </List>
       <div className="hero flex flex-col gap-1 p-4">
@@ -125,7 +137,7 @@ export function PurchaseDetailPage() {
       <WaShare kind="purchase" id={p.id} />
       {p.status === 'posted' ? (
         <div className="grid grid-cols-2 gap-2">
-          <BiButton text="pret.button" size="md" variant="secondary" onClick={() => setReturning(true)} data-testid="purchase-return" />
+          <BiButton text="pret.button" size="md" variant="secondary" onClick={() => { setLineBack(null); setReturning(true) }} data-testid="purchase-return" />
           {/* ADR-090: edit the lines / costs / payment — the form opens filled; saving replaces this bill */}
           {canManage && !p.exchange_id ? <div className="col-span-2 flex items-center gap-1"><div className="min-w-0 flex-1"><BiButton text="sedit.purchaseButton" size="md" variant="secondary" full onClick={() => nav(`/purchase/new?replace=${p.id}`)} data-testid="purchase-edit-bill" /></div><Help term="sedit.button" size="sm" /></div> : null}
           {/* ADR-090: an exchange's trade-in is deleted with its sale, as one */}
@@ -145,7 +157,7 @@ export function PurchaseDetailPage() {
           <BiButton text="common.save" full loading={move.isPending} disabled={!to || to.id === p.party_id || reason.trim().length < 2} onClick={async () => { await move.mutateAsync({ party_id: to!.id, reason: reason.trim() }); setMoving(false) }} data-testid="purchase-party-save" />
         </div>
       </Sheet>
-      {p.status === 'posted' ? <PurchaseReturnSheet p={p} open={returning} onClose={() => setReturning(false)} preselect={returnFor ? p.lines.filter((l) => (returnLine ? l.id === returnLine : l.device_id === returnFor) && !l.returned_at).map((l) => l.id) : undefined} /> : null}
+      {p.status === 'posted' ? <PurchaseReturnSheet p={p} open={returning} onClose={() => setReturning(false)} preselect={lineBack ? [lineBack] : returnFor ? p.lines.filter((l) => (returnLine ? l.id === returnLine : l.device_id === returnFor) && !l.returned_at).map((l) => l.id) : undefined} /> : null}
       <Sheet open={voiding} onClose={() => setVoiding(false)} title="common.void">
         <div className="flex flex-col gap-3">
           <DeleteBlockers kind="purchase" id={p.id} open={voiding} onGo={() => setVoiding(false)} />

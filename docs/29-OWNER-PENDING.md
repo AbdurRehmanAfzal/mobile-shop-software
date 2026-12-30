@@ -81,6 +81,16 @@ the accessories "Opening stock" batches (made by the migration).
 
 ## D. Manual testing (nothing tested by you yet)
 
+### A phone bought here comes back in the exchange; Return everywhere; "Any cutting?" (2026-12-30, ADR-213)
+
+| Done | What | Why |
+|---|---|---|
+| [ ] | Exchange → a customer who bought a phone from you → his phones are listed → tap one, cutting 2,000 | sold for, paid, udhaar, cost and profit shown; "taken back for" and "goes into the new phone" worked out |
+| [ ] | Finish the exchange, open his khata | the old bill shows a return, the new bill is paid by what the old one freed, no second purchase of the phone |
+| [ ] | Delete that exchange | the old bill, the khata and the phone are back as before |
+| [ ] | A sale bill → **Return** on one line; the return form → **Any cutting?** 3,000 | the credit becomes price − 3,000 |
+| [ ] | A dealer's page → Phones → **Give back** on a phone still in stock; a new purchase from him → **Give back a phone…** | the phone goes back to him on the same bill, his khata is right |
+
 ### Paid in two ways on udhaar and on a fee (2026-12-30, ADR-211)
 
 | Done | What | Why |

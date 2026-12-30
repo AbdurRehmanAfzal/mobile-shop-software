@@ -589,6 +589,8 @@ Plan, research, assumptions `docs/34-REPAIR-LABS-PLAN.md`, ADR-044.
 
 - [x] 2026-12-30 — Paid in two ways on udhaar and on a fee (ADR-211): the switch shows on udhaar at once, the parts make "Paid now" and the rest stays udhaar; the control room's hand-recorded fee can be cash + bank too.
 
+- [x] 2026-12-30 — A phone the customer bought here comes back in the exchange as a return (ADR-213): his phones are listed with sold for / cost / profit / udhaar and a cutting; a dealer's phone can be given back on a new purchase; Return / Give back on bill lines and a person's phones; the return form asks "Any cutting?".
+
 ## Owner side (open)
 Server env variables, server commands, manual testing and decisions: `docs/29-OWNER-PENDING.md` — none done yet (2026-11-01).
 

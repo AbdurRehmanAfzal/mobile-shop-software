@@ -1043,7 +1043,29 @@
     "oldCheck": "ID card check of the old phone",
     "oldCheckLater": "Check later",
     "pendingNew": "The new phone's ID card check is pending",
-    "skipAndGive": "Skip and exchange (I know this person)"
+    "skipAndGive": "Skip and exchange (I know this person)",
+    "own": {
+      "badge": "Bought here",
+      "bill": "Sold on bill",
+      "soldFor": "Sold to him for",
+      "paid": "Paid on that bill",
+      "owed": "Still owed on that bill",
+      "cost": "It cost you",
+      "profit": "You made on it",
+      "cut": "Any cutting? (cut)",
+      "backFor": "Taken back for",
+      "clears": "Clears his udhaar on that bill",
+      "frees": "Goes into the new phone",
+      "profitBack": "Its profit comes off your profit; the cutting is your income.",
+      "notThis": "Not this phone",
+      "title": "Phones {{name}} bought from you",
+      "hint": "Is he giving back one of these? Tap it: it comes back as a return of that bill, no buying again.",
+      "orOther": "Or a phone that is not from your shop:",
+      "ours": "This IMEI was sold by you on bill {{bill}}.",
+      "useReturn": "Take it back as a return",
+      "cutShort": "Cutting",
+      "returnNo": "Return"
+    }
   },
   "report": {
     "title": "Reports",
@@ -4453,7 +4475,9 @@
     "toGiveShort": "to give",
     "toGetShort": "to get",
     "forBills": "For these bills",
-    "dealTitle": "Its purchase and sale"
+    "dealTitle": "Its purchase and sale",
+    "returnThis": "Return",
+    "giveBackThis": "Give back"
   },
   "confirm": {
     "title": "Check before you sell",
@@ -9189,5 +9213,14 @@
     "overBill": "The parts are more than the bill. Make one smaller.",
     "paidNow": "Paid now",
     "restUdhaar": "Stays udhaar"
+  },
+  "gback": {
+    "title": "Give back a phone you bought from {{name}}?",
+    "hint": "Tick a phone you still have from him: it goes back to him as a return of that purchase, on this same bill.",
+    "cut": "Any cutting he keeps?",
+    "backFor": "He takes them back for",
+    "left": "Left to pay him for this bill",
+    "heOwes": "He owes you after this bill",
+    "khata": "It goes into his khata with this bill; pay him only what is left."
   }
 }
