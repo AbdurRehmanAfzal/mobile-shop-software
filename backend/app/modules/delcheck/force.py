@@ -209,10 +209,12 @@ class _Run:
         from app.modules.purchases.models import Purchase
 
         self.payments_on(ex.party_id, ex.invoice_id)
-        self.payments_on(ex.party_id, ex.purchase_id)
         self.returns_of(ex.invoice_id)
-        self.returns_of(ex.purchase_id)
-        old = self.db.get(Purchase, ex.purchase_id)
+        old = None
+        if ex.purchase_id:  # ADR-213: an exchange that only took back the shop's own phone
+            self.payments_on(ex.party_id, ex.purchase_id)
+            self.returns_of(ex.purchase_id)
+            old = self.db.get(Purchase, ex.purchase_id)
         for ln in old.lines if old else []:
             if ln.device_id:
                 self.free_device(ln.device_id, depth + 1)

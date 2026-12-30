@@ -3914,6 +3914,16 @@
       "title": "Typing mistake or a real change",
       "body": "Typing mistake: the price was written wrong but the money paid at the purchase was the right price — e.g. typed 40,000, paid 45,000. The difference is corrected in the galla (5,000 more paid out); the seller's khata stays clear. Typed 30,000 for a 25,000 phone: 5,000 comes back into the galla. The price really changed: the difference is owed and goes to the seller's khata, as before.",
       "example": "Typed 40,000, gave 45,000: Typing mistake → the galla shows 5,000 more paid, the khata stays 0."
+    },
+    "giveBack": {
+      "title": "Give back a phone to the dealer",
+      "body": "A phone you bought from this same dealer and still have can go back to him on the new purchase. It leaves your stock at its cost, his bill goes down by what he takes it back for, and his khata joins both bills.",
+      "example": "New bill 60,000. You give back a phone bought for 25,000, cutting 1,000 → he takes it back for 24,000, you pay him 36,000."
+    },
+    "giveBackCut": {
+      "title": "Dealer's cutting",
+      "body": "What the dealer keeps off the price when he takes the phone back. It is your loss on that phone.",
+      "example": "Bought for 25,000, cutting 1,000 → back for 24,000."
     }
   },
   "label": {
@@ -5065,6 +5075,16 @@
       "title": "Shop pays now",
       "body": "When the new phone costs less than the old one's agreed value, the shop owes the difference. Pay all of it now, part of it, or nothing; what is not paid now stays in the customer's khata as owed to them and is paid later from the khata (Pay).",
       "example": "Owes 15,000, pays 5,000 now: 10,000 To give to customer. Later 4,000 and then 6,000 close it."
+    },
+    "takeBack": {
+      "title": "A phone he bought from you",
+      "body": "When a customer hands back a phone your shop sold him, it is not bought again: it comes back as a return of that bill line. It goes into stock at its old cost, that sale's profit comes off, any udhaar left on that bill is cleared first, and what he had paid (less your cutting) goes into the new phone.",
+      "example": "Sold for 30,000, he paid 20,000 (10,000 udhaar). Cutting 2,000 → taken back for 28,000: 10,000 clears the udhaar, 18,000 goes into the new phone."
+    },
+    "cut": {
+      "title": "Cutting",
+      "body": "What you keep from the phone's price when you take it back. Type it and the rest is worked out: taken back for = sold for − cutting. The cutting is your income.",
+      "example": "Sold for 30,000, cutting 2,000 → taken back for 28,000."
     }
   },
   "invoices": {

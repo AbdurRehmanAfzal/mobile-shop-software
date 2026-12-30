@@ -96,8 +96,18 @@ def _keep(rows: list[dict], who: str) -> list[dict]:
     return rows[:LIMIT]
 
 
-def sold(db: Session, shop_id: uuid.UUID, q: str | None = None, who: str = "all") -> list[dict]:
-    """lines of the shop's sale bills that have not come back yet, newest first"""
+def sold(
+    db: Session,
+    shop_id: uuid.UUID,
+    q: str | None = None,
+    who: str = "all",
+    *,
+    party_id: uuid.UUID | None = None,
+    can_cost: bool = False,
+) -> list[dict]:
+    """lines of the shop's sale bills that have not come back yet, newest first; `party_id`: one
+    person's (ADR-213: the phones a customer bought here, for the exchange); `can_cost`: with the
+    line's cost and profit"""
     stmt = (
         select(InvoiceLine, Invoice, Device, Party)
         .join(Invoice, Invoice.id == InvoiceLine.invoice_id)
@@ -114,6 +124,8 @@ def sold(db: Session, shop_id: uuid.UUID, q: str | None = None, who: str = "all"
     cond = _search(q, Invoice.no, InvoiceLine.description)
     if cond is not None:
         stmt = stmt.where(cond)
+    if party_id is not None:
+        stmt = stmt.where(Invoice.party_id == party_id)
     stmt = stmt.order_by(Invoice.date.desc(), Invoice.created_at.desc(), InvoiceLine.line_no)
     names: dict = {}
     out = []
@@ -136,12 +148,23 @@ def sold(db: Session, shop_id: uuid.UUID, q: str | None = None, who: str = "all"
                 "bill_total": inv.total,
                 "bill_paid": inv.paid,
                 "bill_due": money(max(ZERO, inv.total - inv.returned_total - inv.paid)),
+                "cost": ln.cost if can_cost else None,
+                "profit": money(ln.line_total - ln.cost)
+                if can_cost and ln.cost is not None
+                else None,
             }
         )
     return _keep(out, who)
 
 
-def bought(db: Session, shop_id: uuid.UUID, q: str | None = None, who: str = "all") -> list[dict]:
+def bought(
+    db: Session,
+    shop_id: uuid.UUID,
+    q: str | None = None,
+    who: str = "all",
+    *,
+    party_id: uuid.UUID | None = None,
+) -> list[dict]:
     """lines of the shop's purchase bills that have not gone back: a phone only while it is in the
     shop (in stock or marked faulty), counted items as bought"""
     stmt = (
@@ -164,6 +187,8 @@ def bought(db: Session, shop_id: uuid.UUID, q: str | None = None, who: str = "al
     cond = _search(q, Purchase.no, PurchaseLine.description)
     if cond is not None:
         stmt = stmt.where(cond)
+    if party_id is not None:  # ADR-213: what the shop bought from this dealer and still has
+        stmt = stmt.where(Purchase.party_id == party_id)
     stmt = stmt.order_by(Purchase.date.desc(), Purchase.created_at.desc(), PurchaseLine.line_no)
     names: dict = {}
     out = []

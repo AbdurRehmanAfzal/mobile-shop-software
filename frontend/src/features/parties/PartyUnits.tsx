@@ -6,7 +6,7 @@
  *  model, per brand and in all, each level opening the next, with pay / receive for a whole model or
  *  brand. The plain list stays one tap away. */
 
-import { ArrowDown, ArrowUp, ChevronDown, Smartphone } from 'lucide-react'
+import { ArrowDown, ArrowUp, ChevronDown, Smartphone, Undo2 } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { BiLabel, BiSegmented, useLang } from '@/components/Bilingual'
@@ -38,6 +38,13 @@ function sum(rows: UnitRow[]): Sum {
   return s
 }
 const open = (rows: UnitRow[], role: UnitRow['role']) => rows.filter((r) => r.role === role && !r.returned_at && Number(r.remaining ?? 0) > 0).sort((a, b) => a.date.localeCompare(b.date))
+/** ADR-213 (shopkeepers 2026-12-30): where a sold phone can come back, or a bought one go back —
+ *  only the live return forms, opened on that phone (never a return made here) */
+export function returnPath(r: UnitRow, canCost: boolean): string | null {
+  if (r.returned_at) return null
+  if (r.role === 'sold_to') return r.status === 'sold' ? `/return/new?device=${r.device_id}` : null
+  return canCost && (r.status === 'in_stock' || r.status === 'faulty') ? `/purchases/${r.doc_id}?return=${r.device_id}` : null
+}
 const alloc = (r: UnitRow): Allocation => ({ document_type: r.doc_type, document_id: r.doc_id, document_no: r.no, remaining: Number(r.remaining ?? 0) })
 
 type Paying = { rows: UnitRow[]; dir: 'in' | 'out'; title: string }
@@ -70,8 +77,15 @@ export default function PartyUnits({ party }: { party: Party }) {
   ]
   const actions = (r: UnitRow) => {
     const bought = r.role === 'bought_from'
-    if (!shown(r) || r.returned_at || !(Number(r.remaining ?? 0) > 0)) return null
-    return <RowBtn Icon={bought ? ArrowUp : ArrowDown} label={bought ? 'unit.payForThis' : 'unit.receiveForThis'} onClick={() => payOne(r)} solid testid="unit-pay" />
+    const ret = returnPath(r, canCost)
+    const payBtn = shown(r) && !r.returned_at && Number(r.remaining ?? 0) > 0
+    if (!ret && !payBtn) return null
+    return (
+      <>
+        {payBtn ? <RowBtn Icon={bought ? ArrowUp : ArrowDown} label={bought ? 'unit.payForThis' : 'unit.receiveForThis'} onClick={() => payOne(r)} solid testid="unit-pay" /> : null}
+        {ret ? <RowBtn Icon={Undo2} label="unit.returnThis" onClick={() => nav(ret)} testid="unit-return" /> : null}
+      </>
+    )
   }
   return (
     <Section title={{ en: `${pick('unit.phones')} (${data.rows.length})`, ur: `${pick('unit.phones')} (${data.rows.length})`, roman: `${pick('unit.phones')} (${data.rows.length})` }} help="party.units">
@@ -244,6 +258,7 @@ function UnitCard({ r, canCost, onPay }: { r: UnitRow; canCost: boolean; onPay: 
   const bought = r.role === 'bought_from'
   const hidden = bought && !canCost
   const rem = Number(r.remaining ?? 0)
+  const ret = returnPath(r, canCost)
   return (
     <div className="flex flex-col gap-2 px-4 py-3" data-testid="unit-row">
       <button type="button" onClick={() => nav(`/stock/${r.device_id}`)} className="tap flex items-center gap-3 text-start">
@@ -275,6 +290,11 @@ function UnitCard({ r, canCost, onPay }: { r: UnitRow; canCost: boolean; onPay: 
           ) : null}
         </div>
       ) : <BiLabel text="unit.costHidden" size="sm" tone="text-muted" />}
+      {ret ? (
+        <button type="button" onClick={() => nav(ret)} className={`tap flex min-h-[44px] items-center justify-center gap-2 rounded-2xl border border-line bg-surface px-3 font-bold text-ink ${ur ? cls('sm') : 'text-sm'}`} data-testid="unit-return">
+          <Undo2 size={18} />{pick(bought ? 'unit.giveBackThis' : 'unit.returnThis')}
+        </button>
+      ) : null}
     </div>
   )
 }

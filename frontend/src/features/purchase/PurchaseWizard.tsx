@@ -8,6 +8,7 @@ import { BiButton, BiInput, BiLabel, BiSegmented, useLang } from '@/components/B
 import Help from '@/components/Help'
 import GoodsInstead from '@/components/GoodsInstead'
 import PayPicker, { PartPay, billPayReady, billPayment, newPay, type PayState } from '@/components/PayPicker'
+import GiveBack, { giveBackBody, type GiveBackPick } from './GiveBack'
 import SplitPay, { newSplit, splitParts, splitReady, splitSum, type SplitState } from '@/components/SplitPay'
 import NotInPackage from '@/components/NotInPackage'
 import StockItemPicker from '@/components/StockItemPicker'
@@ -84,6 +85,9 @@ export default function PurchaseWizard() {
   const [skipped, setSkipped] = useDraft<Record<string, boolean>>('purchase.skipped', {})
   const [labels, setLabels] = useState(false)
   const [party, setParty] = useDraft<Party | null>('purchase.party', null)
+  // ADR-213: phones bought from this same person that go back to him on this bill
+  const [giveBack, setGiveBack] = useState<GiveBackPick[]>([])
+  useEffect(() => { setGiveBack([]) }, [party?.id])
   const [devices, setDevices] = useDraft<DeviceLineDraft[]>('purchase.devices', [])
   const [misc, setMisc] = useDraft<Misc[]>('purchase.misc', [])
   const [pickingItem, setPickingItem] = useState(false)
@@ -187,6 +191,7 @@ export default function PurchaseWizard() {
       reference: reference || undefined,
       due_date: udhaar && dueDate ? dueDate : undefined,
       purchased_at: earlier && when ? new Date(when).toISOString() : undefined,
+      ...(giveBack.length && !replaceId ? { give_back: giveBackBody(giveBack) } : {}),
     }
     const res = replaceId ? await rep.mutateAsync({ ...body, reason: replaceWhy.trim() }) : await m.mutateAsync(body)
     if (isQueued(res)) {
@@ -323,6 +328,7 @@ export default function PurchaseWizard() {
 
           {devices.length || misc.some((x) => x.description) ? (
             <>
+              {party && !replaceId ? <GiveBack party={party} value={giveBack} onChange={setGiveBack} total={total} /> : null}
               <div className="flex items-center gap-1"><BiLabel text="counter.paidHowBuy" size="md" bold /><Help term="purchase.paidHow" size="sm" /></div>
               <PayPicker value={pay} onChange={(p) => { setGoods(false); setGiveAfter(false); setPay(p) }} goods={onKhata ? undefined : () => setGoods(!goods)} goodsOn={goods} />
               {splitHere && !udhaar && !goods ? <SplitPay value={split} onChange={setSplit} total={paid} /> : null}

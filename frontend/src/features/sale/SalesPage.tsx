@@ -5,7 +5,7 @@ import DeleteBlockers from '@/components/DeleteBlockers'
 import DeleteWarning from '@/components/DeleteWarning'
 import DownloadButton from '@/components/DownloadButton'
 import { FbrBillStatus } from '@/features/more/FbrCard'
-import { Plus } from 'lucide-react'
+import { Plus, Undo2 } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { BiButton, BiInput, BiLabel, BiSegmented, useLang } from '@/components/Bilingual'
@@ -16,7 +16,7 @@ import { BtnText, Chip, Empty, ErrorText, fmtDate, KV, List, Loading, MoneyText,
 import { useAuth } from '@/lib/auth'
 import { openPrintable } from '@/lib/files'
 import { useDocMutation, useSale, useSales } from '@/lib/queries'
-import type { Invoice, Party, PaymentDetail, ReturnDoc } from '@/lib/types'
+import type { Invoice, Party, PaymentDetail } from '@/lib/types'
 import ListView, { amt, type Col } from '@/components/ListView'
 import PartyPicker from '@/components/PartyPicker'
 import WaShare from '@/components/WaShare'
@@ -115,13 +115,9 @@ export function SaleDetailPage() {
   const { pick } = useLang()
   const role = useAuth((s) => s.me?.user.role)
   const { data: inv, isLoading } = useSale(id)
-  const [returning, setReturning] = useState(false)
   // ADR-090: opened from a phone's page with ?delete=1, the delete sheet opens by itself
   const [voiding, setVoiding] = useState(() => new URLSearchParams(window.location.search).get('delete') === '1')
   const [reason, setReason] = useState('')
-  const [selected, setSelected] = useState<string[]>([])
-  const [settlement, setSettlement] = useState<'refund' | 'credit' | 'income'>('refund')
-  const ret = useDocMutation<Record<string, unknown>, ReturnDoc>('POST', () => '/api/v1/returns/sale')
   const voidM = useDocMutation<{ reason: string }, Invoice>('POST', () => `/api/v1/sales/${id}/void`)
   // owner 2026-11-12 (ADR-065): sold to "Walk-in" or the wrong person by mistake; ?change=1 opens it
   const [moving, setMoving] = useState(() => new URLSearchParams(window.location.search).get('change') === '1')
@@ -156,6 +152,11 @@ export function SaleDetailPage() {
                 {l.accessories_given.length ? <Chip text={{ en: l.accessories_given.join(', '), ur: l.accessories_given.map((g) => pick(`stock.acc.${g}`)).join('، ') }} tone="ok" /> : null}
                 {l.accessories_pending.length ? <Chip text={{ en: `pending: ${l.accessories_pending.map((p) => p.kind).join(', ')}`, ur: `باقی: ${l.accessories_pending.map((p) => pick(`stock.acc.${p.kind}`)).join('، ')}` }} tone="warn" /> : null}
                 {l.warranty_days && active && !l.returned_at ? <WarrantyChip from={inv.date} days={l.warranty_days} /> : null}
+                {active && !l.returned_at ? (
+                  <button type="button" onClick={(e) => { e.stopPropagation(); nav(`/return/new?invoice=${inv.id}&line=${l.id}`) }} className="tap inline-flex min-h-[32px] items-center gap-1 rounded-full border border-line bg-surface px-2.5 text-xs font-bold text-ink" data-testid="line-return">
+                    <Undo2 size={14} />{pick('unit.returnThis')}
+                  </button>
+                ) : null}
               </span>
             }
             right={
@@ -186,7 +187,8 @@ export function SaleDetailPage() {
       <div className="grid grid-cols-2 gap-2">
         <BiButton text="sale.printThermal" act="paper" size="md" onClick={() => openPrintable(`/api/v1/sales/${inv.id}/receipt?format=thermal`)} />
         <BiButton text="sale.printA4" size="md" variant="secondary" onClick={() => openPrintable(`/api/v1/sales/${inv.id}/receipt?format=a4`)} />
-        {active && inv.party_id ? <BiButton text="sale.return" size="md" variant="secondary" onClick={() => { setSelected(inv.lines.filter((l) => !l.returned_at).map((l) => l.id)); setReturning(true) }} /> : null}
+        {/* ADR-213: the bill's return is the live return form (its cutting, its preview), never a sheet of its own */}
+        {active ? <BiButton text="sale.return" size="md" variant="secondary" onClick={() => nav(`/return/new?invoice=${inv.id}`)} data-testid="sale-return" /> : null}
         {/* ADR-090: edit the lines / prices / payment — the form opens filled; saving replaces this bill */}
         {active && canManage && !inv.exchange_id ? <span className="col-span-2 flex items-center gap-1"><span className="min-w-0 flex-1"><BiButton text="sedit.button" size="md" variant="secondary" full onClick={() => nav(`/sale/new?replace=${inv.id}`)} data-testid="sale-edit-bill" /></span><Help term="sedit.button" size="sm" /></span> : null}
         {/* ADR-090: an exchange's sale is deleted with its trade-in, as one */}
@@ -202,23 +204,6 @@ export function SaleDetailPage() {
           <BiInput label="common.reason" value={why} onChange={(e) => setWhy(e.target.value)} maxLength={200} help={<Help term="sale.fixReason" size="sm" />} />
           <ErrorText error={move.error} />
           <BiButton text="common.save" full loading={move.isPending} disabled={!to || to.id === inv.party_id || why.trim().length < 2} onClick={async () => { await move.mutateAsync({ party_id: to!.id, reason: why.trim() }); setMoving(false) }} data-testid="sale-customer-save" />
-        </div>
-      </Sheet>
-      <Sheet open={returning} onClose={() => setReturning(false)} title="sale.return">
-        <div className="flex flex-col gap-3">
-          <BiLabel text="sale.selectLines" size="sm" tone="text-muted" />
-          {inv.lines.filter((l) => !l.returned_at).map((l) => (
-            <label key={l.id} className="card flex items-center gap-3">
-              <input type="checkbox" checked={selected.includes(l.id)} onChange={(e) => setSelected(e.target.checked ? [...selected, l.id] : selected.filter((x) => x !== l.id))} className="h-6 w-6 accent-[#136F56]" />
-              <span className="flex-1 text-sm font-semibold">{l.device_label ?? l.description}</span>
-              <MoneyText value={l.line_total} tone="ink" size="sm" />
-            </label>
-          ))}
-          <span className="flex items-center gap-1"><BiLabel text="sale.settlement" size="md" tone="text-muted" /><Help term="sale.settlement" size="sm" /></span>
-          <BiSegmented value={settlement} onChange={setSettlement} options={[{ value: 'refund', text: 'sale.refund' }, { value: 'credit', text: 'sale.credit' }, { value: 'income', text: 'sale.income' }]} />
-          <BiInput label="common.reason" help={<Help term="sale.returnReason" size="sm" />} value={reason} onChange={(e) => setReason(e.target.value)} />
-          <ErrorText error={ret.error} />
-          <BiButton text="common.confirm" full loading={ret.isPending} disabled={!selected.length} onClick={async () => { await ret.mutateAsync({ invoice_id: inv.id, line_ids: selected, settlement, reason: reason || undefined }); setReturning(false) }} />
         </div>
       </Sheet>
       <Sheet open={voiding} onClose={() => setVoiding(false)} title="common.void">
