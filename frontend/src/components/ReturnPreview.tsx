@@ -8,6 +8,7 @@ import { AlertTriangle, ArrowRight } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { BiLabel, useLang } from '@/components/Bilingual'
 import { ErrorText, Loading, MoneyText, fmtDate } from '@/components/ui'
+import Help from '@/components/Help'
 import { api, ApiError } from '@/lib/api'
 import { withCur } from '@/lib/format'
 
@@ -21,7 +22,7 @@ export interface Preview {
   cash?: { account: string; change: M }[]; cash_total?: M; khata?: { party_id: string; name: string; before: M; after: M }[]
   /** ADR-210: the bill's money told as the flow picture tells it (a return of a sale) */
   bill_total?: M; bill_paid?: M; bill_due_before?: M; due_cleared?: M; paid_for_it?: M; left_in_khata?: M; can_adjust?: M; margin_back?: M
-  stock_value?: M; sales_change?: M; cogs_reversed?: M; retained_income?: M; profit?: M; journal?: { account: string; debit: M; credit: M }[]; balanced?: boolean
+  stock_value?: M; sales_change?: M; cogs_reversed?: M; retained_income?: M; profit?: M; profit_left?: M; journal?: { account: string; debit: M; credit: M }[]; balanced?: boolean
 }
 
 const rs = (v: M | number | null | undefined) => withCur(Math.abs(Number(v ?? 0)).toLocaleString('en-US', { maximumFractionDigits: 0 }))
@@ -139,6 +140,8 @@ export default function ReturnPreview({ pv, loading, error, changed }: { pv: Pre
           {Number(pv.cogs_reversed ?? 0) ? row(pick('ret.pv.cogs'), `${Number(pv.cogs_reversed) < 0 ? '− ' : '+ '}${rs(pv.cogs_reversed)}`, 'pv-cogs') : null}
           {Number(pv.retained_income ?? 0) ? row(pick('ret.pv.income'), `${Number(pv.retained_income) < 0 ? '− ' : '+ '}${rs(pv.retained_income)}`, 'pv-income') : null}
           <div className="flex items-center justify-between gap-3 py-1.5 text-sm"><span className="text-muted">{pick('ret.pv.profit')}</span><span data-testid="pv-profit"><MoneyText value={pv.profit} tone="auto" size="sm" signed /></span></div>
+          {/* owner 2026-12-31: what the shop has made on the pieces after this return (a sale's only) */}
+          {pv.profit_left != null && Number(pv.margin_back ?? 0) ? <div className="flex items-center justify-between gap-3 py-2"><span className="flex items-center gap-1 text-[15px] font-extrabold">{pick('ret.t.left')}<Help term="ret.left" size="sm" /></span><span data-testid="pv-profit-left"><MoneyText value={pv.profit_left} tone="auto" size="md" signed /></span></div> : null}
           {pv.journal?.length ? (
             <details className="py-1.5">
               <summary className={`cursor-pointer text-muted ${tiny}`}>{pick('ret.pv.journal')}{pv.balanced ? ` · ${pick('ret.pv.balanced')}` : ''}</summary>

@@ -362,6 +362,13 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-214 · 2026-12-31 · Accepted · A return says the shop's whole profit on the phone
+Context: the owner, on RET-000004 (sold 515,000, cost 500,000, cut 25,000): the card said "Effect on profit 10,000" and nothing said what the shop has made on the phone now. Asked for the figure, a profit column, the detail, and the same wherever returns show.
+Decision:
+- The server gives `profit_left` = the returned pieces' sale profit − the profit the return takes back + the cut (VIEW_COST, a login that may see profit, customers' returns only): per return and in the totals of the returns report (`report.py`), per return, per person and in the totals of the returns list (`ledger.py`), and in the return's preview (`preview.py`, = the cut income). The list's file gets "Sale profit taken back", "Effect on profit" and "Profit now" columns on the same rule.
+- App: "Shop's profit on this now (sale + return)" (`ret.t.left`, help `ret.left`) as a tile, a bold line of the return's card, a line of each card in the list (with its two parts) and of each person; a "Profit now" column (`lv.c.profitNow`, `auto`) with "taken back" and "effect" as columns not ticked at first; each phone of the detail shows "Profit on its sale"; the preview and the exchange's take-back card show the same line. "Effect on profit" stays as it was.
+Consequences: every figure is the server's — a new place that shows a return's profit reads `profit_left`; `tests/test_returns_report.py`, `test_returns_ledger.py`, `test_returns_preview.py` and `e2e/exchange-take-back.spec.ts` pin it.
+
 ## ADR-213 · 2026-12-30 · Accepted · A phone the customer bought here comes back in the exchange as a return
 Context: shopkeepers — in an exchange the old phone is sometimes one the shop sold that same customer. The software bought it again as a trade-in, so the old sale's profit stayed, the udhaar on its bill stayed open and the phone had two purchases. They want the exchange to tell the two apart, show what it was sold for, its cost, profit and udhaar, take a cutting, and the same the other way on a purchase from a dealer; a Return button wherever a sold phone shows; and the return form to ask "any cutting?" and work the rest out.
 Decision:

@@ -56,6 +56,7 @@ test('a phone sold here comes back in the exchange as a return with a cutting', 
   await page.getByTestId('ex-cut').fill('2000')
   await expect(page.getByTestId('ex-back-for')).toHaveText('28,000')
   await expect(page.getByTestId('ex-frees')).toHaveText('18,000')
+  await expect(page.getByTestId('ex-profit-left')).toHaveText('2,000')
   await page.getByTestId('ex-back-next').click()
   await page.getByRole('button', { name: /^Next/ }).click()
   // 60,000 − 18,000: the customer pays 42,000; nothing paid now → his khata 42,000
@@ -66,6 +67,16 @@ test('a phone sold here comes back in the exchange as a return with a cutting', 
   await expect(page.getByTestId('ex-done-return')).toContainText('2,000')
   expect(Number((await get(`/parties/${ali.id}`)).balance)).toBe(42000)
   expect((await get(`/devices/${a}`)).status).toBe('in_stock')
+
+  // owner 2026-12-31: the return says the shop's profit on the phone now — 10,000 sale profit
+  // taken back, 2,000 cut kept → 2,000 — on the report, its detail and the returns list
+  await page.goto('/returns')
+  await expect(page.getByTestId('ret-row-profit').first()).toContainText('2,000', { timeout: 20_000 })
+  await page.getByTestId('ret-row').first().click()
+  await expect(page.getByTestId('ret-profit-left')).toContainText('2,000')
+  await page.goto('/returns/sale')
+  await expect(page.getByTestId('retl-row-profit').first()).toContainText('2,000', { timeout: 20_000 })
+  await expect(page.getByTestId('retl-row-profit').first()).toContainText('10,000')
 
   // the other bill's line: Return opens the return form; "Any cutting?" works the credit out
   await page.goto(`/sales/${billC.id}`)

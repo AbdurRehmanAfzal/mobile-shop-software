@@ -235,6 +235,9 @@ def _dry(db: Session, run, watch: dict, show_cost: bool, extra=None) -> dict:
                     "cogs_reversed": money(cogs),
                     "retained_income": money(income),
                     "profit": money(profit),
+                    # owner 2026-12-31: what the shop has made on these pieces after the return
+                    # (their sale's profit − what comes back + the cut) — the cut it keeps
+                    "profit_left": money(income),
                     "journal": lines,
                 }
             )

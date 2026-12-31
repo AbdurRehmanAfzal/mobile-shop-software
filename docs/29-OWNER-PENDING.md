@@ -81,6 +81,14 @@ the accessories "Opening stock" batches (made by the migration).
 
 ## D. Manual testing (nothing tested by you yet)
 
+### A return's profit everywhere (2026-12-31, ADR-214)
+
+| Done | What | Why |
+|---|---|---|
+| [ ] | Returns → open RET-000004 | "Shop's profit on this now" says Rs. 25,000; each phone shows "Profit on its sale" 15,000 |
+| [ ] | Returns list (table) → the "Profit now" column; tick "Sale profit taken back" / "Effect on profit" | the figures match the card |
+| [ ] | A new return → its preview | the same "profit now" line before saving |
+
 ### A phone bought here comes back in the exchange; Return everywhere; "Any cutting?" (2026-12-30, ADR-213)
 
 | Done | What | Why |

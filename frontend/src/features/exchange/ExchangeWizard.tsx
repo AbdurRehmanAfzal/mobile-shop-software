@@ -185,6 +185,7 @@ export default function ExchangeWizard() {
             <KV k="exchange.own.backFor" help="exchange.cut" v={<span className="num font-bold" dir="ltr" data-testid="ex-back-for">{n(backFor)}</span>} />
             {Number(back.bill_due) > 0 ? <KV k="exchange.own.clears" help="udhaar" v={<span className="num" dir="ltr">− {n(Math.min(Number(back.bill_due), backFor))}</span>} /> : null}
             <KV k="exchange.own.frees" help="exchange.takeBack" v={<span className="num font-bold text-ok" dir="ltr" data-testid="ex-frees">{n(frees)}</span>} />
+            {back.profit !== null ? <KV k="ret.t.left" help="ret.left" v={<span className="num font-bold" dir="ltr" data-testid="ex-profit-left">{n(cutNum)}</span>} /> : null}
             {back.profit !== null ? <BiLabel text="exchange.own.profitBack" size="sm" tone="text-muted" /> : null}
           </div>
           <BiButton text="exchange.own.notThis" icon={<Pencil size={18} />} variant="ghost" full onClick={() => { setBack(null); setCut('') }} />

@@ -27,7 +27,7 @@ export interface ReturnRow {
   amount: M; refund: M; refund_account: string | null; kept: M; to_khata: M; reason_code: string | null; reason: string | null
   items: Item[]; item_condition?: string | null; replaces_no?: string | null; in_warranty: boolean; another_bill: { id: string; no: string; date: string; total: M } | null; profit_undone?: M; net?: M; profit_left?: M
 }
-interface Totals { count: number; phones: number; items: number; amount: M; refund: M; kept: M; to_khata: M; in_warranty: number; took_another: number; sold_again: number; voided: number; profit_undone?: M; net?: M; phones_sold?: number; rate_pct?: number | null }
+interface Totals { count: number; phones: number; items: number; amount: M; refund: M; kept: M; to_khata: M; in_warranty: number; took_another: number; sold_again: number; voided: number; profit_undone?: M; net?: M; profit_left?: M | null; phones_sold?: number; rate_pct?: number | null }
 interface Group { key: string | null; name?: string | null; count: number; amount: M }
 interface Side { totals: Totals; by_reason: Group[]; by_user: Group[]; rows: ReturnRow[] }
 interface Report { date_from: string; date_to: string; show_cost: boolean; sale: Side; purchase: Side }
@@ -59,6 +59,10 @@ export default function ReturnsReport({ url, qk }: { url: string; qk: unknown[] 
     { key: 'why', label: 'lv.c.why', get: (r) => reason(r.reason_code) },
     { key: 'amount', label: 'lv.c.amount', get: (r) => amt(r.amount), money: true, main: 0 },
     { key: 'cut', label: 'lv.c.cut', get: (r) => (Number(r.kept) ? amt(r.kept) : null), money: true, auto: true },
+    // owner 2026-12-31: the shop's profit on the pieces now (sale + return), and its two parts
+    { key: 'profit', label: 'lv.c.profitNow', get: (r) => (r.profit_left == null ? null : Number(r.profit_left)), money: 'signed', auto: true },
+    { key: 'pback', label: 'ret.t.undone', get: (r) => (r.profit_undone == null ? null : Number(r.profit_undone)), money: true, auto: true, off: true },
+    { key: 'pnet', label: 'ret.t.net', get: (r) => (r.net == null ? null : Number(r.net)), money: 'signed', auto: true, off: true },
     { key: 'bill', label: 'lv.c.bill', get: (r) => r.bill_no, ltr: true, off: true },
     { key: 'by', label: 'lv.c.by', get: (r) => r.by, off: true },
   ]
@@ -108,6 +112,7 @@ export default function ReturnsReport({ url, qk }: { url: string; qk: unknown[] 
         {tile(sale ? 'ret.t.kept' : 'ret.t.cutLost', rs(t.kept), undefined, Number(t.kept) ? (sale ? 'text-in' : 'text-payable') : '')}
         {tile('ret.t.toKhata', rs(t.to_khata))}
         {d.show_cost && sale ? tile('ret.t.undone', rs(t.profit_undone)) : null}
+        {d.show_cost && sale && t.profit_left != null ? tile('ret.t.left', <MoneyText value={t.profit_left} tone="auto" size="md" signed />) : null}
         {d.show_cost ? <div className="flex min-w-0 flex-col rounded-2xl bg-surface px-3 py-2.5 shadow-sm ring-1 ring-line" data-testid="ret-net"><span className="flex items-center gap-1"><span className={`text-muted ${ur ? cls('sm') : 'text-[11px] font-semibold'}`}>{pick('ret.t.net')}</span><Help term="ret.net" size="sm" /></span><MoneyText value={t.net} tone="auto" size="md" signed /></div> : null}
         {sale && trade.devices ? tile('ret.t.another', t.took_another) : null}
         {sale && trade.devices ? tile('ret.t.again', t.sold_again) : null}
@@ -132,7 +137,7 @@ export default function ReturnsReport({ url, qk }: { url: string; qk: unknown[] 
                     <Row
                       title={<span>{r.items.map((i) => i.label).join(', ')}</span>}
                       sub={<span className="flex flex-wrap items-center gap-x-1.5 gap-y-1"><span>{r.party_name}</span> · <span dir="ltr">{r.no}</span> · <span dir="ltr">{fmtDate(r.date)}</span><Chip text={`ret.reason.${r.reason_code ?? 'none'}`} tone={r.reason_code === 'fault' ? 'warn' : 'muted'} />{r.another_bill ? <Chip text="ret.t.another" tone="ok" /> : null}</span>}
-                      right={<span className="flex flex-col items-end"><MoneyText value={r.amount} tone="ink" />{Number(r.kept) ? <span className={`text-muted ${small}`}>{pick('counter.cut')} <span className="num" dir="ltr">{rs(r.kept)}</span></span> : null}</span>}
+                      right={<span className="flex flex-col items-end"><MoneyText value={r.amount} tone="ink" />{Number(r.kept) ? <span className={`text-muted ${small}`}>{pick('counter.cut')} <span className="num" dir="ltr">{rs(r.kept)}</span></span> : null}{r.profit_left != null ? <span className={`flex items-center gap-1 text-muted ${small}`} data-testid="ret-row-profit">{pick('lv.c.profitNow')} <MoneyText value={r.profit_left} tone="auto" size="sm" signed /></span> : null}</span>}
                       onClick={() => setOpen(r)}
                     />
                   </div>
@@ -189,6 +194,7 @@ function Detail({ r, showCost, manage, onSaved }: { r: ReturnRow; showCost: bool
           </div>
           <KV k={sale ? 'ret.d.soldFor' : 'ret.d.boughtFor'} v={<span className="num" dir="ltr">{rs(i.price)}</span>} />
           {showCost && i.cost != null ? <KV k="ret.d.cost" v={<span className="num" dir="ltr">{rs(i.cost)}</span>} /> : null}
+          {showCost && sale && i.profit_undone != null ? <KV k="ret.d.saleProfit" help="ret.left" v={<MoneyText value={i.profit_undone} tone="auto" size="sm" signed />} /> : null}
           {i.status_now ? <KV k="ret.d.now" v={<Chip text={`stock.status.${i.status_now}`} tone={stockTone(i.status_now)} />} /> : null}
           {i.sold_again ? <KV k="ret.d.again" v={<span dir="ltr"><span className="num">{rs(i.sold_again.price)}</span> · {fmtDate(i.sold_again.date)}</span>} /> : null}
           {i.sold_again?.profit != null ? <KV k="ret.d.againProfit" v={<MoneyText value={i.sold_again.profit} tone="auto" size="sm" signed />} /> : null}

@@ -266,6 +266,7 @@ def report(
     if show_cost:
         sale_tot["profit_undone"] = money(undone_total)
         sale_tot["net"] = money(sale_tot["kept"] - undone_total)
+        sale_tot["profit_left"] = money(undone_total + sale_tot["net"])
 
     pur_rows, pur_tot = [], _empty_totals()
     for r in pur_docs:

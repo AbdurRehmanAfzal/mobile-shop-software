@@ -77,6 +77,8 @@ def test_sale_return_preview_writes_nothing_and_matches_the_posting(client, owne
     assert pv["cash_total"] == "-68000.00" and len(pv["cash"]) == 1
     assert pv["sales_change"] == "-70000.00" and pv["cogs_reversed"] == "65000.00"
     assert pv["retained_income"] == "2000.00" and pv["profit"] == "-3000.00"
+    # sold 70,000 at a cost of 65,000 (5,000 profit), back with a 2,000 cut: 5,000 − 5,000 + 2,000
+    assert pv["margin_back"] == "-5000.00" and pv["profit_left"] == "2000.00"
     assert pv["devices"][0]["before"] == "sold" and pv["devices"][0]["after"] == "in_stock"
     assert pv["khata"][0]["before"] == "0.00" and pv["khata"][0]["after"] == "0.00"
     assert pv["balanced"] is True and pv["journal"] and pv["no_would_be"] == "RET-000001"

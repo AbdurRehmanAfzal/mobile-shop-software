@@ -5897,7 +5897,8 @@
       "againProfit": "Dobara bechne par munafa",
       "from": "se",
       "yes": "Haan",
-      "open": "Kholein"
+      "open": "Kholein",
+      "saleProfit": "Is ki sale ka profit"
     },
     "whyTitle": "Wapas kyun aa raha hai?",
     "sellAnother": "Isi customer ko doosra phone bechein",
@@ -8833,7 +8834,8 @@
       "lastPaid": "Aakhri adaigi",
       "runsOn": "Kahan chalta hai",
       "lastUsed": "Aakhri istemal",
-      "usedOn": "Istemal ki tareekh"
+      "usedOn": "Istemal ki tareekh",
+      "profitNow": "Ab profit"
     },
     "sortBy": "Tarteeb",
     "turn": "Tarteeb ulat dein",
