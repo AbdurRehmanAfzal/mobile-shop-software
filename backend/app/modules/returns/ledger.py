@@ -142,9 +142,14 @@ def ledger(
         a["pieces"] += len(r["items"])
         for k in MONEY:
             a[k] += r[k]
+        if show_cost and side == "sale":
+            # owner 2026-12-31: what the shop has made on this person's returned pieces now
+            a["profit_left"] = money(a.get("profit_left", ZERO) + (r.get("profit_left") or ZERO))
     if show_cost and side == "sale":
         totals["profit_undone"] = money(sum((r.get("profit_undone") or ZERO for r in rows), ZERO))
-        totals["net"] = money(totals["kept"] - totals["profit_undone"])
+        totals["cost_lowered"] = money(sum((r.get("cost_lowered") or ZERO for r in rows), ZERO))
+        totals["net"] = money(totals["kept"] - totals["profit_undone"] - totals["cost_lowered"])
+        totals["profit_left"] = money(totals["profit_undone"] + totals["net"])
     for k in MONEY:
         totals[k] = money(totals[k])
 
@@ -202,6 +207,9 @@ UR = {
     "Got back": "نقد واپس ملا",
     "Cut": "کٹوتی",
     "To khata": "کھاتے میں",
+    "Sale profit taken back": "واپس لیا گیا منافع",
+    "Effect on profit": "منافع پر اثر",
+    "Profit now": "اب کل منافع",
     "Total of the list": "فہرست کا کل",
 }
 
@@ -213,6 +221,12 @@ def sheet(data: dict, ur: bool) -> tuple[list[str], list[list], str]:
     head = ["Return", "Date", "Bill", "Party", "Type", "Phone", "Item", "Brand", "Model"]
     head += ["IMEI / serial", "Reason", "Sold for" if sale else "Bought for", "Return value"]
     head += ["Handed back" if sale else "Got back", "Cut", "To khata"]
+    # owner 2026-12-31: the profit columns, only where the answer holds them (VIEW_COST, a
+    # login that may see profit, customers' returns)
+    prof = sale and data.get("show_cost") and data["totals"].get("profit_left") is not None
+    pkeys = ("profit_undone", "net", "profit_left")
+    if prof:
+        head += ["Sale profit taken back", "Effect on profit", "Profit now"]
     out = []
     for r in data["rows"]:
         for n, it in enumerate(r["items"]):
@@ -236,12 +250,14 @@ def sheet(data: dict, ur: bool) -> tuple[list[str], list[list], str]:
                     r["kept"] if first else "",
                     r["to_khata"] if first else "",
                 ]
+                + ([(r.get(k) if first else "") for k in pkeys] if prof else [])
             )
     t = data["totals"]
     lines = sum((it["price"] for r in data["rows"] for it in r["items"]), ZERO)
     out.append(
         ["Total of the list", "", "", "", "", "", "", "", "", "", "", money(lines)]
         + [t["amount"], t["refund"], t["kept"], t["to_khata"]]
+        + ([t[k] for k in pkeys] if prof else [])
     )
     if ur:
         head = [UR.get(h, h) for h in head]

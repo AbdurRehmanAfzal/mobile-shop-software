@@ -81,6 +81,22 @@ the accessories "Opening stock" batches (made by the migration).
 
 ## D. Manual testing (nothing tested by you yet)
 
+### Which cost a returned phone keeps (2026-12-31, ADR-215)
+
+| Done | What | Why |
+|---|---|---|
+| [ ] | Sell a phone (cost 500,000) for 515,000 → Return → cutting 25,000 → Take it back | "Which cost should the phone keep?": Earlier cost 500,000 (profit now 25,000) and Cost after the cut 490,000 (profit now 15,000) |
+| [ ] | Pick **Cost after the cut**, confirm, open the phone | its cost is 490,000 |
+| [ ] | Delete that return | the phone is sold again at cost 500,000, profit as before |
+
+### A return's profit everywhere (2026-12-31, ADR-214)
+
+| Done | What | Why |
+|---|---|---|
+| [ ] | Returns → open RET-000004 | "Shop's profit on this now" says Rs. 25,000; each phone shows "Profit on its sale" 15,000 |
+| [ ] | Returns list (table) → the "Profit now" column; tick "Sale profit taken back" / "Effect on profit" | the figures match the card |
+| [ ] | A new return → its preview | the same "profit now" line before saving |
+
 ### A phone bought here comes back in the exchange; Return everywhere; "Any cutting?" (2026-12-30, ADR-213)
 
 | Done | What | Why |

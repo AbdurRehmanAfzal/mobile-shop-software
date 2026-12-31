@@ -3471,3 +3471,14 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 - Not run: the whole server suite (run it alone before the release).
 - Next: the owner's checks in docs/29.
 
+
+## 2026-12-31 — A return shows the shop's whole profit on the phone (ADR-097)
+- Asked (owner, two screenshots of RET-000004: sold 515,000, cost 500,000, cut 25,000, "Effect on profit 10,000"): how much profit does the shop make here? It should say so.
+- Built: `returns/report.py` row `profit_left` (sale's profit − profit taken back + cut, only with VIEW_COST, customers' returns); the return's card shows "Shop's profit on this now (sale + return)" with a "?" (`ret.t.left`, help `ret.left`, three languages). "Effect on profit" stays as it was.
+- Verified: `tests/test_returns_report.py` (new assertions) and `test_returns_ledger.py` green; `tsc` clean; Help test green. e2e not run (the line only adds to the card).
+- Then (owner: "add a profit column and the detail, and wherever else it shows"): `profit_left` in the report's totals, the returns list (rows, people, totals, file) and the preview; a "Profit now" column, tiles, card lines, each phone's "Profit on its sale" in the detail, the preview and the exchange's take-back card (ADR-214). Verified: `test_returns_report`, `test_returns_ledger`, `test_returns_preview`, `test_exchange_take_back` green; ruff; `tsc`; vitest 95; e2e exchange-take-back, returns-report, returns-ledger, return-settle, return-fix green.
+
+## 2026-12-31 — A returned phone keeps its earlier cost or the cost after the cut (ADR-215)
+- Asked (shopkeepers via the owner): bought 500,000, sold 515,000, back with a 25,000 cut — the phone should be able to keep 490,000; ask on the return which cost to keep, show both ways, and change the phone's cost once saved.
+- Built: `restock` on the sale return (`old` default / `after_cut`), `restock_costs` (never raises a cost), the drop as a cost-of-goods line in the return's group, `devices.cost_price` lowered and put back on undo; the preview's `cost_ways`, `cost_lowered`, `profit_left`; the report / list count the drop; the exchange's take-back passes it. App: "Which cost should the phone keep?" cards on the return's confirm, the same choice in the exchange, "Cost after the cut" / "Phone worth less by" on the return's page.
+- Verified: `tests/test_return_restock.py` (4 new) and 22 related server files (returns*, exchange*, why figures, force delete, delete check, cost after sale, crud gaps, khata, cash days) green; ruff; `tsc`; vitest 95; e2e return-restock (new), exchange-take-back, exchange-return, return, return-fix, return-settle, return-hub, returns-report, returns-ledger green. Not run: the whole server suite.

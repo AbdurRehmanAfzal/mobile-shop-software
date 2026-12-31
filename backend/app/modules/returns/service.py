@@ -60,6 +60,26 @@ def _replaces(db: Session, shop_id: uuid.UUID, replaces_id: uuid.UUID | None) ->
     return old.id
 
 
+def restock_costs(lines, kept: Decimal, amount: Decimal) -> dict:
+    """ADR-215: for each returned phone, the cost it would keep "after the cut": its bill price
+    (without tax) less its share of the cut, shared by price, the last line taking what rounding
+    leaves. Only a phone whose cost that lowers is listed — a cost is never raised. One helper for
+    the posting and the preview, so the two can never differ."""
+    out: dict = {}
+    if kept <= ZERO or amount <= ZERO:
+        return out
+    left = kept
+    for n, ln in enumerate(lines):
+        share = left if n == len(lines) - 1 else money(kept * ln.line_total / amount)
+        left = money(left - share)
+        if not ln.device_id or ln.cost is None:
+            continue
+        after = money(max(ZERO, ln.line_total - ln.tax_share - share))
+        if after < ln.cost:
+            out[ln.id] = (money(ln.cost), after)
+    return out
+
+
 def sale_return(
     db: Session,
     shop_id: uuid.UUID,
@@ -145,6 +165,7 @@ def sale_return(
             message_ur=f"واپس دی گئی اور کاٹی گئی رقم مل کر {excess_paid} ہونی چاہیے",
         )
     cash = _cash(db, shop_id, data.cash_account_id) if refund > ZERO else None
+    lowered = restock_costs(lines, kept, amount) if data.restock == "after_cut" else {}
 
     doc = ReturnDoc(
         shop_id=shop_id,
@@ -169,6 +190,12 @@ def sale_return(
                 "device_id": str(ln.device_id) if ln.device_id else None,
                 "description": ln.description,
                 "line_total": str(ln.line_total),
+                # ADR-215: the phone's cost before and after, when the shop kept the lower one
+                **(
+                    {"cost": str(lowered[ln.id][0]), "cost_after": str(lowered[ln.id][1])}
+                    if ln.id in lowered
+                    else {}
+                ),
             }
             for ln in lines
         ],
@@ -200,6 +227,13 @@ def sale_return(
             posting.debit(back, ln.cost, device_id=ln.device_id).credit(
                 acc.SysAccount.COGS, ln.cost, device_id=ln.device_id
             )
+        if ln.id in lowered:
+            # ADR-215: back at its cost, then lowered to what came back less the cut — the drop
+            # is a cost of this return, in the same group, so undoing the return undoes it too
+            drop = money(lowered[ln.id][0] - lowered[ln.id][1])
+            posting.debit(
+                acc.SysAccount.COGS, drop, device_id=ln.device_id, memo=f"Cost lowered {doc.no}"
+            ).credit(acc.SysAccount.INVENTORY, drop, device_id=ln.device_id)
         ln.returned_at = utcnow()
     if amount > ZERO:
         posting.credit(P, amount)
@@ -254,8 +288,18 @@ def sale_return(
                     "kept": str(kept),
                     "reason": data.reason,
                     "reason_code": data.reason_code,
+                    **(
+                        {
+                            "cost_before": str(lowered[ln.id][0]),
+                            "cost_after": str(lowered[ln.id][1]),
+                        }
+                        if ln.id in lowered
+                        else {}
+                    ),
                 },
             )
+            if ln.id in lowered:
+                device.cost_price = lowered[ln.id][1]
             for a in device.accessories:
                 if a.given_at_sale:
                     a.given_at_sale = None
@@ -601,6 +645,8 @@ def void_return(
                             note=doc.no,
                         )
             for d, ln in devices:
+                if ln.get("cost_after"):
+                    d.cost_price = money(ln["cost"])  # ADR-215: the cost it had before the return
                 apply_event(
                     db,
                     shop_id,

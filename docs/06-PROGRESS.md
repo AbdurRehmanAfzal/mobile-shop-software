@@ -591,6 +591,10 @@ Plan, research, assumptions `docs/34-REPAIR-LABS-PLAN.md`, ADR-044.
 
 - [x] 2026-12-30 — A phone the customer bought here comes back in the exchange as a return (ADR-213): his phones are listed with sold for / cost / profit / udhaar and a cutting; a dealer's phone can be given back on a new purchase; Return / Give back on bill lines and a person's phones; the return form asks "Any cutting?".
 
+- [x] 2026-12-31 — A return says the shop's whole profit on the phone (ADR-214): "Profit now" on the return's card, the report and list (tile, column, cards, people, file), each phone's sale profit in the detail, the preview and the exchange.
+
+- [x] 2026-12-31 — A returned phone keeps its earlier cost or the cost after the cut (ADR-215): the return asks, shows both ways, and the phone's cost changes once saved (undo puts it back).
+
 ## Owner side (open)
 Server env variables, server commands, manual testing and decisions: `docs/29-OWNER-PENDING.md` — none done yet (2026-11-01).
 

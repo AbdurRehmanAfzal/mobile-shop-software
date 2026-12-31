@@ -5860,7 +5860,8 @@
       "another": "Took another phone",
       "again": "Sold again",
       "warranty": "Inside warranty",
-      "voided": "Deleted returns"
+      "voided": "Deleted returns",
+      "left": "Shop's profit on this now (sale + return)"
     },
     "why": "Why they came back",
     "who": "Who took them back",
@@ -5896,7 +5897,8 @@
       "againProfit": "Profit on selling again",
       "from": "from",
       "yes": "Yes",
-      "open": "Open"
+      "open": "Open",
+      "saleProfit": "Profit on its sale"
     },
     "whyTitle": "Why is it coming back?",
     "sellAnother": "Sell another phone to this customer",
@@ -6062,6 +6064,15 @@
       "after": "After the return",
       "marginBack": "The sale's profit comes off",
       "cutEarns": "The cut earns"
+    },
+    "cw": {
+      "title": "Which cost should the phone keep?",
+      "old": "Earlier cost",
+      "after_cut": "Cost after the cut",
+      "cost": "Phone's cost",
+      "lowered": "Phone worth less by",
+      "profit": "Effect on profit",
+      "hint": "Once saved, the phone sits in stock at the cost you pick, and its next sale's profit is worked out from it."
     }
   },
   "delchk": {
@@ -8832,7 +8843,8 @@
       "lastPaid": "Last paid on",
       "runsOn": "Runs on",
       "lastUsed": "Last used",
-      "usedOn": "Used on"
+      "usedOn": "Used on",
+      "profitNow": "Profit now"
     },
     "sortBy": "Order by",
     "turn": "Turn the order round",

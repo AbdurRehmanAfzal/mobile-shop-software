@@ -1,6 +1,7 @@
 import datetime as dt
 import uuid
 from decimal import Decimal
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -17,6 +18,8 @@ class TakeBackIn(BaseModel):
     invoice_id: uuid.UUID
     line_id: uuid.UUID
     cut: Decimal = Field(default=Decimal(0), ge=0)
+    # ADR-215: the cost the phone keeps once back — as before, or after the cut when lower
+    restock: Literal["old", "after_cut"] = "old"
 
 
 class ExchangeCreate(BaseModel):

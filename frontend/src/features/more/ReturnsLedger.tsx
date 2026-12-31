@@ -27,10 +27,11 @@ interface Item { device_id: string | null; label: string; imei: string | null; p
 interface Row {
   id: string; no: string; date: string; bill_id: string; bill_no: string; party_id: string; party_name: string | null; party_phone: string | null; party_kind: 'dealer' | 'customer'
   amount: M; refund: M; kept: M; to_khata: M; reason_code: string | null; items: Item[]
+  profit_undone?: M | null; net?: M | null; profit_left?: M | null
 }
-interface Totals { count: number; pieces: number; amount: M; refund: M; kept: M; to_khata: M; profit_undone?: M | null; net?: M | null }
+interface Totals { count: number; pieces: number; amount: M; refund: M; kept: M; to_khata: M; profit_undone?: M | null; net?: M | null; profit_left?: M | null }
 interface BrandGroup { brand: string | null; pieces: number; amount: M; models: { model: string | null; pieces: number; amount: M }[] }
-interface Person { party_id: string; name: string | null; phone: string | null; kind: 'dealer' | 'customer'; count: number; pieces: number; amount: M; refund: M; kept: M; to_khata: M; balance: M | null }
+interface Person { party_id: string; name: string | null; phone: string | null; kind: 'dealer' | 'customer'; count: number; pieces: number; amount: M; refund: M; kept: M; to_khata: M; balance: M | null; profit_left?: M | null }
 interface Ledger {
   side: Side; show_cost: boolean; totals: Totals; by_brand: BrandGroup[]; by_party: Person[]; rows: Row[]
   options: { brands: string[]; models: { brand: string | null; model: string }[]; parties: { id: string; name: string; kind: string }[] }
@@ -83,6 +84,10 @@ export default function ReturnsLedger({ side }: { side: Side }) {
     { key: 'refund', label: sale ? 'ret.t.refund' : 'ret.t.refundGot', get: (r) => amt(r.refund), money: true },
     { key: 'kept', label: 'counter.cut', get: (r) => amt(r.kept), money: true },
     { key: 'khata', label: 'ret.t.toKhata', get: (r) => amt(r.to_khata), money: true },
+    // owner 2026-12-31: the shop's profit on the pieces now (sale + return), and its two parts
+    { key: 'profit', label: 'lv.c.profitNow', get: (r) => (r.profit_left == null ? null : Number(r.profit_left)), money: 'signed', auto: true },
+    { key: 'pback', label: 'ret.t.undone', get: (r) => (r.profit_undone == null ? null : Number(r.profit_undone)), money: true, auto: true, off: true },
+    { key: 'pnet', label: 'ret.t.net', get: (r) => (r.net == null ? null : Number(r.net)), money: 'signed', auto: true, off: true },
     { key: 'why', label: 'lv.c.why', get: (r) => pick(`ret.reason.${r.reason_code ?? 'none'}`) },
     { key: 'imei', label: 'lv.c.imei', get: (r) => r.items.map((i) => i.imei).filter(Boolean).join(', '), ltr: true, off: true },
     { key: 'kind', label: 'lv.c.kind', get: (r) => pick(`ret.hub.kind.${r.party_kind}`), off: true },
@@ -98,6 +103,7 @@ export default function ReturnsLedger({ side }: { side: Side }) {
     { key: 'refund', label: sale ? 'ret.t.refund' : 'ret.t.refundGot', get: (p) => amt(p.refund), money: true },
     { key: 'kept', label: 'counter.cut', get: (p) => amt(p.kept), money: true },
     { key: 'khata', label: 'ret.t.toKhata', get: (p) => amt(p.to_khata), money: true },
+    { key: 'profit', label: 'lv.c.profitNow', get: (p) => (p.profit_left == null ? null : Number(p.profit_left)), money: 'signed', auto: true },
     { key: 'get', label: 'lv.c.toGet', get: (p) => (Number(p.balance ?? 0) > 0 ? Number(p.balance) : null), money: 'get', auto: true },
     { key: 'give', label: 'lv.c.toGive', get: (p) => (Number(p.balance ?? 0) < 0 ? -Number(p.balance) : null), money: 'give', auto: true },
   ]
@@ -150,6 +156,7 @@ export default function ReturnsLedger({ side }: { side: Side }) {
             {tile(sale ? 'ret.t.refund' : 'ret.t.refundGot', rs(t.refund))}
             {tile(sale ? 'ret.t.kept' : 'ret.t.cutLost', rs(t.kept), Number(t.kept) ? (sale ? 'text-in' : 'text-payable') : '')}
             {tile('ret.t.toKhata', rs(t.to_khata))}
+            {sale && t.profit_left != null ? tile('ret.t.left', <MoneyText value={t.profit_left} tone="auto" size="md" signed />) : null}
           </div>
           <span className={`rounded-2xl bg-ground px-3 py-2 text-muted ${small}`}>{pick(`retl.khataNote.${side}`)}</span>
 
@@ -183,6 +190,12 @@ export default function ReturnsLedger({ side }: { side: Side }) {
                     <span className="flex flex-col"><span className="text-muted">{pick('counter.cut')}</span><span className="num text-sm text-ink" dir="ltr">{rs(r.kept)}</span></span>
                     <span className="flex flex-col"><span className="text-muted">{pick('ret.t.toKhata')}</span><span className="num text-sm text-ink" dir="ltr">{rs(r.to_khata)}</span></span>
                   </div>
+                  {r.profit_left != null ? (
+                    <div className={`flex items-center justify-between gap-2 rounded-xl border border-line px-3 py-2 ${small}`} data-testid="retl-row-profit">
+                      <span className="flex flex-col"><span className="font-bold text-ink">{pick('ret.t.left')}</span>{r.profit_undone != null ? <span className="text-muted">{pick('ret.t.undone')} <span className="num" dir="ltr">{rs(r.profit_undone)}</span> · {pick('counter.cut')} <span className="num" dir="ltr">{rs(r.kept)}</span></span> : null}</span>
+                      <MoneyText value={r.profit_left} tone="auto" size="md" signed />
+                    </div>
+                  ) : null}
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <Link to={billOf(r)} className={`flex w-fit items-center gap-1 font-bold text-emerald-deep underline-offset-2 hover:underline ${small}`}><FileText size={14} /><span dir="ltr">{r.bill_no}</span></Link>
                     <ReturnSlip id={r.id} />
@@ -230,6 +243,7 @@ export default function ReturnsLedger({ side }: { side: Side }) {
                     <span className="flex flex-col"><span className="text-muted">{pick('counter.cut')}</span><span className="num text-sm text-ink" dir="ltr">{rs(p.kept)}</span></span>
                     <span className="flex flex-col"><span className="text-muted">{pick('ret.t.toKhata')}</span><span className="num text-sm text-ink" dir="ltr">{rs(p.to_khata)}</span></span>
                   </div>
+                  {p.profit_left != null ? <div className={`flex items-center justify-between gap-2 px-1 ${small}`} data-testid="retl-person-profit"><span className="font-bold text-ink">{pick('ret.t.left')}</span><MoneyText value={p.profit_left} tone="auto" size="sm" signed /></div> : null}
                   <Link to={`/parties/${p.party_id}`} className={`flex w-fit items-center gap-1 font-bold text-emerald-deep underline-offset-2 hover:underline ${small}`}><BookOpen size={14} />{pick('ret.hub.openKhata')}</Link>
                 </div>
               ))}

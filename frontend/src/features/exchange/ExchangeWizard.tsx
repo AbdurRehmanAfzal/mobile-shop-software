@@ -65,6 +65,8 @@ export default function ExchangeWizard() {
   // back as a return of that bill line, less the shop's cut, and is never bought again
   const [back, setBack] = useState<OwnPhone | null>(null)
   const [cut, setCut] = useState('')
+  // ADR-215: the cost the phone keeps once back — as before, or after the cut when that is lower
+  const [restock, setRestock] = useState<'old' | 'after_cut'>('old')
   const { data: own } = useGet<OwnPhone[]>(['returns', 'candidates', 'own', party?.id], party ? `/api/v1/returns/candidates?mode=sale&party_id=${party.id}` : null)
   const phones = (own ?? []).filter((x) => x.device_id)
   const oursTyped = old?.imei1 ? phones.find((x) => x.imei1 === old.imei1) : undefined
@@ -116,13 +118,17 @@ export default function ExchangeWizard() {
   const backFor = soldFor - cutNum
   const frees = back ? Math.max(0, Math.max(0, soldFor - Number(back.bill_due)) - cutNum) : 0
   const credit = back ? frees : tradeIn
+  const costNow = back?.cost != null ? Number(back.cost) : null
+  const lowerOk = costNow !== null && cutNum > 0 && backFor < costNow
+  const keepLow = lowerOk && restock === 'after_cut'
+  const profitNow = cutNum - (keepLow ? costNow! - backFor : 0)
   const diff = total - credit // > 0 the customer pays, < 0 the shop gives back
   const paidNow = diff > 0 ? Number(paid || 0) : 0
   const refundNow = diff < 0 ? Math.min(-diff, Math.max(0, giveBack === null ? -diff : Number(giveBack || 0))) : 0
   const moneyMoves = paidNow > 0 || refundNow > 0
   const newBalance = back ? previous + total - backFor - paidNow + refundNow : previous + diff - paidNow + refundNow
   const owesWord = (b: number) => (b > 0 ? 'exchange.toGet' : b < 0 ? 'exchange.toGive' : 'exchange.settled')
-  const reset = () => { setStep(0); setParty(null); setOld(null); setNewDev(null); setPrice(''); setPaid(''); setGiveBack(null); setBack(null); setCut(''); setPay(newPay()); setIdem(uid()); setResult(null); setSkipNew(false); setWhy(''); setSkipOld(false); m.reset() }
+  const reset = () => { setStep(0); setParty(null); setOld(null); setNewDev(null); setPrice(''); setPaid(''); setGiveBack(null); setBack(null); setCut(''); setRestock('old'); setPay(newPay()); setIdem(uid()); setResult(null); setSkipNew(false); setWhy(''); setSkipOld(false); m.reset() }
 
   const backCard = back ? (
     <div className="card flex flex-col gap-2" data-testid="ex-back-card">
@@ -185,6 +191,20 @@ export default function ExchangeWizard() {
             <KV k="exchange.own.backFor" help="exchange.cut" v={<span className="num font-bold" dir="ltr" data-testid="ex-back-for">{n(backFor)}</span>} />
             {Number(back.bill_due) > 0 ? <KV k="exchange.own.clears" help="udhaar" v={<span className="num" dir="ltr">− {n(Math.min(Number(back.bill_due), backFor))}</span>} /> : null}
             <KV k="exchange.own.frees" help="exchange.takeBack" v={<span className="num font-bold text-ok" dir="ltr" data-testid="ex-frees">{n(frees)}</span>} />
+            {lowerOk ? (
+              <div className="flex flex-col gap-1.5 pt-1" data-testid="ex-cost-choice">
+                <span className="flex items-center gap-1 text-sm font-extrabold">{pick('ret.cw.title')}<Help term="ret.costChoice" size="sm" /></span>
+                <div className="grid grid-cols-2 gap-2">
+                  {(['old', 'after_cut'] as const).map((k) => (
+                    <button key={k} type="button" aria-pressed={restock === k} onClick={() => setRestock(k)} className={`tap flex flex-col items-start rounded-2xl border-2 px-3 py-2 text-start ${restock === k ? 'border-ink bg-ink text-ground' : 'border-line bg-ground text-ink'}`} data-testid={`ex-cost-${k}`}>
+                      <span className={small}>{pick(`ret.cw.${k}`)}</span>
+                      <span className="num text-base font-extrabold" dir="ltr">{n(k === 'old' ? costNow! : backFor)}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+            {back.profit !== null ? <KV k="ret.t.left" help="ret.left" v={<span className="num font-bold" dir="ltr" data-testid="ex-profit-left">{n(profitNow)}</span>} /> : null}
             {back.profit !== null ? <BiLabel text="exchange.own.profitBack" size="sm" tone="text-muted" /> : null}
           </div>
           <BiButton text="exchange.own.notThis" icon={<Pencil size={18} />} variant="ghost" full onClick={() => { setBack(null); setCut('') }} />
@@ -293,7 +313,7 @@ export default function ExchangeWizard() {
             loading={m.isPending}
             disabled={!checkOk || paidNow > Math.max(0, diff) || (moneyMoves && !payReady(pay))}
             onClick={async () => {
-              const res = await m.mutateAsync({ party_id: party!.id, ...(back ? { take_back: [{ invoice_id: back.doc_id, line_id: back.line_id, cut: cutNum }] } : { trade_in: [draftToApi(old!)] }), devices: [{ device_id: newDev!.id, price: total }], paid: paidNow, refund: refundNow, payment: moneyMoves ? payInfo(pay) : undefined, override_reason: check === 'flagged' ? why.trim() : check === 'pending' && skipNew ? pick('purchase.skipReason') : undefined })
+              const res = await m.mutateAsync({ party_id: party!.id, ...(back ? { take_back: [{ invoice_id: back.doc_id, line_id: back.line_id, cut: cutNum, restock: keepLow ? 'after_cut' : 'old' }] } : { trade_in: [draftToApi(old!)] }), devices: [{ device_id: newDev!.id, price: total }], paid: paidNow, refund: refundNow, payment: moneyMoves ? payInfo(pay) : undefined, override_reason: check === 'flagged' ? why.trim() : check === 'pending' && skipNew ? pick('purchase.skipReason') : undefined })
               // the phone that came in: its check is skipped after the exchange is saved, and never undoes it
               if (!back && skipOld && old?.imei1) {
                 try {

@@ -93,6 +93,12 @@ def test_the_sale_returns_list_with_its_filters_and_totals(owner, cat):
     # the same figures as the returns report (ADR-097)
     rep = owner.get("/api/v1/returns/report").json()["sale"]["totals"]
     assert all(Decimal(t[k]) == Decimal(rep[k]) for k in ("amount", "refund", "kept", "to_khata"))
+    # owner 2026-12-31: the shop's profit on these pieces now = sale profit − taken back + cut
+    keys = ("profit_undone", "net", "profit_left")
+    assert all(Decimal(t[k]) == Decimal(rep[k]) for k in keys)
+    assert Decimal(t["profit_left"]) == Decimal(t["profit_undone"]) + Decimal(t["net"])
+    assert sum(Decimal(r["profit_left"]) for r in d["rows"]) == Decimal(t["profit_left"])
+    assert sum(Decimal(p["profit_left"]) for p in d["by_party"]) == Decimal(t["profit_left"])
     # by brand and model
     brands = {b["brand"]: b for b in d["by_brand"]}
     assert brands["Samsung"]["pieces"] == 1 and brands["Samsung"]["amount"] == "35000.00"
@@ -161,6 +167,7 @@ def test_the_list_as_a_file_adds_up_to_the_totals(owner, cat):
     assert "Return" in lines[0] and "To khata" in lines[0] and "Sold for" in lines[0]
     assert len(lines) == 1 + 2 + 1  # head, two returns, the total
     assert lines[-1].startswith("Total of the list") and "40000" in lines[-1]
+    assert "Profit now" in lines[0] and "Effect on profit" in lines[0]
     assert "34000" in lines[-1] and "5000" in lines[-1]
     # as filtered
     r = owner.get(f"{L}/sheet", params={"side": "sale", "format": "csv", "who": "dealer"})
@@ -168,6 +175,7 @@ def test_the_list_as_a_file_adds_up_to_the_totals(owner, cat):
     # the purchases side, and the other formats
     r = owner.get(f"{L}/sheet", params={"side": "purchase", "format": "csv"})
     assert "Bought for" in r.text and "Rehman Traders" in r.text
+    assert "Profit now" not in r.text  # a return to a supplier has no sale profit
     for fmt in ("xlsx", "pdf"):
         assert owner.get(f"{L}/sheet", params={"side": "sale", "format": fmt}).status_code == 200
     ur = owner.get(f"{L}/sheet", params={"side": "sale", "format": "csv", "lang": "ur"})

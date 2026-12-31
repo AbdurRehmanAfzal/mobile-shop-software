@@ -5,9 +5,10 @@
  *  manager). `usePreview` fetches it and keeps the token the confirm must send back. */
 
 import { AlertTriangle, ArrowRight } from 'lucide-react'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { BiLabel, useLang } from '@/components/Bilingual'
 import { ErrorText, Loading, MoneyText, fmtDate } from '@/components/ui'
+import Help from '@/components/Help'
 import { api, ApiError } from '@/lib/api'
 import { withCur } from '@/lib/format'
 
@@ -21,8 +22,13 @@ export interface Preview {
   cash?: { account: string; change: M }[]; cash_total?: M; khata?: { party_id: string; name: string; before: M; after: M }[]
   /** ADR-210: the bill's money told as the flow picture tells it (a return of a sale) */
   bill_total?: M; bill_paid?: M; bill_due_before?: M; due_cleared?: M; paid_for_it?: M; left_in_khata?: M; can_adjust?: M; margin_back?: M
-  stock_value?: M; sales_change?: M; cogs_reversed?: M; retained_income?: M; profit?: M; journal?: { account: string; debit: M; credit: M }[]; balanced?: boolean
+  stock_value?: M; sales_change?: M; cogs_reversed?: M; retained_income?: M; profit?: M; profit_left?: M; cost_lowered?: M; cost_ways?: CostWays; journal?: { account: string; debit: M; credit: M }[]; balanced?: boolean
 }
+
+/** ADR-215: the return told both ways — the phone keeping its earlier cost, or the cost after the cut */
+interface Way { cost: M; lowered: M; profit: M; profit_left: M }
+export interface CostWays { old: Way; after_cut: Way; phones: { line_id: string; cost: M; cost_after: M }[]; chosen: 'old' | 'after_cut' }
+export type Restock = 'old' | 'after_cut'
 
 const rs = (v: M | number | null | undefined) => withCur(Math.abs(Number(v ?? 0)).toLocaleString('en-US', { maximumFractionDigits: 0 }))
 
@@ -133,12 +139,15 @@ export default function ReturnPreview({ pv, loading, error, changed }: { pv: Pre
           <span className={`py-1.5 text-muted ${tiny}`}>{pick('ret.pv.books')}</span>
           {/* ADR-210: the profit in two plain parts first — the sale's own profit back, what the cut earns */}
           {pv.margin_back != null && Number(pv.margin_back) ? <div className="flex items-center justify-between gap-3 py-1.5 text-sm"><span>{pick('ret.st.marginBack')}</span><span data-testid="pv-margin-back"><MoneyText value={pv.margin_back} tone="auto" size="sm" signed /></span></div> : null}
+          {Number(pv.cost_lowered ?? 0) ? <div className="flex items-center justify-between gap-3 py-1.5 text-sm"><span>{pick('ret.cw.lowered')}</span><span data-testid="pv-cost-lowered"><MoneyText value={-Number(pv.cost_lowered)} tone="auto" size="sm" signed /></span></div> : null}
           {Number(pv.retained_income ?? 0) ? <div className="flex items-center justify-between gap-3 py-1.5 text-sm"><span>{pick('ret.st.cutEarns')}</span><MoneyText value={pv.retained_income ?? 0} tone="auto" size="sm" signed /></div> : null}
           {pv.stock_value != null && Number(pv.stock_value) ? row(pick('ret.pv.stockValue'), `${Number(pv.stock_value) < 0 ? '− ' : '+ '}${rs(pv.stock_value)}`, 'pv-stock-value') : null}
           {Number(pv.sales_change ?? 0) ? row(pick('ret.pv.salesReturn'), `${Number(pv.sales_change) < 0 ? '− ' : '+ '}${rs(pv.sales_change)}`, 'pv-sales') : null}
           {Number(pv.cogs_reversed ?? 0) ? row(pick('ret.pv.cogs'), `${Number(pv.cogs_reversed) < 0 ? '− ' : '+ '}${rs(pv.cogs_reversed)}`, 'pv-cogs') : null}
           {Number(pv.retained_income ?? 0) ? row(pick('ret.pv.income'), `${Number(pv.retained_income) < 0 ? '− ' : '+ '}${rs(pv.retained_income)}`, 'pv-income') : null}
           <div className="flex items-center justify-between gap-3 py-1.5 text-sm"><span className="text-muted">{pick('ret.pv.profit')}</span><span data-testid="pv-profit"><MoneyText value={pv.profit} tone="auto" size="sm" signed /></span></div>
+          {/* owner 2026-12-31: what the shop has made on the pieces after this return (a sale's only) */}
+          {pv.profit_left != null && Number(pv.margin_back ?? 0) ? <div className="flex items-center justify-between gap-3 py-2"><span className="flex items-center gap-1 text-[15px] font-extrabold">{pick('ret.t.left')}<Help term="ret.left" size="sm" /></span><span data-testid="pv-profit-left"><MoneyText value={pv.profit_left} tone="auto" size="md" signed /></span></div> : null}
           {pv.journal?.length ? (
             <details className="py-1.5">
               <summary className={`cursor-pointer text-muted ${tiny}`}>{pick('ret.pv.journal')}{pv.balanced ? ` · ${pick('ret.pv.balanced')}` : ''}</summary>
@@ -175,6 +184,34 @@ function MoneyStory({ pv }: { pv: Preview }) {
       {line('−', 'ret.st.hand', pv.refund, 'pv-st-hand')}
       {line('=', 'ret.st.left', pv.left_in_khata, 'pv-st-left', true)}
       {Number(pv.can_adjust ?? 0) > 0 ? <span className={`mt-1 rounded-xl bg-khata px-3 py-2 text-khata-fg ${tiny}`} data-testid="pv-st-adjust">{pick('ret.st.adjust').replace('{{n}}', rs(pv.can_adjust))}</span> : null}
+    </div>
+  )
+}
+
+/** ADR-215 (shopkeepers 2026-12-31): which cost the phone keeps once it is back. Both ways side by
+ *  side, every figure the server's (`cost_ways` of the preview, the same helper the posting uses);
+ *  a tap only changes the choice, and the preview is asked again for it. */
+export function CostChoice({ ways, value, onChange }: { ways: CostWays; value: Restock; onChange: (v: Restock) => void }) {
+  const { pick, ur, cls } = useLang()
+  const tiny = ur ? cls('sm') : 'text-xs font-semibold'
+  const card = (k: Restock, w: Way) => {
+    const on = value === k
+    const line = (label: string, v: ReactNode) => <span className="flex w-full items-center justify-between gap-2"><span className={`${on ? 'opacity-80' : 'text-muted'} ${tiny}`}>{pick(label)}</span>{v}</span>
+    return (
+      <button key={k} type="button" aria-pressed={on} onClick={() => onChange(k)} className={`tap flex flex-col gap-1.5 rounded-2xl border-2 p-3 text-start ${on ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink'}`} data-testid={`cost-way-${k}`}>
+        <span className="flex items-center gap-2"><span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${on ? 'border-ground' : 'border-line'}`}>{on ? <span className="h-2.5 w-2.5 rounded-full bg-ground" /> : null}</span><span className={ur ? cls('md') : 'text-[15px] font-extrabold'}>{pick(`ret.cw.${k}`)}</span></span>
+        {line('ret.cw.cost', <span className="num text-lg font-extrabold" dir="ltr">{rs(w.cost)}</span>)}
+        {Number(w.lowered) ? line('ret.cw.lowered', <span className="num" dir="ltr">− {rs(w.lowered)}</span>) : null}
+        {line('ret.cw.profit', <span className={on ? '[&_*]:!text-current' : ''}><MoneyText value={w.profit} tone="auto" size="sm" signed /></span>)}
+        {line('ret.t.left', <span className={on ? '[&_*]:!text-current' : ''}><MoneyText value={w.profit_left} tone="auto" size="sm" signed /></span>)}
+      </button>
+    )
+  }
+  return (
+    <div className="flex flex-col gap-2 rounded-3xl border border-line bg-ground p-3" data-testid="cost-choice">
+      <span className="flex items-center gap-1 text-[15px] font-extrabold">{pick('ret.cw.title')}<Help term="ret.costChoice" size="sm" /></span>
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">{card('old', ways.old)}{card('after_cut', ways.after_cut)}</div>
+      <BiLabel text="ret.cw.hint" size="sm" tone="text-muted" />
     </div>
   )
 }

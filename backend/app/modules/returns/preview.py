@@ -84,6 +84,7 @@ def sale_token(db: Session, shop_id: uuid.UUID, data) -> str:
             data.settlement,
             str(data.cash_account_id),
             data.item_condition,
+            data.restock,
         ]
     )
 
@@ -302,7 +303,47 @@ def sale(db: Session, shop_id: uuid.UUID, ctx, data) -> dict:
     )
     left = money(max(ZERO, money_story["paid_for_it"] - out["refund"] - out["kept"]))
     out.update({**money_story, "left_in_khata": left})
+    if show_cost and "profit" in out:
+        out.update(_cost_ways(picked, out, data.restock))
     return {"kind": "sale", "token": token, "original": original, **out}
+
+
+def _cost_ways(picked, out: dict, restock: str) -> dict:
+    """ADR-215: the return's profit told both ways — the phone keeping its old cost, or the cost
+    after the cut — from the same helper the posting uses (`service.restock_costs`), so the way
+    chosen equals the rolled-back run. `profit_left` (ADR-214) is what the shop has made on these
+    pieces now: their sale's profit plus what the return does to profit."""
+    kept, amount = out["kept"], money(sum((ln.line_total for ln in picked), ZERO))
+    margin = money(sum((ln.line_total - ln.tax_share - (ln.cost or ZERO) for ln in picked), ZERO))
+    low = service.restock_costs(picked, kept, amount)
+    drop = money(sum((a - b for a, b in low.values()), ZERO))
+    used = drop if restock == "after_cut" else ZERO
+    res = {
+        "margin_back": money(out["profit"] - out["retained_income"] + used),
+        "cost_lowered": used,
+        "profit_left": money(margin + out["profit"]),
+    }
+    if drop > ZERO:
+        cost = money(sum((ln.cost or ZERO for ln in picked if ln.device_id), ZERO))
+        res["cost_ways"] = {
+            "old": {
+                "cost": cost,
+                "lowered": ZERO,
+                "profit": money(kept - margin),
+                "profit_left": kept,
+            },
+            "after_cut": {
+                "cost": money(cost - drop),
+                "lowered": drop,
+                "profit": money(kept - margin - drop),
+                "profit_left": money(kept - drop),
+            },
+            "phones": [
+                {"line_id": str(i), "cost": a, "cost_after": b} for i, (a, b) in low.items()
+            ],
+            "chosen": restock,
+        }
+    return res
 
 
 def purchase(db: Session, shop_id: uuid.UUID, ctx, data) -> dict:
