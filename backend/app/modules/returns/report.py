@@ -246,6 +246,9 @@ def report(
             # the sale's profit is gone; the cut is what the shop made on it instead
             row["profit_undone"] = money(undone)
             row["net"] = money(r.kept_amount - undone)
+            # what the shop has made on these pieces now, sale and return together (owner
+            # 2026-12-31): the sale's profit, less what the return took back, plus the cut
+            row["profit_left"] = money(undone + row["net"])
             undone_total += undone
         sale_rows.append(row)
         t = sale_tot

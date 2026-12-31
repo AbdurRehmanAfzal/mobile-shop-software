@@ -5860,7 +5860,8 @@
       "another": "Took another phone",
       "again": "Sold again",
       "warranty": "Inside warranty",
-      "voided": "Deleted returns"
+      "voided": "Deleted returns",
+      "left": "Shop's profit on this now (sale + return)"
     },
     "why": "Why they came back",
     "who": "Who took them back",

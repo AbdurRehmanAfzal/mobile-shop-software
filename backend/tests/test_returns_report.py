@@ -49,6 +49,7 @@ def test_report_of_a_customer_return(client, owner, cat):
     assert row["refund_account"]
     # the sale's 3,000 profit is gone; the 500 cut is what the shop made instead
     assert row["profit_undone"] == "3000.00" and row["net"] == "-2500.00"
+    assert row["profit_left"] == "500.00"  # 3,000 sale profit − 3,000 taken back + 500 cut
     (it,) = row["items"]
     assert it["imei"] == IMEI_A and it["price"] == "13000.00" and it["cost"] == "10000.00"
     assert it["status_now"] == "in_stock" and "sold_again" not in it
@@ -107,7 +108,7 @@ def test_report_of_a_customer_return(client, owner, cat):
     s = login(client, "03451112244").get("/api/v1/returns/report").json()
     (srow,) = s["sale"]["rows"]
     assert s["show_cost"] is False and srow["refund"] == "12500.00"
-    assert "profit_undone" not in srow and "net" not in srow and "cost" not in srow["items"][0]
+    assert "profit_undone" not in srow and "net" not in srow and "profit_left" not in srow and "cost" not in srow["items"][0]
     assert "net" not in s["sale"]["totals"]
 
     # the phone was sold again, so this return can no longer be undone: it stays in the report

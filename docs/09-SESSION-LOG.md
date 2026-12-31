@@ -3471,3 +3471,8 @@ Shop, specs, code word and the condition line are left out. The sticker sheet sh
 - Not run: the whole server suite (run it alone before the release).
 - Next: the owner's checks in docs/29.
 
+
+## 2026-12-31 — A return shows the shop's whole profit on the phone (ADR-097)
+- Asked (owner, two screenshots of RET-000004: sold 515,000, cost 500,000, cut 25,000, "Effect on profit 10,000"): how much profit does the shop make here? It should say so.
+- Built: `returns/report.py` row `profit_left` (sale's profit − profit taken back + cut, only with VIEW_COST, customers' returns); the return's card shows "Shop's profit on this now (sale + return)" with a "?" (`ret.t.left`, help `ret.left`, three languages). "Effect on profit" stays as it was.
+- Verified: `tests/test_returns_report.py` (new assertions) and `test_returns_ledger.py` green; `tsc` clean; Help test green. e2e not run (the line only adds to the card).

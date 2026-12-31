@@ -25,7 +25,7 @@ export interface ReturnRow {
   id: string; no: string; kind: 'sale' | 'purchase'; date: string; created_at: string; bill_id: string; bill_no: string; bill_date: string | null; days_after: number | null
   party_id: string; party_name: string | null; party_phone: string | null; by: string | null
   amount: M; refund: M; refund_account: string | null; kept: M; to_khata: M; reason_code: string | null; reason: string | null
-  items: Item[]; item_condition?: string | null; replaces_no?: string | null; in_warranty: boolean; another_bill: { id: string; no: string; date: string; total: M } | null; profit_undone?: M; net?: M
+  items: Item[]; item_condition?: string | null; replaces_no?: string | null; in_warranty: boolean; another_bill: { id: string; no: string; date: string; total: M } | null; profit_undone?: M; net?: M; profit_left?: M
 }
 interface Totals { count: number; phones: number; items: number; amount: M; refund: M; kept: M; to_khata: M; in_warranty: number; took_another: number; sold_again: number; voided: number; profit_undone?: M; net?: M; phones_sold?: number; rate_pct?: number | null }
 interface Group { key: string | null; name?: string | null; count: number; amount: M }
@@ -202,6 +202,12 @@ function Detail({ r, showCost, manage, onSaved }: { r: ReturnRow; showCost: bool
         <KV k="ret.t.toKhata" v={<span className="num" dir="ltr">{rs(r.to_khata)}</span>} />
         {showCost && sale ? <KV k="ret.t.undone" v={<span className="num" dir="ltr">{rs(r.profit_undone)}</span>} /> : null}
         {showCost ? <KV k="ret.t.net" v={<MoneyText value={r.net} tone="auto" size="sm" signed />} help="ret.net" /> : null}
+        {showCost && sale && r.profit_left != null ? (
+          <div className="flex items-center justify-between gap-2 py-2.5" data-testid="ret-profit-left">
+            <span className="flex items-center gap-1"><span className={ur ? cls('md') : 'text-[15px] font-extrabold'}>{pick('ret.t.left')}</span><Help term="ret.left" size="sm" /></span>
+            <MoneyText value={r.profit_left} tone="auto" size="md" signed />
+          </div>
+        ) : null}
       </div>
 
       {manage ? (
