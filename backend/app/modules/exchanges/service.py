@@ -223,6 +223,7 @@ def _take_back(db: Session, shop_id: uuid.UUID, ctx, party: Party, invoice, data
                 cash_account_id=data.cash_account_id,
                 reason_code="another_phone",
                 reason=data.notes or None,
+                restock="after_cut" if any(t.restock == "after_cut" for t in items) else "old",
             ),
             commit=False,
         )

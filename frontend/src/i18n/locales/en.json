@@ -6064,6 +6064,15 @@
       "after": "After the return",
       "marginBack": "The sale's profit comes off",
       "cutEarns": "The cut earns"
+    },
+    "cw": {
+      "title": "Which cost should the phone keep?",
+      "old": "Earlier cost",
+      "after_cut": "Cost after the cut",
+      "cost": "Phone's cost",
+      "lowered": "Phone worth less by",
+      "profit": "Effect on profit",
+      "hint": "Once saved, the phone sits in stock at the cost you pick, and its next sale's profit is worked out from it."
     }
   },
   "delchk": {

@@ -182,7 +182,7 @@ def report(
     for r in sale_docs:
         inv = invoices.get(r.document_id)
         row = base(r, inv.date if inv else None)
-        items, undone, in_warranty, again = [], ZERO, False, 0
+        items, undone, in_warranty, again, lowered = [], ZERO, False, 0, ZERO
         for x in r.lines:
             ln = inv_lines.get(_uuid(x.get("invoice_line_id")))
             it = item(x)
@@ -196,6 +196,10 @@ def report(
                     # the profit this line had made, which the return took back
                     it["profit_undone"] = money(ln.line_total - ln.tax_share - ln.cost)
                     undone += it["profit_undone"]
+                    if x.get("cost_after"):
+                        # ADR-215: the shop kept the cost after the cut; the drop is this return's
+                        it["cost_after"] = money(Decimal(x["cost_after"]))
+                        lowered += money(Decimal(x["cost"]) - it["cost_after"])
             # sold again after it came back?
             later = [
                 e
@@ -245,7 +249,8 @@ def report(
         if show_cost:
             # the sale's profit is gone; the cut is what the shop made on it instead
             row["profit_undone"] = money(undone)
-            row["net"] = money(r.kept_amount - undone)
+            row["cost_lowered"] = money(lowered)
+            row["net"] = money(r.kept_amount - undone - lowered)
             # what the shop has made on these pieces now, sale and return together (owner
             # 2026-12-31): the sale's profit, less what the return took back, plus the cut
             row["profit_left"] = money(undone + row["net"])
@@ -265,7 +270,8 @@ def report(
     sale_tot["voided"] = sum(1 for r in docs if r.status == VOIDED and r.kind == ReturnKind.SALE)
     if show_cost:
         sale_tot["profit_undone"] = money(undone_total)
-        sale_tot["net"] = money(sale_tot["kept"] - undone_total)
+        sale_tot["cost_lowered"] = money(sum((x["cost_lowered"] for x in sale_rows), ZERO))
+        sale_tot["net"] = money(sale_tot["kept"] - undone_total - sale_tot["cost_lowered"])
         sale_tot["profit_left"] = money(undone_total + sale_tot["net"])
 
     pur_rows, pur_tot = [], _empty_totals()

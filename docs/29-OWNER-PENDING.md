@@ -81,6 +81,14 @@ the accessories "Opening stock" batches (made by the migration).
 
 ## D. Manual testing (nothing tested by you yet)
 
+### Which cost a returned phone keeps (2026-12-31, ADR-215)
+
+| Done | What | Why |
+|---|---|---|
+| [ ] | Sell a phone (cost 500,000) for 515,000 → Return → cutting 25,000 → Take it back | "Which cost should the phone keep?": Earlier cost 500,000 (profit now 25,000) and Cost after the cut 490,000 (profit now 15,000) |
+| [ ] | Pick **Cost after the cut**, confirm, open the phone | its cost is 490,000 |
+| [ ] | Delete that return | the phone is sold again at cost 500,000, profit as before |
+
 ### A return's profit everywhere (2026-12-31, ADR-214)
 
 | Done | What | Why |

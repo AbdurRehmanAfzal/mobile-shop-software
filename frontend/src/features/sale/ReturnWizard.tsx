@@ -11,7 +11,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { BiButton, BiInput, BiLabel, useLang } from '@/components/Bilingual'
 import Help from '@/components/Help'
 import PartyPicker from '@/components/PartyPicker'
-import ReturnPreview, { isStale, usePreview } from '@/components/ReturnPreview'
+import ReturnPreview, { CostChoice, isStale, usePreview, type Restock } from '@/components/ReturnPreview'
 import ReturnSlip from '@/components/ReturnSlip'
 import { ErrorText, List, PageHeader, Row, SearchBox, Sheet, Stepper, fmtDate } from '@/components/ui'
 import { beep, useScan } from '@/lib/scanner'
@@ -60,6 +60,8 @@ export default function ReturnWizard() {
   // correcting a wrong return (`?replace=<id>`: undone and re-entered together) or linking the
   // right one to a wrong one already undone (`?corrects=<id>`)
   const [cond, setCond] = useState<'ok' | 'damaged'>('ok')
+  // ADR-215: the cost the phone keeps once back — asked on the confirm, both ways shown
+  const [restock, setRestock] = useState<Restock>('old')
   const [confirm, setConfirm] = useState(false)
   const [replaceId] = useState(() => params.get('replace'))
   const [corrects] = useState(() => params.get('corrects'))
@@ -154,6 +156,7 @@ export default function ReturnWizard() {
     reason: reason || undefined,
     reason_code: why ?? undefined,
     item_condition: phones ? cond : undefined,
+    restock: phones && cut > 0 ? restock : undefined,
     replaces_id: !replaceId && corrects ? corrects : undefined,
   } : null
   // the server works out what this will do — the real posting, run and rolled back
@@ -328,6 +331,7 @@ export default function ReturnWizard() {
           {/* ADR-101: one look at what will happen, then Confirm */}
           <Sheet open={confirm} onClose={() => setConfirm(false)} title="ret.cf.title">
             <div className="flex flex-col gap-3" data-testid="return-confirm">
+              {pv.data?.cost_ways ? <CostChoice ways={pv.data.cost_ways} value={restock} onChange={setRestock} /> : null}
               <ReturnPreview pv={pv.data} loading={pv.loading} error={pv.error} changed={changed} />
               <ErrorText error={isStale(m.error) ? null : m.error} />
               <BiButton text="ret.cf.confirm" icon={<Check size={20} />} full loading={m.isPending} disabled={!ok || !pv.data || pv.loading} onClick={submit} data-testid="return-confirm-btn" />

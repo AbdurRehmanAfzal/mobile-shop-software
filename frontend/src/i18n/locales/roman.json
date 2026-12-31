@@ -6064,6 +6064,15 @@
       "after": "Wapsi ke baad",
       "marginBack": "Sale ka munafa kam hoga",
       "cutEarns": "Katoti ki kamai"
+    },
+    "cw": {
+      "title": "Phone ki cost kya rakhein?",
+      "old": "Pehle wali cost",
+      "after_cut": "Cutting ke baad wali cost",
+      "cost": "Phone ki cost",
+      "lowered": "Phone ki qeemat kam",
+      "profit": "Profit par asar",
+      "hint": "Save karte hi phone stock mein isi cost par hoga, aur agli sale ka profit isi se niklega."
     }
   },
   "delchk": {

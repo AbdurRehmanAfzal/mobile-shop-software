@@ -7194,6 +7194,11 @@
       "title": "Shop's profit on this now",
       "body": "What the shop has made on these phones after the return: the sale's profit, less the profit the return took back, plus the cut the shop kept. When the phone is sold again, that sale's profit is added on its own.",
       "example": "Sold for 515,000, cost 500,000 → profit 15,000. Back with a cut of 25,000 → 15,000 − 15,000 + 25,000 = 25,000."
+    },
+    "costChoice": {
+      "title": "Which cost the phone keeps",
+      "body": "When a phone comes back with a cut, the shop chooses its cost in stock. Earlier cost: it stays at what it cost; the cut is income now and a lower resale shows a loss later. Cost after the cut: it drops to what came back less the cut; the drop comes off profit now and its next sale shows the true profit. Over both sales the shop makes the same.",
+      "example": "Bought 500,000, sold 515,000, back with a 25,000 cut. Earlier cost: profit now 25,000, sold again for 495,000 → −5,000. After the cut: cost 490,000, profit now 15,000, sold again for 495,000 → +5,000. Both: 20,000."
     }
   },
   "acct": {

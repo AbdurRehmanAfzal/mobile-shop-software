@@ -20,12 +20,12 @@ import BillActions from './BillActions'
 import ReturnSlip from '@/components/ReturnSlip'
 
 type M = string
-interface Item { device_id: string | null; label: string; imei: string | null; status_now: string | null; price: M; cost?: M; profit_undone?: M; sold_again?: { invoice_id: string | null; date: string; price: M; profit?: M } }
+interface Item { device_id: string | null; label: string; imei: string | null; status_now: string | null; price: M; cost?: M; cost_after?: M; profit_undone?: M; sold_again?: { invoice_id: string | null; date: string; price: M; profit?: M } }
 export interface ReturnRow {
   id: string; no: string; kind: 'sale' | 'purchase'; date: string; created_at: string; bill_id: string; bill_no: string; bill_date: string | null; days_after: number | null
   party_id: string; party_name: string | null; party_phone: string | null; by: string | null
   amount: M; refund: M; refund_account: string | null; kept: M; to_khata: M; reason_code: string | null; reason: string | null
-  items: Item[]; item_condition?: string | null; replaces_no?: string | null; in_warranty: boolean; another_bill: { id: string; no: string; date: string; total: M } | null; profit_undone?: M; net?: M; profit_left?: M
+  items: Item[]; item_condition?: string | null; replaces_no?: string | null; in_warranty: boolean; another_bill: { id: string; no: string; date: string; total: M } | null; profit_undone?: M; net?: M; profit_left?: M; cost_lowered?: M
 }
 interface Totals { count: number; phones: number; items: number; amount: M; refund: M; kept: M; to_khata: M; in_warranty: number; took_another: number; sold_again: number; voided: number; profit_undone?: M; net?: M; profit_left?: M | null; phones_sold?: number; rate_pct?: number | null }
 interface Group { key: string | null; name?: string | null; count: number; amount: M }
@@ -194,6 +194,7 @@ function Detail({ r, showCost, manage, onSaved }: { r: ReturnRow; showCost: bool
           </div>
           <KV k={sale ? 'ret.d.soldFor' : 'ret.d.boughtFor'} v={<span className="num" dir="ltr">{rs(i.price)}</span>} />
           {showCost && i.cost != null ? <KV k="ret.d.cost" v={<span className="num" dir="ltr">{rs(i.cost)}</span>} /> : null}
+          {showCost && i.cost_after != null ? <KV k="ret.cw.after_cut" help="ret.costChoice" v={<span className="num font-bold" dir="ltr" data-testid="ret-cost-after">{rs(i.cost_after)}</span>} /> : null}
           {showCost && sale && i.profit_undone != null ? <KV k="ret.d.saleProfit" help="ret.left" v={<MoneyText value={i.profit_undone} tone="auto" size="sm" signed />} /> : null}
           {i.status_now ? <KV k="ret.d.now" v={<Chip text={`stock.status.${i.status_now}`} tone={stockTone(i.status_now)} />} /> : null}
           {i.sold_again ? <KV k="ret.d.again" v={<span dir="ltr"><span className="num">{rs(i.sold_again.price)}</span> · {fmtDate(i.sold_again.date)}</span>} /> : null}
@@ -207,6 +208,7 @@ function Detail({ r, showCost, manage, onSaved }: { r: ReturnRow; showCost: bool
         <KV k={sale ? 'ret.t.kept' : 'ret.t.cutLost'} v={<span className="num" dir="ltr">{rs(r.kept)}</span>} help="cut" />
         <KV k="ret.t.toKhata" v={<span className="num" dir="ltr">{rs(r.to_khata)}</span>} />
         {showCost && sale ? <KV k="ret.t.undone" v={<span className="num" dir="ltr">{rs(r.profit_undone)}</span>} /> : null}
+        {showCost && Number(r.cost_lowered ?? 0) ? <KV k="ret.cw.lowered" help="ret.costChoice" v={<span className="num" dir="ltr" data-testid="ret-cost-lowered">− {rs(r.cost_lowered)}</span>} /> : null}
         {showCost ? <KV k="ret.t.net" v={<MoneyText value={r.net} tone="auto" size="sm" signed />} help="ret.net" /> : null}
         {showCost && sale && r.profit_left != null ? (
           <div className="flex items-center justify-between gap-2 py-2.5" data-testid="ret-profit-left">

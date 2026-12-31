@@ -86,6 +86,7 @@ Owner / product decision-maker: **Abdur Rehman Afzal**.
 
 ## Returns: accounting and correction (owner 2026-11-17, ADR-101)
 - Read ADR-101 before touching `returns/service.py`, `ReturnWizard.tsx` or the return accounting.
+- ADR-215: the return asks which cost the phone keeps (`restock`: `old` default, or `after_cut` = bill price less its cut share, only when lower) — the phone still comes back at its bill line cost and the drop is a cost-of-goods line in the same group (undo puts the old cost back); both ways come from `returns.service.restock_costs` in the preview (`cost_ways`) and the posting; `tests/test_return_restock.py` pins it.
 - Rules: a returned phone re-enters stock at the cost on its bill line, never at what was handed back; a return reverses the sale's margin and the cut is income (the margin comes back only when the phone is sold again); a damaged return goes to Faulty; correcting a return is undo + re-entry in one transaction (`replace_return`), never an in-place edit of money; `tests/test_returns_audit.py` pins the books — keep it passing. The impact preview (ADR-102, `returns/preview.py`) runs the real posting with `commit=False` and rolls it back — never compute a preview figure in the app or in a second code path.
 
 ## Accounts & Reports (owner 2026-11-18, ADR-104)

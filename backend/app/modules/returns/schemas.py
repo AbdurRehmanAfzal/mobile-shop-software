@@ -42,6 +42,9 @@ class SaleReturnIn(BaseModel):
     # ADR-102: the fingerprint the preview handed out; a confirm that carries it is refused
     # (`preview_stale`) when something changed since the preview
     preview_token: str | None = Field(default=None, max_length=64)
+    # ADR-215 (shopkeepers 2026-12-31): the cost the phone keeps once back — "old" its cost as
+    # before; "after_cut" what came back less the cut, when that is lower (the phone is worth less)
+    restock: Literal["old", "after_cut"] = "old"
 
 
 class PurchaseReturnIn(BaseModel):

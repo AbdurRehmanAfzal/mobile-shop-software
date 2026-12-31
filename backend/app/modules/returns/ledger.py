@@ -147,7 +147,8 @@ def ledger(
             a["profit_left"] = money(a.get("profit_left", ZERO) + (r.get("profit_left") or ZERO))
     if show_cost and side == "sale":
         totals["profit_undone"] = money(sum((r.get("profit_undone") or ZERO for r in rows), ZERO))
-        totals["net"] = money(totals["kept"] - totals["profit_undone"])
+        totals["cost_lowered"] = money(sum((r.get("cost_lowered") or ZERO for r in rows), ZERO))
+        totals["net"] = money(totals["kept"] - totals["profit_undone"] - totals["cost_lowered"])
         totals["profit_left"] = money(totals["profit_undone"] + totals["net"])
     for k in MONEY:
         totals[k] = money(totals[k])

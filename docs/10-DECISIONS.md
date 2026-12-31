@@ -362,6 +362,15 @@ by sheet remain a later step (docs/18 §1).
     - confirm sale types and HS codes with the tax adviser.
   - Tests use a stand-in for FBR; the real FBR is never called from tests.
 
+## ADR-215 · 2026-12-31 · Accepted · A returned phone keeps its earlier cost or the cost after the cut
+Context: shopkeepers — bought for 500,000, sold for 515,000, back with a cut of 25,000 (490,000 to the khata). ADR-101 put the phone back at 500,000, so the cut was profit now and selling it again for 495,000 showed a loss. They want to be asked, on the return, which cost the phone keeps, with both ways worked out on the screen, and the phone's cost to change once the return is saved.
+Decision:
+- A sale return takes `restock`: `old` (default — exactly as before) or `after_cut`. `returns.service.restock_costs` gives each returned phone's cost after the cut: its bill price without tax less its share of the cut (shared by price, the last line takes the rounding), listed only when lower than its cost — a cost is never raised; items keep FIFO.
+- `after_cut`: the phone still comes back at its bill line's cost (ADR-101), then the same posting group lowers it — Dr cost of goods sold, Cr stock, with the phone — and `devices.cost_price` becomes the lower cost; the return's line keeps `cost` / `cost_after` and the phone's `sale_returned` event says `cost_before` / `cost_after`. Undoing the return reverses the group and puts the old cost back; a correction is undo + re-entry as before.
+- The preview (`_cost_ways`) gives both ways from the same helper — the phone's cost, how much less it is worth, the effect on profit and the profit now — plus `cost_lowered` and a `margin_back` without the drop; the report and the list count the drop (`cost_lowered`) in the effect on profit and `profit_left`, and each phone shows its cost after the cut. The exchange's take-back passes `restock` too.
+- App: the return's confirm shows "Which cost should the phone keep?" — two cards (Earlier cost / Cost after the cut), each with the server's figures; a tap asks the preview again (`CostChoice`, only when the server sent `cost_ways`, i.e. VIEW_COST and a cut that lowers the cost). The exchange's take-back card offers the same two. The return's page shows "Cost after the cut" and "Phone worth less by".
+Consequences: over the return and the next sale the shop makes the same either way — only when the profit shows moves; `tests/test_return_restock.py` and `e2e/return-restock.spec.ts` pin it.
+
 ## ADR-214 · 2026-12-31 · Accepted · A return says the shop's whole profit on the phone
 Context: the owner, on RET-000004 (sold 515,000, cost 500,000, cut 25,000): the card said "Effect on profit 10,000" and nothing said what the shop has made on the phone now. Asked for the figure, a profit column, the detail, and the same wherever returns show.
 Decision:
